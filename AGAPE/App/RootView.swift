@@ -7,6 +7,9 @@ import SwiftUI
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.colorScheme) private var systemScheme
+    @State private var showIntro = true
+    /** Bumped when the tradition changes, so the intro starts over with the new cross. */
+    @State private var introRun = 0
 
     var body: some View {
         let s = model.settings
@@ -19,8 +22,27 @@ struct RootView: View {
             } else if model.auth.state != .loading {
                 OnboardingView().transition(.opacity)
             }
+            if showIntro {
+                StartupIntro(tradition: s.tradition) {
+                    withAnimation(.timingCurve(0.4, 0, 0.2, 1, duration: 0.45)) { showIntro = false }
+                }
+                .id(introRun)
+                .transition(.asymmetric(insertion: .opacity.animation(.linear(duration: 0.15)), removal: .opacity))
+                .zIndex(1)
+            }
         }
         .animation(.easeInOut(duration: 0.45), value: inApp)
+        .onChange(of: s.tradition) { old, new in
+            // Replays on a switch between churches, not when the first one is picked during onboarding.
+            guard old != nil, let new, old != new else { return }
+            // The hours differ per church: reminders start over at the new prayer book's default hours.
+            if !s.hourReminders.isEmpty, let book = model.content.prayerBook(new) {
+                s.hourReminders = HourReminder.defaults(book.hours)
+            }
+            Reminders.reschedule(settings: s, content: model.content)
+            introRun += 1
+            withAnimation(.linear(duration: 0.15)) { showIntro = true }
+        }
         .environment(\.agape, theme)
         .environment(\.locale, s.language.locale)
         .tint(theme.colors.primary)

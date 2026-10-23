@@ -37,7 +37,7 @@ AGAPE/
   Core/         models (Tradition, VisualStyle, Passage…), strings, settings (UserDefaults)
   Data/         Bible database (SQLite, read-only), bundled JSON, saints calendar, Pascha and Coptic dates, progress
   UI/Theme/     3 styles × light/dark (the Android palette, value for value), fonts, Liquid Glass helpers
-  UI/Main/      the five tabs (Home · Bible · Calendar · Prayer · Search) and routes / deep links
+  UI/Main/      the five tabs (Home · Bible · Prayer · Calendar · Search), the opening animation, and routes / deep links
   UI/Home/      verse of the day over the picture of the day, reading, progress, readings, saint of the day
   UI/Onboarding/ Welcome, Terms, Church, Style (with live preview), account
   UI/Bible/     books per canon, the reader, the Info sheet (explanation, Fathers, cross-references), the verse sheet
@@ -57,16 +57,17 @@ style's own surface colour, so it stays calm.
 | Feature | iOS |
 |---|---|
 | Project, content, 3 Churches, 3 styles × light/dark, English/Dutch | done |
-| Tabs: Home · Bible · Calendar · Prayer · Search | done |
+| Tabs: Home · Bible · Prayer · Calendar · Search, with Prayer in the middle | done |
+| Opening animation with the Church's cross (☦ ☩ ✝) and A G A P E, replayed when you switch Church | done |
 | Bible reader with Info (explanation, Fathers, cross-references), verse sheet, text size | done |
-| Home: verse of the day, progress, readings of the day (offline), saint of the day with icon | done |
+| Home: Church badge, feast or fast of the day (with what it means), verse of the day over the Church's own backgrounds, progress, readings of the day (offline), saint of the day with an icon on every day | done |
 | Onboarding (Welcome → Terms → Church → Style → Sign in), live style preview | done |
 | Accounts: e-mail sign-up, sign-in, password reset, sign-out, delete (Supabase REST, Keychain) | done |
 | Sign in with Google / Apple, guided tour | next |
 | Prayer: the hour now on the sky of the hour, all hours and services per Church, prayers, Kyrie counter, favourites, Amen counts the hour | done |
 | Prayer reminders per hour and an invitation after 3 days away (local notifications, open the hour on tap) | done |
 | Search, offline: references (John 3:16, joh 3), books, verses, hours and prayers, Fathers' commentary, saints, plans; filters and recent searches | done |
-| Calendar: month with feasts and your active days, the day in Gregorian, Julian and Coptic, saints with icons and lives, readings (bundled; Byzantine from orthocal.info when online); week strip on Home | done |
+| Calendar: month with feasts and your active days, the day in Gregorian, Julian and Coptic, saints with icons and lives, readings (bundled; Byzantine from orthocal.info when online) | done |
 | Rosary; councils and Fathers in search | next |
 | Reading plans (8, per Church's canon and councils), plan days locked behind quizzes, plan card on Home and Bible | done |
 | Quizzes: written ones, and generated from the text for every chapter and book; chapter and book quiz at the end of the reader | done |

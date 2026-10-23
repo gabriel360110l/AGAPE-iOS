@@ -1,7 +1,7 @@
 import SwiftUI
 
 /**
- * The five places of a day: Home · Bible · Calendar · Prayer · Search, as on Android. On iOS 26 the tab bar is the
+ * The five places of a day: Home · Bible · Prayer · Calendar · Search, with Prayer in the middle as on Android. On iOS 26 the tab bar is the
  * system's Liquid Glass bar, floating over the page and shrinking while you read; Search sits apart as the search tab.
  * Profile and settings open from the gear on Home.
  */
@@ -18,11 +18,11 @@ struct MainTabView: View {
             Tab(theme.t("tab_bible"), systemImage: "book", value: AppTab.bible) {
                 TabStack(path: $nav.bible) { BibleView() }
             }
-            Tab(theme.t("calendar_title"), systemImage: "calendar", value: AppTab.calendar) {
-                TabStack(path: $nav.calendar) { CalendarView() }
-            }
             Tab(theme.t("tab_prayer"), systemImage: "flame", value: AppTab.prayer) {
                 TabStack(path: $nav.prayer) { PrayerView() }
+            }
+            Tab(theme.t("calendar_title"), systemImage: "calendar", value: AppTab.calendar) {
+                TabStack(path: $nav.calendar) { CalendarView() }
             }
             Tab(theme.t("tab_search"), systemImage: "magnifyingglass", value: AppTab.search, role: .search) {
                 TabStack(path: $nav.search) { SearchView() }

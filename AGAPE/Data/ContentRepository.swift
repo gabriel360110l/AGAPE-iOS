@@ -148,8 +148,16 @@ final class ContentRepository {
         .flatMap { try? decoder.decode([BackgroundEntry].self, from: $0) } ?? []
 
     /** One background per day, the same all day, cycling through all of them. */
-    func background(for date: Date) -> BackgroundEntry? {
-        backgrounds.isEmpty ? nil : backgrounds[floorMod(Streaks.dayNumber(date), backgrounds.count)]
+    /** One background per day from the church's own places, so switching tradition changes the backdrop at once. */
+    func background(for date: Date, tradition: Tradition) -> BackgroundEntry? {
+        let words: [String] = switch tradition {
+        case .easternOrthodox: ["iconostasis", "chora", "fossati", "dome"]
+        case .orientalOrthodox: ["sanctuary", "candles"]
+        case .catholic: ["cathedral", "santa_pr"]
+        }
+        let own = backgrounds.filter { b in words.contains { b.file.contains($0) } }
+        let pool = own.isEmpty ? backgrounds : own
+        return pool.isEmpty ? nil : pool[floorMod(Streaks.dayNumber(date), pool.count)]
     }
 }
 
