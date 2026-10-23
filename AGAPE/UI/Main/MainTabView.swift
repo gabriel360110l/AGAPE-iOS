@@ -25,7 +25,7 @@ struct MainTabView: View {
                 TabStack(path: $nav.prayer) { PrayerView() }
             }
             Tab(theme.t("tab_search"), systemImage: "magnifyingglass", value: AppTab.search, role: .search) {
-                TabStack(path: $nav.search) { SearchPlaceholderView() }
+                TabStack(path: $nav.search) { SearchView() }
             }
         }
         .minimizingTabBarOnScroll()

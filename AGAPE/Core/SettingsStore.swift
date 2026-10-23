@@ -28,6 +28,8 @@ final class SettingsStore {
     var inactivityReminders: Bool { didSet { defaults.set(inactivityReminders, forKey: "inactivity_reminders") } }
     /** Hour ids with a reminder, stored as `hourId@HH:mm`, as on Android. */
     var hourReminders: Set<String> { didSet { defaults.set(Array(hourReminders), forKey: "hour_reminders") } }
+    /** The last searches that led somewhere, newest first, at most eight. */
+    var recentSearches: [String] { didSet { defaults.set(recentSearches, forKey: "recent_searches") } }
     var lastPosition: ReadingPosition? {
         didSet { defaults.set(lastPosition.flatMap { try? JSONEncoder().encode($0) }, forKey: "last_position") }
     }
@@ -46,6 +48,7 @@ final class SettingsStore {
         prayerNotifications = defaults.bool(forKey: "prayer_notifications")
         inactivityReminders = defaults.bool(forKey: "inactivity_reminders")
         hourReminders = Set(defaults.stringArray(forKey: "hour_reminders") ?? [])
+        recentSearches = defaults.stringArray(forKey: "recent_searches") ?? []
         let scale = defaults.double(forKey: "font_scale")
         fontScale = scale == 0 ? 1 : min(max(scale, 0.85), 1.6)
         lastPosition = defaults.data(forKey: "last_position").flatMap { try? JSONDecoder().decode(ReadingPosition.self, from: $0) }
@@ -57,4 +60,10 @@ final class SettingsStore {
     /** Screens after onboarding can rely on these being set. */
     var currentTradition: Tradition { tradition ?? .easternOrthodox }
     var currentStyle: VisualStyle { style ?? .navyCream }
+
+    func addRecentSearch(_ query: String) {
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else { return }
+        recentSearches = Array(([q] + recentSearches.filter { $0.caseInsensitiveCompare(q) != .orderedSame }).prefix(8))
+    }
 }

@@ -184,6 +184,25 @@ actor BibleRepository {
                [ref.book, ref.chapter, ref.verse])
     }
 
+    /** Verses containing `text` in the language's translation, in canonical order. */
+    func searchVerses(_ text: String, _ language: AppLanguage, limit: Int = 80) -> [Verse] {
+        query("SELECT book, chapter, verse, text FROM verses WHERE translation = ? AND text LIKE ? ESCAPE '\\' LIMIT ?",
+              [translation(language), "%" + Self.escapeLike(text) + "%", limit]) { s in
+            Verse(book: Self.text(s, 0), chapter: Self.int(s, 1), verse: Self.int(s, 2), text: Self.text(s, 3))
+        }
+    }
+
+    /** Father commentary mentioning `text`, or by a Father whose name matches. */
+    func searchQuotes(_ text: String, limit: Int = 30) -> [FatherQuote] {
+        let like = "%" + Self.escapeLike(text) + "%"
+        return quotes("SELECT book, chapter, verse, verse_end, father, year, source, text FROM father_quotes WHERE text LIKE ? ESCAPE '\\' OR father LIKE ? ESCAPE '\\' LIMIT ?",
+                      [like, like, limit])
+    }
+
+    private static func escapeLike(_ s: String) -> String {
+        s.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "%", with: "\\%").replacingOccurrences(of: "_", with: "\\_")
+    }
+
     private func quotes(_ sql: String, _ args: [Any]) -> [FatherQuote] {
         query(sql, args) { s in
             FatherQuote(book: Self.text(s, 0), chapter: Self.int(s, 1), verse: Self.int(s, 2), verseEnd: Self.int(s, 3),

@@ -35,13 +35,3 @@ struct CalendarPlaceholderView: View {
                    nl: "Hier komen de feesten per traditie, de Gregoriaanse, Juliaanse en Koptische datum, de gedachtenissen van elke dag en hun lezingen.")
     }
 }
-
-struct SearchPlaceholderView: View {
-    @State private var query = ""
-    var body: some View {
-        ComingSoon(titleKey: "tab_search", systemImage: "magnifyingglass",
-                   en: "Search through everything offline follows here: references, books, verses, prayers, councils, Fathers and saints.",
-                   nl: "Hier komt zoeken door alles, ook offline: verwijzingen, boeken, verzen, gebeden, concilies, kerkvaders en heiligen.")
-            .searchable(text: $query)
-    }
-}
