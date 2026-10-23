@@ -10,6 +10,8 @@ final class AppModel {
     let auth = AuthStore()
     /** The style shown while choosing one in onboarding, before it is saved. */
     var previewStyle: VisualStyle?
+    /** A deep link from a tapped notification, picked up by the tabs. */
+    var pendingLink: URL?
     let content: ContentRepository
     let bible = BibleRepository()
     let saints: SaintsRepository

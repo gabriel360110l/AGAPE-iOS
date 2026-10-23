@@ -36,14 +36,6 @@ struct CalendarPlaceholderView: View {
     }
 }
 
-struct PrayerPlaceholderView: View {
-    var body: some View {
-        ComingSoon(titleKey: "tab_prayer", systemImage: "flame",
-                   en: "The hours of prayer follow here: the Horologion, the Agpeya and the Liturgy of the Hours, with the Rosary for Catholics.",
-                   nl: "Hier komen de gebedsuren: het Horologion, de Agpeya en het Getijdengebed, met de rozenkrans voor katholieken.")
-    }
-}
-
 struct SearchPlaceholderView: View {
     @State private var query = ""
     var body: some View {

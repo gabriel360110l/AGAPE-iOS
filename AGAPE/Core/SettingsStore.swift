@@ -23,6 +23,11 @@ final class SettingsStore {
     var themeMode: ThemeMode { didSet { defaults.set(themeMode.rawValue, forKey: "theme_mode") } }
     var language: AppLanguage { didSet { defaults.set(language.rawValue, forKey: "language") } }
     var fontScale: Double { didSet { defaults.set(fontScale, forKey: "font_scale") } }
+    var prayerIntroSeen: Bool { didSet { defaults.set(prayerIntroSeen, forKey: "prayer_intro_seen") } }
+    var prayerNotifications: Bool { didSet { defaults.set(prayerNotifications, forKey: "prayer_notifications") } }
+    var inactivityReminders: Bool { didSet { defaults.set(inactivityReminders, forKey: "inactivity_reminders") } }
+    /** Hour ids with a reminder, stored as `hourId@HH:mm`, as on Android. */
+    var hourReminders: Set<String> { didSet { defaults.set(Array(hourReminders), forKey: "hour_reminders") } }
     var lastPosition: ReadingPosition? {
         didSet { defaults.set(lastPosition.flatMap { try? JSONEncoder().encode($0) }, forKey: "last_position") }
     }
@@ -37,6 +42,10 @@ final class SettingsStore {
         // English by default, Dutch when the phone is set to Dutch, until the user chooses.
         language = defaults.string(forKey: "language").flatMap(AppLanguage.init(rawValue:))
             ?? (Locale.preferredLanguages.first?.hasPrefix("nl") == true ? .dutch : .english)
+        prayerIntroSeen = defaults.bool(forKey: "prayer_intro_seen")
+        prayerNotifications = defaults.bool(forKey: "prayer_notifications")
+        inactivityReminders = defaults.bool(forKey: "inactivity_reminders")
+        hourReminders = Set(defaults.stringArray(forKey: "hour_reminders") ?? [])
         let scale = defaults.double(forKey: "font_scale")
         fontScale = scale == 0 ? 1 : min(max(scale, 0.85), 1.6)
         lastPosition = defaults.data(forKey: "last_position").flatMap { try? JSONDecoder().decode(ReadingPosition.self, from: $0) }

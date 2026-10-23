@@ -50,6 +50,31 @@ final class ContentRepository {
         return commentaries[book]?[chapter]
     }
 
+    // MARK: Prayer
+
+    private lazy var prayerBooks: [Tradition: PrayerBook] = {
+        var out: [Tradition: PrayerBook] = [:]
+        for name in ["prayers_eo.json", "prayers_oo.json", "prayers_ca.json"] {
+            if let book = self.load(name, as: PrayerBook.self) { out[book.tradition] = book }
+        }
+        return out
+    }()
+    private lazy var prayers: [Prayer] = load("prayers_extra.json") ?? []
+
+    func prayerBook(_ tradition: Tradition) -> PrayerBook? { prayerBooks[tradition] }
+
+    /** An hour or an extra service of the tradition's prayer book. */
+    func prayerEntry(_ tradition: Tradition, _ id: String) -> PrayerHour? {
+        guard let book = prayerBooks[tradition] else { return nil }
+        return book.hours.first { $0.id == id } ?? book.extras?.first { $0.id == id }
+    }
+
+    func prayer(_ id: String) -> Prayer? { prayers.first { $0.id == id } }
+
+    func listedPrayers(_ tradition: Tradition) -> [Prayer] {
+        prayers.filter { ($0.listed ?? true) && $0.traditions.contains(tradition) }
+    }
+
     // MARK: Verse of the day
 
     private lazy var verseOfDayFile: VerseOfDayFile? = load("verse_of_day.json")

@@ -50,6 +50,18 @@ final class ProgressStore {
         var chaptersRead: [ChapterRead] = []
         var activeDays: Set<Int> = []
         var hoursPrayed: Int = 0
+        /** `hour:<id>` and `prayer:<id>`, as the Android favourites table. */
+        var favorites: Set<String> = []
+
+        init() {}
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            chaptersRead = try c.decodeIfPresent([ChapterRead].self, forKey: .chaptersRead) ?? []
+            activeDays = try c.decodeIfPresent(Set<Int>.self, forKey: .activeDays) ?? []
+            hoursPrayed = try c.decodeIfPresent(Int.self, forKey: .hoursPrayed) ?? 0
+            favorites = try c.decodeIfPresent(Set<String>.self, forKey: .favorites) ?? []
+        }
     }
 
     private var snapshot = Snapshot()
@@ -82,6 +94,13 @@ final class ProgressStore {
     func markHourPrayed() {
         snapshot.hoursPrayed += 1
         snapshot.activeDays.insert(Streaks.dayNumber(Date()))
+        save()
+    }
+
+    func isFavorite(_ id: String) -> Bool { snapshot.favorites.contains(id) }
+
+    func setFavorite(_ id: String, _ on: Bool) {
+        if on { snapshot.favorites.insert(id) } else { snapshot.favorites.remove(id) }
         save()
     }
 

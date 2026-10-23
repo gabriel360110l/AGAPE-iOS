@@ -143,3 +143,74 @@ struct Commemoration: Codable, Hashable {
     let icon: IconLink?
     let readings: [SaintReading]?
 }
+
+// MARK: - Prayer books (prayers_eo.json, prayers_oo.json, prayers_ca.json) and prayers_extra.json
+
+struct PrayerBook: Codable {
+    let tradition: Tradition
+    let book: L10n
+    let intro: L10n
+    let hours: [PrayerHour]
+    /** Services and prayers that are not tied to an hour (canons, communion prayers, the Rosary…). */
+    let extras: [PrayerHour]?
+}
+
+struct PrayerHour: Codable, Identifiable, Hashable {
+    let id: String
+    let name: L10n
+    let subtitle: L10n?
+    /** Local time "HH:mm" at which this hour is traditionally prayed; empty for services. */
+    let time: String
+    let theme: L10n?
+    let sections: [PrayerSection]
+
+    /** Minutes since midnight, or nil for a service without a set time. */
+    var minutes: Int? {
+        let parts = time.split(separator: ":").compactMap { Int($0) }
+        return parts.count == 2 ? parts[0] * 60 + parts[1] : nil
+    }
+}
+
+struct PrayerSection: Codable, Hashable {
+    enum Kind: String, Codable { case text, scripture, prayer, rubric, heading, counter }
+
+    let kind: Kind
+    let title: L10n?
+    let body: L10nLines?
+    /** For scripture: a passage such as "PSA 51" or "LUK 2:29-32", used when `body` has no text in the language. */
+    let ref: String?
+    /** For prayer: id of a prayer in prayers_extra.json. */
+    let prayerId: String?
+    /** For counter: how many times the phrase is prayed (Lord have mercy ×41, ×12, ×40). */
+    let count: Int?
+    /** ISO day of week (1 = Monday) on which this section is prayed; nil for every day. */
+    let weekday: Int?
+}
+
+struct Prayer: Codable, Identifiable, Hashable {
+    let id: String
+    let traditions: [Tradition]
+    let title: L10n
+    let subtitle: L10n?
+    let body: L10nLines
+    let listed: Bool?
+}
+
+/** The hour of prayer now and the next one, as on Android (PrayerClock in Plans.kt). */
+enum PrayerClock {
+    /** The hour whose time has most recently begun; before the first hour of the day, the last hour of the night. */
+    static func current(_ hours: [PrayerHour], minutes now: Int) -> PrayerHour? {
+        let sorted = hours.filter { $0.minutes != nil }.sorted { $0.minutes! < $1.minutes! }
+        return sorted.last { $0.minutes! <= now } ?? sorted.last
+    }
+
+    static func next(_ hours: [PrayerHour], minutes now: Int) -> PrayerHour? {
+        let sorted = hours.filter { $0.minutes != nil }.sorted { $0.minutes! < $1.minutes! }
+        return sorted.first { $0.minutes! > now } ?? sorted.first
+    }
+
+    static func minutesNow(_ date: Date = Date()) -> Int {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: date)
+        return (c.hour ?? 0) * 60 + (c.minute ?? 0)
+    }
+}

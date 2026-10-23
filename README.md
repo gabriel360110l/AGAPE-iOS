@@ -57,17 +57,19 @@ style's own surface colour, so it stays calm.
 | Feature | iOS |
 |---|---|
 | Project, content, 3 Churches, 3 styles × light/dark, English/Dutch | done |
-| Tabs: Home · Bible · Calendar · Prayer · Search | done (Calendar, Prayer, Search are placeholders) |
+| Tabs: Home · Bible · Calendar · Prayer · Search | done (Calendar and Search are placeholders) |
 | Bible reader with Info (explanation, Fathers, cross-references), verse sheet, text size | done |
 | Home: verse of the day, progress, readings of the day (offline), saint of the day with icon | done |
 | Onboarding (Welcome → Terms → Church → Style → Sign in), live style preview | done |
 | Accounts: e-mail sign-up, sign-in, password reset, sign-out, delete (Supabase REST, Keychain) | done |
 | Sign in with Google / Apple, guided tour | next |
-| Prayer (Horologion, Agpeya, Liturgy of the Hours, Rosary), calendar, search | next |
+| Prayer: the hour now on the sky of the hour, all hours and services per Church, prayers, Kyrie counter, favourites, Amen counts the hour | done |
+| Prayer reminders per hour and an invitation after 3 days away (local notifications, open the hour on tap) | done |
+| Rosary, calendar, search | next |
 | Quizzes, reading plans, highlights, bookmarks, notes, achievements | next |
-| Progress sync (Supabase), notifications | next |
+| Progress sync (Supabase) | next |
 
-Deep links: `agape://bible/JHN/3?verse=16`, `agape://home`, `agape://prayer`.
+Deep links: `agape://bible/JHN/3?verse=16`, `agape://home`, `agape://prayer`, `agape://prayer/<hour id>`.
 
 ## Content
 

@@ -6,6 +6,7 @@ import SwiftUI
  * Profile and settings open from the gear on Home.
  */
 struct MainTabView: View {
+    @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
     @State private var nav = Navigation()
 
@@ -21,7 +22,7 @@ struct MainTabView: View {
                 TabStack(path: $nav.calendar) { CalendarPlaceholderView() }
             }
             Tab(theme.t("tab_prayer"), systemImage: "flame", value: AppTab.prayer) {
-                TabStack(path: $nav.prayer) { PrayerPlaceholderView() }
+                TabStack(path: $nav.prayer) { PrayerView() }
             }
             Tab(theme.t("tab_search"), systemImage: "magnifyingglass", value: AppTab.search, role: .search) {
                 TabStack(path: $nav.search) { SearchPlaceholderView() }
@@ -30,6 +31,12 @@ struct MainTabView: View {
         .minimizingTabBarOnScroll()
         .environment(nav)
         .onOpenURL { nav.handle($0) }
+        .onChange(of: model.pendingLink) { _, link in
+            if let link { nav.handle(link); model.pendingLink = nil }
+        }
+        .onAppear {
+            if let link = model.pendingLink { nav.handle(link); model.pendingLink = nil }
+        }
     }
 }
 
@@ -46,6 +53,10 @@ private struct TabStack<Root: View>: View {
                     switch route {
                     case let .reader(book, chapter, verse):
                         ReaderView(book: book, chapter: chapter, focusVerse: verse)
+                    case let .hour(id):
+                        HourView(hourId: id)
+                    case let .prayerText(id):
+                        PrayerTextView(prayerId: id)
                     }
                 }
         }
