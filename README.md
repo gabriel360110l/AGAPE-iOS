@@ -57,7 +57,7 @@ style's own surface colour, so it stays calm.
 | Feature | iOS |
 |---|---|
 | Project, content, 3 Churches, 3 styles × light/dark, English/Dutch | done |
-| Tabs: Home · Bible · Calendar · Prayer · Search | done (Calendar is a placeholder) |
+| Tabs: Home · Bible · Calendar · Prayer · Search | done |
 | Bible reader with Info (explanation, Fathers, cross-references), verse sheet, text size | done |
 | Home: verse of the day, progress, readings of the day (offline), saint of the day with icon | done |
 | Onboarding (Welcome → Terms → Church → Style → Sign in), live style preview | done |
@@ -66,7 +66,8 @@ style's own surface colour, so it stays calm.
 | Prayer: the hour now on the sky of the hour, all hours and services per Church, prayers, Kyrie counter, favourites, Amen counts the hour | done |
 | Prayer reminders per hour and an invitation after 3 days away (local notifications, open the hour on tap) | done |
 | Search, offline: references (John 3:16, joh 3), books, verses, hours and prayers, Fathers' commentary, saints; filters and recent searches | done |
-| Rosary, calendar; councils, Fathers and plans in search | next |
+| Calendar: month with feasts and your active days, the day in Gregorian, Julian and Coptic, saints with icons and lives, readings (bundled; Byzantine from orthocal.info when online); week strip on Home | done |
+| Rosary; councils, Fathers and plans in search | next |
 | Quizzes, reading plans, highlights, bookmarks, notes, achievements | next |
 | Progress sync (Supabase) | next |
 

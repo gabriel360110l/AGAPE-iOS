@@ -77,6 +77,13 @@ final class ProgressStore {
 
     var chaptersRead: Int { snapshot.chaptersRead.count }
     var hoursPrayed: Int { snapshot.hoursPrayed }
+    /** Days (as `Streaks.dayNumber`) on which something was read or prayed. */
+    var activeDays: Set<Int> { snapshot.activeDays }
+
+    /** The chapters read on one day, in the order they were read. */
+    func chaptersRead(onDay day: Int) -> [ChapterRead] {
+        snapshot.chaptersRead.filter { Streaks.dayNumber($0.at) == day }
+    }
     var currentStreak: Int { Streaks.current(snapshot.activeDays, today: Streaks.dayNumber(Date())) }
     var longestStreak: Int { Streaks.longest(snapshot.activeDays) }
 

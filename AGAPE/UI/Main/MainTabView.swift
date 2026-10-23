@@ -19,7 +19,7 @@ struct MainTabView: View {
                 TabStack(path: $nav.bible) { BibleView() }
             }
             Tab(theme.t("calendar_title"), systemImage: "calendar", value: AppTab.calendar) {
-                TabStack(path: $nav.calendar) { CalendarPlaceholderView() }
+                TabStack(path: $nav.calendar) { CalendarView() }
             }
             Tab(theme.t("tab_prayer"), systemImage: "flame", value: AppTab.prayer) {
                 TabStack(path: $nav.prayer) { PrayerView() }

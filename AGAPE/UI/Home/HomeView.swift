@@ -42,6 +42,9 @@ struct HomeView: View {
                         .transition(.opacity.combined(with: .move(edge: .bottom)))
                 }
 
+                WeekStrip(today: today) { nav.tab = .calendar }
+                    .padding(.horizontal, 16).padding(.vertical, 6)
+
                 if let b = model.content.background(for: today.date) {
                     Text(theme.t("home_background_credit", b.title, b.licence))
                         .textRole(theme.type.labelSmall).foregroundStyle(c.inkFaint).lineLimit(2)
