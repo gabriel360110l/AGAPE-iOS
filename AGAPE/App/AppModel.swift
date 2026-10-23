@@ -2,10 +2,14 @@ import Foundation
 import Observation
 
 /** The app's long-lived objects, the counterpart of the Android AppContainer. Shared through the environment. */
+@MainActor
 @Observable
 final class AppModel {
     let settings = SettingsStore()
     let progress = ProgressStore()
+    let auth = AuthStore()
+    /** The style shown while choosing one in onboarding, before it is saved. */
+    var previewStyle: VisualStyle?
     let content: ContentRepository
     let bible = BibleRepository()
     let saints: SaintsRepository

@@ -1,9 +1,8 @@
 import SwiftUI
 
 /**
- * Applies the chosen style, theme mode, text size and language to the whole app. Onboarding (Welcome → Terms →
- * Church → Style → Sign in) will sit in front of the tabs here; until it is ported the app opens on Home with the
- * defaults, and Church and style can be changed from the gear on Home.
+ * Applies the chosen style, theme mode, text size and language to the whole app, and shows onboarding (Welcome →
+ * Terms → Church → Style → Sign in) until it is complete and the person is signed in.
  */
 struct RootView: View {
     @Environment(AppModel.self) private var model
@@ -12,12 +11,20 @@ struct RootView: View {
     var body: some View {
         let s = model.settings
         let dark = isDark
-        let theme = AgapeTheme(style: s.currentStyle, dark: dark, fontScale: s.fontScale, language: s.language)
-        MainTabView()
-            .environment(\.agape, theme)
-            .environment(\.locale, s.language.locale)
-            .tint(theme.colors.primary)
-            .preferredColorScheme(s.themeMode == .system ? nil : (dark ? .dark : .light))
+        let theme = AgapeTheme(style: model.previewStyle ?? s.currentStyle, dark: dark, fontScale: s.fontScale, language: s.language)
+        let inApp = s.readyForSignIn && model.auth.state.isSignedIn
+        ZStack {
+            if inApp {
+                MainTabView().transition(.opacity)
+            } else if model.auth.state != .loading {
+                OnboardingView().transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.45), value: inApp)
+        .environment(\.agape, theme)
+        .environment(\.locale, s.language.locale)
+        .tint(theme.colors.primary)
+        .preferredColorScheme(s.themeMode == .system ? nil : (dark ? .dark : .light))
     }
 
     private var isDark: Bool {
