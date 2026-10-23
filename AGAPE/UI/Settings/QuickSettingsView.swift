@@ -8,6 +8,8 @@ struct QuickSettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
     @Environment(\.dismiss) private var dismiss
+    @State private var confirmDelete = false
+    @State private var openDoc: String?
 
     var body: some View {
         @Bindable var settings = model.settings
@@ -47,6 +49,19 @@ struct QuickSettingsView: View {
                     Slider(value: $settings.fontScale, in: 0.85...1.6, step: 0.05)
                     Text(theme.t("settings_font_preview")).textRole(theme.type.scripture)
                 }
+                Section(theme.t("settings_more")) {
+                    Button(theme.t("legal_terms")) { openDoc = "terms" }
+                    Button(theme.t("legal_privacy")) { openDoc = "privacy" }
+                }
+                Section {
+                    if case let .signedIn(_, email, _) = model.auth.state, let email {
+                        Text(email).foregroundStyle(theme.colors.inkMuted)
+                    }
+                    Button(theme.t("me_sign_out")) {
+                        Task { await model.auth.signOut() }
+                    }
+                    Button(theme.t("settings_delete_account"), role: .destructive) { confirmDelete = true }
+                }
             }
             .scrollContentBackground(.hidden)
             .background(AmbientBackground())
@@ -59,7 +74,18 @@ struct QuickSettingsView: View {
             }
         }
         .presentationDetents([.large])
+        .alert(theme.t("settings_delete_account"), isPresented: $confirmDelete) {
+            Button(theme.t("settings_delete_confirm"), role: .destructive) {
+                Task { try? await model.auth.deleteAccount() }
+            }
+            Button(theme.t("cancel"), role: .cancel) {}
+        } message: {
+            Text(theme.t("settings_delete_text"))
+        }
+        .sheet(item: Binding(get: { openDoc.map(LegalDoc.init) }, set: { openDoc = $0?.id })) { LegalSheet(doc: $0.id) }
     }
+
+    private struct LegalDoc: Identifiable { let id: String }
 }
 
 /** The three colours of a style, as a small round sample. */

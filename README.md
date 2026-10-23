@@ -13,7 +13,9 @@ copied unchanged from the Android repository, which stays the single source of t
    a frosted material with a gold hairline.
 2. Open `AGAPE.xcodeproj`, choose an iPhone simulator or your iPhone, and run. For a device, pick your team under
    *Signing & Capabilities* first.
-3. If the project file ever gets out of shape: `brew install xcodegen && xcodegen` rebuilds it from `project.yml`.
+3. Accounts: copy `Supabase.example.plist` to `AGAPE/Supabase.plist` (git-ignored) and fill in the same Supabase
+   project as the Android app. Without it the app uses a **local test account**, so every screen still works.
+4. If the project file ever gets out of shape: `brew install xcodegen && xcodegen` rebuilds it from `project.yml`.
 
 The project uses a synchronised folder: every file you add under `AGAPE/` is part of the app without touching the
 project file. `Content/` is a folder reference, copied into the app with its sub-folders intact.
@@ -37,6 +39,7 @@ AGAPE/
   UI/Theme/     3 styles × light/dark (the Android palette, value for value), fonts, Liquid Glass helpers
   UI/Main/      the five tabs (Home · Bible · Calendar · Prayer · Search) and routes / deep links
   UI/Home/      verse of the day over the picture of the day, reading, progress, readings, saint of the day
+  UI/Onboarding/ Welcome, Terms, Church, Style (with live preview), account
   UI/Bible/     books per canon, the reader, the Info sheet (explanation, Fathers, cross-references), the verse sheet
 Content/        bible/bible.db, content/*.json, icons/, backgrounds/, legal/, strings/ (from AGAPE-Android3)
 tools/          sync_content.py
@@ -57,10 +60,12 @@ style's own surface colour, so it stays calm.
 | Tabs: Home · Bible · Calendar · Prayer · Search | done (Calendar, Prayer, Search are placeholders) |
 | Bible reader with Info (explanation, Fathers, cross-references), verse sheet, text size | done |
 | Home: verse of the day, progress, readings of the day (offline), saint of the day with icon | done |
-| Onboarding (Welcome → Terms → Church → Style → Sign in), guided tour | next |
+| Onboarding (Welcome → Terms → Church → Style → Sign in), live style preview | done |
+| Accounts: e-mail sign-up, sign-in, password reset, sign-out, delete (Supabase REST, Keychain) | done |
+| Sign in with Google / Apple, guided tour | next |
 | Prayer (Horologion, Agpeya, Liturgy of the Hours, Rosary), calendar, search | next |
 | Quizzes, reading plans, highlights, bookmarks, notes, achievements | next |
-| Accounts and sync (Supabase), notifications | next |
+| Progress sync (Supabase), notifications | next |
 
 Deep links: `agape://bible/JHN/3?verse=16`, `agape://home`, `agape://prayer`.
 
