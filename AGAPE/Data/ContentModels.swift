@@ -214,3 +214,67 @@ enum PrayerClock {
         return (c.hour ?? 0) * 60 + (c.minute ?? 0)
     }
 }
+
+// MARK: - Reading plans (plans.json), quizzes (quizzes.json) and councils (councils.json)
+
+enum PlanCategory: String, Codable, CaseIterable {
+    case BEGINNER, OT_NT, FULL, COUNCILS
+
+    var nameKey: String {
+        switch self {
+        case .BEGINNER: "plans_beginner"
+        case .OT_NT: "plans_ot_nt"
+        case .FULL: "plans_full"
+        case .COUNCILS: "plans_councils"
+        }
+    }
+}
+
+struct PlanDefinition: Codable, Identifiable, Hashable {
+    let id: String
+    let category: PlanCategory
+    /** A locked plan only opens the next day after the previous day's quiz is passed. */
+    let locked: Bool
+    let title: L10n
+    let description: L10n
+    let generator: PlanGenerator
+}
+
+struct PlanGenerator: Codable, Hashable {
+    enum Kind: String, Codable { case BOOKS, TESTAMENT, CANON, ORDERED, FIXED, COUNCILS }
+
+    let type: Kind
+    let books: [String]?
+    let testament: Testament?
+    let days: Int?
+    let fixedDays: [FixedDay]?
+}
+
+struct FixedDay: Codable, Hashable {
+    let title: L10n
+    let readings: [String]
+}
+
+struct QuizQuestion: Codable, Hashable {
+    let q: L10n
+    let options: [L10n]
+    let answer: Int
+    let explanation: L10n?
+}
+
+struct QuizFile: Codable {
+    let passMark: Double
+    let quizzes: [String: [QuizQuestion]]
+}
+
+/** The parts of a council the plans and quizzes use; the Church section adds the rest with its screens. */
+struct Council: Codable, Identifiable, Hashable {
+    let id: String
+    let number: Int
+    let year: String
+    let recognizedBy: [Tradition]
+    let name: L10n
+    let summary: L10n
+    let passages: [String]
+    let quiz: [QuizQuestion]?
+}

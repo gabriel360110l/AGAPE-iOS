@@ -6,11 +6,12 @@ enum SearchTarget: Hashable {
     case hour(String)
     case prayer(String)
     case calendar
+    case plan(String)
 }
 
-/** The filters above the results. Church and Plans join when those screens are ported. */
+/** The filters above the results. Church joins when its screens are ported. */
 enum SearchKind: CaseIterable, Hashable {
-    case all, bible, prayers, fathers, saints
+    case all, bible, prayers, fathers, saints, plans
 
     var labelKey: String {
         switch self {
@@ -19,6 +20,7 @@ enum SearchKind: CaseIterable, Hashable {
         case .prayers: "search_prayers"
         case .fathers: "search_fathers"
         case .saints: "search_saints"
+        case .plans: "search_plans"
         }
     }
 }
@@ -93,6 +95,10 @@ enum SearchEngine {
                 ? "\(s.date.day) \(CopticDate(year: 0, month: s.date.month, day: 1).monthName(dutch: lang == .dutch))"
                 : String(format: "%02d-%02d", s.date.day, s.date.month)
             out.append(SearchHit(kind: .saints, title: s.name[lang], subtitle: date, target: .calendar))
+        }
+
+        for p in content.plans where p.title.has(q, lang) || p.description.has(q, lang) {
+            out.append(SearchHit(kind: .plans, title: p.title[lang], subtitle: p.description[lang], target: .plan(p.id)))
         }
         return out
     }

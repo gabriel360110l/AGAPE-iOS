@@ -36,6 +36,9 @@ struct HomeView: View {
                 }
                 .padding(.horizontal, 16).padding(.vertical, 10)
 
+                PlanCard()
+                    .padding(.horizontal, 16).padding(.vertical, 6)
+
                 if let saint = model.saints.forDate(tradition, lang, today) {
                     SaintOfDayCard(saint: saint, kicker: theme.t(saint.isFeast ? "saint_feast" : "home_saint"))
                         .padding(.horizontal, 16).padding(.vertical, 6)
@@ -318,5 +321,39 @@ private struct ReadingsCard: View {
         if Self.gospels.contains(p.book) { return "home_reading_gospel" }
         if model.content.book(p.book)?.testament == .NT { return "home_reading_apostle" }
         return "home_reading_law"
+    }
+}
+
+/** The active reading plan and the next day, or an invitation to start one (the plan card on Android's Home). */
+private struct PlanCard: View {
+    @Environment(AppModel.self) private var model
+    @Environment(Navigation.self) private var nav
+    @Environment(\.agape) private var theme
+
+    var body: some View {
+        let c = theme.colors
+        let lang = theme.language
+        let active = model.progress.activePlan
+        let plan = active.flatMap { model.content.plan($0.planId) }
+        AgapeCard(action: { nav.open(plan.map { .plan($0.id) } ?? .plans) }) {
+            HStack {
+                VStack(alignment: .leading, spacing: 0) {
+                    Kicker(theme.t("home_plan"), color: c.inkMuted)
+                    if let plan, let active {
+                        let total = model.content.planDays(plan, model.tradition, lang).count
+                        let next = PlanEngine.nextDay(total, completed: active.completedDays)
+                        Text(plan.title[lang]).textRole(theme.type.headlineSmall).foregroundStyle(c.ink).padding(.top, 6)
+                        Text(next.map { theme.t("plan_day_of", $0, total) } ?? theme.t("plan_finished"))
+                            .textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
+                        ProgressLine(value: Double(active.completedDays.count) / Double(max(total, 1))).padding(.top, 10)
+                    } else {
+                        Text(theme.t("home_plan_start")).textRole(theme.type.headlineSmall).foregroundStyle(c.ink).padding(.top, 6)
+                        Text(theme.t("home_plan_start_hint")).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
+                    }
+                }
+                Spacer(minLength: 12)
+                Image(systemName: "chevron.right").foregroundStyle(c.inkFaint)
+            }
+        }
     }
 }

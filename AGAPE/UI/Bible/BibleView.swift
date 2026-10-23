@@ -35,6 +35,18 @@ struct BibleView: View {
 
                 switch section {
                 case .books:
+                    AgapeCard(action: { nav.open(.plans) }) {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(theme.t("plans_title")).textRole(theme.type.titleMedium).foregroundStyle(c.ink)
+                                Text(theme.t("bible_plans_hint")).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right").foregroundStyle(c.inkMuted)
+                        }
+                    }
+                    .padding(.horizontal, 16).padding(.vertical, 8)
+
                     Picker("", selection: $testament.animation(.snappy)) {
                         Text(theme.t("bible_ot")).tag(Testament.OT)
                         Text(theme.t("bible_nt")).tag(Testament.NT)

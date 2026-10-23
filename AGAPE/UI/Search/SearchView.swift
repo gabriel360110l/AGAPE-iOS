@@ -109,6 +109,7 @@ struct SearchView: View {
         case let .hour(id): nav.open(.hour(id))
         case let .prayer(id): nav.open(.prayerText(id))
         case .calendar: nav.tab = .calendar
+        case let .plan(id): nav.open(.plan(id))
         }
     }
 }

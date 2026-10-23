@@ -9,6 +9,11 @@ enum Route: Hashable {
     case hour(String)
     /** One prayer from prayers_extra.json. */
     case prayerText(String)
+    case plans
+    case plan(String)
+    case planDay(plan: String, day: Int)
+    /** A quiz by key (`chapter:MAT.1`, `book:MRK`, `plan:<id>:<day>`, `council:<id>`); from a plan day it completes that day. */
+    case quiz(key: String, title: String, plan: String = "", day: Int = 0)
 }
 
 enum AppTab: Hashable {

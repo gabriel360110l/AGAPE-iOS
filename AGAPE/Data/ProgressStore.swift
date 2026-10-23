@@ -46,12 +46,31 @@ final class ProgressStore {
         let at: Date
     }
 
+    struct PlanProgress: Codable, Hashable {
+        let planId: String
+        let startedAt: Date
+        /** Completed day numbers (1-based). */
+        var completedDays: Set<Int>
+        var active: Bool
+    }
+
+    struct QuizResult: Codable, Hashable {
+        let key: String
+        let score: Int
+        let total: Int
+        let passed: Bool
+        let at: Date
+    }
+
     private struct Snapshot: Codable {
         var chaptersRead: [ChapterRead] = []
         var activeDays: Set<Int> = []
         var hoursPrayed: Int = 0
         /** `hour:<id>` and `prayer:<id>`, as the Android favourites table. */
         var favorites: Set<String> = []
+        var plans: [PlanProgress] = []
+        /** The best result per quiz key. */
+        var quizzes: [String: QuizResult] = [:]
 
         init() {}
 
@@ -61,6 +80,8 @@ final class ProgressStore {
             activeDays = try c.decodeIfPresent(Set<Int>.self, forKey: .activeDays) ?? []
             hoursPrayed = try c.decodeIfPresent(Int.self, forKey: .hoursPrayed) ?? 0
             favorites = try c.decodeIfPresent(Set<String>.self, forKey: .favorites) ?? []
+            plans = try c.decodeIfPresent([PlanProgress].self, forKey: .plans) ?? []
+            quizzes = try c.decodeIfPresent([String: QuizResult].self, forKey: .quizzes) ?? [:]
         }
     }
 
@@ -108,6 +129,44 @@ final class ProgressStore {
 
     func setFavorite(_ id: String, _ on: Bool) {
         if on { snapshot.favorites.insert(id) } else { snapshot.favorites.remove(id) }
+        save()
+    }
+
+    // MARK: Plans and quizzes
+
+    var activePlan: PlanProgress? { snapshot.plans.first { $0.active } }
+    var quizzesPassed: Int { snapshot.quizzes.values.filter(\.passed).count }
+
+    func plan(_ id: String) -> PlanProgress? { snapshot.plans.first { $0.planId == id } }
+
+    /** Starting a plan makes it the active one; another plan in progress keeps its days but steps aside. */
+    func startPlan(_ id: String) {
+        for i in snapshot.plans.indices { snapshot.plans[i].active = false }
+        snapshot.plans.removeAll { $0.planId == id }
+        snapshot.plans.append(PlanProgress(planId: id, startedAt: Date(), completedDays: [], active: true))
+        save()
+    }
+
+    func stopPlan(_ id: String) {
+        snapshot.plans.removeAll { $0.planId == id }
+        save()
+    }
+
+    func completePlanDay(_ id: String, _ day: Int, totalDays: Int) {
+        guard let i = snapshot.plans.firstIndex(where: { $0.planId == id }) else { return }
+        snapshot.plans[i].completedDays.insert(day)
+        snapshot.plans[i].active = snapshot.plans[i].completedDays.count < totalDays
+        snapshot.activeDays.insert(Streaks.dayNumber(Date()))
+        save()
+    }
+
+    func quizPassed(_ key: String) -> Bool { snapshot.quizzes[key]?.passed == true }
+
+    func saveQuizResult(_ key: String, score: Int, total: Int, passed: Bool) {
+        // A later, lower score never takes away a pass.
+        if let old = snapshot.quizzes[key], old.passed, !passed { return }
+        snapshot.quizzes[key] = QuizResult(key: key, score: score, total: total, passed: passed, at: Date())
+        if passed { snapshot.activeDays.insert(Streaks.dayNumber(Date())) }
         save()
     }
 

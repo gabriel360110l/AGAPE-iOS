@@ -35,6 +35,11 @@ struct AgapeTheme {
         args.isEmpty ? Strings.shared.text(key, language) : Strings.shared.format(key, language, args)
     }
 
+    /** A count with its noun, from Android's plurals (`days#one`, `days#other`). */
+    func plural(_ key: String, _ count: Int) -> String {
+        t(count == 1 ? "\(key)#one" : "\(key)#other", count)
+    }
+
     static let preview = AgapeTheme(style: .navyCream, dark: false, fontScale: 1, language: .english)
 }
 

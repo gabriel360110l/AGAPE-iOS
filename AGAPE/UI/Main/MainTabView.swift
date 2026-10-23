@@ -57,6 +57,14 @@ private struct TabStack<Root: View>: View {
                         HourView(hourId: id)
                     case let .prayerText(id):
                         PrayerTextView(prayerId: id)
+                    case .plans:
+                        PlansView()
+                    case let .plan(id):
+                        PlanView(planId: id)
+                    case let .planDay(plan, day):
+                        PlanDayView(planId: plan, day: day)
+                    case let .quiz(key, title, plan, day):
+                        QuizView(quizKey: key, title: title, planId: plan, day: day)
                     }
                 }
         }

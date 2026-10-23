@@ -6,6 +6,7 @@ import SwiftUI
  */
 struct ReaderView: View {
     @Environment(AppModel.self) private var model
+    @Environment(Navigation.self) private var nav
     @Environment(\.agape) private var theme
 
     @State private var book: String
@@ -98,7 +99,7 @@ struct ReaderView: View {
         .padding(.leading, 4).padding(.top, 8).padding(.bottom, 18)
     }
 
-    /** The end of the chapter: mark it read, in one quiet card. The chapter quizzes follow with the quiz screen. */
+    /** The end of the chapter: mark it read, then the chapter quiz, and the book quiz after the last chapter. */
     private var endCard: some View {
         let c = theme.colors
         let isRead = model.progress.isRead(book, chapter)
@@ -119,9 +120,28 @@ struct ReaderView: View {
                     }
                 }
                 .padding(.top, 14)
+                HStack(spacing: 10) {
+                    quizChip(theme.t("chapter_quiz")) { nav.open(.quiz(key: "chapter:\(book).\(chapter)", title: title)) }
+                    if chapter == chapterCount {
+                        let name = model.content.bookName(book, lang)
+                        quizChip(theme.t("book_end_quiz")) { nav.open(.quiz(key: "book:\(book)", title: name)) }
+                    }
+                }
+                .padding(.top, 16)
             }
             .frame(maxWidth: .infinity)
         }
+    }
+
+    private func quizChip(_ text: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(text, systemImage: "questionmark.bubble")
+                .textRole(theme.type.labelLarge)
+                .foregroundStyle(theme.colors.ink)
+                .padding(.horizontal, 14).padding(.vertical, 9)
+                .agapeGlass(.clear, in: Capsule(), interactive: true)
+        }
+        .buttonStyle(.plain)
     }
 
     private static let fontSizes: [(scale: Double, key: String)] = [

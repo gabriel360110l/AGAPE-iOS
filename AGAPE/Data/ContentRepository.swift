@@ -75,6 +75,29 @@ final class ContentRepository {
         prayers.filter { ($0.listed ?? true) && $0.traditions.contains(tradition) }
     }
 
+    // MARK: Plans, quizzes and councils
+
+    lazy var plans: [PlanDefinition] = load("plans.json") ?? []
+    private lazy var quizFile: QuizFile = load("quizzes.json") ?? QuizFile(passMark: 0.7, quizzes: [:])
+    private lazy var allCouncils: [Council] = load("councils.json") ?? []
+
+    func plan(_ id: String) -> PlanDefinition? { plans.first { $0.id == id } }
+
+    var quizPassMark: Double { quizFile.passMark }
+
+    /** Written questions for a key (`chapter:MAT.1`, `plan:<id>:<day>`, `council:<id>`), when they exist. */
+    func quiz(_ key: String) -> [QuizQuestion]? {
+        if let written = quizFile.quizzes[key] { return written }
+        guard key.hasPrefix("council:") else { return nil }
+        let id = String(key.dropFirst("council:".count))
+        return council(id)?.quiz.flatMap { $0.isEmpty ? nil : $0 }
+    }
+
+    /** Each tradition follows the councils it receives: 3 (Oriental Orthodox), 7 (Eastern Orthodox), 21 (Catholic). */
+    func councils(_ tradition: Tradition) -> [Council] { allCouncils.filter { $0.recognizedBy.contains(tradition) } }
+
+    func council(_ id: String) -> Council? { allCouncils.first { $0.id == id } }
+
     // MARK: Verse of the day
 
     private lazy var verseOfDayFile: VerseOfDayFile? = load("verse_of_day.json")

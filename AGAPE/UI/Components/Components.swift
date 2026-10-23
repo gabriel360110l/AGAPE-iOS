@@ -164,3 +164,22 @@ struct BundledImage: View {
         }
     }
 }
+
+/** A thin progress line in the accent colour on the style's hairline. */
+struct ProgressLine: View {
+    @Environment(\.agape) private var theme
+    let value: Double
+
+    var body: some View {
+        GeometryReader { g in
+            ZStack(alignment: .leading) {
+                Capsule().fill(theme.colors.line)
+                Capsule().fill(theme.colors.accent).frame(width: g.size.width * min(max(value, 0), 1))
+            }
+        }
+        .frame(height: 4)
+        .animation(.easeOut(duration: 0.4), value: value)
+        .accessibilityElement()
+        .accessibilityValue(Text("\(Int((min(max(value, 0), 1) * 100).rounded())) %"))
+    }
+}

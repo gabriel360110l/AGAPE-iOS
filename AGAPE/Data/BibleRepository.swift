@@ -116,6 +116,14 @@ actor BibleRepository {
         ) { s in Verse(book: passage.book, chapter: Self.int(s, 0), verse: Self.int(s, 1), text: Self.text(s, 2)) }
     }
 
+    /** Every verse of a book, for the book quiz. */
+    func book(_ book: String, _ language: AppLanguage) -> [Verse] {
+        query("SELECT chapter, verse, text FROM verses WHERE translation = ? AND book = ? ORDER BY chapter, verse",
+              [translation(language), book]) { s in
+            Verse(book: book, chapter: Self.int(s, 0), verse: Self.int(s, 1), text: Self.text(s, 2))
+        }
+    }
+
     func passageText(_ passage: Passage, _ language: AppLanguage) -> String {
         self.passage(passage, language).map(\.text).joined(separator: " ")
     }
