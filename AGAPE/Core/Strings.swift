@@ -1,0 +1,49 @@
+import Foundation
+
+/**
+ * The app's texts, shared with the Android app (`Content/strings/en.json` and `nl.json`, converted from its
+ * strings.xml by tools/sync_content.py). The language is the app's own choice, not the phone's, so the tables are
+ * looked up directly instead of through Localizable.strings.
+ */
+final class Strings {
+    static let shared = Strings()
+
+    private var tables: [AppLanguage: [String: Any]] = [:]
+
+    private init() {
+        for language in AppLanguage.allCases {
+            guard let url = ContentFiles.url("strings/\(language.tag).json"),
+                  let data = try? Data(contentsOf: url),
+                  let table = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+            else { continue }
+            tables[language] = table
+        }
+    }
+
+    func text(_ key: String, _ language: AppLanguage) -> String {
+        (tables[language]?[key] as? String) ?? (tables[.english]?[key] as? String) ?? key
+    }
+
+    func format(_ key: String, _ language: AppLanguage, _ args: [CVarArg]) -> String {
+        String(format: text(key, language), locale: language.locale, arguments: args)
+    }
+}
+
+/** Shorthand used by every screen: `L("home_read", lang)` or `L("reader_end_of", lang, title)`. */
+func L(_ key: String, _ language: AppLanguage, _ args: CVarArg...) -> String {
+    args.isEmpty ? Strings.shared.text(key, language) : Strings.shared.format(key, language, args)
+}
+
+/** Files bundled from the Android app's assets, kept in their folders under `Content/` in the app bundle. */
+enum ContentFiles {
+    static let root: URL? = Bundle.main.resourceURL?.appendingPathComponent("Content", isDirectory: true)
+
+    static func url(_ path: String) -> URL? {
+        guard let url = root?.appendingPathComponent(path), FileManager.default.fileExists(atPath: url.path) else { return nil }
+        return url
+    }
+
+    static func data(_ path: String) -> Data? {
+        url(path).flatMap { try? Data(contentsOf: $0) }
+    }
+}

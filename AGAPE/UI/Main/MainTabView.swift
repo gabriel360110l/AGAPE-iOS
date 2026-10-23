@@ -1,0 +1,65 @@
+import SwiftUI
+
+/**
+ * The five places of a day: Home · Bible · Calendar · Prayer · Search, as on Android. On iOS 26 the tab bar is the
+ * system's Liquid Glass bar, floating over the page and shrinking while you read; Search sits apart as the search tab.
+ * Profile and settings open from the gear on Home.
+ */
+struct MainTabView: View {
+    @Environment(\.agape) private var theme
+    @State private var nav = Navigation()
+
+    var body: some View {
+        TabView(selection: $nav.tab) {
+            Tab(theme.t("tab_home"), systemImage: "house", value: AppTab.home) {
+                TabStack(path: $nav.home) { HomeView() }
+            }
+            Tab(theme.t("tab_bible"), systemImage: "book", value: AppTab.bible) {
+                TabStack(path: $nav.bible) { BibleView() }
+            }
+            Tab(theme.t("calendar_title"), systemImage: "calendar", value: AppTab.calendar) {
+                TabStack(path: $nav.calendar) { CalendarPlaceholderView() }
+            }
+            Tab(theme.t("tab_prayer"), systemImage: "flame", value: AppTab.prayer) {
+                TabStack(path: $nav.prayer) { PrayerPlaceholderView() }
+            }
+            Tab(theme.t("tab_search"), systemImage: "magnifyingglass", value: AppTab.search, role: .search) {
+                TabStack(path: $nav.search) { SearchPlaceholderView() }
+            }
+        }
+        .minimizingTabBarOnScroll()
+        .environment(nav)
+        .onOpenURL { nav.handle($0) }
+    }
+}
+
+/** One tab's navigation stack over the ambient background, with the shared destinations. */
+private struct TabStack<Root: View>: View {
+    @Binding var path: [Route]
+    @ViewBuilder var root: Root
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            root
+                .background(AmbientBackground())
+                .navigationDestination(for: Route.self) { route in
+                    switch route {
+                    case let .reader(book, chapter, verse):
+                        ReaderView(book: book, chapter: chapter, focusVerse: verse)
+                    }
+                }
+        }
+    }
+}
+
+private extension View {
+    /** iOS 26: the glass tab bar folds down to a small pill while scrolling, giving the page the room. */
+    @ViewBuilder
+    func minimizingTabBarOnScroll() -> some View {
+        if #available(iOS 26.0, *) {
+            tabBarMinimizeBehavior(.onScrollDown)
+        } else {
+            self
+        }
+    }
+}

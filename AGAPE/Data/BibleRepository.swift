@@ -1,0 +1,193 @@
+import Foundation
+import SQLite3
+
+struct Verse: Hashable, Identifiable {
+    let book: String
+    let chapter: Int
+    let verse: Int
+    let text: String
+    var id: Int { chapter * 1000 + verse }
+    var ref: VerseRef { VerseRef(book: book, chapter: chapter, verse: verse) }
+}
+
+struct CrossRef: Hashable {
+    let book: String
+    let chapter: Int
+    let verse: Int
+    let verseEnd: Int
+}
+
+struct ChapterGuide: Hashable {
+    let title: String
+    let summary: String
+    let context: String
+    let themes: [String]
+    let related: [Passage]
+}
+
+struct FatherQuote: Hashable {
+    let book: String
+    let chapter: Int
+    let verse: Int
+    let verseEnd: Int
+    let father: String
+    let year: Int
+    let source: String
+    let text: String
+}
+
+struct FatherNote: Hashable {
+    let father: String
+    let work: String
+    let date: String
+    let verseFrom: Int
+    let verseTo: Int
+    let note: String
+    let source: String
+}
+
+/**
+ * The bundled, read-only Bible database (`Content/bible/bible.db`, the same file as the Android app). Translation
+ * follows the app language: WEB for English, Statenvertaling for Dutch. iOS can open it straight from the app bundle.
+ * An actor, so queries run off the main thread one at a time on the single connection.
+ */
+actor BibleRepository {
+    private var db: OpaquePointer?
+
+    private func database() -> OpaquePointer? {
+        if let db { return db }
+        guard let url = ContentFiles.url("bible/bible.db") else { return nil }
+        var handle: OpaquePointer?
+        if sqlite3_open_v2(url.path, &handle, SQLITE_OPEN_READONLY | SQLITE_OPEN_NOMUTEX, nil) != SQLITE_OK {
+            sqlite3_close(handle)
+            return nil
+        }
+        db = handle
+        return handle
+    }
+
+    private static let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
+
+    /** Runs a query with text or integer arguments and maps each row. */
+    private func query<T>(_ sql: String, _ args: [Any], _ row: (OpaquePointer) -> T?) -> [T] {
+        guard let db = database() else { return [] }
+        var stmt: OpaquePointer?
+        guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK, let stmt else { return [] }
+        defer { sqlite3_finalize(stmt) }
+        for (i, arg) in args.enumerated() {
+            let index = Int32(i + 1)
+            switch arg {
+            case let v as Int: sqlite3_bind_int64(stmt, index, Int64(v))
+            case let v as String: sqlite3_bind_text(stmt, index, v, -1, Self.transient)
+            default: sqlite3_bind_null(stmt, index)
+            }
+        }
+        var out: [T] = []
+        while sqlite3_step(stmt) == SQLITE_ROW {
+            if let value = row(stmt) { out.append(value) }
+        }
+        return out
+    }
+
+    private static func text(_ s: OpaquePointer, _ i: Int32) -> String {
+        sqlite3_column_text(s, i).map { String(cString: $0) } ?? ""
+    }
+
+    private static func int(_ s: OpaquePointer, _ i: Int32) -> Int { Int(sqlite3_column_int64(s, i)) }
+
+    private func translation(_ language: AppLanguage) -> String { language == .dutch ? "sv" : "web" }
+
+    func chapter(_ book: String, _ chapter: Int, _ language: AppLanguage) -> [Verse] {
+        query("SELECT verse, text FROM verses WHERE translation = ? AND book = ? AND chapter = ? ORDER BY verse",
+              [translation(language), book, chapter]) { s in
+            Verse(book: book, chapter: chapter, verse: Self.int(s, 0), text: Self.text(s, 1))
+        }
+    }
+
+    func passage(_ passage: Passage, _ language: AppLanguage) -> [Verse] {
+        let start = passage.startVerse ?? 1
+        let end = min(passage.endVerse ?? 999, 999)
+        return query(
+            """
+            SELECT chapter, verse, text FROM verses WHERE translation = ? AND book = ?
+            AND (chapter * 1000 + verse) BETWEEN ? AND ? ORDER BY chapter, verse
+            """,
+            [translation(language), passage.book, passage.chapter * 1000 + start, passage.endChapter * 1000 + end]
+        ) { s in Verse(book: passage.book, chapter: Self.int(s, 0), verse: Self.int(s, 1), text: Self.text(s, 2)) }
+    }
+
+    func passageText(_ passage: Passage, _ language: AppLanguage) -> String {
+        self.passage(passage, language).map(\.text).joined(separator: " ")
+    }
+
+    func crossRefs(_ ref: VerseRef, limit: Int = 12) -> [CrossRef] {
+        query("SELECT to_book, to_chapter, to_verse, to_verse_end FROM cross_refs WHERE book = ? AND chapter = ? AND verse = ? ORDER BY votes DESC LIMIT ?",
+              [ref.book, ref.chapter, ref.verse, limit]) { s in
+            CrossRef(book: Self.text(s, 0), chapter: Self.int(s, 1), verse: Self.int(s, 2), verseEnd: Self.int(s, 3))
+        }
+    }
+
+    private struct RelatedRow: Decodable {
+        let book: String
+        let chapter: Int?
+        let verse: Int?
+    }
+
+    /** The English chapter guide. The legacy Dutch guides are machine-made and are not shown until they are rewritten. */
+    func chapterGuide(_ book: String, _ chapter: Int) -> ChapterGuide? {
+        query("SELECT title, summary, context, themes, related FROM chapter_guides WHERE book = ? AND chapter = ? AND lang = 'en' LIMIT 1",
+              [book, chapter]) { s -> ChapterGuide? in
+            let themes = (try? JSONDecoder().decode([String].self, from: Data(Self.text(s, 3).utf8))) ?? []
+            let related = ((try? JSONDecoder().decode([RelatedRow].self, from: Data(Self.text(s, 4).utf8))) ?? [])
+                .compactMap { r in r.chapter.map { Passage(r.book, $0, r.verse) } }
+            return ChapterGuide(title: Self.text(s, 0), summary: Self.text(s, 1), context: Self.text(s, 2), themes: themes, related: related)
+        }.first
+    }
+
+    /**
+     * The legacy Father notes that are real summaries of a Father's reading. Generated filler notes are left out, and
+     * the English note is shown in both languages (as on Android).
+     */
+    func fatherNotes(_ book: String, _ chapter: Int) -> [FatherNote] {
+        query(
+            "SELECT father, work, date, verse_from, verse_to, note_en, source FROM father_notes WHERE book = ? AND chapter = ? " +
+            "AND note_en NOT LIKE '%fabricated%' AND note_en NOT LIKE '%named above%' AND note_en NOT LIKE '%burden is%' " +
+            "AND note_en NOT LIKE '%invented for the app%' AND note_en NOT LIKE '%names that surface%' ORDER BY sort",
+            [book, chapter]
+        ) { s in
+            FatherNote(father: Self.text(s, 0), work: Self.text(s, 1), date: Self.text(s, 2), verseFrom: Self.int(s, 3),
+                       verseTo: Self.int(s, 4), note: Self.text(s, 5), source: Self.text(s, 6))
+        }
+    }
+
+    /** The passages most often linked from anywhere in a chapter, outside the chapter itself. */
+    func chapterCrossRefs(_ book: String, _ chapter: Int, limit: Int = 10) -> [CrossRef] {
+        query(
+            """
+            SELECT to_book, to_chapter, to_verse, MAX(to_verse_end), SUM(votes) AS v FROM cross_refs
+            WHERE book = ? AND chapter = ? AND NOT (to_book = ? AND to_chapter = ?)
+            GROUP BY to_book, to_chapter, to_verse ORDER BY v DESC LIMIT ?
+            """,
+            [book, chapter, book, chapter, limit]
+        ) { s in CrossRef(book: Self.text(s, 0), chapter: Self.int(s, 1), verse: Self.int(s, 2), verseEnd: Self.int(s, 3)) }
+    }
+
+    /** Father commentary anywhere in a chapter. */
+    func chapterQuotes(_ book: String, _ chapter: Int) -> [FatherQuote] {
+        quotes("SELECT book, chapter, verse, verse_end, father, year, source, text FROM father_quotes WHERE book = ? AND chapter = ? ORDER BY verse",
+               [book, chapter])
+    }
+
+    /** Church Father commentary on a verse. */
+    func fatherQuotes(_ ref: VerseRef) -> [FatherQuote] {
+        quotes("SELECT book, chapter, verse, verse_end, father, year, source, text FROM father_quotes WHERE book = ? AND chapter = ? AND verse = ?",
+               [ref.book, ref.chapter, ref.verse])
+    }
+
+    private func quotes(_ sql: String, _ args: [Any]) -> [FatherQuote] {
+        query(sql, args) { s in
+            FatherQuote(book: Self.text(s, 0), chapter: Self.int(s, 1), verse: Self.int(s, 2), verseEnd: Self.int(s, 3),
+                        father: Self.text(s, 4), year: Self.int(s, 5), source: Self.text(s, 6), text: Self.text(s, 7))
+        }
+    }
+}

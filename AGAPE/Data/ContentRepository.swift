@@ -1,0 +1,108 @@
+import Foundation
+
+/** Bundled, offline content from `Content/content`. Everything is parsed once and kept in memory. */
+final class ContentRepository {
+    private let decoder = JSONDecoder()
+    private let lock = NSLock()
+
+    private func load<T: Decodable>(_ name: String, as type: T.Type = T.self) -> T? {
+        guard let data = ContentFiles.data("content/\(name)") else {
+            assertionFailure("Missing content file \(name)")
+            return nil
+        }
+        do { return try decoder.decode(T.self, from: data) } catch {
+            assertionFailure("Could not read \(name): \(error)")
+            return nil
+        }
+    }
+
+    lazy var books: [Book] = (load("books.json", as: [Book].self) ?? []).sorted { $0.order < $1.order }
+    private lazy var booksById: [String: Book] = Dictionary(books.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+
+    func book(_ id: String) -> Book? { booksById[id] }
+
+    func bookName(_ id: String, _ language: AppLanguage) -> String { book(id)?.name[language] ?? id }
+
+    /** "John 3:16-21", "Genesis 1–3", "Isaiah 52:13–53:12". */
+    func passageLabel(_ p: Passage, _ language: AppLanguage) -> String {
+        let name = bookName(p.book, language)
+        if p.startVerse == nil && p.endChapter == p.chapter { return "\(name) \(p.chapter)" }
+        guard let start = p.startVerse else { return "\(name) \(p.chapter)–\(p.endChapter)" }
+        if p.endChapter != p.chapter { return "\(name) \(p.chapter):\(start)–\(p.endChapter):\(p.endVerse ?? 0)" }
+        if let end = p.endVerse, end != start { return "\(name) \(p.chapter):\(start)–\(end)" }
+        return "\(name) \(p.chapter):\(start)"
+    }
+
+    /** Books of the tradition's canon that exist in the translation used for the language. */
+    func canon(_ tradition: Tradition, _ language: AppLanguage) -> [Book] {
+        books.filter { $0.traditions.contains(tradition) && $0.chapterCount(language) > 0 }
+    }
+
+    private var commentaries: [String: [Int: ChapterCommentary]] = [:]
+
+    /** Written commentary for a chapter, or nil where only the provisional guide in the Bible database exists yet. */
+    func commentary(_ book: String, _ chapter: Int) -> ChapterCommentary? {
+        lock.lock(); defer { lock.unlock() }
+        if commentaries[book] == nil {
+            let file = ContentFiles.data("content/commentary/\(book).json").flatMap { try? decoder.decode(BookCommentary.self, from: $0) }
+            commentaries[book] = Dictionary((file?.chapters ?? []).map { ($0.chapter, $0) }, uniquingKeysWith: { a, _ in a })
+        }
+        return commentaries[book]?[chapter]
+    }
+
+    // MARK: Verse of the day
+
+    private lazy var verseOfDayFile: VerseOfDayFile? = load("verse_of_day.json")
+
+    /** A stable verse for the day, mixing shared and tradition-specific verses. */
+    func verseOfDay(_ tradition: Tradition, _ date: Date) -> String? {
+        guard let file = verseOfDayFile else { return nil }
+        let own: [String] = switch tradition {
+        case .easternOrthodox: file.easternOrthodox
+        case .orientalOrthodox: file.orientalOrthodox
+        case .catholic: file.catholic
+        }
+        let pool = file.common + own
+        guard !pool.isEmpty else { return nil }
+        return pool[floorMod(Streaks.dayNumber(date), pool.count)]
+    }
+
+    // MARK: Icons and saints
+
+    lazy var icons: [IconEntry] = load("icons.json") ?? []
+    private lazy var iconPatterns: [(IconEntry, [NSRegularExpression])] = icons.map { icon in
+        (icon, icon.match.compactMap { try? NSRegularExpression(pattern: $0, options: .caseInsensitive) })
+    }
+
+    /**
+     * The icon for a day's commemorations, given their English names in order: the first name with an icon of its own
+     * wins; the general icons of Christ and the Mother of God are tried only after that.
+     */
+    func iconFor(_ names: [String]) -> IconEntry? {
+        func match(fallback: Bool) -> IconEntry? {
+            for name in names {
+                let range = NSRange(name.startIndex..., in: name)
+                if let hit = iconPatterns.first(where: { icon, patterns in
+                    (icon.fallback ?? false) == fallback && patterns.contains { $0.firstMatch(in: name, range: range) != nil }
+                }) { return hit.0 }
+            }
+            return nil
+        }
+        return match(fallback: false) ?? match(fallback: true)
+    }
+
+    /** All commemorations of the three traditions in one schema, for Home, the calendar and the saint screens. */
+    lazy var saintsUnified: UnifiedSaints = load("saints_unified.json") ?? UnifiedSaints(icons: [], commemorations: [], datedReadings: nil)
+
+    // MARK: Backgrounds
+
+    lazy var backgrounds: [BackgroundEntry] = ContentFiles.data("backgrounds/backgrounds.json")
+        .flatMap { try? decoder.decode([BackgroundEntry].self, from: $0) } ?? []
+
+    /** One background per day, the same all day, cycling through all of them. */
+    func background(for date: Date) -> BackgroundEntry? {
+        backgrounds.isEmpty ? nil : backgrounds[floorMod(Streaks.dayNumber(date), backgrounds.count)]
+    }
+}
+
+func floorMod(_ a: Int, _ n: Int) -> Int { ((a % n) + n) % n }

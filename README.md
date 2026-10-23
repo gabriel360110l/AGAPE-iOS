@@ -1,0 +1,70 @@
+# AGAPE — iOS
+
+A tradition-aware Bible and prayer app for **Eastern Orthodox**, **Oriental Orthodox** and **Catholic** Christians.
+Native iOS, Swift + SwiftUI, with Liquid Glass on iOS 26. English by default, Dutch available.
+
+This is the iPhone version of [AGAPE-Android3](https://github.com/gabriel360110l/AGAPE-Android3). The content is not
+rewritten: the Bible database, the JSON content, the icons, backgrounds, fonts and the English and Dutch texts are
+copied unchanged from the Android repository, which stays the single source of truth.
+
+## Build and run
+
+1. Xcode 26 or later (for the Liquid Glass APIs). The app runs on iOS 18 and later; on iOS 18 the glass falls back to
+   a frosted material with a gold hairline.
+2. Open `AGAPE.xcodeproj`, choose an iPhone simulator or your iPhone, and run. For a device, pick your team under
+   *Signing & Capabilities* first.
+3. If the project file ever gets out of shape: `brew install xcodegen && xcodegen` rebuilds it from `project.yml`.
+
+The project uses a synchronised folder: every file you add under `AGAPE/` is part of the app without touching the
+project file. `Content/` is a folder reference, copied into the app with its sub-folders intact.
+
+## Updating the content
+
+```sh
+python3 tools/sync_content.py ../AGAPE-Android3
+```
+
+copies `app/src/main/assets/*` to `Content/`, the fonts to `AGAPE/Fonts/`, and converts the Android `strings.xml`
+(English and Dutch) to `Content/strings/{en,nl}.json`. Edit content in the Android repository, then sync.
+
+## Structure
+
+```
+AGAPE/
+  App/          entry point, AppModel (the container), RootView (style, theme, language)
+  Core/         models (Tradition, VisualStyle, Passage…), strings, settings (UserDefaults)
+  Data/         Bible database (SQLite, read-only), bundled JSON, saints calendar, Pascha and Coptic dates, progress
+  UI/Theme/     3 styles × light/dark (the Android palette, value for value), fonts, Liquid Glass helpers
+  UI/Main/      the five tabs (Home · Bible · Calendar · Prayer · Search) and routes / deep links
+  UI/Home/      verse of the day over the picture of the day, reading, progress, readings, saint of the day
+  UI/Bible/     books per canon, the reader, the Info sheet (explanation, Fathers, cross-references), the verse sheet
+Content/        bible/bible.db, content/*.json, icons/, backgrounds/, legal/, strings/ (from AGAPE-Android3)
+tools/          sync_content.py
+```
+
+## Liquid Glass
+
+All glass goes through `UI/Theme/Glass.swift`: `agapeGlass(_:in:interactive:)` for cards and floating controls,
+`GlassGroup` so neighbouring glass blends, `agapeGlassButton()` for buttons and `agapeSheetBackground()` for sheets.
+The tab bar is the system Liquid Glass tab bar and folds away while you scroll. The glass is tinted faintly with the
+style's own surface colour, so it stays calm.
+
+## Status
+
+| Feature | iOS |
+|---|---|
+| Project, content, 3 Churches, 3 styles × light/dark, English/Dutch | done |
+| Tabs: Home · Bible · Calendar · Prayer · Search | done (Calendar, Prayer, Search are placeholders) |
+| Bible reader with Info (explanation, Fathers, cross-references), verse sheet, text size | done |
+| Home: verse of the day, progress, readings of the day (offline), saint of the day with icon | done |
+| Onboarding (Welcome → Terms → Church → Style → Sign in), guided tour | next |
+| Prayer (Horologion, Agpeya, Liturgy of the Hours, Rosary), calendar, search | next |
+| Quizzes, reading plans, highlights, bookmarks, notes, achievements | next |
+| Accounts and sync (Supabase), notifications | next |
+
+Deep links: `agape://bible/JHN/3?verse=16`, `agape://home`, `agape://prayer`.
+
+## Content
+
+Same sources and licences as the Android app (see its README): World English Bible and Statenvertaling (public
+domain), OpenBible.info cross-references (CC BY), icons and backgrounds from Wikimedia Commons (public domain / CC0).

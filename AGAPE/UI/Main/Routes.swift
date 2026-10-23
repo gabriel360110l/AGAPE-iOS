@@ -1,0 +1,51 @@
+import Foundation
+import Observation
+
+/** The pages that open on top of a tab, like the Android routes. */
+enum Route: Hashable {
+    /** A chapter, optionally scrolled to a verse (0 = the top). Deep link: agape://bible/JHN/3?verse=16 */
+    case reader(book: String, chapter: Int, verse: Int = 0)
+}
+
+enum AppTab: Hashable {
+    case home, bible, calendar, prayer, search
+}
+
+/** Where each tab is in its own stack, so a tab keeps its place when you switch away and back. */
+@Observable
+final class Navigation {
+    var tab: AppTab = .home
+    var home: [Route] = []
+    var bible: [Route] = []
+    var calendar: [Route] = []
+    var prayer: [Route] = []
+    var search: [Route] = []
+
+    /** Opens a chapter on the stack of the current tab. */
+    func open(_ route: Route) {
+        switch tab {
+        case .home: home.append(route)
+        case .bible: bible.append(route)
+        case .calendar: calendar.append(route)
+        case .prayer: prayer.append(route)
+        case .search: search.append(route)
+        }
+    }
+
+    /** agape://bible/JHN/3?verse=16, agape://home, agape://prayer/vespers */
+    func handle(_ url: URL) {
+        guard url.scheme == "agape" else { return }
+        let parts = url.pathComponents.filter { $0 != "/" }
+        switch url.host {
+        case "home": tab = .home
+        case "prayer": tab = .prayer
+        case "bible":
+            tab = .bible
+            if parts.count >= 2, let chapter = Int(parts[1]) {
+                let verse = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "verse" }?.value.flatMap(Int.init) ?? 0
+                bible = [.reader(book: parts[0].uppercased(), chapter: chapter, verse: verse)]
+            }
+        default: break
+        }
+    }
+}

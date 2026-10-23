@@ -1,0 +1,166 @@
+import SwiftUI
+import UIKit
+
+/** A small uppercase label above a title. */
+struct Kicker: View {
+    @Environment(\.agape) private var theme
+    let text: String
+    var color: Color? = nil
+
+    init(_ text: String, color: Color? = nil) {
+        self.text = text
+        self.color = color
+    }
+
+    var body: some View {
+        Text(text).textRole(theme.type.kicker).foregroundStyle(color ?? theme.colors.accent)
+    }
+}
+
+/** A short gold rule under a title, as on Android. */
+struct GoldRule: View {
+    @Environment(\.agape) private var theme
+    var body: some View {
+        Rectangle().fill(theme.colors.accent).frame(width: 32, height: 2)
+    }
+}
+
+/** The style's decorative divider: a gold rule with a diamond, a Byzantine cross, or three soft dots. */
+struct Ornament: View {
+    @Environment(\.agape) private var theme
+    var width: CGFloat = 120
+
+    var body: some View {
+        Canvas { ctx, size in
+            let mid = CGPoint(x: size.width / 2, y: size.height / 2)
+            let gold = GraphicsContext.Shading.color(theme.colors.accent)
+            func line(_ x0: CGFloat, _ x1: CGFloat, _ y: CGFloat) {
+                var p = Path(); p.move(to: CGPoint(x: x0, y: y)); p.addLine(to: CGPoint(x: x1, y: y))
+                ctx.stroke(p, with: gold, lineWidth: 1)
+            }
+            switch theme.style {
+            case .navyCream:
+                line(0, mid.x - 10, mid.y); line(mid.x + 10, size.width, mid.y)
+                var d = Path(); let r: CGFloat = 4
+                d.move(to: CGPoint(x: mid.x, y: mid.y - r)); d.addLine(to: CGPoint(x: mid.x + r, y: mid.y))
+                d.addLine(to: CGPoint(x: mid.x, y: mid.y + r)); d.addLine(to: CGPoint(x: mid.x - r, y: mid.y)); d.closeSubpath()
+                ctx.fill(d, with: gold)
+            case .classicSacred:
+                for dy in [-2.0, 2.0] { line(0, mid.x - 12, mid.y + dy); line(mid.x + 12, size.width, mid.y + dy) }
+                let arm: CGFloat = 6, w: CGFloat = 2
+                ctx.fill(Path(CGRect(x: mid.x - w / 2, y: mid.y - arm, width: w, height: arm * 2)), with: gold)
+                ctx.fill(Path(CGRect(x: mid.x - arm, y: mid.y - w / 2, width: arm * 2, height: w)), with: gold)
+            case .warmTerracotta:
+                for dx in [-10.0, 0, 10] {
+                    let r: CGFloat = dx == 0 ? 2.5 : 1.8
+                    ctx.fill(Path(ellipseIn: CGRect(x: mid.x + dx - r, y: mid.y - r, width: r * 2, height: r * 2)), with: gold)
+                }
+            }
+        }
+        .frame(width: width, height: 14)
+        .accessibilityHidden(true)
+    }
+}
+
+/**
+ * A card of calm Liquid Glass with the style's corner radius and gold hairline. Tapping is optional.
+ */
+struct AgapeCard<Content: View>: View {
+    @Environment(\.agape) private var theme
+    var padding: CGFloat = 18
+    var action: (() -> Void)? = nil
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        let card = VStack(alignment: .leading, spacing: 0) { content }
+            .padding(padding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(theme.cardShape)
+            .agapeGlass(.surface, in: theme.cardShape, interactive: action != nil)
+        if let action {
+            Button(action: action) { card }.buttonStyle(PressableStyle())
+        } else {
+            card
+        }
+    }
+}
+
+/** A gentle press: the card sinks a little, without the system highlight. */
+struct PressableStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.985 : 1)
+            .opacity(configuration.isPressed ? 0.9 : 1)
+            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+    }
+}
+
+/** A soft glow of the style's accent behind the top of a screen, so pages feel lit rather than flat. */
+struct AmbientBackground: View {
+    @Environment(\.agape) private var theme
+
+    var body: some View {
+        let c = theme.colors
+        GeometryReader { geo in
+            let w = geo.size.width
+            ZStack {
+                c.background
+                RadialGradient(colors: [c.accent.opacity(c.isDark ? 0.16 : 0.13), .clear],
+                               center: UnitPoint(x: 0.85, y: -0.05 * w / max(geo.size.height, 1)),
+                               startRadius: 0, endRadius: w * 1.1)
+                RadialGradient(colors: [c.primary.opacity(c.isDark ? 0.10 : 0.05), .clear],
+                               center: UnitPoint(x: -0.1, y: 0.35), startRadius: 0, endRadius: w * 0.9)
+            }
+        }
+        .ignoresSafeArea()
+    }
+}
+
+/** A thin line between rows. */
+struct Hairline: View {
+    @Environment(\.agape) private var theme
+    var body: some View { Rectangle().fill(theme.colors.line).frame(height: 0.5) }
+}
+
+/** Images from the bundled Content folder (icons, backgrounds), decoded off the main thread and kept in memory. */
+@MainActor
+final class BundledImages {
+    static let shared = BundledImages()
+    private let cache = NSCache<NSString, UIImage>()
+
+    func cached(_ path: String) -> UIImage? { cache.object(forKey: path as NSString) }
+
+    func load(_ path: String) async -> UIImage? {
+        if let hit = cached(path) { return hit }
+        let image = await Task.detached(priority: .userInitiated) { () -> UIImage? in
+            guard let url = ContentFiles.url(path), let image = UIImage(contentsOfFile: url.path) else { return nil }
+            return image.preparingForDisplay() ?? image
+        }.value
+        if let image { cache.setObject(image, forKey: path as NSString) }
+        return image
+    }
+}
+
+/** A bundled image that fades in once decoded. */
+struct BundledImage: View {
+    let path: String?
+    var contentMode: ContentMode = .fill
+    var alignment: Alignment = .center
+    @State private var image: UIImage?
+
+    var body: some View {
+        ZStack {
+            if let image {
+                Image(uiImage: image).resizable().aspectRatio(contentMode: contentMode)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.6), value: image != nil)
+        .task(id: path) {
+            guard let path else { image = nil; return }
+            image = BundledImages.shared.cached(path)
+            if image == nil { image = await BundledImages.shared.load(path) }
+        }
+    }
+}

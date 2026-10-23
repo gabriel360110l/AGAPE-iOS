@@ -1,0 +1,51 @@
+import Foundation
+import Observation
+
+/** Where the user left off in the Bible. */
+struct ReadingPosition: Codable, Hashable {
+    let book: String
+    let chapter: Int
+    let verse: Int
+}
+
+/**
+ * The device choices (Church, style, theme, language, text size) and the reading position, kept in UserDefaults.
+ * The counterpart of the Android SettingsRepository; the keys are the same so a future sync can share them.
+ */
+@Observable
+final class SettingsStore {
+    private let defaults: UserDefaults
+
+    var welcomeSeen: Bool { didSet { defaults.set(welcomeSeen, forKey: "welcome_seen") } }
+    var termsAccepted: Bool { didSet { defaults.set(termsAccepted, forKey: "terms_accepted") } }
+    var tradition: Tradition? { didSet { defaults.set(tradition?.rawValue, forKey: "tradition") } }
+    var style: VisualStyle? { didSet { defaults.set(style?.rawValue, forKey: "style") } }
+    var themeMode: ThemeMode { didSet { defaults.set(themeMode.rawValue, forKey: "theme_mode") } }
+    var language: AppLanguage { didSet { defaults.set(language.rawValue, forKey: "language") } }
+    var fontScale: Double { didSet { defaults.set(fontScale, forKey: "font_scale") } }
+    var lastPosition: ReadingPosition? {
+        didSet { defaults.set(lastPosition.flatMap { try? JSONEncoder().encode($0) }, forKey: "last_position") }
+    }
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        welcomeSeen = defaults.bool(forKey: "welcome_seen")
+        termsAccepted = defaults.bool(forKey: "terms_accepted")
+        tradition = defaults.string(forKey: "tradition").flatMap(Tradition.init(rawValue:))
+        style = defaults.string(forKey: "style").flatMap(VisualStyle.init(rawValue:))
+        themeMode = defaults.string(forKey: "theme_mode").flatMap(ThemeMode.init(rawValue:)) ?? .system
+        // English by default, Dutch when the phone is set to Dutch, until the user chooses.
+        language = defaults.string(forKey: "language").flatMap(AppLanguage.init(rawValue:))
+            ?? (Locale.preferredLanguages.first?.hasPrefix("nl") == true ? .dutch : .english)
+        let scale = defaults.double(forKey: "font_scale")
+        fontScale = scale == 0 ? 1 : min(max(scale, 0.85), 1.6)
+        lastPosition = defaults.data(forKey: "last_position").flatMap { try? JSONDecoder().decode(ReadingPosition.self, from: $0) }
+    }
+
+    /** Onboarding is complete up to (but not including) sign-in. */
+    var readyForSignIn: Bool { welcomeSeen && termsAccepted && tradition != nil && style != nil }
+
+    /** Screens after onboarding can rely on these being set. */
+    var currentTradition: Tradition { tradition ?? .easternOrthodox }
+    var currentStyle: VisualStyle { style ?? .navyCream }
+}

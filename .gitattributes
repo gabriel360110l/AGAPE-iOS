@@ -1,0 +1,5 @@
+* text=auto
+*.db binary
+*.ttf binary
+*.jpg binary
+*.png binary

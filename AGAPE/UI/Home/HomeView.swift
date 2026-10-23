@@ -1,0 +1,319 @@
+import Combine
+import SwiftUI
+import UIKit
+
+/** Cream on the dark backdrop, whatever the style: the backdrop is always dark. */
+private let onBackdrop = Color(argb: 0xFFF4EEE3)
+/** The darkest tone the backdrop fades through, so light text stays readable in light mode too. */
+private let backdropInk = Color(argb: 0xFF0E0B09)
+
+/**
+ * Home: the verse of the day over the picture of the day (Read · Share), then where you left off, your progress, the
+ * readings of the day and the saint of the day. The same order as the Android Home screen.
+ */
+struct HomeView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(Navigation.self) private var nav
+    @Environment(\.agape) private var theme
+
+    @State private var today = CivilDate()
+    @State private var verseText: String?
+    @State private var showSettings = false
+
+    private var tradition: Tradition { model.tradition }
+    private var lang: AppLanguage { model.language }
+    private var verseRef: Passage? { model.content.verseOfDay(tradition, today.date).flatMap(Passage.parse) }
+
+    var body: some View {
+        let c = theme.colors
+        ScrollView {
+            VStack(spacing: 0) {
+                hero
+                reading
+                progress
+                ReadingsCard(readings: readings) { p in
+                    nav.open(.reader(book: p.book, chapter: p.chapter, verse: p.startVerse ?? 0))
+                }
+                .padding(.horizontal, 16).padding(.vertical, 10)
+
+                if let saint = model.saints.forDate(tradition, lang, today) {
+                    SaintOfDayCard(saint: saint, kicker: theme.t(saint.isFeast ? "saint_feast" : "home_saint"))
+                        .padding(.horizontal, 16).padding(.vertical, 6)
+                        .transition(.opacity.combined(with: .move(edge: .bottom)))
+                }
+
+                if let b = model.content.background(for: today.date) {
+                    Text(theme.t("home_background_credit", b.title, b.licence))
+                        .textRole(theme.type.labelSmall).foregroundStyle(c.inkFaint).lineLimit(2)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 24).padding(.vertical, 12)
+                }
+            }
+            .padding(.bottom, 28)
+        }
+        .ignoresSafeArea(edges: .top)
+        .toolbarBackground(.hidden, for: .navigationBar)
+        .toolbarColorScheme(.dark, for: .navigationBar)
+        .sheet(isPresented: $showSettings) { QuickSettingsView() }
+        .task(id: "\(verseRef?.description ?? "")-\(lang.tag)") {
+            guard let ref = verseRef else { return }
+            verseText = await model.bible.passageText(ref, lang)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            today = CivilDate()
+        }
+    }
+
+    // MARK: Verse of the day, over the picture of the day
+
+    private var quoted: String? {
+        // The verse may open or close a quotation of its own; the page supplies the outer quotes.
+        verseText.map { "“\($0.trimmingCharacters(in: CharacterSet(charactersIn: " “”\"")))”" }
+    }
+
+    private var verseLabel: String { verseRef.map { model.content.passageLabel($0, lang) } ?? "" }
+
+    private var dateLine: String {
+        let f = DateFormatter()
+        f.locale = lang.locale
+        f.dateStyle = .full
+        let s = f.string(from: today.date)
+        return s.prefix(1).uppercased() + s.dropFirst()
+    }
+
+    private var hero: some View {
+        let c = theme.colors
+        let scripture = theme.type.scripture
+        return VStack(alignment: .leading, spacing: 0) {
+            Spacer().frame(height: 170)
+            HStack(alignment: .center, spacing: 10) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Kicker(theme.t("home_today"), color: onBackdrop.opacity(0.75))
+                    Text(dateLine).textRole(theme.type.bodyLarge).foregroundStyle(onBackdrop.opacity(0.92))
+                }
+                Spacer()
+                GlassGroup(spacing: 10) {
+                    HStack(spacing: 10) {
+                        RoundGlassButton(systemImage: "questionmark", label: theme.t("home_help")) { showSettings = true }
+                        RoundGlassButton(systemImage: "gearshape", label: theme.t("home_profile")) { showSettings = true }
+                    }
+                }
+            }
+            GoldRule().padding(.top, 12)
+            if ChurchCalendar.isPaschalSeason(tradition, today) {
+                Text(theme.t(tradition == .catholic ? "home_paschal_catholic" : "home_paschal_orthodox"))
+                    .textRole(theme.type.titleLarge).foregroundStyle(c.accent).padding(.top, 14)
+            }
+            Text(quoted ?? "…")
+                .font(theme.type.display.font(size: scripture.size * 1.42, weight: 500))
+                .lineSpacing(scripture.size * 1.42 * 0.08)
+                .foregroundStyle(onBackdrop)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.top, 18)
+                .animation(.easeInOut, value: quoted)
+            Text(verseLabel).textRole(theme.type.headlineSmall.weight(700)).foregroundStyle(onBackdrop).padding(.top, 14)
+            GlassGroup(spacing: 10) {
+                HStack(spacing: 10) {
+                    Button {
+                        if let r = verseRef { nav.open(.reader(book: r.book, chapter: r.chapter, verse: r.startVerse ?? 0)) }
+                    } label: {
+                        Text(theme.t("home_read")).textRole(theme.type.labelLarge).padding(.horizontal, 12).padding(.vertical, 4)
+                    }
+                    .agapeGlassButton(prominent: true)
+
+                    if let quoted {
+                        ShareLink(item: "\(quoted)\n— \(verseLabel)", subject: Text(theme.t("home_share_via"))) {
+                            Text(theme.t("home_share")).textRole(theme.type.labelLarge).foregroundStyle(onBackdrop)
+                                .padding(.horizontal, 12).padding(.vertical, 4)
+                        }
+                        .agapeGlassButton()
+                    }
+                }
+            }
+            .padding(.top, 20)
+            Spacer().frame(height: 44)
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 56)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            ZStack {
+                backdropInk
+                BundledImage(path: model.content.background(for: today.date)?.file)
+                LinearGradient(stops: [
+                    .init(color: backdropInk.opacity(0.45), location: 0),
+                    .init(color: backdropInk.opacity(0.10), location: 0.28),
+                    .init(color: backdropInk.opacity(0.55), location: 0.62),
+                    .init(color: backdropInk.opacity(0.92), location: 0.86),
+                    .init(color: c.background, location: 1),
+                ], startPoint: .top, endPoint: .bottom)
+            }
+            .clipped()
+        }
+        .environment(\.colorScheme, .dark)
+    }
+
+    // MARK: Reading and progress
+
+    private var reading: some View {
+        let c = theme.colors
+        let pos = model.settings.lastPosition
+        return HomeSection(title: theme.t("home_reading")) {
+            Button {
+                if let pos { nav.open(.reader(book: pos.book, chapter: pos.chapter, verse: pos.verse)) }
+                else { nav.tab = .bible }
+            } label: {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(theme.t("home_open_bible")).textRole(theme.type.headlineMedium.weight(500)).foregroundStyle(c.ink)
+                        Text(pos.map { "\(model.content.bookName($0.book, lang)) \($0.chapter)" } ?? theme.t("home_start_reading"))
+                            .textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right").foregroundStyle(c.inkFaint)
+                }
+                .padding(.vertical, 10)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PressableStyle())
+        }
+    }
+
+    private var progress: some View {
+        let total = model.content.canon(tradition, lang).reduce(0) { $0 + $1.chapterCount(lang) }
+        let p = model.progress
+        return HomeSection(title: theme.t("home_progress")) {
+            HStack(alignment: .lastTextBaseline) {
+                Stat(value: "\(p.currentStreak)", label: theme.t("home_stat_streak"))
+                Spacer()
+                Stat(value: "\(p.chaptersRead)/\(total)", label: theme.t("home_stat_read"))
+                Spacer()
+                Stat(value: "\(p.hoursPrayed)", label: theme.t("home_stat_prayed"))
+            }
+            .padding(.top, 6)
+        }
+    }
+
+    /** The offline readings of the day from the bundled calendar (the Roman lectionary, and those of the saints). */
+    private var readings: [Passage] {
+        var seen = Set<String>()
+        return model.saints.day(tradition, today).readings
+            .compactMap { $0.ref.flatMap(Passage.parse) }
+            .filter { seen.insert($0.description).inserted }
+    }
+}
+
+/** A small uppercase title over a group, as in a printed book. */
+private struct HomeSection<Content: View>: View {
+    @Environment(\.agape) private var theme
+    let title: String
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Kicker(title, color: theme.colors.inkMuted)
+            content
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 24).padding(.vertical, 12)
+    }
+}
+
+private struct Stat: View {
+    @Environment(\.agape) private var theme
+    let value: String
+    let label: String
+
+    var body: some View {
+        HStack(alignment: .lastTextBaseline, spacing: 6) {
+            Text(value).textRole(theme.type.headlineMedium.weight(600)).foregroundStyle(theme.colors.ink)
+            Text(label).textRole(theme.type.bodyMedium).foregroundStyle(theme.colors.inkMuted)
+        }
+    }
+}
+
+/** A round glass button over the picture: help and settings. */
+private struct RoundGlassButton: View {
+    let systemImage: String
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(onBackdrop)
+                .frame(width: 46, height: 46)
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .agapeGlass(.clear, in: Circle(), interactive: true)
+        .accessibilityLabel(label)
+    }
+}
+
+/** The day's readings, labelled as in the lectionary: Law and Prophets, Psalm, Gospel, Apostle. Folds away. */
+private struct ReadingsCard: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.agape) private var theme
+    let readings: [Passage]
+    let onOpen: (Passage) -> Void
+    @State private var open = true
+
+    var body: some View {
+        let c = theme.colors
+        AgapeCard(padding: 0) {
+            Button { withAnimation(.snappy) { open.toggle() } } label: {
+                HStack(spacing: 12) {
+                    Capsule().fill(c.primary).frame(width: 3, height: 22)
+                    Text(theme.t("home_readings")).textRole(theme.type.titleMedium).foregroundStyle(c.ink)
+                    Spacer()
+                    Image(systemName: "chevron.down").foregroundStyle(c.inkMuted).rotationEffect(.degrees(open ? 180 : 0))
+                }
+                .padding(.horizontal, 20).padding(.vertical, 18)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            if open {
+                VStack(spacing: 0) {
+                    if readings.isEmpty {
+                        Text(theme.t("home_readings_offline")).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 20).padding(.bottom, 14)
+                    }
+                    ForEach(Array(readings.enumerated()), id: \.element) { i, p in
+                        if i > 0 { Hairline().padding(.horizontal, 20) }
+                        Button { onOpen(p) } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Kicker(theme.t(label(for: p)), color: c.inkMuted)
+                                    Text(model.content.passageLabel(p, theme.language))
+                                        .textRole(theme.type.headlineSmall.weight(600)).foregroundStyle(c.ink)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right").foregroundStyle(c.inkFaint)
+                            }
+                            .padding(.horizontal, 20).padding(.vertical, 14)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(PressableStyle())
+                    }
+                }
+                .padding(.bottom, 8)
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+        .clipShape(theme.cardShape)
+    }
+
+    private static let gospels: Set<String> = ["MAT", "MRK", "LUK", "JHN"]
+
+    private func label(for p: Passage) -> String {
+        if p.book == "PSA" { return "home_reading_psalm" }
+        if Self.gospels.contains(p.book) { return "home_reading_gospel" }
+        if model.content.book(p.book)?.testament == .NT { return "home_reading_apostle" }
+        return "home_reading_law"
+    }
+}
