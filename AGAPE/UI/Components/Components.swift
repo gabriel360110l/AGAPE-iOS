@@ -183,3 +183,24 @@ struct ProgressLine: View {
         .accessibilityValue(Text("\(Int((min(max(value, 0), 1) * 100).rounded())) %"))
     }
 }
+
+/** A small choice on glass, filled with the primary colour when selected: a filter, a count, a category. */
+struct ChoicePill: View {
+    @Environment(\.agape) private var theme
+    let text: String
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        let c = theme.colors
+        Button(action: action) {
+            Text(text).textRole(theme.type.labelMedium)
+                .foregroundStyle(selected ? c.onPrimary : c.ink)
+                .padding(.horizontal, 14).padding(.vertical, 8)
+                .agapeGlass(selected ? .prominent : .surface, in: Capsule(), interactive: true)
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}

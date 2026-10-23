@@ -1,0 +1,218 @@
+import SwiftUI
+
+/**
+ * Reminders in detail: each hour of the prayer book on or off at a time of your own, any number of own daily times
+ * with a label, the invitation after three days away, and a button that rings the church bell (SettingsScreen.kt).
+ */
+struct ReminderSettingsView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.agape) private var theme
+
+    @State private var editing: CustomReminder?
+    @State private var adding = false
+    @State private var rang = false
+
+    var body: some View {
+        let s = model.settings
+        let c = theme.colors
+        let lang = theme.language
+        let dutch = lang == .dutch
+        let book = model.content.prayerBook(model.tradition)
+        Form {
+            Section {
+                Toggle(isOn: Binding(get: { s.prayerNotifications }, set: { on in Task { await setNotifications(on) } })) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(theme.t("settings_notify_hours"))
+                        Text(theme.t("settings_notify_hours_hint")).font(.footnote).foregroundStyle(c.inkMuted)
+                    }
+                }
+                Button {
+                    Task { await Reminders.sendTest(lang) }
+                    rang = true
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Label(dutch ? "Test kerkklok & melding" : "Test church bell & notification", systemImage: "bell.and.waves.left.and.right")
+                        Text(rang
+                             ? (dutch ? "Kerkklok luidt nu met trilling en testmelding!" : "Church bell ringing with vibration and test alert!")
+                             : (dutch ? "Laat de kerkklok klinken met trilling om uw herinnering te testen" : "Ring the church bell with vibration to test your reminder"))
+                            .font(.footnote).foregroundStyle(c.inkMuted)
+                    }
+                }
+            }
+
+            if let book {
+                Section {
+                    ForEach(book.hours) { hour in
+                        HourReminderRow(hour: hour)
+                    }
+                } header: {
+                    Text(dutch ? "Vaste gebedsuren (\(book.book[lang]))" : "Canonical Prayer Hours (\(book.book[lang]))")
+                } footer: {
+                    Text(dutch ? "Schakel gebedsuren in of tik op het tijdstip om het uur aan te passen."
+                         : "Turn hours on, or tap the time to change it.")
+                }
+            }
+
+            Section {
+                let custom = CustomReminder.all(s)
+                if custom.isEmpty {
+                    Text(dutch ? "Nog geen eigen herinneringstijden ingesteld." : "No custom reminder times set yet.")
+                        .foregroundStyle(c.inkMuted)
+                }
+                ForEach(custom) { r in
+                    Button { editing = r } label: {
+                        HStack {
+                            Text(r.label.isEmpty ? (dutch ? "Dagelijks gebed" : "Daily prayer") : r.label).foregroundStyle(c.ink)
+                            Spacer()
+                            Text(r.time).monospacedDigit().foregroundStyle(c.primary)
+                        }
+                    }
+                }
+                .onDelete { offsets in
+                    let ids = Set(offsets.map { custom[$0].id })
+                    s.customReminders = s.customReminders.filter { v in !ids.contains { v.hasPrefix($0 + "|") } }
+                    Reminders.reschedule(settings: s, content: model.content)
+                }
+                Button { adding = true } label: {
+                    Label(dutch ? "Eigen tijdstip toevoegen" : "Add custom time", systemImage: "plus")
+                }
+            } header: {
+                Text(dutch ? "Eigen gebedsherinneringen" : "Custom Daily Reminders")
+            } footer: {
+                Text(dutch ? "Voeg één of meerdere eigen tijdstippen per dag toe voor uw persoonlijke gebed."
+                     : "Add one or more times a day of your own for personal prayer.")
+            }
+
+            Section {
+                Toggle(isOn: Binding(get: { s.inactivityReminders }, set: { on in
+                    s.inactivityReminders = on
+                    Reminders.reschedule(settings: s, content: model.content)
+                })) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(theme.t("settings_notify_inactive"))
+                        Text(theme.t("settings_notify_inactive_hint")).font(.footnote).foregroundStyle(c.inkMuted)
+                    }
+                }
+            }
+        }
+        .tint(c.primary)
+        .scrollContentBackground(.hidden)
+        .background(AmbientBackground())
+        .navigationTitle(theme.t("settings_notifications"))
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $adding) { CustomReminderSheet(existing: nil) }
+        .sheet(item: $editing) { CustomReminderSheet(existing: $0) }
+    }
+
+    private func setNotifications(_ on: Bool) async {
+        let s = model.settings
+        if on {
+            guard await Reminders.requestPermission() else { return }
+            if s.hourReminders.isEmpty, let book = model.content.prayerBook(model.tradition) {
+                s.hourReminders = HourReminder.defaults(book.hours)
+            }
+        }
+        s.prayerNotifications = on
+        Reminders.reschedule(settings: s, content: model.content)
+    }
+}
+
+/** One hour: on or off, and the time it rings, which may differ from the hour's own time. */
+private struct HourReminderRow: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.agape) private var theme
+    let hour: PrayerHour
+
+    private var reminder: HourReminder? {
+        model.settings.hourReminders.lazy.compactMap(HourReminder.decode).first { $0.hourId == hour.id }
+    }
+
+    var body: some View {
+        let lang = theme.language
+        let current = reminder
+        HStack(spacing: 12) {
+            Toggle(isOn: Binding(get: { current != nil }, set: { on in
+                if on, let r = HourReminder(hour) { set(r) } else { set(nil) }
+            })) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(hour.name[lang])
+                    if let subtitle = hour.subtitle?[lang], !subtitle.isEmpty {
+                        Text(subtitle).font(.footnote).foregroundStyle(theme.colors.inkMuted).lineLimit(1)
+                    }
+                }
+            }
+            if let current {
+                DatePicker("", selection: Binding(get: { date(current) }, set: { d in
+                    let parts = Calendar.current.dateComponents([.hour, .minute], from: d)
+                    set(HourReminder(hourId: hour.id, hour: parts.hour ?? current.hour, minute: parts.minute ?? current.minute))
+                }), displayedComponents: .hourAndMinute)
+                .labelsHidden()
+                .fixedSize()
+            }
+        }
+    }
+
+    private func date(_ r: HourReminder) -> Date {
+        Calendar.current.date(bySettingHour: r.hour, minute: r.minute, second: 0, of: Date()) ?? Date()
+    }
+
+    private func set(_ new: HourReminder?) {
+        let s = model.settings
+        var all = s.hourReminders.filter { !$0.hasPrefix(hour.id + "@") }
+        if let new { all.insert(new.encoded) }
+        s.hourReminders = all
+        if new != nil { s.prayerNotifications = true }
+        Reminders.reschedule(settings: s, content: model.content)
+    }
+}
+
+/** Add or change an own reminder: a label and a time. */
+private struct CustomReminderSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.agape) private var theme
+    @Environment(\.dismiss) private var dismiss
+    let existing: CustomReminder?
+
+    @State private var label = ""
+    @State private var time = Date()
+
+    var body: some View {
+        let dutch = theme.language == .dutch
+        NavigationStack {
+            Form {
+                TextField(dutch ? "Naam van herinnering" : "Reminder label", text: $label)
+                DatePicker(dutch ? "Tijdstip" : "Time", selection: $time, displayedComponents: .hourAndMinute)
+                    .datePickerStyle(.wheel)
+            }
+            .tint(theme.colors.primary)
+            .navigationTitle(existing == nil ? (dutch ? "Eigen herinnering toevoegen" : "Add custom reminder")
+                             : (dutch ? "Herinnering aanpassen" : "Edit reminder"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(theme.t("cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button(dutch ? "Opslaan" : "Save") { Task { await save() } } }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .onAppear {
+            label = existing?.label ?? (dutch ? "Dagelijks gebedsmoment" : "Daily prayer")
+            let h = existing?.hour ?? 8, m = existing?.minute ?? 0
+            time = Calendar.current.date(bySettingHour: h, minute: m, second: 0, of: Date()) ?? Date()
+        }
+    }
+
+    private func save() async {
+        let dutch = theme.language == .dutch
+        let parts = Calendar.current.dateComponents([.hour, .minute], from: time)
+        let clean = label.trimmingCharacters(in: .whitespaces)
+        let reminder = CustomReminder(id: existing?.id ?? String(UUID().uuidString.prefix(8)).lowercased(),
+                                      hour: parts.hour ?? 8, minute: parts.minute ?? 0,
+                                      label: clean.isEmpty ? (dutch ? "Dagelijks gebed" : "Daily prayer") : clean)
+        let s = model.settings
+        s.customReminders = s.customReminders.filter { !$0.hasPrefix(reminder.id + "|") }.union([reminder.encoded])
+        dismiss()
+        guard await Reminders.requestPermission() else { return }
+        s.prayerNotifications = true
+        Reminders.reschedule(settings: s, content: model.content)
+    }
+}

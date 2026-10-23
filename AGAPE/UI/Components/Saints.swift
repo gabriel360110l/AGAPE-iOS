@@ -69,7 +69,11 @@ struct SaintOfDayCard: View {
             HStack(alignment: .top, spacing: 16) {
                 SaintIcon(icon: saint.icon, name: saint.name, width: iconWidth)
                 VStack(alignment: .leading, spacing: 0) {
-                    Kicker(kicker)
+                    HStack(alignment: .center) {
+                        Kicker(kicker)
+                        Spacer(minLength: 8)
+                        SpeakerPill(text: saint.summary.isEmpty ? saint.name : "\(saint.name).\n\(saint.summary)")
+                    }
                     Text(saint.name).textRole(theme.type.headlineSmall).foregroundStyle(c.ink).padding(.top, 6)
                     if !saint.summary.isEmpty {
                         Text(saint.summary).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)

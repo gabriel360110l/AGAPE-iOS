@@ -1,7 +1,7 @@
 import SwiftUI
 
 /**
- * Church, style, light or dark, language and text size, opened from the gear on Home. The full profile and settings
+ * Church, style, light or dark, language, text size and reminders, opened from the gear on Home. The full profile and settings
  * screen (account, notifications, saved, achievements) replaces it once ported.
  */
 struct QuickSettingsView: View {
@@ -53,6 +53,13 @@ struct QuickSettingsView: View {
                 Section(theme.t("settings_font_size")) {
                     Slider(value: $settings.fontScale, in: 0.85...1.6, step: 0.05)
                     Text(theme.t("settings_font_preview")).textRole(theme.type.scripture)
+                }
+                Section(theme.t("settings_notifications")) {
+                    NavigationLink {
+                        ReminderSettingsView()
+                    } label: {
+                        Label(theme.t("settings_notify_hours"), systemImage: "bell")
+                    }
                 }
                 Section(theme.t("settings_more")) {
                     Button(theme.t("legal_terms")) { openDoc = "terms" }

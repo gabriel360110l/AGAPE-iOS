@@ -28,6 +28,10 @@ final class SettingsStore {
     var inactivityReminders: Bool { didSet { defaults.set(inactivityReminders, forKey: "inactivity_reminders") } }
     /** Hour ids with a reminder, stored as `hourId@HH:mm`, as on Android. */
     var hourReminders: Set<String> { didSet { defaults.set(Array(hourReminders), forKey: "hour_reminders") } }
+    /** Own daily reminders besides the hours, stored as `id|HH:mm|label`, as on Android. */
+    var customReminders: Set<String> { didSet { defaults.set(Array(customReminders), forKey: "custom_reminders") } }
+    /** Names and intentions remembered in every hour, stored as `id|CATEGORY|text`, as on Android. */
+    var prayerIntentions: Set<String> { didSet { defaults.set(Array(prayerIntentions), forKey: "prayer_intentions") } }
     /** The last searches that led somewhere, newest first, at most eight. */
     var recentSearches: [String] { didSet { defaults.set(recentSearches, forKey: "recent_searches") } }
     var lastPosition: ReadingPosition? {
@@ -48,6 +52,8 @@ final class SettingsStore {
         prayerNotifications = defaults.bool(forKey: "prayer_notifications")
         inactivityReminders = defaults.bool(forKey: "inactivity_reminders")
         hourReminders = Set(defaults.stringArray(forKey: "hour_reminders") ?? [])
+        customReminders = Set(defaults.stringArray(forKey: "custom_reminders") ?? [])
+        prayerIntentions = Set(defaults.stringArray(forKey: "prayer_intentions") ?? [])
         recentSearches = defaults.stringArray(forKey: "recent_searches") ?? []
         let scale = defaults.double(forKey: "font_scale")
         fontScale = scale == 0 ? 1 : min(max(scale, 0.85), 1.6)

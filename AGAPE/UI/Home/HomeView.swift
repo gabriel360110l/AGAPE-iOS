@@ -37,6 +37,13 @@ struct HomeView: View {
                 }
                 .padding(.horizontal, 16).padding(.vertical, 10)
 
+                ChotkiCard()
+                    .padding(.horizontal, 16).padding(.vertical, 6)
+                if tradition == .catholic {
+                    RosaryCard()
+                        .padding(.horizontal, 16).padding(.vertical, 6)
+                }
+
                 PlanCard()
                     .padding(.horizontal, 16).padding(.vertical, 6)
 

@@ -1,8 +1,8 @@
 import SwiftUI
 
 /**
- * The Prayer tab: the hour you are in now, lit by the sky of the hour; favourites; all the hours with their reminder
- * bells; the services; the other prayers. The first visit explains the hours and offers reminders (PrayerScreen.kt).
+ * The Prayer tab: the hour you are in now, lit by the sky of the hour; the prayer rope, the Rosary for Catholics and
+ * the names remembered in prayer; favourites; all the hours with their reminder bells; the services; the other prayers. The first visit explains the hours and offers reminders (PrayerScreen.kt).
  */
 struct PrayerView: View {
     @Environment(AppModel.self) private var model
@@ -33,6 +33,12 @@ struct PrayerView: View {
                         NowCard(hour: current, next: next?.id == current.id ? nil : next, now: now) { nav.open(.hour(current.id)) }
                             .padding(.horizontal, 16).padding(.vertical, 8)
                     }
+
+                    ChotkiCard().padding(.horizontal, 16).padding(.vertical, 6)
+                    if model.tradition == .catholic {
+                        RosaryCard().padding(.horizontal, 16).padding(.vertical, 6)
+                    }
+                    IntentionsCard().padding(.horizontal, 16).padding(.vertical, 6)
 
                     if !model.settings.prayerNotifications && model.settings.prayerIntroSeen {
                         AgapeCard {
@@ -134,6 +140,52 @@ struct PrayerView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressableStyle())
+    }
+}
+
+/** The way to the prayer rope, on the Prayer tab and on Home. */
+struct ChotkiCard: View {
+    @Environment(Navigation.self) private var nav
+    @Environment(\.agape) private var theme
+
+    var body: some View {
+        let c = theme.colors
+        let dutch = theme.language == .dutch
+        AgapeCard(action: { nav.open(.chotki) }) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Kicker(dutch ? "Jezusgebed · Chotki" : "Jesus Prayer · Chotki")
+                    Text(dutch ? "Interactief Gebedssnoer (33, 50 of 100 knopen)" : "Interactive Prayer Rope (33, 50 or 100 knots)")
+                        .textRole(theme.type.headlineSmall).foregroundStyle(c.ink).padding(.top, 6)
+                    Text(dutch ? "Heer Jezus Christus, Zoon van God, ontferm U over mij, zondaar."
+                         : "Lord Jesus Christ, Son of God, have mercy on me, a sinner.")
+                        .textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
+                }
+                Spacer(minLength: 0)
+                ChotkiMark().frame(width: 52, height: 52)
+            }
+        }
+    }
+}
+
+/** The way to the Rosary with today's mysteries; Catholic only, on the Prayer tab and on Home. */
+struct RosaryCard: View {
+    @Environment(Navigation.self) private var nav
+    @Environment(\.agape) private var theme
+
+    var body: some View {
+        let c = theme.colors
+        AgapeCard(action: { nav.open(.hour(RosaryView.id)) }) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Kicker(theme.t("rosary_title"))
+                    Text(MysterySet.today.title[theme.language]).textRole(theme.type.headlineSmall).foregroundStyle(c.ink).padding(.top, 6)
+                    Text(theme.t("rosary_card_body")).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
+                }
+                Spacer(minLength: 0)
+                RosaryMark().frame(width: 56, height: 56)
+            }
+        }
     }
 }
 

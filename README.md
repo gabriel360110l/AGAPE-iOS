@@ -65,10 +65,12 @@ style's own surface colour, so it stays calm.
 | Accounts: e-mail sign-up, sign-in, password reset, sign-out, delete (Supabase REST, Keychain) | done |
 | Sign in with Google / Apple, guided tour | next |
 | Prayer: the hour now on the sky of the hour, all hours and services per Church, prayers, Kyrie counter, favourites, Amen counts the hour | done |
-| Prayer reminders per hour and an invitation after 3 days away (local notifications, open the hour on tap) | done |
+| Prayer reminders per hour at a time of your own, own daily reminders with a label, the church bell with a test button, and an invitation after 3 days away (local notifications, open the hour on tap) | done |
+| Prayer rope (Chotki: 33, 50 or 100 knots, haptics, the Jesus Prayer in English, Dutch and Greek), Rosary bead by bead (Catholic), names and intentions remembered in every hour | done |
+| Read aloud (hours, prayers, saint of the day, prayer rope) | done |
 | Search, offline: references (John 3:16, joh 3), books, verses, hours and prayers, Fathers' commentary, saints, plans; filters and recent searches | done |
 | Calendar: month with feasts and your active days, the day in Gregorian, Julian and Coptic, saints with icons and lives, readings (bundled; Byzantine from orthocal.info when online) | done |
-| Rosary; councils and Fathers in search | next |
+| Councils and Fathers in search | next |
 | Reading plans (8, per Church's canon and councils), plan days locked behind quizzes, plan card on Home and Bible | done |
 | Quizzes: written ones, and generated from the text for every chapter and book; chapter and book quiz at the end of the reader | done |
 | Streak card (current, longest, chapters, hours, quizzes) in the profile sheet | done |
