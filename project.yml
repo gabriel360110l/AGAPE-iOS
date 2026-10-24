@@ -28,3 +28,53 @@ targets:
         SWIFT_VERSION: 5.0
         MARKETING_VERSION: 1.0
         CURRENT_PROJECT_VERSION: 1
+    dependencies:
+      - target: AGAPEWidgets
+  AGAPEWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: AGAPEWidgets
+        excludes: [Info.plist]
+      # The data layer the widgets share with the app.
+      - AGAPE/Core/Models.swift
+      - AGAPE/Core/Strings.swift
+      - AGAPE/Core/WidgetShare.swift
+      - AGAPE/Data/BibleRepository.swift
+      - AGAPE/Data/CivilDate.swift
+      - AGAPE/Data/ContentModels.swift
+      - AGAPE/Data/ContentRepository.swift
+      - AGAPE/Data/Fasting.swift
+      - AGAPE/Data/LiturgicalCalendar.swift
+      - AGAPE/Data/Saints.swift
+      - AGAPE/Data/Streaks.swift
+      - AGAPE/UI/Theme/Palette.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: agape.app.widgets
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: AGAPEWidgets/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: AGAPE
+        SKIP_INSTALL: YES
+        TARGETED_DEVICE_FAMILY: 1
+        SWIFT_VERSION: 5.0
+        MARKETING_VERSION: 1.0
+        CURRENT_PROJECT_VERSION: 1
+  AGAPETests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [AGAPETests]
+    dependencies:
+      - target: AGAPE
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: agape.app.tests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: 5.0
+schemes:
+  AGAPE:
+    build:
+      targets:
+        AGAPE: all
+    test:
+      targets: [AGAPETests]

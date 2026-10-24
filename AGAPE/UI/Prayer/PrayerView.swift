@@ -38,6 +38,7 @@ struct PrayerView: View {
                     if model.tradition == .catholic {
                         RosaryCard().padding(.horizontal, 16).padding(.vertical, 6)
                     }
+                    FastingCard().padding(.horizontal, 16).padding(.vertical, 6)
                     IntentionsCard().padding(.horizontal, 16).padding(.vertical, 6)
 
                     if !model.settings.prayerNotifications && model.settings.prayerIntroSeen {
@@ -114,6 +115,7 @@ struct PrayerView: View {
         let s = model.settings
         s.prayerNotifications = true
         s.inactivityReminders = true
+        s.dailyVerse = true
         if s.hourReminders.isEmpty { s.hourReminders = HourReminder.defaults(hours) }
         s.prayerIntroSeen = true
         Reminders.reschedule(settings: s, content: model.content)

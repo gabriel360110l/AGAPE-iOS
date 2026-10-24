@@ -18,6 +18,8 @@ enum Route: Hashable {
     case leaders
     /** The prayer rope for the Jesus Prayer. */
     case chotki
+    /** How the Church fasts: today's rule, the seasons and why. */
+    case fasting
     case plans
     case plan(String)
     case planDay(plan: String, day: Int)
@@ -56,6 +58,9 @@ final class Navigation {
         let parts = url.pathComponents.filter { $0 != "/" }
         switch url.host {
         case "home": tab = .home
+        case "fasting":
+            tab = .prayer
+            prayer = [.fasting]
         case "prayer":
             tab = .prayer
             if let id = parts.first { prayer = [.hour(id)] }

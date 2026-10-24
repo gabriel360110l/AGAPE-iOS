@@ -26,6 +26,12 @@ final class SettingsStore {
     var prayerIntroSeen: Bool { didSet { defaults.set(prayerIntroSeen, forKey: "prayer_intro_seen") } }
     var prayerNotifications: Bool { didSet { defaults.set(prayerNotifications, forKey: "prayer_notifications") } }
     var inactivityReminders: Bool { didSet { defaults.set(inactivityReminders, forKey: "inactivity_reminders") } }
+    /** The verse of the day as a notification each morning, at `verseMinutes` after midnight. */
+    var dailyVerse: Bool { didSet { defaults.set(dailyVerse, forKey: "daily_verse") } }
+    var verseMinutes: Int { didSet { defaults.set(verseMinutes, forKey: "verse_minutes") } }
+    /** An evening nudge on days without reading or prayer yet, at `streakMinutes` after midnight. */
+    var streakReminder: Bool { didSet { defaults.set(streakReminder, forKey: "streak_reminder") } }
+    var streakMinutes: Int { didSet { defaults.set(streakMinutes, forKey: "streak_minutes") } }
     /** Hour ids with a reminder, stored as `hourId@HH:mm`, as on Android. */
     var hourReminders: Set<String> { didSet { defaults.set(Array(hourReminders), forKey: "hour_reminders") } }
     /** Own daily reminders besides the hours, stored as `id|HH:mm|label`, as on Android. */
@@ -53,6 +59,10 @@ final class SettingsStore {
         prayerIntroSeen = defaults.bool(forKey: "prayer_intro_seen")
         prayerNotifications = defaults.bool(forKey: "prayer_notifications")
         inactivityReminders = defaults.bool(forKey: "inactivity_reminders")
+        dailyVerse = defaults.bool(forKey: "daily_verse")
+        verseMinutes = defaults.object(forKey: "verse_minutes") as? Int ?? 8 * 60
+        streakReminder = defaults.bool(forKey: "streak_reminder")
+        streakMinutes = defaults.object(forKey: "streak_minutes") as? Int ?? 20 * 60
         hourReminders = Set(defaults.stringArray(forKey: "hour_reminders") ?? [])
         customReminders = Set(defaults.stringArray(forKey: "custom_reminders") ?? [])
         prayerIntentions = Set(defaults.stringArray(forKey: "prayer_intentions") ?? [])

@@ -18,6 +18,7 @@ struct AgapeApp: App {
                 .environment(model)
                 .onAppear {
                     delegate.model = model
+                    Reminders.attach(bible: model.bible, progress: model.progress)
                     // A notification tapped while the app was closed arrives before the model is handed over.
                     if let link = delegate.launchLink { model.pendingLink = link; delegate.launchLink = nil }
                 }
@@ -29,6 +30,8 @@ struct AgapeApp: App {
                 Reminders.reschedule(settings: model.settings, content: model.content)
                 Task { await model.sync.pull() }
             } else if new == .background {
+                // A day with reading or prayer loses its evening streak nudge.
+                Reminders.reschedule(settings: model.settings, content: model.content)
                 Task { await model.sync.push() }
             }
         }

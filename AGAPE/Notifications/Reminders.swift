@@ -62,8 +62,8 @@ struct CustomReminder: Hashable, Identifiable {
 }
 
 /**
- * Local notifications: a daily one at each chosen hour of prayer and at each own time, with the church bell, and one
- * quiet invitation after three days away.
+ * Local notifications: a daily one at each chosen hour of prayer and at each own time, with the church bell, one
+ * quiet invitation after three days away, the verse of the day each morning and an evening nudge to keep the streak.
  * The iOS counterpart of Reminders.kt: instead of a daily worker, the invitation is moved three days ahead every time
  * the app opens, so it only ever arrives after an absence.
  */
@@ -73,6 +73,16 @@ enum Reminders {
     private static let hourPrefix = "agape.hour."
     private static let customPrefix = "agape.custom."
     private static let inactiveId = "agape.inactive"
+    private static let versePrefix = "agape.verse."
+    private static let streakPrefix = "agape.streak."
+    /** iOS keeps at most 64 pending notifications; a week of verses and three evenings stay well inside that. */
+    private static let verseDays = 7
+    private static let streakDays = 3
+    /** The Bible and the progress for the verse and streak notifications, handed over when the app starts. */
+    private static var bible: BibleRepository?
+    private static var progress: ProgressStore?
+    /** Bumped on every reschedule, so an older run still reading verses does not add them after a newer one. */
+    private static var generation = 0
     static let bellFile = "church_bell.wav"
     private static var bellPlayer: AVAudioPlayer?
 
@@ -81,10 +91,21 @@ enum Reminders {
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
     }
 
+    static func attach(bible: BibleRepository, progress: ProgressStore) {
+        self.bible = bible
+        self.progress = progress
+    }
+
     /** Replaces all scheduled AGAPE notifications with the current choices. */
     static func reschedule(settings: SettingsStore, content: ContentRepository) {
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()
+        generation += 1
+        let run = generation
+        if settings.streakReminder { scheduleStreak(settings: settings) }
+        if settings.dailyVerse {
+            Task { await scheduleVerses(settings: settings, content: content, run: run) }
+        }
         let lang = settings.language
         if settings.prayerNotifications, let book = content.prayerBook(settings.currentTradition) {
             for reminder in settings.hourReminders.compactMap(HourReminder.decode) {
@@ -117,6 +138,71 @@ enum Reminders {
             note.userInfo = ["link": "agape://home"]
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: Double(inactiveAfterDays) * 86_400, repeats: false)
             center.add(UNNotificationRequest(identifier: inactiveId, content: note, trigger: trigger))
+        }
+    }
+
+    /** One notification per morning for the coming week, each with that day's verse written out. */
+    private static func scheduleVerses(settings: SettingsStore, content: ContentRepository, run: Int) async {
+        guard let bible else { return }
+        let lang = settings.language
+        let tradition = settings.currentTradition
+        let calendar = Calendar.current
+        let today = CivilDate()
+        let now = Date()
+        var requests: [UNNotificationRequest] = []
+        for offset in 0..<verseDays {
+            let day = today.plusDays(offset)
+            guard let fire = calendar.date(bySettingHour: settings.verseMinutes / 60, minute: settings.verseMinutes % 60, second: 0, of: day.date),
+                  fire > now,
+                  let ref = content.verseOfDay(tradition, day.date).flatMap(Passage.parse) else { continue }
+            let text = await bible.passageText(ref, lang)
+            let note = UNMutableNotificationContent()
+            note.title = (lang == .dutch ? "Vers van de dag · " : "Verse of the day · ") + content.passageLabel(ref, lang)
+            note.body = text.isEmpty ? (lang == .dutch ? "Open AGAPE voor het vers van vandaag." : "Open AGAPE for today's verse.") : text
+            note.sound = .default
+            note.userInfo = ["link": "agape://bible/\(ref.book)/\(ref.chapter)?verse=\(ref.startVerse ?? 1)"]
+            let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
+            let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
+            requests.append(UNNotificationRequest(identifier: versePrefix + day.description, content: note, trigger: trigger))
+        }
+        // A newer reschedule has started meanwhile and will add its own.
+        guard run == generation else { return }
+        for request in requests { try? await UNUserNotificationCenter.current().add(request) }
+    }
+
+    /**
+     * The evening nudge for today (only when nothing was read or prayed yet) and the next two evenings. Every open and
+     * close of the app reschedules, so a day with activity loses its nudge.
+     */
+    private static func scheduleStreak(settings: SettingsStore) {
+        let lang = settings.language
+        let calendar = Calendar.current
+        let now = Date()
+        let today = CivilDate()
+        let activeToday = progress?.activeDays.contains(Streaks.dayNumber(now)) ?? false
+        let streak = progress?.currentStreak ?? 0
+        for offset in 0..<streakDays {
+            if offset == 0 && activeToday { continue }
+            let day = today.plusDays(offset)
+            guard let fire = calendar.date(bySettingHour: settings.streakMinutes / 60, minute: settings.streakMinutes % 60, second: 0, of: day.date),
+                  fire > now else { continue }
+            let note = UNMutableNotificationContent()
+            if offset == 0 && streak > 0 {
+                note.title = lang == .dutch ? "🔥 \(streak) dagen op rij" : "🔥 \(streak) days in a row"
+                note.body = lang == .dutch
+                    ? "Lees vandaag nog een hoofdstuk of bid een getijde, dan blijft uw reeks staan."
+                    : "Read a chapter or pray an hour today to keep your streak."
+            } else {
+                note.title = lang == .dutch ? "Nog een moment voor God vandaag?" : "A moment with God today?"
+                note.body = lang == .dutch
+                    ? "Eén hoofdstuk of één getijde is genoeg om uw reeks door te zetten."
+                    : "One chapter or one hour of prayer is enough to carry your streak on."
+            }
+            note.sound = .default
+            note.userInfo = ["link": "agape://home"]
+            let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
+            let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
+            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: streakPrefix + day.description, content: note, trigger: trigger))
         }
     }
 

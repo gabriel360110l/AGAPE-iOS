@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 
 /**
  * Applies the chosen style, theme mode, text size and language to the whole app, and shows onboarding (Welcome →
@@ -39,6 +40,11 @@ struct RootView: View {
         .animation(.easeInOut(duration: 0.45), value: inApp)
         // On sign-in (and on start, when already signed in), the account's copy of the progress is merged in.
         .task(id: accountId) { await model.sync.pull() }
+        // The widgets follow the Church, language and style of the app when the App Group is set up.
+        .task(id: "\(s.currentTradition.rawValue)|\(s.language.rawValue)|\(s.currentStyle.rawValue)") {
+            WidgetShare.save(tradition: s.currentTradition, language: s.language, style: s.currentStyle)
+            WidgetCenter.shared.reloadAllTimelines()
+        }
         .onChange(of: s.tradition) { old, new in
             // Replays on a switch between churches, not when the first one is picked during onboarding.
             guard old != nil, let new, old != new else { return }

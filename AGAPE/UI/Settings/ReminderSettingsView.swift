@@ -84,6 +84,32 @@ struct ReminderSettingsView: View {
             }
 
             Section {
+                Toggle(isOn: Binding(get: { s.dailyVerse }, set: { on in Task { await setDaily(on) { s.dailyVerse = $0 } } })) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(dutch ? "Vers van de dag" : "Verse of the day")
+                        Text(dutch ? "Elke ochtend het vers van vandaag, helemaal uitgeschreven." : "Today's verse every morning, written out in full.")
+                            .font(.footnote).foregroundStyle(c.inkMuted)
+                    }
+                }
+                if s.dailyVerse {
+                    timePicker(dutch ? "Tijdstip" : "Time", minutes: s.verseMinutes) { s.verseMinutes = $0 }
+                }
+                Toggle(isOn: Binding(get: { s.streakReminder }, set: { on in Task { await setDaily(on) { s.streakReminder = $0 } } })) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(dutch ? "Reeks vasthouden" : "Keep your streak")
+                        Text(dutch ? "Een herinnering 's avonds, alleen op dagen dat u nog niet gelezen of gebeden hebt."
+                             : "An evening reminder, only on days you have not read or prayed yet.")
+                            .font(.footnote).foregroundStyle(c.inkMuted)
+                    }
+                }
+                if s.streakReminder {
+                    timePicker(dutch ? "Tijdstip" : "Time", minutes: s.streakMinutes) { s.streakMinutes = $0 }
+                }
+            } header: {
+                Text(dutch ? "Elke dag" : "Every day")
+            }
+
+            Section {
                 Toggle(isOn: Binding(get: { s.inactivityReminders }, set: { on in
                     s.inactivityReminders = on
                     Reminders.reschedule(settings: s, content: model.content)
@@ -102,6 +128,23 @@ struct ReminderSettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $adding) { CustomReminderSheet(existing: nil) }
         .sheet(item: $editing) { CustomReminderSheet(existing: $0) }
+    }
+
+    private func timePicker(_ title: String, minutes: Int, set: @escaping (Int) -> Void) -> some View {
+        DatePicker(title, selection: Binding(get: {
+            Calendar.current.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: Date()) ?? Date()
+        }, set: { d in
+            let parts = Calendar.current.dateComponents([.hour, .minute], from: d)
+            set((parts.hour ?? 0) * 60 + (parts.minute ?? 0))
+            Reminders.reschedule(settings: model.settings, content: model.content)
+        }), displayedComponents: .hourAndMinute)
+    }
+
+    /** Turns the verse or streak notification on (after asking permission) or off. */
+    private func setDaily(_ on: Bool, _ apply: (Bool) -> Void) async {
+        if on { guard await Reminders.requestPermission() else { return } }
+        apply(on)
+        Reminders.reschedule(settings: model.settings, content: model.content)
     }
 
     private func setNotifications(_ on: Bool) async {
