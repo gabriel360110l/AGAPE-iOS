@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 
 /**
- * A verse on its own: the text, sharing, its note from the commentary, the Fathers on this verse and where else it
- * is echoed. Highlights, bookmarks and personal notes follow with the user database.
+ * A verse on its own: the text, a bookmark, a personal note, sharing and the four highlight colours, then the
+ * commentary on the verse, the Fathers on this verse and passage, and where else it is echoed (VerseSheet.kt).
  */
 struct VerseSheet: View {
     @Environment(AppModel.self) private var model
@@ -19,7 +19,10 @@ struct VerseSheet: View {
     }
 
     @State private var quotes: [FatherQuote] = []
+    @State private var fathers: [FatherNote] = []
     @State private var refs: [RefPreview] = []
+    @State private var editingNote = false
+    @State private var noteText = ""
 
     private var lang: AppLanguage { theme.language }
     private var label: String { model.content.passageLabel(Passage(verse.book, verse.chapter, verse.verse), lang) }
@@ -30,18 +33,17 @@ struct VerseSheet: View {
             VStack(alignment: .leading, spacing: 14) {
                 Kicker(label)
                 Text(verse.text).textRole(theme.type.scripture).foregroundStyle(c.ink).fixedSize(horizontal: false, vertical: true)
-                GlassGroup {
-                    HStack(spacing: 10) {
-                        ShareLink(item: "“\(verse.text)”\n— \(label)") {
-                            Label(theme.t("verse_share"), systemImage: "square.and.arrow.up").textRole(theme.type.labelLarge)
-                        }
-                        .agapeGlassButton()
-                        Button {
-                            UIPasteboard.general.string = "“\(verse.text)” — \(label)"
-                        } label: {
-                            Image(systemName: "doc.on.doc").accessibilityLabel("Copy")
-                        }
-                        .agapeGlassButton()
+                actions
+                highlightRow
+                if editingNote || !savedNote.isEmpty { noteEditor }
+
+                Kicker(theme.t("verse_commentary")).padding(.top, 8)
+                let commentary = model.content.verseNotes(verse.ref.key, model.tradition, lang)
+                if commentary.isEmpty {
+                    Text(theme.t("verse_commentary_soon")).textRole(theme.type.bodyMedium).foregroundStyle(c.inkFaint)
+                } else {
+                    ForEach(commentary, id: \.self) { note in
+                        Text(note).textRole(theme.type.bodyMedium).foregroundStyle(c.ink).fixedSize(horizontal: false, vertical: true)
                     }
                 }
 
@@ -52,9 +54,20 @@ struct VerseSheet: View {
                     }
                     ForEach(quotes.prefix(6), id: \.self) { q in
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(q.father).textRole(theme.type.titleSmall).foregroundStyle(c.primary)
+                            Text(q.year > 0 ? "\(q.father) · \(q.year)" : q.father).textRole(theme.type.titleSmall).foregroundStyle(c.primary)
                             Text(q.text).textRole(theme.type.bodyMedium).foregroundStyle(c.ink).lineLimit(10)
                             if !q.source.isEmpty { Text(q.source).textRole(theme.type.labelSmall).foregroundStyle(c.inkFaint) }
+                        }
+                    }
+                }
+
+                if !fathers.isEmpty {
+                    Kicker(theme.t("verse_fathers")).padding(.top, 8)
+                    ForEach(fathers, id: \.self) { f in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("\(f.father) · \(f.work) (\(f.date))").textRole(theme.type.titleSmall).foregroundStyle(c.ink)
+                            Text(f.note).textRole(theme.type.bodyMedium).foregroundStyle(c.ink).fixedSize(horizontal: false, vertical: true)
+                            if !f.source.isEmpty { Text(f.source).textRole(theme.type.labelSmall).foregroundStyle(c.inkFaint) }
                         }
                     }
                 }
@@ -86,7 +99,10 @@ struct VerseSheet: View {
         .agapeSheetBackground()
         .task {
             let bible = model.bible
+            noteText = savedNote
             quotes = await bible.fatherQuotes(verse.ref)
+            let v = verse.verse
+            fathers = await bible.fatherNotes(verse.book, verse.chapter).filter { $0.verseFrom <= v && v <= $0.verseTo }
             var previews: [RefPreview] = []
             for r in await bible.crossRefs(verse.ref, limit: 8) {
                 let p = Passage(r.book, r.chapter, r.verse, endVerse: r.verseEnd)
@@ -94,6 +110,93 @@ struct VerseSheet: View {
                 if !text.isEmpty { previews.append(RefPreview(passage: p, text: text)) }
             }
             refs = previews
+        }
+    }
+
+    // MARK: Keeping the verse
+
+    private var savedNote: String { model.progress.note(verse.ref) }
+
+    private var actions: some View {
+        let bookmarked = model.progress.isBookmarked(verse.ref)
+        return GlassGroup {
+            HStack(spacing: 10) {
+                Button {
+                    withAnimation(.snappy) { model.progress.setBookmark(verse.ref, !bookmarked, title: label) }
+                } label: {
+                    Label(theme.t(bookmarked ? "verse_bookmarked" : "verse_bookmark"), systemImage: bookmarked ? "bookmark.fill" : "bookmark")
+                        .textRole(theme.type.labelLarge)
+                }
+                .agapeGlassButton(prominent: bookmarked)
+                Button { withAnimation(.snappy) { editingNote.toggle() } } label: {
+                    Label(theme.t("verse_note"), systemImage: "square.and.pencil").textRole(theme.type.labelLarge)
+                }
+                .agapeGlassButton()
+                ShareLink(item: "“\(verse.text)”\n— \(label)") {
+                    Image(systemName: "square.and.arrow.up").accessibilityLabel(theme.t("verse_share"))
+                }
+                .agapeGlassButton()
+                Button {
+                    UIPasteboard.general.string = "“\(verse.text)” — \(label)"
+                } label: {
+                    Image(systemName: "doc.on.doc").accessibilityLabel(lang == .dutch ? "Kopieer" : "Copy")
+                }
+                .agapeGlassButton()
+            }
+        }
+    }
+
+    private var highlightRow: some View {
+        let c = theme.colors
+        let current = model.progress.highlight(verse.ref)
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(theme.t("verse_highlight")).textRole(theme.type.labelMedium).foregroundStyle(c.inkMuted)
+            HStack(spacing: 12) {
+                ForEach(Array(c.highlights.enumerated()), id: \.offset) { i, color in
+                    let chosen = current == i
+                    Button {
+                        withAnimation(.snappy) { model.progress.setHighlight(verse.ref, chosen ? nil : i, title: label) }
+                    } label: {
+                        Circle().fill(color.opacity(0.9))
+                            .overlay(Circle().strokeBorder(chosen ? c.primary : c.line, lineWidth: chosen ? 3 : 1))
+                            .frame(width: 34, height: 34)
+                    }
+                    .buttonStyle(PressableStyle())
+                    .accessibilityLabel(theme.t(VerseSelection.colorKeys[min(i, 3)]))
+                    .accessibilityAddTraits(chosen ? .isSelected : [])
+                }
+                if current != nil {
+                    Button {
+                        withAnimation(.snappy) { model.progress.setHighlight(verse.ref, nil, title: label) }
+                    } label: {
+                        Image(systemName: "xmark").font(.system(size: 13, weight: .semibold)).foregroundStyle(c.inkMuted)
+                            .frame(width: 34, height: 34)
+                            .overlay(Circle().strokeBorder(c.line, lineWidth: 1))
+                    }
+                    .buttonStyle(PressableStyle())
+                    .accessibilityLabel(theme.t("verse_clear_highlight"))
+                }
+            }
+        }
+        .padding(.top, 4)
+    }
+
+    private var noteEditor: some View {
+        let c = theme.colors
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(theme.t("verse_note")).textRole(theme.type.labelMedium).foregroundStyle(c.inkMuted)
+            TextField(theme.t("verse_note"), text: $noteText, axis: .vertical)
+                .lineLimit(3...10)
+                .textRole(theme.type.bodyLarge)
+                .padding(12)
+                .background(c.surfaceSunken, in: theme.cardShape)
+                .overlay(theme.cardShape.strokeBorder(c.line, lineWidth: 1))
+            if noteText != savedNote {
+                PrimaryButton(title: theme.t("save")) {
+                    model.progress.saveNote(verse.ref, noteText, title: label)
+                    withAnimation(.snappy) { editingNote = false }
+                }
+            }
         }
     }
 }

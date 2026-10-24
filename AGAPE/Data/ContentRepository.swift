@@ -50,6 +50,22 @@ final class ContentRepository {
         return commentaries[book]?[chapter]
     }
 
+    /** Per-verse notes: "all" for every Church, then the tradition's own (`verse_notes.json`, keys "BOOK.CHAPTER.VERSE"). */
+    private lazy var verseNoteTable: [String: Any] = {
+        guard let data = ContentFiles.data("content/verse_notes.json"),
+              let table = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return [:] }
+        return table
+    }()
+
+    func verseNotes(_ key: String, _ tradition: Tradition, _ language: AppLanguage) -> [String] {
+        lock.lock(); defer { lock.unlock() }
+        guard let entry = verseNoteTable[key] as? [String: Any] else { return [] }
+        return ["all", tradition.rawValue].compactMap { k in
+            guard let text = (entry[k] as? [String: Any])?[language.tag] as? String, !text.isEmpty else { return nil }
+            return text
+        }
+    }
+
     // MARK: Prayer
 
     private lazy var prayerBooks: [Tradition: PrayerBook] = {

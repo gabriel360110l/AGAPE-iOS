@@ -36,7 +36,8 @@ enum Streaks {
 
 /**
  * Reading and prayer progress, stored offline in a JSON file in Application Support. A first version of the Android
- * Room database: chapters read, active days and hours prayed. Bookmarks, highlights, notes and sync follow.
+ * Room database: chapters read, active days, hours prayed, plans, quizzes, and the verses kept while reading
+ * (bookmarks, highlights in four colours and notes) with a log of what was done when. Sync follows.
  */
 @Observable
 final class ProgressStore {
@@ -62,6 +63,45 @@ final class ProgressStore {
         let at: Date
     }
 
+    /** A verse kept while reading; the same shapes as the Android Room entities. */
+    struct Bookmark: Codable, Hashable {
+        let book: String
+        let chapter: Int
+        let verse: Int
+        let at: Date
+    }
+
+    struct Highlight: Codable, Hashable {
+        let book: String
+        let chapter: Int
+        let verse: Int
+        /** Index into the theme's four highlight colours: gold, blue, green, rose. */
+        let color: Int
+        let at: Date
+    }
+
+    struct Note: Codable, Hashable {
+        let book: String
+        let chapter: Int
+        let verse: Int
+        let text: String
+        let at: Date
+    }
+
+    enum ActivityType: String, Codable {
+        case readChapter = "READ_CHAPTER", prayedHour = "PRAYED_HOUR", prayed = "PRAYED", quizPassed = "QUIZ_PASSED"
+        case planDay = "PLAN_DAY", highlight = "HIGHLIGHT", bookmark = "BOOKMARK", note = "NOTE"
+    }
+
+    /** One thing done on one day: "JHN.3" read, "JHN.3.16" highlighted. Doing it again that day replaces it. */
+    struct Activity: Codable, Hashable {
+        let type: ActivityType
+        let ref: String
+        let day: Int
+        let title: String
+        let at: Date
+    }
+
     private struct Snapshot: Codable {
         var chaptersRead: [ChapterRead] = []
         var activeDays: Set<Int> = []
@@ -71,6 +111,10 @@ final class ProgressStore {
         var plans: [PlanProgress] = []
         /** The best result per quiz key. */
         var quizzes: [String: QuizResult] = [:]
+        var bookmarks: [Bookmark] = []
+        var highlights: [Highlight] = []
+        var notes: [Note] = []
+        var activity: [Activity] = []
 
         init() {}
 
@@ -82,6 +126,10 @@ final class ProgressStore {
             favorites = try c.decodeIfPresent(Set<String>.self, forKey: .favorites) ?? []
             plans = try c.decodeIfPresent([PlanProgress].self, forKey: .plans) ?? []
             quizzes = try c.decodeIfPresent([String: QuizResult].self, forKey: .quizzes) ?? [:]
+            bookmarks = try c.decodeIfPresent([Bookmark].self, forKey: .bookmarks) ?? []
+            highlights = try c.decodeIfPresent([Highlight].self, forKey: .highlights) ?? []
+            notes = try c.decodeIfPresent([Note].self, forKey: .notes) ?? []
+            activity = try c.decodeIfPresent([Activity].self, forKey: .activity) ?? []
         }
     }
 
@@ -112,10 +160,11 @@ final class ProgressStore {
         snapshot.chaptersRead.contains { $0.book == book && $0.chapter == chapter }
     }
 
-    func markChapterRead(_ book: String, _ chapter: Int) {
+    func markChapterRead(_ book: String, _ chapter: Int, title: String = "") {
         guard !isRead(book, chapter) else { return }
         snapshot.chaptersRead.append(ChapterRead(book: book, chapter: chapter, at: Date()))
         snapshot.activeDays.insert(Streaks.dayNumber(Date()))
+        log(.readChapter, "\(book).\(chapter)", title.isEmpty ? "\(book) \(chapter)" : title)
         save()
     }
 
@@ -168,6 +217,69 @@ final class ProgressStore {
         snapshot.quizzes[key] = QuizResult(key: key, score: score, total: total, passed: passed, at: Date())
         if passed { snapshot.activeDays.insert(Streaks.dayNumber(Date())) }
         save()
+    }
+
+    // MARK: Verses kept while reading
+
+    var bookmarks: [Bookmark] { snapshot.bookmarks.sorted { $0.at > $1.at } }
+    var highlights: [Highlight] { snapshot.highlights.sorted { $0.at > $1.at } }
+    var notes: [Note] { snapshot.notes.sorted { $0.at > $1.at } }
+    /** Newest first. */
+    var activity: [Activity] { snapshot.activity.sorted { $0.at > $1.at } }
+
+    func highlightsIn(_ book: String, _ chapter: Int) -> [Int: Int] {
+        var out: [Int: Int] = [:]
+        for h in snapshot.highlights where h.book == book && h.chapter == chapter { out[h.verse] = h.color }
+        return out
+    }
+
+    func highlight(_ ref: VerseRef) -> Int? {
+        snapshot.highlights.first { $0.book == ref.book && $0.chapter == ref.chapter && $0.verse == ref.verse }?.color
+    }
+
+    func isBookmarked(_ ref: VerseRef) -> Bool {
+        snapshot.bookmarks.contains { $0.book == ref.book && $0.chapter == ref.chapter && $0.verse == ref.verse }
+    }
+
+    func note(_ ref: VerseRef) -> String {
+        snapshot.notes.first { $0.book == ref.book && $0.chapter == ref.chapter && $0.verse == ref.verse }?.text ?? ""
+    }
+
+    /** `title` is the verse's label, kept with the activity so the log reads without the Bible database. */
+    func setBookmark(_ ref: VerseRef, _ on: Bool, title: String) {
+        snapshot.bookmarks.removeAll { $0.book == ref.book && $0.chapter == ref.chapter && $0.verse == ref.verse }
+        if on {
+            snapshot.bookmarks.append(Bookmark(book: ref.book, chapter: ref.chapter, verse: ref.verse, at: Date()))
+            log(.bookmark, ref.key, title)
+        }
+        save()
+    }
+
+    /** A colour index, or nil to clear the highlight. */
+    func setHighlight(_ ref: VerseRef, _ color: Int?, title: String) {
+        snapshot.highlights.removeAll { $0.book == ref.book && $0.chapter == ref.chapter && $0.verse == ref.verse }
+        if let color {
+            snapshot.highlights.append(Highlight(book: ref.book, chapter: ref.chapter, verse: ref.verse, color: color, at: Date()))
+            log(.highlight, ref.key, title)
+        }
+        save()
+    }
+
+    /** A blank note deletes the note. */
+    func saveNote(_ ref: VerseRef, _ text: String, title: String) {
+        snapshot.notes.removeAll { $0.book == ref.book && $0.chapter == ref.chapter && $0.verse == ref.verse }
+        let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !clean.isEmpty {
+            snapshot.notes.append(Note(book: ref.book, chapter: ref.chapter, verse: ref.verse, text: clean, at: Date()))
+            log(.note, ref.key, title)
+        }
+        save()
+    }
+
+    private func log(_ type: ActivityType, _ ref: String, _ title: String) {
+        let day = Streaks.dayNumber(Date())
+        snapshot.activity.removeAll { $0.type == type && $0.ref == ref && $0.day == day }
+        snapshot.activity.append(Activity(type: type, ref: ref, day: day, title: title, at: Date()))
     }
 
     private func save() {

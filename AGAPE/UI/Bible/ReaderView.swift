@@ -1,8 +1,11 @@
 import SwiftUI
+import UIKit
 
 /**
  * The Bible reader. The text stays clean: the Info button opens the chapter's explanation, how the Fathers read it and
- * where else to read; a verse opens its own sheet. A floating glass pill at the foot turns the chapters.
+ * where else to read. Tapping verses selects them, and a bar at the foot highlights, copies or shares them together,
+ * makes a verse card or opens the first one with its commentary and note. The chapter can be read aloud, and the
+ * title opens a quick book and chapter picker. A floating glass pill at the foot turns the chapters.
  */
 struct ReaderView: View {
     @Environment(AppModel.self) private var model
@@ -13,8 +16,14 @@ struct ReaderView: View {
     @State private var chapter: Int
     @State private var flash: Int
     @State private var verses: [Verse]?
-    @State private var selected: Verse?
+    /** Verse numbers selected in this chapter. */
+    @State private var selection: Set<Int> = []
+    @State private var detail: Verse?
     @State private var showInfo = false
+    @State private var showPicker = false
+    @State private var showCard = false
+    @State private var copied = false
+    @State private var audio = ChapterAudio()
 
     init(book: String, chapter: Int, focusVerse: Int = 0) {
         _book = State(initialValue: book)
@@ -25,6 +34,10 @@ struct ReaderView: View {
     private var lang: AppLanguage { model.language }
     private var title: String { "\(model.content.bookName(book, lang)) \(chapter)" }
     private var chapterCount: Int { model.content.book(book)?.chapterCount(lang) ?? chapter }
+    private var bookName: String { model.content.bookName(book, lang) }
+    private var sortedSelection: [Int] { selection.sorted() }
+    private var selectedVerses: [Verse] { (verses ?? []).filter { selection.contains($0.verse) } }
+    private var selectionReference: String { VerseSelection.reference(bookName, chapter, sortedSelection) }
 
     var body: some View {
         let c = theme.colors
@@ -33,8 +46,11 @@ struct ReaderView: View {
                 LazyVStack(alignment: .leading, spacing: 2) {
                     header.id("top")
                     if let verses {
+                        let highlights = model.progress.highlightsIn(book, chapter)
+                        let spoken = audio.currentVerse?.verse
                         ForEach(verses) { v in
-                            VerseRow(verse: v, highlighted: flash == v.verse || selected?.verse == v.verse) { selected = v }
+                            VerseRow(verse: v, selected: selection.contains(v.verse),
+                                     background: verseBackground(v.verse, highlights, spoken), mark: mark(v)) { toggle(v.verse) }
                                 .id(v.verse)
                         }
                         endCard.padding(.top, 28)
@@ -57,44 +73,180 @@ struct ReaderView: View {
                     proxy.scrollTo("top", anchor: .top)
                 }
             }
+            .onChange(of: audio.currentVerse?.verse) { _, verse in
+                guard let verse, audio.isPlaying else { return }
+                withAnimation(.easeInOut(duration: 0.5)) { proxy.scrollTo(verse, anchor: .center) }
+            }
         }
         .background(c.background.ignoresSafeArea())
-        .overlay(alignment: .bottom) { chapterPill.padding(.bottom, 14) }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if audio.isActive {
+                ChapterAudioBar(audio: audio, title: title).padding(.vertical, 6)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .overlay(alignment: .bottom) { footer }
+        .overlay(alignment: .top) {
+            if copied {
+                Text(lang == .dutch ? "Verzen gekopieerd" : "Verses copied")
+                    .textRole(theme.type.labelLarge).foregroundStyle(c.ink)
+                    .padding(.horizontal, 16).padding(.vertical, 10)
+                    .agapeGlass(.surface, in: Capsule())
+                    .padding(.top, 8)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .animation(.snappy, value: audio.isActive)
+        .animation(.snappy, value: selection.isEmpty)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
+            ToolbarItem(placement: .principal) {
+                Button { showPicker = true } label: {
+                    HStack(spacing: 4) {
+                        Text(title).textRole(theme.type.titleSmall).foregroundStyle(c.ink)
+                        Image(systemName: "chevron.down").font(.system(size: 11, weight: .semibold)).foregroundStyle(c.inkMuted)
+                    }
+                    .padding(.horizontal, 12).padding(.vertical, 5)
+                    .agapeGlass(.clear, in: Capsule(), interactive: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(lang == .dutch ? "Kies boek en hoofdstuk" : "Select book & chapter")
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    audio.togglePlayPause(verses ?? [], title: title, language: lang, startAt: sortedSelection.first)
+                } label: {
+                    Image(systemName: audio.isActive ? "speaker.wave.2.fill" : "speaker.wave.2")
+                }
+                .tint(audio.isActive ? c.primary : nil)
+                .accessibilityLabel(lang == .dutch ? "Voorlezen" : "Read aloud")
+            }
+            ToolbarItem(placement: .topBarTrailing) { fontMenu }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showInfo = true } label: { Image(systemName: "info.circle") }
                     .accessibilityLabel(theme.t("reader_guide"))
             }
-            ToolbarItem(placement: .topBarTrailing) { fontMenu }
         }
+        .onDisappear { audio.stop() }
         .sheet(isPresented: $showInfo) {
             ChapterInfoSheet(book: book, chapter: chapter) { b, ch, v in open(b, ch, v) }
         }
-        .sheet(item: $selected) { v in
+        .sheet(isPresented: $showPicker) {
+            BookChapterPicker(currentBook: book, currentChapter: chapter) { b, ch in open(b, ch, 0) }
+        }
+        .sheet(isPresented: $showCard) {
+            VerseCardSheet(verses: selectedVerses, reference: selectionReference)
+        }
+        .sheet(item: $detail) { v in
             VerseSheet(verse: v) { b, ch, verse in open(b, ch, verse) }
         }
     }
 
     private func open(_ b: String, _ ch: Int, _ v: Int) {
-        selected = nil
+        detail = nil
         showInfo = false
+        selection = []
+        audio.stop()
         flash = v
         book = b
         chapter = ch
         verses = nil
     }
 
+    // MARK: Selection
+
+    private func toggle(_ verse: Int) {
+        if selection.contains(verse) { selection.remove(verse) } else { selection.insert(verse) }
+    }
+
+    /** Selection first, then the verse being read or just jumped to, then the verse's own highlight. */
+    private func verseBackground(_ verse: Int, _ highlights: [Int: Int], _ spoken: Int?) -> Color {
+        let c = theme.colors
+        if selection.contains(verse) { return c.accent.opacity(0.22) }
+        if spoken == verse || flash == verse { return c.primary.opacity(0.14) }
+        if let i = highlights[verse], c.highlights.indices.contains(i) { return c.highlights[i] }
+        return .clear
+    }
+
+    /** ◆ for a bookmark, ✎ for a note. */
+    private func mark(_ v: Verse) -> String? {
+        if model.progress.isBookmarked(v.ref) { return "◆" }
+        if !model.progress.note(v.ref).isEmpty { return "✎" }
+        return nil
+    }
+
+    /** The colour every selected verse already has, so tapping it again clears it. */
+    private func sharedColor(_ highlights: [Int: Int]) -> Int? {
+        guard let first = sortedSelection.first, let color = highlights[first] else { return nil }
+        return sortedSelection.allSatisfy { highlights[$0] == color } ? color : nil
+    }
+
+    private func setHighlight(_ color: Int?) {
+        for v in sortedSelection {
+            let ref = VerseRef(book: book, chapter: chapter, verse: v)
+            model.progress.setHighlight(ref, color, title: model.content.passageLabel(Passage(book, chapter, v), lang))
+        }
+        withAnimation(.snappy) { selection = [] }
+    }
+
+    private func copySelection() {
+        UIPasteboard.general.string = VerseSelection.text(selectedVerses, selectionReference)
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        withAnimation(.snappy) { selection = []; copied = true }
+        Task {
+            try? await Task.sleep(for: .seconds(1.6))
+            withAnimation(.easeOut) { copied = false }
+        }
+    }
+
+    /** The selection bar while verses are selected, otherwise the chapter pill. */
+    @ViewBuilder private var footer: some View {
+        if selection.isEmpty {
+            chapterPill.padding(.bottom, 14)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+        } else {
+            let highlights = model.progress.highlightsIn(book, chapter)
+            let shared = sharedColor(highlights)
+            VerseSelectionBar(
+                reference: selectionReference,
+                count: selection.count,
+                activeColor: shared,
+                shareText: VerseSelection.text(selectedVerses, selectionReference),
+                onColor: { i in setHighlight(shared == i ? nil : i) },
+                onClearHighlight: { setHighlight(nil) },
+                onCopy: copySelection,
+                onCard: { showCard = true },
+                onDetails: { detail = selectedVerses.first },
+                onClose: { withAnimation(.snappy) { selection = [] } }
+            )
+            .padding(.horizontal, 12).padding(.bottom, 10)
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+        }
+    }
+
     // MARK: Parts
 
     /** A title page for the chapter: large serif title, a gold rule and a quiet hint. */
     private var header: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(title).textRole(theme.type.displaySmall).foregroundStyle(theme.colors.ink).accessibilityAddTraits(.isHeader)
+        let c = theme.colors
+        let count = verses?.count ?? 0
+        let dutch = lang == .dutch
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(title).textRole(theme.type.displaySmall).foregroundStyle(c.ink).accessibilityAddTraits(.isHeader)
             GoldRule().padding(.vertical, 10)
-            Text(theme.t("reader_select_hint")).textRole(theme.type.bodySmall).foregroundStyle(theme.colors.inkFaint)
+            if count > 0 {
+                let minutes = max(count / 12, 1)
+                Label(dutch ? "\(count) verzen · ~\(minutes) min" : "\(count) verses · ~\(minutes) min", systemImage: "book")
+                    .textRole(theme.type.labelSmall).foregroundStyle(c.inkMuted)
+                    .padding(.horizontal, 10).padding(.vertical, 4)
+                    .overlay(Capsule().strokeBorder(c.line, lineWidth: 1))
+                    .padding(.bottom, 8)
+            }
+            Text(dutch ? "Tik op één of meerdere verzen om samen te markeren of te delen"
+                 : "Tap one or more verses to highlight or share together")
+                .textRole(theme.type.bodySmall).foregroundStyle(c.inkFaint)
         }
         .padding(.leading, 4).padding(.top, 8).padding(.bottom, 18)
     }
@@ -112,7 +264,7 @@ struct ReaderView: View {
                         Text(theme.t("reader_read_done")).textRole(theme.type.labelLarge).foregroundStyle(c.primary)
                     } else {
                         Button {
-                            withAnimation(.snappy) { model.progress.markChapterRead(book, chapter) }
+                            withAnimation(.snappy) { model.progress.markChapterRead(book, chapter, title: title) }
                         } label: {
                             Text(theme.t("reader_mark_read")).textRole(theme.type.labelLarge).padding(.horizontal, 10).padding(.vertical, 4)
                         }
@@ -178,7 +330,11 @@ struct ReaderView: View {
             }
             .disabled(!hasPrevious)
             .accessibilityLabel(theme.t("reader_previous_chapter"))
-            Text(title).textRole(theme.type.labelLarge).foregroundStyle(c.ink).padding(.horizontal, 6)
+            Button { showPicker = true } label: {
+                Text(title).textRole(theme.type.labelLarge).foregroundStyle(c.ink).padding(.horizontal, 6)
+                    .frame(height: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
             Button { if hasNext { open(book, chapter + 1, 0) } } label: {
                 Image(systemName: "chevron.right").frame(width: 44, height: 44).contentShape(Rectangle())
             }
@@ -192,27 +348,35 @@ struct ReaderView: View {
     }
 }
 
-/** One verse: a small gold number, then the text in the reading face. Tapping opens the verse sheet. */
+/**
+ * One verse: a small gold number, then the text in the reading face, on its highlight colour. Selected verses are
+ * underlined and outlined; a bookmark or a note shows as a small gold mark. Tapping selects or deselects.
+ */
 private struct VerseRow: View {
     @Environment(\.agape) private var theme
     let verse: Verse
-    let highlighted: Bool
+    let selected: Bool
+    let background: Color
+    let mark: String?
     let onTap: () -> Void
 
     var body: some View {
         let c = theme.colors
-        let number = Text("\(verse.verse)  ").font(theme.type.verseNumber.font).foregroundStyle(c.accent)
-        let text = Text(verse.text).font(theme.type.scripture.font).foregroundStyle(c.ink)
-        Text("\(number)\(text)")
+        let number = Text("\(verse.verse)  ").font(theme.type.verseNumber.font).fontWeight(selected ? .bold : nil)
+            .foregroundStyle(selected ? c.primary : c.accent)
+        let text = Text(verse.text).font(theme.type.scripture.font).foregroundStyle(c.ink).underline(selected, color: c.accent)
+        let marker = Text(mark.map { "  \($0)" } ?? "").font(theme.type.scripture.font).foregroundStyle(c.accent)
+        Text("\(number)\(text)\(marker)")
             .lineSpacing(theme.type.scripture.lineSpacing)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, 4).padding(.horizontal, 8)
-            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(highlighted ? c.accent.opacity(0.18) : .clear))
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(background))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(selected ? c.accent.opacity(0.65) : .clear, lineWidth: 1))
             .contentShape(Rectangle())
             .onTapGesture(perform: onTap)
-            .animation(.easeInOut(duration: 0.3), value: highlighted)
+            .animation(.easeInOut(duration: 0.25), value: background)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(theme.t("reader_verse_a11y", verse.verse)). \(verse.text)")
-            .accessibilityAddTraits(.isButton)
+            .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 }
