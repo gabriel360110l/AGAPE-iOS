@@ -98,7 +98,12 @@ struct QuickSettingsView: View {
         }
         .alert(theme.t("me_sign_out"), isPresented: $confirmSignOut) {
             Button(theme.t("me_sign_out"), role: .destructive) {
-                Task { await model.auth.signOut() }
+                Task {
+                    // What is not yet in the account goes there first; then this device forgets it.
+                    await model.sync.signOut()
+                    await model.auth.signOut()
+                    model.progress.clear()
+                }
             }
             Button(theme.t("cancel"), role: .cancel) {}
         } message: {
@@ -106,7 +111,10 @@ struct QuickSettingsView: View {
         }
         .alert(theme.t("settings_delete_account"), isPresented: $confirmDelete) {
             Button(theme.t("settings_delete_confirm"), role: .destructive) {
-                Task { try? await model.auth.deleteAccount() }
+                Task {
+                    try? await model.auth.deleteAccount()
+                    if !model.auth.state.isSignedIn { model.progress.clear() }
+                }
             }
             Button(theme.t("cancel"), role: .cancel) {}
         } message: {

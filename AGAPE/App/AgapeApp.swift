@@ -25,7 +25,12 @@ struct AgapeApp: App {
         .onChange(of: phase) { _, new in
             // Each time the app opens, the reminders follow the current choices and the
             // "a few days away" invitation moves three days ahead.
-            if new == .active { Reminders.reschedule(settings: model.settings, content: model.content) }
+            if new == .active {
+                Reminders.reschedule(settings: model.settings, content: model.content)
+                Task { await model.sync.pull() }
+            } else if new == .background {
+                Task { await model.sync.push() }
+            }
         }
     }
 }

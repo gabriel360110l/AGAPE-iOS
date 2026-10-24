@@ -11,6 +11,11 @@ struct RootView: View {
     /** Bumped when the tradition changes, so the intro starts over with the new cross. */
     @State private var introRun = 0
 
+    private var accountId: String {
+        if case let .signedIn(id, _, _) = model.auth.state { return id }
+        return ""
+    }
+
     var body: some View {
         let s = model.settings
         let dark = isDark
@@ -32,6 +37,8 @@ struct RootView: View {
             }
         }
         .animation(.easeInOut(duration: 0.45), value: inApp)
+        // On sign-in (and on start, when already signed in), the account's copy of the progress is merged in.
+        .task(id: accountId) { await model.sync.pull() }
         .onChange(of: s.tradition) { old, new in
             // Replays on a switch between churches, not when the first one is picked during onboarding.
             guard old != nil, let new, old != new else { return }

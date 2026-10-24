@@ -82,7 +82,7 @@ style's own surface colour, so it stays calm.
 | Reader: select several verses, highlight in four colours, bookmarks, notes, copy and share, verse card image, read the chapter aloud, quick book and chapter picker | done |
 | Profile: medals and achievements, activity by day, saved verses, prayers and plans, help | done |
 | Sign in with Google and with Apple, guided tour on first visit (Home, Bible, Prayer, profile) | done |
-| Progress sync (Supabase) | next |
+| Progress sync with the account (Supabase `user_snapshots`, the same JSON as Android, merged on sign-in, pushed after changes) | done |
 
 Deep links: `agape://bible/JHN/3?verse=16`, `agape://home`, `agape://prayer`, `agape://prayer/<hour id>`.
 

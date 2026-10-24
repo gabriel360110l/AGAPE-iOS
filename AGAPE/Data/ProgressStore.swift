@@ -37,7 +37,8 @@ enum Streaks {
 /**
  * Reading and prayer progress, stored offline in a JSON file in Application Support. A first version of the Android
  * Room database: chapters read, active days, hours prayed, plans, quizzes, and the verses kept while reading
- * (bookmarks, highlights in four colours and notes) with a log of what was done when. Sync follows.
+ * (bookmarks, highlights in four colours and notes) with a log of what was done when. SyncService keeps a copy
+ * in the account.
  */
 @Observable
 final class ProgressStore {
@@ -135,6 +136,8 @@ final class ProgressStore {
 
     private var snapshot = Snapshot()
     private let file: URL?
+    /** Called after every saved change; sync uses it to push a few seconds later. */
+    @ObservationIgnored var onChange: (() -> Void)?
 
     init() {
         let dir = try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
@@ -298,5 +301,131 @@ final class ProgressStore {
     private func save() {
         guard let file, let data = try? JSONEncoder().encode(snapshot) else { return }
         try? data.write(to: file, options: .atomic)
+        onChange?()
+    }
+
+    /** Removes all progress from this device (sign-out); the account keeps its copy. */
+    func clear() {
+        snapshot = Snapshot()
+        // Written directly, without onChange: an empty snapshot must never be pushed over the account's copy.
+        if let file, let data = try? JSONEncoder().encode(snapshot) { try? data.write(to: file, options: .atomic) }
+    }
+
+    // MARK: Sync
+
+    /**
+     * The account's copy in Supabase (`user_snapshots.data`), in exactly the shape the Android app writes
+     * (UserSnapshot in UserRepository.kt): times in milliseconds since 1970, so one account works on both phones.
+     */
+    struct Remote: Codable {
+        struct Bookmark: Codable { let book: String; let chapter: Int; let verse: Int; let createdAt: Int64 }
+        struct Highlight: Codable { let book: String; let chapter: Int; let verse: Int; let color: Int; let createdAt: Int64 }
+        struct Note: Codable { let book: String; let chapter: Int; let verse: Int; let text: String; let updatedAt: Int64 }
+        struct ChapterRead: Codable { let book: String; let chapter: Int; let readAt: Int64 }
+        struct Activity: Codable { let type: String; let ref: String; let epochDay: Int; let title: String; let at: Int64 }
+        struct Plan: Codable { let planId: String; let startedAt: Int64; let completedDays: [Int]; let active: Bool }
+        struct Quiz: Codable { let key: String; let score: Int; let total: Int; let passed: Bool; let at: Int64 }
+        struct Favorite: Codable { let id: String; let addedAt: Int64 }
+
+        var bookmarks: [Bookmark] = []
+        var highlights: [Highlight] = []
+        var notes: [Note] = []
+        var chaptersRead: [ChapterRead] = []
+        var activity: [Activity] = []
+        var plans: [Plan] = []
+        var quizResults: [Quiz] = []
+        var favorites: [Favorite] = []
+
+        init() {}
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            bookmarks = (try? c.decodeIfPresent([Bookmark].self, forKey: .bookmarks)) ?? []
+            highlights = (try? c.decodeIfPresent([Highlight].self, forKey: .highlights)) ?? []
+            notes = (try? c.decodeIfPresent([Note].self, forKey: .notes)) ?? []
+            chaptersRead = (try? c.decodeIfPresent([ChapterRead].self, forKey: .chaptersRead)) ?? []
+            activity = (try? c.decodeIfPresent([Activity].self, forKey: .activity)) ?? []
+            plans = (try? c.decodeIfPresent([Plan].self, forKey: .plans)) ?? []
+            quizResults = (try? c.decodeIfPresent([Quiz].self, forKey: .quizResults)) ?? []
+            favorites = (try? c.decodeIfPresent([Favorite].self, forKey: .favorites)) ?? []
+        }
+    }
+
+    private static func ms(_ date: Date) -> Int64 { Int64((date.timeIntervalSince1970 * 1000).rounded()) }
+    private static func date(_ ms: Int64) -> Date { Date(timeIntervalSince1970: Double(ms) / 1000) }
+
+    func exportRemote() -> Remote {
+        var r = Remote()
+        r.bookmarks = snapshot.bookmarks.map { .init(book: $0.book, chapter: $0.chapter, verse: $0.verse, createdAt: Self.ms($0.at)) }
+        r.highlights = snapshot.highlights.map {
+            .init(book: $0.book, chapter: $0.chapter, verse: $0.verse, color: $0.color, createdAt: Self.ms($0.at))
+        }
+        r.notes = snapshot.notes.map { .init(book: $0.book, chapter: $0.chapter, verse: $0.verse, text: $0.text, updatedAt: Self.ms($0.at)) }
+        r.chaptersRead = snapshot.chaptersRead.map { .init(book: $0.book, chapter: $0.chapter, readAt: Self.ms($0.at)) }
+        r.activity = snapshot.activity.map { .init(type: $0.type.rawValue, ref: $0.ref, epochDay: $0.day, title: $0.title, at: Self.ms($0.at)) }
+        r.plans = snapshot.plans.map {
+            .init(planId: $0.planId, startedAt: Self.ms($0.startedAt), completedDays: $0.completedDays.sorted(), active: $0.active)
+        }
+        r.quizResults = snapshot.quizzes.values.map {
+            .init(key: $0.key, score: $0.score, total: $0.total, passed: $0.passed, at: Self.ms($0.at))
+        }
+        // Favourites carry no date on iOS yet; the time of the push stands in for it.
+        let now = Self.ms(Date())
+        r.favorites = snapshot.favorites.sorted().map { .init(id: $0, addedAt: now) }
+        return r
+    }
+
+    /** Merges the account's copy in, the same rules as Android's UserRepository.merge: nothing local is lost. */
+    func merge(_ remote: Remote) {
+        func same(_ b: String, _ c: Int, _ v: Int) -> (String, Int, Int) -> Bool { { $0 == b && $1 == c && $2 == v } }
+        for b in remote.bookmarks where !snapshot.bookmarks.contains(where: { same(b.book, b.chapter, b.verse)($0.book, $0.chapter, $0.verse) }) {
+            snapshot.bookmarks.append(Bookmark(book: b.book, chapter: b.chapter, verse: b.verse, at: Self.date(b.createdAt)))
+        }
+        for h in remote.highlights {
+            // The later change wins.
+            if let i = snapshot.highlights.firstIndex(where: { same(h.book, h.chapter, h.verse)($0.book, $0.chapter, $0.verse) }) {
+                if snapshot.highlights[i].at < Self.date(h.createdAt) {
+                    snapshot.highlights[i] = Highlight(book: h.book, chapter: h.chapter, verse: h.verse, color: h.color, at: Self.date(h.createdAt))
+                }
+            } else {
+                snapshot.highlights.append(Highlight(book: h.book, chapter: h.chapter, verse: h.verse, color: h.color, at: Self.date(h.createdAt)))
+            }
+        }
+        for n in remote.notes {
+            let note = Note(book: n.book, chapter: n.chapter, verse: n.verse, text: n.text, at: Self.date(n.updatedAt))
+            if let i = snapshot.notes.firstIndex(where: { same(n.book, n.chapter, n.verse)($0.book, $0.chapter, $0.verse) }) {
+                if snapshot.notes[i].at < note.at { snapshot.notes[i] = note }
+            } else {
+                snapshot.notes.append(note)
+            }
+        }
+        for c in remote.chaptersRead where !isRead(c.book, c.chapter) {
+            snapshot.chaptersRead.append(ChapterRead(book: c.book, chapter: c.chapter, at: Self.date(c.readAt)))
+        }
+        for a in remote.activity {
+            guard let type = ActivityType(rawValue: a.type),
+                  !snapshot.activity.contains(where: { $0.type == type && $0.ref == a.ref && $0.day == a.epochDay }) else { continue }
+            snapshot.activity.append(Activity(type: type, ref: a.ref, day: a.epochDay, title: a.title, at: Self.date(a.at)))
+        }
+        snapshot.activeDays.formUnion(snapshot.activity.map(\.day))
+        snapshot.activeDays.formUnion(snapshot.chaptersRead.map { Streaks.dayNumber($0.at) })
+        // Android counts the hours prayed from the log; never fewer than this device already counted.
+        snapshot.hoursPrayed = max(snapshot.hoursPrayed, snapshot.activity.filter { $0.type == .prayedHour }.count)
+        for p in remote.plans {
+            if let i = snapshot.plans.firstIndex(where: { $0.planId == p.planId }) {
+                snapshot.plans[i].completedDays.formUnion(p.completedDays)
+                snapshot.plans[i].active = snapshot.plans[i].active && p.active
+            } else {
+                snapshot.plans.append(PlanProgress(planId: p.planId, startedAt: Self.date(p.startedAt), completedDays: Set(p.completedDays), active: p.active))
+            }
+        }
+        // Only one plan may be active; keep the most recently started.
+        let active = snapshot.plans.filter(\.active).max { $0.startedAt < $1.startedAt }?.planId
+        for i in snapshot.plans.indices { snapshot.plans[i].active = snapshot.plans[i].planId == active }
+        for q in remote.quizResults where snapshot.quizzes[q.key]?.passed != true {
+            snapshot.quizzes[q.key] = QuizResult(key: q.key, score: q.score, total: q.total, passed: q.passed, at: Self.date(q.at))
+        }
+        snapshot.favorites.formUnion(remote.favorites.map(\.id))
+        save()
     }
 }
