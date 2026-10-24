@@ -20,6 +20,8 @@ struct HomeView: View {
     @State private var verseText: String?
     @State private var showSettings = false
     @State private var showDayStatus = false
+    /** The Byzantine readings from orthocal.info, for Orthodox days the bundled calendar has none for. */
+    @State private var onlineReadings: [Passage] = []
 
     private var tradition: Tradition { model.tradition }
     private var lang: AppLanguage { model.language }
@@ -32,7 +34,7 @@ struct HomeView: View {
                 hero
                 reading
                 progress
-                ReadingsCard(readings: readings) { p in
+                ReadingsCard(readings: readings.isEmpty ? onlineReadings : readings) { p in
                     nav.open(.reader(book: p.book, chapter: p.chapter, verse: p.startVerse ?? 0))
                 }
                 .padding(.horizontal, 16).padding(.vertical, 10)
@@ -72,6 +74,14 @@ struct HomeView: View {
         .task(id: "\(verseRef?.description ?? "")-\(lang.tag)") {
             guard let ref = verseRef else { return }
             verseText = await model.bible.passageText(ref, lang)
+        }
+        .task(id: "\(today)|\(tradition.rawValue)") {
+            // As on Android, the Orthodox readings of the day come from orthocal.info when online.
+            onlineReadings = []
+            guard readings.isEmpty, tradition == .easternOrthodox else { return }
+            let found = await OnlineReadings.orthodox(today, books: model.content.books) ?? []
+            guard !Task.isCancelled else { return }
+            onlineReadings = found
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
             today = CivilDate()

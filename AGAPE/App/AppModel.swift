@@ -6,8 +6,8 @@ import Observation
 @Observable
 final class AppModel {
     let settings = SettingsStore()
-    let progress = ProgressStore()
-    let auth = AuthStore()
+    let progress: ProgressStore
+    let auth: AuthStore
     /** Keeps progress in the Supabase account. */
     let sync: SyncService
     /** The style shown while choosing one in onboarding, before it is saved. */
@@ -19,8 +19,13 @@ final class AppModel {
     let saints: SaintsRepository
 
     init() {
+        // Built as locals first, so nothing reads `self` before every stored property is set.
         let content = ContentRepository()
+        let progress = ProgressStore()
+        let auth = AuthStore()
         self.content = content
+        self.progress = progress
+        self.auth = auth
         saints = SaintsRepository(content: content)
         sync = SyncService(auth: auth, progress: progress)
     }
