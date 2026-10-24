@@ -169,7 +169,7 @@ struct ChotkiView: View {
             }
             if knot == totalKnots {
                 rounds += 1
-                model.progress.markHourPrayed()
+                model.progress.markHourPrayed(ref: "prayer:chotki", title: dutch ? "Gebedssnoer (Chotki)" : "Prayer Rope (Chotki)")
             }
         } else {
             withAnimation(.snappy) { knot = 1 }

@@ -131,7 +131,7 @@ private struct PrayerPage<Content: View>: View {
                 VStack(spacing: 10) {
                     Ornament()
                     PrimaryButton(title: theme.t(prayed ? "prayer_prayed" : "prayer_amen"), enabled: !prayed) {
-                        model.progress.markHourPrayed()
+                        model.progress.markHourPrayed(ref: favoriteId, title: title)
                         withAnimation(.easeOut(duration: 0.3)) { prayed = true }
                     }
                     .sensoryFeedback(.success, trigger: prayed)

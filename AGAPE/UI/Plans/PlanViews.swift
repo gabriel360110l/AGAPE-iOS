@@ -180,7 +180,7 @@ struct PlanDayView: View {
                                 }
                             } else {
                                 PrimaryButton(title: theme.t("plan_complete_day")) {
-                                    model.progress.completePlanDay(planId, day, totalDays: days.count)
+                                    model.progress.completePlanDay(planId, day, totalDays: days.count, title: "\(plan.title[lang]) · \(title)")
                                     dismiss()
                                 }
                                 if let quizKey, !quizPassed {

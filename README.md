@@ -75,7 +75,8 @@ style's own surface colour, so it stays calm.
 | Quizzes: written ones, and generated from the text for every chapter and book; chapter and book quiz at the end of the reader | done |
 | Streak card (current, longest, chapters, hours, quizzes) in the profile sheet | done |
 | Reader: select several verses, highlight in four colours, bookmarks, notes, copy and share, verse card image, read the chapter aloud, quick book and chapter picker | done |
-| Achievements, saved items and activity on the profile | next |
+| Profile: medals and achievements, activity by day, saved verses, prayers and plans, help | done |
+| Google and Apple sign-in, guided tour, sync | next |
 | Progress sync (Supabase) | next |
 
 Deep links: `agape://bible/JHN/3?verse=16`, `agape://home`, `agape://prayer`, `agape://prayer/<hour id>`.

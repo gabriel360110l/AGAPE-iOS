@@ -129,7 +129,7 @@ struct QuizView: View {
         guard finished else { return }
         let score = zip(answers, questions).filter { $0 == $1.answer }.count
         let passed = score >= needed(questions.count)
-        model.progress.saveQuizResult(quizKey, score: score, total: questions.count, passed: passed)
+        model.progress.saveQuizResult(quizKey, score: score, total: questions.count, passed: passed, title: title)
         if passed, !planId.isEmpty { completePlanDay() }
     }
 
@@ -138,7 +138,7 @@ struct QuizView: View {
               !progress.completedDays.contains(day),
               PlanEngine.isUnlocked(plan, day, completed: progress.completedDays) else { return }
         let total = model.content.planDays(plan, model.tradition, theme.language).count
-        model.progress.completePlanDay(planId, day, totalDays: total)
+        model.progress.completePlanDay(planId, day, totalDays: total, title: "\(plan.title[theme.language]) · \(theme.t("plan_day", day))")
     }
 
     private func load() async -> [QuizQuestion] {

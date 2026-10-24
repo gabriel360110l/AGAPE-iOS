@@ -168,9 +168,11 @@ final class ProgressStore {
         save()
     }
 
-    func markHourPrayed() {
+    /** `ref` is `hour:<id>` or `prayer:<id>` (the favourite id); a prayer from the list counts as prayed, not as an hour. */
+    func markHourPrayed(ref: String = "", title: String = "") {
         snapshot.hoursPrayed += 1
         snapshot.activeDays.insert(Streaks.dayNumber(Date()))
+        if !title.isEmpty { log(ref.hasPrefix("prayer:") ? .prayed : .prayedHour, ref, title) }
         save()
     }
 
@@ -185,6 +187,13 @@ final class ProgressStore {
 
     var activePlan: PlanProgress? { snapshot.plans.first { $0.active } }
     var quizzesPassed: Int { snapshot.quizzes.values.filter(\.passed).count }
+    var plans: [PlanProgress] { snapshot.plans }
+    var favorites: [String] { snapshot.favorites.sorted() }
+    /** Finished plans: no longer active, with at least one day done. */
+    var plansCompleted: Int { snapshot.plans.filter { !$0.active && !$0.completedDays.isEmpty }.count }
+    var councilPlanCompleted: Bool { snapshot.plans.contains { $0.planId == "councils" && !$0.active && !$0.completedDays.isEmpty } }
+    /** Bookmarks, highlights and notes together. */
+    var savedCount: Int { snapshot.bookmarks.count + snapshot.highlights.count + snapshot.notes.count }
 
     func plan(_ id: String) -> PlanProgress? { snapshot.plans.first { $0.planId == id } }
 
@@ -201,21 +210,25 @@ final class ProgressStore {
         save()
     }
 
-    func completePlanDay(_ id: String, _ day: Int, totalDays: Int) {
+    func completePlanDay(_ id: String, _ day: Int, totalDays: Int, title: String = "") {
         guard let i = snapshot.plans.firstIndex(where: { $0.planId == id }) else { return }
         snapshot.plans[i].completedDays.insert(day)
         snapshot.plans[i].active = snapshot.plans[i].completedDays.count < totalDays
         snapshot.activeDays.insert(Streaks.dayNumber(Date()))
+        if !title.isEmpty { log(.planDay, "plan:\(id):\(day)", title) }
         save()
     }
 
     func quizPassed(_ key: String) -> Bool { snapshot.quizzes[key]?.passed == true }
 
-    func saveQuizResult(_ key: String, score: Int, total: Int, passed: Bool) {
+    func saveQuizResult(_ key: String, score: Int, total: Int, passed: Bool, title: String = "") {
         // A later, lower score never takes away a pass.
         if let old = snapshot.quizzes[key], old.passed, !passed { return }
         snapshot.quizzes[key] = QuizResult(key: key, score: score, total: total, passed: passed, at: Date())
-        if passed { snapshot.activeDays.insert(Streaks.dayNumber(Date())) }
+        if passed {
+            snapshot.activeDays.insert(Streaks.dayNumber(Date()))
+            log(.quizPassed, key, title.isEmpty ? key : title)
+        }
         save()
     }
 

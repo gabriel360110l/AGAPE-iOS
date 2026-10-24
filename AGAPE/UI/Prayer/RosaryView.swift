@@ -87,7 +87,7 @@ struct RosaryView: View {
         } else if !finished {
             withAnimation(.easeInOut(duration: 0.22)) { finished = true }
             UINotificationFeedbackGenerator().notificationOccurred(.success)
-            model.progress.markHourPrayed()
+            model.progress.markHourPrayed(ref: "hour:\(Self.id)", title: theme.language == .dutch ? "Rozenkrans" : "Rosary")
         }
     }
 }
