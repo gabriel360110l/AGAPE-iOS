@@ -126,6 +126,11 @@ final class ProgressStore {
     var currentStreak: Int { Streaks.current(snapshot.activeDays, today: Streaks.dayNumber(Date())) }
     var longestStreak: Int { Streaks.longest(snapshot.activeDays) }
 
+    /** The chapters read, per book. */
+    var readByBook: [String: Set<Int>] {
+        snapshot.chaptersRead.reduce(into: [:]) { $0[$1.book, default: []].insert($1.chapter) }
+    }
+
     func isRead(_ book: String, _ chapter: Int) -> Bool {
         snapshot.chaptersRead.contains { $0.book == book && $0.chapter == chapter }
     }
