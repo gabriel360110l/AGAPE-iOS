@@ -33,7 +33,7 @@ struct FastingView: View {
                 DayStrip(tradition: tradition, from: today, selected: $selected)
 
                 Kicker(dutch ? "Vastenperiodes" : "Fasting seasons").padding(.top, 10)
-                ForEach(Fasting.upcoming(tradition, from: today)) { period in
+                ForEach(Fasting.upcoming(tradition, from: today), id: \.self) { period in
                     PeriodCard(period: period, today: today)
                 }
 

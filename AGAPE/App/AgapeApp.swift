@@ -31,7 +31,7 @@ struct AgapeApp: App {
                 Task { await model.sync.pull() }
             } else if new == .background {
                 // A day with reading or prayer loses its evening streak nudge.
-                Reminders.reschedule(settings: model.settings, content: model.content)
+                Reminders.refreshStreak(settings: model.settings)
                 Task { await model.sync.push() }
             }
         }

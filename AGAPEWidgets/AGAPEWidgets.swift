@@ -3,7 +3,7 @@ import SwiftUI
 import WidgetKit
 
 @main
-struct AGAPEWidgets: WidgetBundle {
+struct AgapeWidgetBundle: WidgetBundle {
     var body: some Widget {
         VerseWidget()
         DayWidget()
@@ -136,8 +136,9 @@ struct DayProvider: AppIntentTimelineProvider {
         let now = Date()
         let midnight = calendar.startOfDay(for: calendar.date(byAdding: .day, value: 1, to: now) ?? now)
         let next = calendar.date(byAdding: .day, value: 1, to: midnight) ?? midnight
-        let entries = [await DayEntry.make(now, configuration), await DayEntry.make(midnight, configuration)]
-        return Timeline(entries: entries, policy: .after(next))
+        let today = await DayEntry.make(now, configuration)
+        let tomorrow = await DayEntry.make(midnight, configuration)
+        return Timeline(entries: [today, tomorrow], policy: .after(next))
     }
 }
 

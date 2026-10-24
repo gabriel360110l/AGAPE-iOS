@@ -170,6 +170,14 @@ enum Reminders {
         for request in requests { try? await UNUserNotificationCenter.current().add(request) }
     }
 
+    /** Replaces only the streak nudges, for when the app goes to the background after a day's reading or prayer. */
+    static func refreshStreak(settings: SettingsStore) {
+        let today = CivilDate()
+        let ids = (0..<streakDays).map { streakPrefix + today.plusDays($0).description }
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids)
+        if settings.streakReminder { scheduleStreak(settings: settings) }
+    }
+
     /**
      * The evening nudge for today (only when nothing was read or prayed yet) and the next two evenings. Every open and
      * close of the app reschedules, so a day with activity loses its nudge.

@@ -310,12 +310,12 @@ enum Fasting {
             return r(.fastFree, t("From Nativity to Theophany · fast-free", "Van Kerstmis tot Theofanie · vastenvrij"),
                      t("Between the two feasts there is no fasting, apart from the Paramoun.", "Tussen de twee feesten wordt niet gevast, behalve op de Paramoun."))
         }
-        if let period = period(.orientalOrthodox, on: d), ["oo-apostles", "oo-mary", "oo-nativity"].contains(period.id) {
+        if let season = Self.period(.orientalOrthodox, on: d), ["oo-apostles", "oo-mary", "oo-nativity"].contains(season.id) {
             if weekday == 3 || weekday == 5 {
-                return r(.strict, t("\(period.name.en) · Wednesday or Friday", "\(period.name.nl) · woensdag of vrijdag"),
+                return r(.strict, t("\(season.name.en) · Wednesday or Friday", "\(season.name.nl) · woensdag of vrijdag"),
                          t("Plant-based and without fish on the fast's Wednesdays and Fridays.", "Op woensdag en vrijdag in de vasten plantaardig en zonder vis."))
             }
-            return r(.fish, t("\(period.name.en) · fish allowed", "\(period.name.nl) · vis toegestaan"),
+            return r(.fish, t("\(season.name.en) · fish allowed", "\(season.name.nl) · vis toegestaan"),
                      t("Plant-based, with fish allowed; no meat, dairy or eggs.", "Plantaardig, vis toegestaan; geen vlees, zuivel of eieren."))
         }
         if weekday == 3 || weekday == 5 {
