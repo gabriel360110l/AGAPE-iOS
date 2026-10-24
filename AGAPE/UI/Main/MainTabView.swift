@@ -29,6 +29,11 @@ struct MainTabView: View {
             }
         }
         .minimizingTabBarOnScroll()
+        .overlay {
+            if let stop = TourStop(nav.tab), !model.settings.tourSeen.contains(stop.rawValue) {
+                TourOverlay(stop: stop).id(stop)
+            }
+        }
         .environment(nav)
         .onOpenURL { nav.handle($0) }
         .onChange(of: model.pendingLink) { _, link in

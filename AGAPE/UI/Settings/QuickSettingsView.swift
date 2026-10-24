@@ -93,6 +93,9 @@ struct QuickSettingsView: View {
             }
         }
         .presentationDetents([.large])
+        .overlay {
+            if !model.settings.tourSeen.contains(TourStop.me.rawValue) { TourOverlay(stop: .me) }
+        }
         .alert(theme.t("me_sign_out"), isPresented: $confirmSignOut) {
             Button(theme.t("me_sign_out"), role: .destructive) {
                 Task { await model.auth.signOut() }

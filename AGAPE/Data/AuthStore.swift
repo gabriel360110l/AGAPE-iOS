@@ -41,8 +41,9 @@ enum AuthError: LocalizedError {
 }
 
 /**
- * Accounts through Supabase Auth (email and password), talking to its REST API directly so the app needs no
- * third-party package. The session is kept in the Keychain and refreshed when it expires. The same Supabase project
+ * Accounts through Supabase Auth (e-mail and password, Google, and Sign in with Apple), talking to its REST API
+ * directly so the app needs no third-party package. Google goes through Supabase's own sign-in page in a web
+ * authentication session; Apple hands its identity token to Supabase. The session is kept in the Keychain and refreshed when it expires. The same Supabase project
  * and tables as the Android app (supabase/migrations in that repository).
  */
 @MainActor
@@ -103,6 +104,45 @@ final class AuthStore {
             return false
         }
         return true
+    }
+
+    /** Where Supabase sends the browser back after Google; add it to the project's Redirect URLs. */
+    static let callbackScheme = "agape"
+    static let callbackURL = "agape://auth-callback"
+
+    /** The page that signs in with Google, for a web authentication session; nil without Supabase keys. */
+    var googleSignInURL: URL? {
+        guard let config else { return nil }
+        var parts = URLComponents(url: config.url.appendingPathComponent("auth/v1/authorize"), resolvingAgainstBaseURL: false)
+        parts?.queryItems = [URLQueryItem(name: "provider", value: "google"), URLQueryItem(name: "redirect_to", value: Self.callbackURL)]
+        return parts?.url
+    }
+
+    /** Without Supabase keys, Google and Apple sign in to a local test account, as on Android. */
+    func signInLocallyWith(_ provider: String) { signInLocally("\(provider)-dev@agape.local") }
+
+    /** The URL Supabase returned to: `agape://auth-callback#access_token=…&refresh_token=…&expires_in=…`. */
+    func completeGoogleSignIn(_ callback: URL) async throws {
+        var fields: [String: String] = [:]
+        for part in [callback.fragment, URLComponents(url: callback, resolvingAgainstBaseURL: false)?.query].compactMap({ $0 }) {
+            for pair in part.split(separator: "&") {
+                let kv = pair.split(separator: "=", maxSplits: 1).map { String($0).removingPercentEncoding ?? String($0) }
+                if kv.count == 2 { fields[kv[0]] = kv[1] }
+            }
+        }
+        if let message = fields["error_description"] ?? fields["error"] {
+            throw AuthError.server(message.replacingOccurrences(of: "+", with: " "))
+        }
+        guard let access = fields["access_token"], let refresh = fields["refresh_token"] else { throw AuthError.generic }
+        let user = try await get("auth/v1/user", bearer: access)
+        try adopt(["access_token": access, "refresh_token": refresh, "user": user,
+                   "expires_in": Double(fields["expires_in"] ?? "") ?? 3600])
+    }
+
+    /** Apple's identity token and the raw nonce whose SHA-256 went into the Apple request. */
+    func signInWithApple(idToken: String, nonce: String) async throws {
+        let json = try await post("auth/v1/token?grant_type=id_token", ["provider": "apple", "id_token": idToken, "nonce": nonce])
+        try adopt(json)
     }
 
     func sendPasswordReset(email: String) async throws {
@@ -174,15 +214,23 @@ final class AuthStore {
     }
 
     private func post(_ path: String, _ body: [String: String], bearer: String? = nil) async throws -> [String: Any] {
+        try await send(path, method: "POST", body: body, bearer: bearer)
+    }
+
+    private func get(_ path: String, bearer: String) async throws -> [String: Any] {
+        try await send(path, method: "GET", body: nil, bearer: bearer)
+    }
+
+    private func send(_ path: String, method: String, body: [String: String]?, bearer: String?) async throws -> [String: Any] {
         guard let config else { throw AuthError.generic }
         let base = config.url.absoluteString.hasSuffix("/") ? String(config.url.absoluteString.dropLast()) : config.url.absoluteString
         guard let url = URL(string: base + "/" + path) else { throw AuthError.generic }
         var request = URLRequest(url: url, timeoutInterval: 15)
-        request.httpMethod = "POST"
+        request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue(config.anonKey, forHTTPHeaderField: "apikey")
         request.setValue("Bearer \(bearer ?? config.anonKey)", forHTTPHeaderField: "Authorization")
-        request.httpBody = try JSONSerialization.data(withJSONObject: body)
+        if let body { request.httpBody = try JSONSerialization.data(withJSONObject: body) }
         let (data, response) = try await URLSession.shared.data(for: request)
         let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {

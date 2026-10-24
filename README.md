@@ -15,6 +15,11 @@ copied unchanged from the Android repository, which stays the single source of t
    *Signing & Capabilities* first.
 3. Accounts: copy `Supabase.example.plist` to `AGAPE/Supabase.plist` (git-ignored) and fill in the same Supabase
    project as the Android app. Without it the app uses a **local test account**, so every screen still works.
+   - **Google**: in Supabase, *Authentication → URL Configuration → Redirect URLs*, add `agape://auth-callback`.
+     The Google provider the Android app uses is enough; no Google SDK is needed on iOS.
+   - **Apple**: in Xcode, *Signing & Capabilities → + Capability → Sign in with Apple* (needs a paid developer
+     account, so it is not switched on in the project by default). In Supabase, enable the Apple provider and add
+     the bundle id `agape.app` as a client id.
 4. If the project file ever gets out of shape: `brew install xcodegen && xcodegen` rebuilds it from `project.yml`.
 
 The project uses a synchronised folder: every file you add under `AGAPE/` is part of the app without touching the
@@ -76,7 +81,7 @@ style's own surface colour, so it stays calm.
 | Streak card (current, longest, chapters, hours, quizzes) in the profile sheet | done |
 | Reader: select several verses, highlight in four colours, bookmarks, notes, copy and share, verse card image, read the chapter aloud, quick book and chapter picker | done |
 | Profile: medals and achievements, activity by day, saved verses, prayers and plans, help | done |
-| Google and Apple sign-in, guided tour, sync | next |
+| Sign in with Google and with Apple, guided tour on first visit (Home, Bible, Prayer, profile) | done |
 | Progress sync (Supabase) | next |
 
 Deep links: `agape://bible/JHN/3?verse=16`, `agape://home`, `agape://prayer`, `agape://prayer/<hour id>`.

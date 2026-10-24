@@ -32,6 +32,8 @@ final class SettingsStore {
     var customReminders: Set<String> { didSet { defaults.set(Array(customReminders), forKey: "custom_reminders") } }
     /** Names and intentions remembered in every hour, stored as `id|CATEGORY|text`, as on Android. */
     var prayerIntentions: Set<String> { didSet { defaults.set(Array(prayerIntentions), forKey: "prayer_intentions") } }
+    /** The guided tour's stops already explained (`TourStop` raw values). */
+    var tourSeen: Set<String> { didSet { defaults.set(Array(tourSeen), forKey: "tour_seen") } }
     /** The last searches that led somewhere, newest first, at most eight. */
     var recentSearches: [String] { didSet { defaults.set(recentSearches, forKey: "recent_searches") } }
     var lastPosition: ReadingPosition? {
@@ -54,6 +56,7 @@ final class SettingsStore {
         hourReminders = Set(defaults.stringArray(forKey: "hour_reminders") ?? [])
         customReminders = Set(defaults.stringArray(forKey: "custom_reminders") ?? [])
         prayerIntentions = Set(defaults.stringArray(forKey: "prayer_intentions") ?? [])
+        tourSeen = Set(defaults.stringArray(forKey: "tour_seen") ?? [])
         recentSearches = defaults.stringArray(forKey: "recent_searches") ?? []
         let scale = defaults.double(forKey: "font_scale")
         fontScale = scale == 0 ? 1 : min(max(scale, 0.85), 1.6)
