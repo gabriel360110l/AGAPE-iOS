@@ -116,6 +116,14 @@ actor BibleRepository {
         ) { s in Verse(book: passage.book, chapter: Self.int(s, 0), verse: Self.int(s, 1), text: Self.text(s, 2)) }
     }
 
+    /** Every verse of a book, for the book quiz. */
+    func book(_ book: String, _ language: AppLanguage) -> [Verse] {
+        query("SELECT chapter, verse, text FROM verses WHERE translation = ? AND book = ? ORDER BY chapter, verse",
+              [translation(language), book]) { s in
+            Verse(book: book, chapter: Self.int(s, 0), verse: Self.int(s, 1), text: Self.text(s, 2))
+        }
+    }
+
     func passageText(_ passage: Passage, _ language: AppLanguage) -> String {
         self.passage(passage, language).map(\.text).joined(separator: " ")
     }
@@ -182,6 +190,31 @@ actor BibleRepository {
     func fatherQuotes(_ ref: VerseRef) -> [FatherQuote] {
         quotes("SELECT book, chapter, verse, verse_end, father, year, source, text FROM father_quotes WHERE book = ? AND chapter = ? AND verse = ?",
                [ref.book, ref.chapter, ref.verse])
+    }
+
+    /** Everything one Father wrote on Scripture, in the order of the table. */
+    func quotes(by father: String, limit: Int = 200) -> [FatherQuote] {
+        quotes("SELECT book, chapter, verse, verse_end, father, year, source, text FROM father_quotes WHERE father = ? ORDER BY rowid LIMIT ?",
+               [father, limit])
+    }
+
+    /** Verses containing `text` in the language's translation, in canonical order. */
+    func searchVerses(_ text: String, _ language: AppLanguage, limit: Int = 80) -> [Verse] {
+        query("SELECT book, chapter, verse, text FROM verses WHERE translation = ? AND text LIKE ? ESCAPE '\\' LIMIT ?",
+              [translation(language), "%" + Self.escapeLike(text) + "%", limit]) { s in
+            Verse(book: Self.text(s, 0), chapter: Self.int(s, 1), verse: Self.int(s, 2), text: Self.text(s, 3))
+        }
+    }
+
+    /** Father commentary mentioning `text`, or by a Father whose name matches. */
+    func searchQuotes(_ text: String, limit: Int = 30) -> [FatherQuote] {
+        let like = "%" + Self.escapeLike(text) + "%"
+        return quotes("SELECT book, chapter, verse, verse_end, father, year, source, text FROM father_quotes WHERE text LIKE ? ESCAPE '\\' OR father LIKE ? ESCAPE '\\' LIMIT ?",
+                      [like, like, limit])
+    }
+
+    private static func escapeLike(_ s: String) -> String {
+        s.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "%", with: "\\%").replacingOccurrences(of: "_", with: "\\_")
     }
 
     private func quotes(_ sql: String, _ args: [Any]) -> [FatherQuote] {

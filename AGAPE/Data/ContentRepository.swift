@@ -50,6 +50,88 @@ final class ContentRepository {
         return commentaries[book]?[chapter]
     }
 
+    /** Per-verse notes: "all" for every Church, then the tradition's own (`verse_notes.json`, keys "BOOK.CHAPTER.VERSE"). */
+    private lazy var verseNoteTable: [String: Any] = {
+        guard let data = ContentFiles.data("content/verse_notes.json"),
+              let table = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return [:] }
+        return table
+    }()
+
+    func verseNotes(_ key: String, _ tradition: Tradition, _ language: AppLanguage) -> [String] {
+        lock.lock(); defer { lock.unlock() }
+        guard let entry = verseNoteTable[key] as? [String: Any] else { return [] }
+        return ["all", tradition.rawValue].compactMap { k in
+            guard let text = (entry[k] as? [String: Any])?[language.tag] as? String, !text.isEmpty else { return nil }
+            return text
+        }
+    }
+
+    // MARK: Prayer
+
+    private lazy var prayerBooks: [Tradition: PrayerBook] = {
+        var out: [Tradition: PrayerBook] = [:]
+        for name in ["prayers_eo.json", "prayers_oo.json", "prayers_ca.json"] {
+            if let book = self.load(name, as: PrayerBook.self) { out[book.tradition] = book }
+        }
+        return out
+    }()
+    private lazy var prayers: [Prayer] = load("prayers_extra.json") ?? []
+
+    func prayerBook(_ tradition: Tradition) -> PrayerBook? { prayerBooks[tradition] }
+
+    /** An hour or an extra service of the tradition's prayer book. */
+    func prayerEntry(_ tradition: Tradition, _ id: String) -> PrayerHour? {
+        guard let book = prayerBooks[tradition] else { return nil }
+        return book.hours.first { $0.id == id } ?? book.extras?.first { $0.id == id }
+    }
+
+    func prayer(_ id: String) -> Prayer? { prayers.first { $0.id == id } }
+
+    func listedPrayers(_ tradition: Tradition) -> [Prayer] {
+        prayers.filter { ($0.listed ?? true) && $0.traditions.contains(tradition) }
+    }
+
+    // MARK: Plans, quizzes and councils
+
+    lazy var plans: [PlanDefinition] = load("plans.json") ?? []
+    private lazy var quizFile: QuizFile = load("quizzes.json") ?? QuizFile(passMark: 0.7, quizzes: [:])
+    private lazy var allCouncils: [Council] = load("councils.json") ?? []
+
+    func plan(_ id: String) -> PlanDefinition? { plans.first { $0.id == id } }
+
+    var quizPassMark: Double { quizFile.passMark }
+
+    /** Written questions for a key (`chapter:MAT.1`, `plan:<id>:<day>`, `council:<id>`), when they exist. */
+    func quiz(_ key: String) -> [QuizQuestion]? {
+        if let written = quizFile.quizzes[key] { return written }
+        guard key.hasPrefix("council:") else { return nil }
+        let id = String(key.dropFirst("council:".count))
+        return council(id)?.quiz.flatMap { $0.isEmpty ? nil : $0 }
+    }
+
+    /** Each tradition follows the councils it receives: 3 (Oriental Orthodox), 7 (Eastern Orthodox), 21 (Catholic). */
+    func councils(_ tradition: Tradition) -> [Council] { allCouncils.filter { $0.recognizedBy.contains(tradition) } }
+
+    func council(_ id: String) -> Council? { allCouncils.first { $0.id == id } }
+
+    /** All 21 councils in order, for the timeline; the ones a Church does not receive are shown there for context. */
+    var everyCouncil: [Council] { allCouncils }
+
+    private lazy var councilTextFile: [String: CouncilTexts] = load("council_texts.json") ?? [:]
+    func councilTexts(_ id: String) -> CouncilTexts { councilTextFile[id] ?? CouncilTexts() }
+
+    // MARK: The Church: articles, Fathers, leaders
+
+    private lazy var church: ChurchFile = load("church.json") ?? ChurchFile(articles: [], fathers: [], leaders: [])
+
+    func articles(_ tradition: Tradition, _ section: ChurchSection) -> [ChurchArticle] {
+        church.articles.filter { $0.section == section && $0.traditions.contains(tradition) }
+    }
+    func article(_ id: String) -> ChurchArticle? { church.articles.first { $0.id == id } }
+    func fathers(_ tradition: Tradition) -> [ChurchFather] { church.fathers.filter { $0.traditions.contains(tradition) } }
+    func father(_ id: String) -> ChurchFather? { church.fathers.first { $0.id == id } }
+    func leaders(_ tradition: Tradition) -> [ChurchLeader] { (church.leaders ?? []).filter { $0.tradition == tradition } }
+
     // MARK: Verse of the day
 
     private lazy var verseOfDayFile: VerseOfDayFile? = load("verse_of_day.json")
@@ -100,8 +182,16 @@ final class ContentRepository {
         .flatMap { try? decoder.decode([BackgroundEntry].self, from: $0) } ?? []
 
     /** One background per day, the same all day, cycling through all of them. */
-    func background(for date: Date) -> BackgroundEntry? {
-        backgrounds.isEmpty ? nil : backgrounds[floorMod(Streaks.dayNumber(date), backgrounds.count)]
+    /** One background per day from the church's own places, so switching tradition changes the backdrop at once. */
+    func background(for date: Date, tradition: Tradition) -> BackgroundEntry? {
+        let words: [String] = switch tradition {
+        case .easternOrthodox: ["iconostasis", "chora", "fossati", "dome"]
+        case .orientalOrthodox: ["sanctuary", "candles"]
+        case .catholic: ["cathedral", "santa_pr"]
+        }
+        let own = backgrounds.filter { b in words.contains { b.file.contains($0) } }
+        let pool = own.isEmpty ? backgrounds : own
+        return pool.isEmpty ? nil : pool[floorMod(Streaks.dayNumber(date), pool.count)]
     }
 }
 

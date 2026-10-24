@@ -15,6 +15,15 @@ enum Tradition: String, Codable, CaseIterable, Identifiable {
         case .catholic: "tradition_ca"
         }
     }
+
+    /** The church's own cross: ☦ Eastern Orthodox, ☩ Oriental Orthodox, ✝ Catholic. */
+    var cross: String {
+        switch self {
+        case .easternOrthodox: "☦"
+        case .orientalOrthodox: "☩"
+        case .catholic: "✝"
+        }
+    }
 }
 
 enum VisualStyle: String, Codable, CaseIterable, Identifiable {

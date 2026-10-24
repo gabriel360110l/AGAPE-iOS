@@ -52,11 +52,51 @@ final class SaintCalendar {
             entries.sort { ($0.order ?? 0) < ($1.order ?? 0) }
         }
         let commemorations = entries.map { c in
-            let icon = c.icon.flatMap { icons[$0.key] }
-            return DayCommemoration(entry: c, icon: icon?.entry, ownIcon: icon != nil && c.icon?.match == "name")
+            let icon = c.icon.flatMap { icons[$0.key] } ?? fallbackIcon(c)
+            return DayCommemoration(entry: c, icon: icon?.entry, ownIcon: c.icon != nil && icon != nil && c.icon?.match == "name")
         }
         let readings = (data.datedReadings?[id]?[date.description] ?? []) + entries.flatMap { $0.readings ?? [] }
         return SaintDayView(tradition: tradition, gregorian: date, julian: julian, coptic: coptic, commemorations: commemorations, readings: readings)
+    }
+
+    /** A fitting general icon by what the commemoration is (a martyr, a hierarch, a monk, …), so every day has one. */
+    private func fallbackIcon(_ c: Commemoration) -> UnifiedIcon? {
+        let t = c.name.en.lowercased()
+        let seed = max(c.date.month * 31 + c.date.day + (c.order ?? 0), 0)
+        func has(_ words: String...) -> Bool { words.contains { t.contains($0) } }
+        func pick(_ keys: String...) -> UnifiedIcon? {
+            let available = keys.compactMap { icons[$0] }
+            return available.isEmpty ? nil : available[seed % available.count]
+        }
+        if has("theotokos", "mother of god", "virgin mary", "our lady") { return pick("theotokos", "annunciation", "dormition") }
+        if has("cross", "crucifix") { return pick("cross") }
+        if has("christ", "lord", "savior", "transfiguration") { return pick("pantocrator", "transfiguration") }
+        if has("archangel", "angel") { return pick("archangels", "gabriel") }
+        if has("apostle", "evangelist", "disciple") {
+            return pick("apostles", "peter_paul", "andrew", "james", "john_theologian", "luke", "mark", "matthew")
+        }
+        if has("prophet") { return pick("elijah", "moses", "isaiah", "jeremiah", "daniel", "david", "samuel") }
+        if has("abba ", "monk", "hermit", "ascetic", "desert", "anchorite") {
+            return pick("anthony", "macarius", "pachomius", "poemen", "sisoes", "sabbas", "euthymius", "paul_thebes", "onuphrius")
+        }
+        if has("capistrano", "francis", "friar") { return pick("francis_assisi", "anthony_padua", "dominic", "bernard") }
+        if has("virgin", "nun", "abbess", "widow", "mother", "st. mary") {
+            return pick("catherine", "barbara", "paraskevi", "marina", "euphemia", "thecla", "agatha", "agnes", "cecilia", "lucy",
+                        "clare", "teresa_avila", "monica")
+        }
+        if has("patriarch", "pope", "bishop", "archbishop", "hierarch") {
+            return pick("chrysostom", "basil", "gregory_theologian", "athanasius", "cyril", "nicholas", "spyridon", "ambrose",
+                        "augustine", "leo_great", "gregory_dialogos", "clement_rome", "irenaeus")
+        }
+        if has("priest", "presbyter", "deacon", "abbot", "doctor", "confessor") {
+            return pick("ephrem", "john_damascus", "maximus", "jerome", "thomas_aquinas", "benedict", "bernard", "stephen", "lawrence",
+                        "sergius_radonezh", "seraphim")
+        }
+        if has("martyr", "passion") {
+            return pick("george", "demetrius", "theodore", "menas", "mercurius", "panteleimon", "stephen", "lawrence", "sebastian",
+                        "ignatius", "polycarp", "justin", "forty_martyrs")
+        }
+        return pick("all_saints", "pantocrator", "theotokos")
     }
 
     private static func key(_ tradition: String, _ calendar: String, _ month: Int, _ day: Int) -> String {
@@ -101,12 +141,15 @@ final class SaintsRepository {
         let names = day.commemorations.map { $0.entry.name[language] }
         let summary = day.commemorations.first?.entry.life?.text[language] ?? ""
         if let greatFeast {
-            let icon = content.iconFor([greatFeast.name.en])
+            let icon = content.iconFor([greatFeast.name.en]) ?? day.icon
+                ?? content.icons.first { $0.key == "pantocrator" || $0.key == "all_saints" }
             // The Coptic and Roman summaries describe the day's saint, not a moveable feast that takes its place.
             let feastSummary = tradition == .easternOrthodox ? summary : ""
             return SaintOfDay(name: greatFeast.name[language], others: names, summary: feastSummary, icon: icon, isFeast: true)
         }
         guard let first = names.first else { return nil }
-        return SaintOfDay(name: first, others: Array(names.dropFirst()), summary: summary, icon: day.icon, isFeast: false)
+        let icon = day.icon ?? content.iconFor(day.commemorations.map { $0.entry.name.en })
+            ?? content.icons.first { $0.key == "all_saints" } ?? content.icons.first
+        return SaintOfDay(name: first, others: Array(names.dropFirst()), summary: summary, icon: icon, isFeast: false)
     }
 }

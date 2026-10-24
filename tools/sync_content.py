@@ -47,12 +47,22 @@ def main():
     main_dir = android / "app/src/main"
     assets = main_dir / "assets"
     if not assets.is_dir():
-        sys.exit(f"Not an AGAPE-Android3 checkout: {android}")
+        sys.exit(f"Not an AGAPE Android checkout: {android}")
 
     content = ROOT / "Content"
     for sub in ["bible", "content", "icons", "backgrounds", "legal"]:
+        if not (assets / sub).is_dir():
+            # google-studio-bijbel2.0 builds bible.db at Gradle time; keep the copy already here.
+            print(f"{sub}/: not in this checkout, kept as it is")
+            continue
         shutil.rmtree(content / sub, ignore_errors=True)
         shutil.copytree(assets / sub, content / sub)
+
+    # Notification sounds (the church bell) go in the bundle root, where UNNotificationSound looks for them.
+    sounds = ROOT / "AGAPE/Sounds"
+    for wav in (main_dir / "res/raw").glob("*.wav"):
+        sounds.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(wav, sounds / wav.name)
 
     fonts = ROOT / "AGAPE/Fonts"
     fonts.mkdir(parents=True, exist_ok=True)

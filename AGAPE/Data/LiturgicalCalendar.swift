@@ -60,6 +60,25 @@ struct Feast: Hashable {
     let rank: FeastRank
 }
 
+enum DayObservanceKind { case feast, fast, fastFree, ordinary }
+
+/** Whether today is a feast or a fast, for the pill and the sheet on Home. */
+struct LiturgicalDayStatus: Hashable {
+    let kind: DayObservanceKind
+    let badge: L10n
+    let title: L10n
+    let description: L10n
+
+    var symbol: String {
+        switch kind {
+        case .feast: "✦"
+        case .fast: "🕯"
+        case .fastFree: "☦"
+        case .ordinary: "•"
+        }
+    }
+}
+
 /** Calendar arithmetic and the principal feasts of each tradition, all offline (LiturgicalCalendar.kt). */
 enum LiturgicalCalendar {
     /** Julian Day Number of 1 Thout, year 1 of the Martyrs (29 August 284, Julian). */
@@ -154,6 +173,136 @@ enum LiturgicalCalendar {
             ])
         }
         return out
+    }
+
+    /** Today's feast or fasting status, for the badge and the sheet on Home (dayStatus in LiturgicalCalendar.kt). */
+    static func dayStatus(_ tradition: Tradition, _ date: CivilDate) -> LiturgicalDayStatus {
+        let fromPascha = ChurchCalendar.pascha(tradition, date.year).days(until: date)
+        let majorFeast = feasts(tradition, date).first { $0.rank == .great || $0.rank == .major }
+        let weekday = date.isoWeekday
+        func status(_ kind: DayObservanceKind, _ badge: L10n, _ title: L10n, _ description: L10n) -> LiturgicalDayStatus {
+            LiturgicalDayStatus(kind: kind, badge: badge, title: title, description: description)
+        }
+
+        // Holy Friday is always a strict fast, even though it is ranked a great feast.
+        if fromPascha == -2 {
+            return status(.fast, t("Strict Fast · Holy Friday", "Strenge Vasten · Goede Vrijdag"),
+                          t("Great and Holy Friday", "Grote en Heilige Vrijdag"),
+                          t("Today the Church commemorates the saving Passion and Crucifixion of our Lord Jesus Christ with strict fasting, silence, and prayer.",
+                            "Vandaag herdenkt de Kerk het heilzame Lijden en de Kruisiging van onze Heer Jezus Christus met strenge vasten, stilte en gebed."))
+        }
+        if let majorFeast {
+            return status(.feast, t("Feast · \(majorFeast.name.en)", "Feestdag · \(majorFeast.name.nl)"), majorFeast.name,
+                          t("Today is a Feast of the Church (\(majorFeast.name.en)). The faithful celebrate with festal hymns, thanksgiving, and joy in the Lord.",
+                            "Vandaag viert de Kerk het feest van \(majorFeast.name.nl). Een dag van dankzegging, feestelijke hymnen en geestelijke vreugde."))
+        }
+
+        switch tradition {
+        case .easternOrthodox:
+            if (1...6).contains(fromPascha) {
+                return status(.fastFree, t("Bright Week · Fast-free", "Lichte Week · Vastenvrij"),
+                              t("Bright Week of Pascha", "Lichte Week van Pascha"),
+                              t("During the week following Pascha, the whole week is kept as one continuous day of Resurrection joy without fasting.",
+                                "In de week na Pascha viert de Kerk de hele week als één aaneengesloten dag van de Verrijzenis, zonder vasten."))
+            }
+            if (-48 ... -1).contains(fromPascha) {
+                return status(.fast, t("Fast · Great Lent", "Vasten · Grote Vasten"),
+                              t("Great and Holy Lent", "De Grote en Heilige Vasten"),
+                              t("The Forty Days of Great Lent prepare the heart for Pascha through prayer, almsgiving, and abstinence from meat, dairy, and eggs.",
+                                "De Veertig Dagen van de Grote Vasten bereiden het hart voor op Pascha door gebed, aalmoezen en onthouding van vlees en zuivel."))
+            }
+            if (date.month == 11 && date.day >= 15) || (date.month == 12 && date.day <= 24) {
+                return status(.fast, t("Fast · Nativity Fast", "Vasten · Kerstvasten"),
+                              t("The Nativity Fast", "De Kerstvasten (Filippusvasten)"),
+                              t("A forty-day season of fasting and watchful prayer preparing for the Nativity of our Lord Jesus Christ.",
+                                "De veertigdaagse voorbereidingstijd van vasten en gebed op weg naar het feest van de Geboorte van Christus."))
+            }
+            if date.month == 8 && (1...14).contains(date.day) {
+                return status(.fast, t("Fast · Dormition Fast", "Vasten · Moeder Gods-vasten"),
+                              t("Fast of the Dormition of the Theotokos", "Vasten van het Ontslapen van de Moeder Gods"),
+                              t("Two weeks of fasting and supplication in honour of the Mother of God, leading up to 15 August.",
+                                "Twee weken van vasten en smeekgebed ter ere van de Moeder Gods, in voorbereiding op 15 augustus."))
+            }
+            if weekday == 3 {
+                return status(.fast, t("Fast Day · Wednesday", "Vastendag · Woensdag"), t("Wednesday Fast", "Woensdagvasten"),
+                              t("Orthodox Christians fast on Wednesdays in remembrance of the betrayal of Christ, turning the heart toward repentance and prayer.",
+                                "Op woensdag vast de Kerk ter herinnering aan het verraad van Christus, met extra aandacht voor waakzaamheid en gebed."))
+            }
+            if weekday == 5 {
+                return status(.fast, t("Fast Day · Friday", "Vastendag · Vrijdag"), t("Friday Fast", "Vrijdagvasten"),
+                              t("Orthodox Christians fast on Fridays in remembrance of the Crucifixion of our Lord Jesus Christ.",
+                                "Op vrijdag vast de Kerk ter gedachtenis aan het Kruis en het Lijden van onze Heer Jezus Christus."))
+            }
+        case .orientalOrthodox:
+            if (1...49).contains(fromPascha) {
+                return status(.fastFree, t("Holy Fifty Days · Joyful Season", "Heilige Vijftig Dagen · Paastijd"),
+                              t("The Holy Fifty Days (Khamasin)", "De Heilige Vijftig Dagen (Khamasin)"),
+                              t("From the Resurrection to Pentecost, the Oriental Orthodox Church celebrates fifty days of Paschal joy without fasting.",
+                                "Vanaf het Verrijzenisfeest tot Pinksteren viert de Oriëntaals-Orthodoxe Kerk vijftig dagen van Paasvreugde zonder vasten."))
+            }
+            if (-69 ... -67).contains(fromPascha) {
+                return status(.fast, t("Fast · Fast of Nineveh", "Vasten · Vasten van Nineve"),
+                              t("The Fast of Jonah (Nineveh)", "Het Vasten van Jona (Nineve)"),
+                              t("Three days of strict fasting and repentance recalling the prophet Jonah and the repentance of Nineveh.",
+                                "Drie dagen van vasten en bekering ter herinnering aan de profeet Jona en het berouw van Nineve."))
+            }
+            if (-55 ... -1).contains(fromPascha) {
+                return status(.fast, t("Fast · Great Lent", "Vasten · Grote Vasten"),
+                              t("The Great Fast (55 Days)", "De Grote Vasten (55 dagen)"),
+                              t("The fifty-five days of the Great Fast in the Oriental Orthodox tradition, combining prayer, fasting, and works of mercy.",
+                                "De vijfenvijftig dagen van de Grote Vasten in de Oriëntaals-Orthodoxe traditie, gewijd aan gebed, vasten en barmhartigheid."))
+            }
+            if (date.month == 11 && date.day >= 25) || date.month == 12 || (date.month == 1 && date.day <= 6) {
+                return status(.fast, t("Fast · Nativity Fast (Kiahk)", "Vasten · Kerstvasten (Kiahk)"),
+                              t("The Nativity Fast & Month of Kiahk", "De Kerstvasten & Maand Kiahk"),
+                              t("A season of fasting and midnight praises honoring the Incarnation of Christ and the Mother of God.",
+                                "Periode van vasten en lofprijzing ter voorbereiding op het geheim van de Menswording van Christus."))
+            }
+            if weekday == 3 || weekday == 5 {
+                let wednesday = weekday == 3
+                return status(.fast,
+                              wednesday ? t("Fast Day · Wednesday", "Vastendag · Woensdag") : t("Fast Day · Friday", "Vastendag · Vrijdag"),
+                              wednesday ? t("Wednesday Fast", "Woensdagvasten") : t("Friday Fast", "Vrijdagvasten"),
+                              t("Throughout the year (outside the Holy Fifty Days), Wednesdays and Fridays are kept as days of fasting and prayer.",
+                                "Door het hele jaar heen (buiten de Vijftig Paasdagen) worden woensdag en vrijdag gehouden als dagen van vasten en gebed."))
+            }
+        case .catholic:
+            if fromPascha == -46 {
+                return status(.fast, t("Strict Fast · Ash Wednesday", "Vasten · Aswoensdag"),
+                              t("Ash Wednesday", "Aswoensdag · Begin van de Veertigdagentijd"),
+                              t("Ash Wednesday opens the season of Lent with fasting, abstinence from meat, and the blessing of ashes.",
+                                "Aswoensdag opent de Veertigdagentijd met vasten, onthouding van vlees en het ontvangen van het askruisje."))
+            }
+            if (-45 ... -1).contains(fromPascha) && weekday != 7 {
+                return status(.fast, t("Lent · Day of Penance", "Veertigdagentijd · Vasten"),
+                              t("Season of Lent", "De Veertigdagentijd"),
+                              t("The forty days of Lent call the faithful to prayer, fasting, and almsgiving in preparation for Easter.",
+                                "De Veertigdagentijd roept op tot gebed, soberheid, vasten en naastenliefde als voorbereiding op Pasen."))
+            }
+            if date >= advent(date.year) && (date.month == 11 || (date.month == 12 && date.day < 25)) {
+                return status(.fast, t("Advent · Watchful Preparation", "Advent · Verwachting"),
+                              t("Season of Advent", "De Adventstijd"),
+                              t("A season of joyful and prayerful expectation preparing for the Nativity of the Lord.",
+                                "Een tijd van hoopvolle verwachting, stilte en gebed op weg naar het Kerstfeest."))
+            }
+            if weekday == 5 && !(0...7).contains(fromPascha) {
+                return status(.fast, t("Friday · Day of Abstinence", "Vrijdag · Onthoudingsdag"),
+                              t("Friday Penance & Abstinence", "Vrijdagse Onthoudingsdag"),
+                              t("In union with the Passion of Christ on the Cross, Fridays are kept as days of abstinence and devotion.",
+                                "In verbondenheid met het Lijden van Christus op Goede Vrijdag houdt de Kerk de vrijdag als dag van onthouding en gebed."))
+            }
+        }
+
+        if weekday == 7 {
+            return status(.feast, t("Lord's Day · Sunday", "Dag des Heren · Zondag"),
+                          t("The Day of the Lord", "De Dag van de Heer (Zondag)"),
+                          t("Every Sunday celebrates the Resurrection of Christ and the new creation.",
+                            "Elke zondag is een klein Paasfeest waarop de Kerk de Verrijzenis van Christus viert."))
+        }
+        return status(.ordinary, t("Liturgical Day · No Fast", "Liturgische dag · Geen vasten"),
+                      t("Daily Walk in Prayer", "Dagelijkse wandel in gebed"),
+                      t("An ordinary liturgical weekday outside the fasting seasons. A day to give thanks and keep the hours of prayer.",
+                        "Een gewone liturgische weekdag zonder bijzonder vastenvoorschrift. Een dag om in dankbaarheid te bidden."))
     }
 
     /** First Sunday of Advent: the Sunday between 27 November and 3 December. */

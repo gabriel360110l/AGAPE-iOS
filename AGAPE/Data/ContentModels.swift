@@ -143,3 +143,240 @@ struct Commemoration: Codable, Hashable {
     let icon: IconLink?
     let readings: [SaintReading]?
 }
+
+// MARK: - Prayer books (prayers_eo.json, prayers_oo.json, prayers_ca.json) and prayers_extra.json
+
+struct PrayerBook: Codable {
+    let tradition: Tradition
+    let book: L10n
+    let intro: L10n
+    let hours: [PrayerHour]
+    /** Services and prayers that are not tied to an hour (canons, communion prayers, the Rosary…). */
+    let extras: [PrayerHour]?
+}
+
+struct PrayerHour: Codable, Identifiable, Hashable {
+    let id: String
+    let name: L10n
+    let subtitle: L10n?
+    /** Local time "HH:mm" at which this hour is traditionally prayed; empty for services. */
+    let time: String
+    let theme: L10n?
+    let sections: [PrayerSection]
+
+    /** Minutes since midnight, or nil for a service without a set time. */
+    var minutes: Int? {
+        let parts = time.split(separator: ":").compactMap { Int($0) }
+        return parts.count == 2 ? parts[0] * 60 + parts[1] : nil
+    }
+}
+
+struct PrayerSection: Codable, Hashable {
+    enum Kind: String, Codable { case text, scripture, prayer, rubric, heading, counter }
+
+    let kind: Kind
+    let title: L10n?
+    let body: L10nLines?
+    /** For scripture: a passage such as "PSA 51" or "LUK 2:29-32", used when `body` has no text in the language. */
+    let ref: String?
+    /** For prayer: id of a prayer in prayers_extra.json. */
+    let prayerId: String?
+    /** For counter: how many times the phrase is prayed (Lord have mercy ×41, ×12, ×40). */
+    let count: Int?
+    /** ISO day of week (1 = Monday) on which this section is prayed; nil for every day. */
+    let weekday: Int?
+}
+
+struct Prayer: Codable, Identifiable, Hashable {
+    let id: String
+    let traditions: [Tradition]
+    let title: L10n
+    let subtitle: L10n?
+    let body: L10nLines
+    let listed: Bool?
+}
+
+/** The hour of prayer now and the next one, as on Android (PrayerClock in Plans.kt). */
+enum PrayerClock {
+    /** The hour whose time has most recently begun; before the first hour of the day, the last hour of the night. */
+    static func current(_ hours: [PrayerHour], minutes now: Int) -> PrayerHour? {
+        let sorted = hours.filter { $0.minutes != nil }.sorted { $0.minutes! < $1.minutes! }
+        return sorted.last { $0.minutes! <= now } ?? sorted.last
+    }
+
+    static func next(_ hours: [PrayerHour], minutes now: Int) -> PrayerHour? {
+        let sorted = hours.filter { $0.minutes != nil }.sorted { $0.minutes! < $1.minutes! }
+        return sorted.first { $0.minutes! > now } ?? sorted.first
+    }
+
+    static func minutesNow(_ date: Date = Date()) -> Int {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: date)
+        return (c.hour ?? 0) * 60 + (c.minute ?? 0)
+    }
+}
+
+// MARK: - Reading plans (plans.json), quizzes (quizzes.json) and councils (councils.json)
+
+enum PlanCategory: String, Codable, CaseIterable {
+    case BEGINNER, OT_NT, FULL, COUNCILS
+
+    var nameKey: String {
+        switch self {
+        case .BEGINNER: "plans_beginner"
+        case .OT_NT: "plans_ot_nt"
+        case .FULL: "plans_full"
+        case .COUNCILS: "plans_councils"
+        }
+    }
+}
+
+struct PlanDefinition: Codable, Identifiable, Hashable {
+    let id: String
+    let category: PlanCategory
+    /** A locked plan only opens the next day after the previous day's quiz is passed. */
+    let locked: Bool
+    let title: L10n
+    let description: L10n
+    let generator: PlanGenerator
+}
+
+struct PlanGenerator: Codable, Hashable {
+    enum Kind: String, Codable { case BOOKS, TESTAMENT, CANON, ORDERED, FIXED, COUNCILS }
+
+    let type: Kind
+    let books: [String]?
+    let testament: Testament?
+    let days: Int?
+    let fixedDays: [FixedDay]?
+}
+
+struct FixedDay: Codable, Hashable {
+    let title: L10n
+    let readings: [String]
+}
+
+struct QuizQuestion: Codable, Hashable {
+    let q: L10n
+    let options: [L10n]
+    let answer: Int
+    let explanation: L10n?
+}
+
+struct QuizFile: Codable {
+    let passMark: Double
+    let quizzes: [String: [QuizQuestion]]
+}
+
+/** The parts of a council the plans and quizzes use; the Church section adds the rest with its screens. */
+struct Council: Codable, Identifiable, Hashable {
+    let id: String
+    let number: Int
+    let year: String
+    let recognizedBy: [Tradition]
+    let name: L10n
+    let convokedBy: L10n?
+    let place: L10n?
+    let participants: String?
+    let keyFigures: [String]?
+    /** The teaching the council answered. */
+    let heresy: L10n?
+    /** One-paragraph summary of why the council met. */
+    let summary: L10n
+    let background: L10nLines?
+    let events: L10nLines?
+    let decisions: [L10n]?
+    /** Short summaries of the most important canons. */
+    let canons: [L10n]?
+    let outcome: L10nLines?
+    /** A note per tradition, keyed by its raw value (EASTERN_ORTHODOX, …). */
+    let traditionNotes: [String: L10n]?
+    let passages: [String]
+    let quiz: [QuizQuestion]?
+    /** Catholic councils after the Great Schism, marked as such in the timeline. */
+    let afterSchism: Bool?
+
+    func note(_ tradition: Tradition) -> L10n? { traditionNotes?[tradition.rawValue] }
+}
+
+/** Full texts of a council (NPNF II/14 and others), keyed by council id in council_texts.json. */
+struct CouncilTexts: Codable, Hashable {
+    var documents: [CouncilDocument]? = nil
+    var canons: [CanonText]? = nil
+    var source: String? = nil
+    /** The documents are AGAPE's own provisional renderings of key passages, not an official translation. */
+    var provisional: Bool? = nil
+}
+
+struct CouncilDocument: Codable, Hashable {
+    let title: String
+    let paragraphs: [String]
+    let titleNl: String?
+    let paragraphsNl: [String]?
+
+    var hasDutch: Bool { !(paragraphsNl ?? []).isEmpty }
+    func title(_ language: AppLanguage) -> String { language == .dutch && hasDutch ? (titleNl ?? title) : title }
+    func paragraphs(_ language: AppLanguage) -> [String] { language == .dutch && hasDutch ? (paragraphsNl ?? paragraphs) : paragraphs }
+}
+
+struct CanonText: Codable, Hashable {
+    let number: Int
+    let text: String
+    let textNl: String?
+
+    func text(_ language: AppLanguage) -> String {
+        if language == .dutch, let nl = textNl, !nl.isEmpty { return nl }
+        return text
+    }
+}
+
+/** church.json: articles on the tradition and its history, the Fathers, and the heads of the churches. */
+struct ChurchFile: Codable {
+    let articles: [ChurchArticle]
+    let fathers: [ChurchFather]
+    let leaders: [ChurchLeader]?
+}
+
+enum ChurchSection: String, Codable { case HISTORY, TRADITION }
+
+struct ChurchArticle: Codable, Identifiable, Hashable {
+    let id: String
+    let section: ChurchSection
+    let traditions: [Tradition]
+    let title: L10n
+    let summary: L10n
+    let body: L10nLines
+}
+
+struct ChurchFather: Codable, Identifiable, Hashable {
+    let id: String
+    let name: L10n
+    let era: String
+    let place: L10n?
+    let feast: L10n?
+    let traditions: [Tradition]
+    let group: String?
+    let summary: L10n
+    let life: L10nLines?
+    let works: [L10n]?
+    let teaching: L10nLines?
+    let quote: L10n?
+    let quoteSource: String?
+    /** The name used in the father_quotes table, when this Father has commentary there. */
+    let dbName: String?
+}
+
+struct ChurchLeader: Codable, Hashable {
+    let tradition: Tradition
+    let church: L10n
+    let title: L10n
+    let current: String
+    let since: String
+    let wiki: String
+    let notable: [NotableLeader]?
+}
+
+struct NotableLeader: Codable, Hashable {
+    let name: String
+    let years: String
+    let note: L10n
+}

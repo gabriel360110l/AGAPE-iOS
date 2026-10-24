@@ -1,20 +1,34 @@
 import SwiftUI
 
 /**
- * Church, style, light or dark, language and text size, opened from the gear on Home. The full profile and settings
- * screen (account, notifications, saved, achievements) replaces it once ported.
+ * The profile, opened from the gear on Home (MeScreen.kt and SettingsScreen.kt): the streak and its numbers, medals,
+ * activity, saved verses and prayers, help, then Church, style, light or dark, language, text size, reminders and the
+ * account.
  */
 struct QuickSettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
+    @Environment(Navigation.self) private var nav
     @Environment(\.dismiss) private var dismiss
     @State private var confirmDelete = false
+    @State private var confirmSignOut = false
     @State private var openDoc: String?
 
     var body: some View {
         @Bindable var settings = model.settings
         NavigationStack {
             Form {
+                Section {
+                    StreakCard()
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+                Section {
+                    NavigationLink { AchievementsView() } label: { Label(theme.t("me_achievements"), systemImage: "trophy") }
+                    NavigationLink { ActivityView() } label: { Label(theme.t("me_activity"), systemImage: "clock.arrow.circlepath") }
+                    NavigationLink { SavedView(open: openRoute) } label: { Label(theme.t("me_saved"), systemImage: "bookmark") }
+                    NavigationLink { HelpView() } label: { Label(theme.t("me_help"), systemImage: "questionmark.circle") }
+                }
                 Section(theme.t("settings_church")) {
                     Picker(theme.t("settings_church"), selection: Binding(get: { settings.currentTradition }, set: { settings.tradition = $0 })) {
                         ForEach(Tradition.allCases) { Text(theme.t($0.nameKey)).tag($0) }
@@ -49,6 +63,13 @@ struct QuickSettingsView: View {
                     Slider(value: $settings.fontScale, in: 0.85...1.6, step: 0.05)
                     Text(theme.t("settings_font_preview")).textRole(theme.type.scripture)
                 }
+                Section(theme.t("settings_notifications")) {
+                    NavigationLink {
+                        ReminderSettingsView()
+                    } label: {
+                        Label(theme.t("settings_notify_hours"), systemImage: "bell")
+                    }
+                }
                 Section(theme.t("settings_more")) {
                     Button(theme.t("legal_terms")) { openDoc = "terms" }
                     Button(theme.t("legal_privacy")) { openDoc = "privacy" }
@@ -57,9 +78,7 @@ struct QuickSettingsView: View {
                     if case let .signedIn(_, email, _) = model.auth.state, let email {
                         Text(email).foregroundStyle(theme.colors.inkMuted)
                     }
-                    Button(theme.t("me_sign_out")) {
-                        Task { await model.auth.signOut() }
-                    }
+                    Button(theme.t("me_sign_out")) { confirmSignOut = true }
                     Button(theme.t("settings_delete_account"), role: .destructive) { confirmDelete = true }
                 }
             }
@@ -74,9 +93,28 @@ struct QuickSettingsView: View {
             }
         }
         .presentationDetents([.large])
+        .overlay {
+            if !model.settings.tourSeen.contains(TourStop.me.rawValue) { TourOverlay(stop: .me) }
+        }
+        .alert(theme.t("me_sign_out"), isPresented: $confirmSignOut) {
+            Button(theme.t("me_sign_out"), role: .destructive) {
+                Task {
+                    // What is not yet in the account goes there first; then this device forgets it.
+                    await model.sync.signOut()
+                    await model.auth.signOut()
+                    model.progress.clear()
+                }
+            }
+            Button(theme.t("cancel"), role: .cancel) {}
+        } message: {
+            Text(theme.t("me_sign_out_text"))
+        }
         .alert(theme.t("settings_delete_account"), isPresented: $confirmDelete) {
             Button(theme.t("settings_delete_confirm"), role: .destructive) {
-                Task { try? await model.auth.deleteAccount() }
+                Task {
+                    try? await model.auth.deleteAccount()
+                    if !model.auth.state.isSignedIn { model.progress.clear() }
+                }
             }
             Button(theme.t("cancel"), role: .cancel) {}
         } message: {
@@ -86,6 +124,15 @@ struct QuickSettingsView: View {
     }
 
     private struct LegalDoc: Identifiable { let id: String }
+
+    /** From a saved item: close the profile, then open the page on the tab underneath. */
+    private func openRoute(_ route: Route) {
+        dismiss()
+        Task {
+            try? await Task.sleep(for: .milliseconds(350))
+            nav.open(route)
+        }
+    }
 }
 
 /** The three colours of a style, as a small round sample. */
@@ -100,5 +147,44 @@ private struct Swatch: View {
         }
         .frame(height: 22)
         .frame(width: 54)
+    }
+}
+
+/** The streak and what it is made of: days in a row, the longest run, chapters, hours and quizzes (MeScreen.kt). */
+private struct StreakCard: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.agape) private var theme
+
+    var body: some View {
+        let c = theme.colors
+        let p = model.progress
+        AgapeCard {
+            HStack(alignment: .center) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Kicker(theme.t("me_streak"))
+                    Text(theme.plural("days", p.currentStreak)).textRole(theme.type.displaySmall).foregroundStyle(c.primary)
+                    Text(theme.t("me_longest", p.longestStreak)).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
+                }
+                Spacer()
+                Flame(size: 44)
+            }
+            HStack(alignment: .top) {
+                stat(p.chaptersRead, "me_stat_chapters")
+                Spacer()
+                stat(p.hoursPrayed, "me_stat_hours")
+                Spacer()
+                stat(p.quizzesPassed, "me_stat_quizzes")
+                Spacer()
+                stat(Achievement.earnedCount(p), "me_stat_medals")
+            }
+            .padding(.top, 16)
+        }
+    }
+
+    private func stat(_ value: Int, _ key: String) -> some View {
+        VStack(spacing: 2) {
+            Text("\(value)").textRole(theme.type.headlineSmall).foregroundStyle(theme.colors.ink)
+            Text(theme.t(key)).textRole(theme.type.labelSmall).foregroundStyle(theme.colors.inkMuted).multilineTextAlignment(.center)
+        }
     }
 }

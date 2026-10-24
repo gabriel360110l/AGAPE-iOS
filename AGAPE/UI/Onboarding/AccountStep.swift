@@ -1,13 +1,16 @@
+import AuthenticationServices
+import CryptoKit
 import SwiftUI
 import UIKit
 
 /**
- * Step 3 of 4: create an account or sign in with e-mail. With no Supabase keys in the build a local test account is
- * used, as on Android. Sign in with Google (and, for the App Store, Sign in with Apple) follows.
+ * Step 3 of 4: create an account or sign in with e-mail, Google or Apple. With no Supabase keys in the build a local
+ * test account is used, as on Android.
  */
 struct AccountStep: View {
     @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
+    @Environment(\.webAuthenticationSession) private var webAuth
 
     private enum Field { case email, password }
 
@@ -18,6 +21,8 @@ struct AccountStep: View {
     @State private var message: String?
     @State private var error: String?
     @FocusState private var focus: Field?
+    /** The nonce of the Apple request in progress; Apple gets its SHA-256, Supabase the original. */
+    @State private var appleNonce = ""
 
     var body: some View {
         let c = theme.colors
@@ -72,6 +77,37 @@ struct AccountStep: View {
                 PrimaryButton(title: theme.t(createMode ? "auth_create" : "auth_signin"), busy: busy, action: submit)
                     .padding(.top, 16)
 
+                HStack(spacing: 12) {
+                    Rectangle().fill(c.line).frame(height: 1)
+                    Text(theme.t("auth_or")).textRole(theme.type.labelMedium).foregroundStyle(c.inkFaint)
+                    Rectangle().fill(c.line).frame(height: 1)
+                }
+                .padding(.vertical, 14)
+
+                Button(action: google) {
+                    HStack(spacing: 10) {
+                        Text("G").font(.system(size: 18, weight: .bold)).foregroundStyle(c.primary)
+                        Text(theme.t("auth_google")).textRole(theme.type.labelLarge).foregroundStyle(c.ink)
+                    }
+                    .frame(maxWidth: .infinity).frame(height: 50)
+                    .agapeGlass(.surface, in: Capsule(), interactive: true)
+                }
+                .buttonStyle(PressableStyle())
+                .disabled(busy)
+
+                SignInWithAppleButton(createMode ? .signUp : .signIn) { request in
+                    appleNonce = Self.randomNonce()
+                    request.requestedScopes = [.email]
+                    request.nonce = Self.sha256(appleNonce)
+                } onCompletion: { result in
+                    apple(result)
+                }
+                .signInWithAppleButtonStyle(c.isDark ? .white : .black)
+                .frame(height: 50)
+                .clipShape(Capsule())
+                .padding(.top, 10)
+                .disabled(busy)
+
                 Button(theme.t(createMode ? "auth_have_account" : "auth_need_account")) {
                     withAnimation(.snappy) { createMode.toggle() }
                     error = nil
@@ -118,6 +154,45 @@ struct AccountStep: View {
             try await model.auth.sendPasswordReset(email: trimmed)
             message = theme.t("auth_reset_sent")
         }
+    }
+
+    private func google() {
+        guard let url = model.auth.googleSignInURL else { return model.auth.signInLocallyWith("google") }
+        run {
+            do {
+                let callback = try await webAuth.authenticate(using: url, callbackURLScheme: AuthStore.callbackScheme,
+                                                              preferredBrowserSession: nil)
+                try await model.auth.completeGoogleSignIn(callback)
+            } catch let error as ASWebAuthenticationSessionError where error.code == .canceledLogin {
+                // Closing the sign-in page is not an error.
+            }
+        }
+    }
+
+    private func apple(_ result: Result<ASAuthorization, Error>) {
+        switch result {
+        case let .failure(error):
+            if (error as? ASAuthorizationError)?.code == .canceled { return }
+            self.error = theme.t("auth_error_generic")
+        case let .success(authorization):
+            guard model.auth.isConfigured else { return model.auth.signInLocallyWith("apple") }
+            guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
+                  let data = credential.identityToken, let token = String(data: data, encoding: .utf8) else {
+                error = theme.t("auth_error_generic")
+                return
+            }
+            let nonce = appleNonce
+            run { try await model.auth.signInWithApple(idToken: token, nonce: nonce) }
+        }
+    }
+
+    private static func randomNonce() -> String {
+        let chars = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._")
+        return String((0..<32).map { _ in chars[Int.random(in: 0..<chars.count)] })
+    }
+
+    private static func sha256(_ text: String) -> String {
+        SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
     private func run(_ block: @escaping () async throws -> Void) {

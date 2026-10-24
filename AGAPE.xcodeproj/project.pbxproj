@@ -8,11 +8,45 @@
 
 /* Begin PBXBuildFile section */
 		A6A9E00100000000000000B1 /* Content in Resources */ = {isa = PBXBuildFile; fileRef = A6A9E00100000000000000F1 /* Content */; };
+		A6A9E00100000000000000B2 /* AGAPEWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A6A9E00200000000000000F0 /* AGAPEWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A6A9E00100000000000000C1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A6A9E0010000000000000000 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A6A9E0020000000000000020;
+			remoteInfo = AGAPEWidgets;
+		};
+		A6A9E00300000000000000C1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A6A9E0010000000000000000 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A6A9E0010000000000000020;
+			remoteInfo = AGAPE;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A6A9E0010000000000000034 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A6A9E00100000000000000B2 /* AGAPEWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		A6A9E00100000000000000F0 /* AGAPE.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AGAPE.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A6A9E00100000000000000F1 /* Content */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Content; sourceTree = "<group>"; };
+		A6A9E00200000000000000F0 /* AGAPEWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AGAPEWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A6A9E00300000000000000F0 /* AGAPETests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AGAPETests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -23,6 +57,31 @@
 			);
 			target = A6A9E0010000000000000020 /* AGAPE */;
 		};
+		A6A9E00100000000000000E2 /* Exceptions for "AGAPE" folder in "AGAPEWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Core/Models.swift,
+				Core/Strings.swift,
+				Core/WidgetShare.swift,
+				Data/BibleRepository.swift,
+				Data/CivilDate.swift,
+				Data/ContentModels.swift,
+				Data/ContentRepository.swift,
+				Data/Fasting.swift,
+				Data/LiturgicalCalendar.swift,
+				Data/Saints.swift,
+				Data/Streaks.swift,
+				UI/Theme/Palette.swift,
+			);
+			target = A6A9E0020000000000000020 /* AGAPEWidgets */;
+		};
+		A6A9E00200000000000000E1 /* Exceptions for "AGAPEWidgets" folder in "AGAPEWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A6A9E0020000000000000020 /* AGAPEWidgets */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -30,14 +89,42 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				A6A9E00100000000000000E1 /* Exceptions for "AGAPE" folder in "AGAPE" target */,
+				A6A9E00100000000000000E2 /* Exceptions for "AGAPE" folder in "AGAPEWidgets" target */,
 			);
 			path = AGAPE;
+			sourceTree = "<group>";
+		};
+		A6A9E0020000000000000010 /* AGAPEWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A6A9E00200000000000000E1 /* Exceptions for "AGAPEWidgets" folder in "AGAPEWidgets" target */,
+			);
+			path = AGAPEWidgets;
+			sourceTree = "<group>";
+		};
+		A6A9E0030000000000000010 /* AGAPETests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AGAPETests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		A6A9E0010000000000000032 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A6A9E0020000000000000032 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A6A9E0030000000000000032 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -52,6 +139,8 @@
 			children = (
 				A6A9E0010000000000000010 /* AGAPE */,
 				A6A9E00100000000000000F1 /* Content */,
+				A6A9E0020000000000000010 /* AGAPEWidgets */,
+				A6A9E0030000000000000010 /* AGAPETests */,
 				A6A9E0010000000000000002 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -60,6 +149,8 @@
 			isa = PBXGroup;
 			children = (
 				A6A9E00100000000000000F0 /* AGAPE.app */,
+				A6A9E00200000000000000F0 /* AGAPEWidgets.appex */,
+				A6A9E00300000000000000F0 /* AGAPETests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -74,10 +165,12 @@
 				A6A9E0010000000000000031 /* Sources */,
 				A6A9E0010000000000000032 /* Frameworks */,
 				A6A9E0010000000000000033 /* Resources */,
+				A6A9E0010000000000000034 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				A6A9E00100000000000000D1 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				A6A9E0010000000000000010 /* AGAPE */,
@@ -88,6 +181,51 @@
 			productName = AGAPE;
 			productReference = A6A9E00100000000000000F0 /* AGAPE.app */;
 			productType = "com.apple.product-type.application";
+		};
+		A6A9E0020000000000000020 /* AGAPEWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A6A9E0020000000000000042 /* Build configuration list for PBXNativeTarget "AGAPEWidgets" */;
+			buildPhases = (
+				A6A9E0020000000000000031 /* Sources */,
+				A6A9E0020000000000000032 /* Frameworks */,
+				A6A9E0020000000000000033 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A6A9E0020000000000000010 /* AGAPEWidgets */,
+			);
+			name = AGAPEWidgets;
+			packageProductDependencies = (
+			);
+			productName = AGAPEWidgets;
+			productReference = A6A9E00200000000000000F0 /* AGAPEWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		A6A9E0030000000000000020 /* AGAPETests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A6A9E0030000000000000042 /* Build configuration list for PBXNativeTarget "AGAPETests" */;
+			buildPhases = (
+				A6A9E0030000000000000031 /* Sources */,
+				A6A9E0030000000000000032 /* Frameworks */,
+				A6A9E0030000000000000033 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A6A9E00300000000000000D1 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A6A9E0030000000000000010 /* AGAPETests */,
+			);
+			name = AGAPETests;
+			packageProductDependencies = (
+			);
+			productName = AGAPETests;
+			productReference = A6A9E00300000000000000F0 /* AGAPETests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -101,6 +239,13 @@
 				TargetAttributes = {
 					A6A9E0010000000000000020 = {
 						CreatedOnToolsVersion = 26.0;
+					};
+					A6A9E0020000000000000020 = {
+						CreatedOnToolsVersion = 26.0;
+					};
+					A6A9E0030000000000000020 = {
+						CreatedOnToolsVersion = 26.0;
+						TestTargetID = A6A9E0010000000000000020;
 					};
 				};
 			};
@@ -120,6 +265,8 @@
 			projectRoot = "";
 			targets = (
 				A6A9E0010000000000000020 /* AGAPE */,
+				A6A9E0020000000000000020 /* AGAPEWidgets */,
+				A6A9E0030000000000000020 /* AGAPETests */,
 			);
 		};
 /* End PBXProject section */
@@ -133,6 +280,20 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A6A9E0020000000000000033 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A6A9E0030000000000000033 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -143,7 +304,34 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A6A9E0020000000000000031 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A6A9E0030000000000000031 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A6A9E00100000000000000D1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A6A9E0020000000000000020 /* AGAPEWidgets */;
+			targetProxy = A6A9E00100000000000000C1 /* PBXContainerItemProxy */;
+		};
+		A6A9E00300000000000000D1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A6A9E0010000000000000020 /* AGAPE */;
+			targetProxy = A6A9E00300000000000000C1 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		A6A9E0010000000000000051 /* Debug */ = {
@@ -267,6 +455,94 @@
 			};
 			name = Release;
 		};
+		A6A9E0020000000000000053 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = AGAPEWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = AGAPE;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = agape.app.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A6A9E0020000000000000054 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = AGAPEWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = AGAPE;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = agape.app.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		A6A9E0030000000000000053 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = agape.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AGAPE.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/AGAPE";
+			};
+			name = Debug;
+		};
+		A6A9E0030000000000000054 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = agape.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AGAPE.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/AGAPE";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -284,6 +560,24 @@
 			buildConfigurations = (
 				A6A9E0010000000000000053 /* Debug */,
 				A6A9E0010000000000000054 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A6A9E0020000000000000042 /* Build configuration list for PBXNativeTarget "AGAPEWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A6A9E0020000000000000053 /* Debug */,
+				A6A9E0020000000000000054 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A6A9E0030000000000000042 /* Build configuration list for PBXNativeTarget "AGAPETests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A6A9E0030000000000000053 /* Debug */,
+				A6A9E0030000000000000054 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

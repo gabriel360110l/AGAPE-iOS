@@ -6,18 +6,28 @@ import Observation
 @Observable
 final class AppModel {
     let settings = SettingsStore()
-    let progress = ProgressStore()
-    let auth = AuthStore()
+    let progress: ProgressStore
+    let auth: AuthStore
+    /** Keeps progress in the Supabase account. */
+    let sync: SyncService
     /** The style shown while choosing one in onboarding, before it is saved. */
     var previewStyle: VisualStyle?
+    /** A deep link from a tapped notification, picked up by the tabs. */
+    var pendingLink: URL?
     let content: ContentRepository
     let bible = BibleRepository()
     let saints: SaintsRepository
 
     init() {
+        // Built as locals first, so nothing reads `self` before every stored property is set.
         let content = ContentRepository()
+        let progress = ProgressStore()
+        let auth = AuthStore()
         self.content = content
+        self.progress = progress
+        self.auth = auth
         saints = SaintsRepository(content: content)
+        sync = SyncService(auth: auth, progress: progress)
     }
 
     var tradition: Tradition { settings.currentTradition }

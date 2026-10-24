@@ -69,19 +69,40 @@ struct AgapeCard<Content: View>: View {
     @Environment(\.agape) private var theme
     var padding: CGFloat = 18
     var action: (() -> Void)? = nil
+    /** A quieter card, sunk into the page: for notes and context rather than the main content. */
+    var tonal = false
     @ViewBuilder var content: Content
 
     var body: some View {
         let card = VStack(alignment: .leading, spacing: 0) { content }
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .background(tonal ? theme.colors.surfaceSunken.opacity(0.7) : .clear, in: theme.cardShape)
             .contentShape(theme.cardShape)
-            .agapeGlass(.surface, in: theme.cardShape, interactive: action != nil)
+            .agapeGlass(tonal ? .clear : .surface, in: theme.cardShape, interactive: action != nil)
         if let action {
             Button(action: action) { card }.buttonStyle(PressableStyle())
         } else {
             card
         }
+    }
+}
+
+/** The first letter of a name in a soft round of gold and the primary colour, for the Fathers. */
+struct Monogram: View {
+    @Environment(\.agape) private var theme
+    let name: String
+    var size: CGFloat = 48
+
+    var body: some View {
+        let c = theme.colors
+        Text(String(name.trimmingCharacters(in: .whitespaces).prefix(1)))
+            .font(theme.type.headlineSmall.family.font(size: size * 0.46, weight: 600))
+            .foregroundStyle(c.ink)
+            .frame(width: size, height: size)
+            .background(LinearGradient(colors: [c.accent.opacity(0.35), c.primary.opacity(0.25)], startPoint: .topLeading, endPoint: .bottomTrailing),
+                        in: Circle())
+            .accessibilityHidden(true)
     }
 }
 
@@ -162,5 +183,45 @@ struct BundledImage: View {
             image = BundledImages.shared.cached(path)
             if image == nil { image = await BundledImages.shared.load(path) }
         }
+    }
+}
+
+/** A thin progress line in the accent colour on the style's hairline. */
+struct ProgressLine: View {
+    @Environment(\.agape) private var theme
+    let value: Double
+
+    var body: some View {
+        GeometryReader { g in
+            ZStack(alignment: .leading) {
+                Capsule().fill(theme.colors.line)
+                Capsule().fill(theme.colors.accent).frame(width: g.size.width * min(max(value, 0), 1))
+            }
+        }
+        .frame(height: 4)
+        .animation(.easeOut(duration: 0.4), value: value)
+        .accessibilityElement()
+        .accessibilityValue(Text("\(Int((min(max(value, 0), 1) * 100).rounded())) %"))
+    }
+}
+
+/** A small choice on glass, filled with the primary colour when selected: a filter, a count, a category. */
+struct ChoicePill: View {
+    @Environment(\.agape) private var theme
+    let text: String
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        let c = theme.colors
+        Button(action: action) {
+            Text(text).textRole(theme.type.labelMedium)
+                .foregroundStyle(selected ? c.onPrimary : c.ink)
+                .padding(.horizontal, 14).padding(.vertical, 8)
+                .agapeGlass(selected ? .prominent : .surface, in: Capsule(), interactive: true)
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

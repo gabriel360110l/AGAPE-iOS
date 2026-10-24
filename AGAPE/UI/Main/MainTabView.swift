@@ -1,11 +1,12 @@
 import SwiftUI
 
 /**
- * The five places of a day: Home · Bible · Calendar · Prayer · Search, as on Android. On iOS 26 the tab bar is the
+ * The five places of a day: Home · Bible · Prayer · Calendar · Search, with Prayer in the middle as on Android. On iOS 26 the tab bar is the
  * system's Liquid Glass bar, floating over the page and shrinking while you read; Search sits apart as the search tab.
  * Profile and settings open from the gear on Home.
  */
 struct MainTabView: View {
+    @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
     @State private var nav = Navigation()
 
@@ -17,19 +18,30 @@ struct MainTabView: View {
             Tab(theme.t("tab_bible"), systemImage: "book", value: AppTab.bible) {
                 TabStack(path: $nav.bible) { BibleView() }
             }
-            Tab(theme.t("calendar_title"), systemImage: "calendar", value: AppTab.calendar) {
-                TabStack(path: $nav.calendar) { CalendarPlaceholderView() }
-            }
             Tab(theme.t("tab_prayer"), systemImage: "flame", value: AppTab.prayer) {
-                TabStack(path: $nav.prayer) { PrayerPlaceholderView() }
+                TabStack(path: $nav.prayer) { PrayerView() }
+            }
+            Tab(theme.t("calendar_title"), systemImage: "calendar", value: AppTab.calendar) {
+                TabStack(path: $nav.calendar) { CalendarView() }
             }
             Tab(theme.t("tab_search"), systemImage: "magnifyingglass", value: AppTab.search, role: .search) {
-                TabStack(path: $nav.search) { SearchPlaceholderView() }
+                TabStack(path: $nav.search) { SearchView() }
             }
         }
         .minimizingTabBarOnScroll()
+        .overlay {
+            if let stop = TourStop(nav.tab), !model.settings.tourSeen.contains(stop.rawValue) {
+                TourOverlay(stop: stop).id(stop)
+            }
+        }
         .environment(nav)
         .onOpenURL { nav.handle($0) }
+        .onChange(of: model.pendingLink) { _, link in
+            if let link { nav.handle(link); model.pendingLink = nil }
+        }
+        .onAppear {
+            if let link = model.pendingLink { nav.handle(link); model.pendingLink = nil }
+        }
     }
 }
 
@@ -46,6 +58,35 @@ private struct TabStack<Root: View>: View {
                     switch route {
                     case let .reader(book, chapter, verse):
                         ReaderView(book: book, chapter: chapter, focusVerse: verse)
+                    case let .hour(id):
+                        // The Catholic prayer book's Rosary opens bead by bead instead of as plain text.
+                        if id == RosaryView.id { RosaryView() } else { HourView(hourId: id) }
+                    case .chotki:
+                        ChotkiView()
+                    case .fasting:
+                        FastingView()
+                    case let .article(id):
+                        ArticleView(articleId: id)
+                    case .councils:
+                        CouncilsView()
+                    case let .council(id):
+                        CouncilView(councilId: id)
+                    case .fathers:
+                        FathersView()
+                    case let .father(id):
+                        FatherView(fatherId: id)
+                    case .leaders:
+                        LeadersView()
+                    case let .prayerText(id):
+                        PrayerTextView(prayerId: id)
+                    case .plans:
+                        PlansView()
+                    case let .plan(id):
+                        PlanView(planId: id)
+                    case let .planDay(plan, day):
+                        PlanDayView(planId: plan, day: day)
+                    case let .quiz(key, title, plan, day):
+                        QuizView(quizKey: key, title: title, planId: plan, day: day)
                     }
                 }
         }

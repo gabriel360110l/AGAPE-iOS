@@ -36,7 +36,12 @@ func L(_ key: String, _ language: AppLanguage, _ args: CVarArg...) -> String {
 
 /** Files bundled from the Android app's assets, kept in their folders under `Content/` in the app bundle. */
 enum ContentFiles {
-    static let root: URL? = Bundle.main.resourceURL?.appendingPathComponent("Content", isDirectory: true)
+    static let root: URL? = {
+        var bundle = Bundle.main.bundleURL
+        // The widgets run from AGAPE.app/PlugIns/AGAPEWidgets.appex and read the content of the app around them.
+        if bundle.pathExtension == "appex" { bundle = bundle.deletingLastPathComponent().deletingLastPathComponent() }
+        return bundle.appendingPathComponent("Content", isDirectory: true)
+    }()
 
     static func url(_ path: String) -> URL? {
         guard let url = root?.appendingPathComponent(path), FileManager.default.fileExists(atPath: url.path) else { return nil }

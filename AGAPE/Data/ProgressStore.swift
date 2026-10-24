@@ -1,42 +1,11 @@
 import Foundation
 import Observation
 
-/** Pure streak rules, the same as the Android app's `Streaks`. Days are counted since 1970-01-01. */
-enum Streaks {
-    /** Consecutive active days ending today, or ending yesterday if today has no activity yet. */
-    static func current(_ activeDays: Set<Int>, today: Int) -> Int {
-        let end: Int
-        if activeDays.contains(today) { end = today }
-        else if activeDays.contains(today - 1) { end = today - 1 }
-        else { return 0 }
-        var day = end
-        while activeDays.contains(day - 1) { day -= 1 }
-        return end - day + 1
-    }
-
-    static func longest(_ activeDays: Set<Int>) -> Int {
-        var best = 0
-        for day in activeDays where !activeDays.contains(day - 1) {
-            var length = 1
-            while activeDays.contains(day + length) { length += 1 }
-            best = max(best, length)
-        }
-        return best
-    }
-
-    static func dayNumber(_ date: Date, calendar: Calendar = .current) -> Int {
-        let start = calendar.startOfDay(for: date)
-        let comps = calendar.dateComponents([.year, .month, .day], from: start)
-        var utc = Calendar(identifier: .gregorian)
-        utc.timeZone = TimeZone(identifier: "UTC")!
-        let d = utc.date(from: comps) ?? start
-        return Int(floor(d.timeIntervalSince1970 / 86_400))
-    }
-}
-
 /**
  * Reading and prayer progress, stored offline in a JSON file in Application Support. A first version of the Android
- * Room database: chapters read, active days and hours prayed. Bookmarks, highlights, notes and sync follow.
+ * Room database: chapters read, active days, hours prayed, plans, quizzes, and the verses kept while reading
+ * (bookmarks, highlights in four colours and notes) with a log of what was done when. SyncService keeps a copy
+ * in the account.
  */
 @Observable
 final class ProgressStore {
@@ -46,14 +15,96 @@ final class ProgressStore {
         let at: Date
     }
 
+    struct PlanProgress: Codable, Hashable {
+        let planId: String
+        let startedAt: Date
+        /** Completed day numbers (1-based). */
+        var completedDays: Set<Int>
+        var active: Bool
+    }
+
+    struct QuizResult: Codable, Hashable {
+        let key: String
+        let score: Int
+        let total: Int
+        let passed: Bool
+        let at: Date
+    }
+
+    /** A verse kept while reading; the same shapes as the Android Room entities. */
+    struct Bookmark: Codable, Hashable {
+        let book: String
+        let chapter: Int
+        let verse: Int
+        let at: Date
+    }
+
+    struct Highlight: Codable, Hashable {
+        let book: String
+        let chapter: Int
+        let verse: Int
+        /** Index into the theme's four highlight colours: gold, blue, green, rose. */
+        let color: Int
+        let at: Date
+    }
+
+    struct Note: Codable, Hashable {
+        let book: String
+        let chapter: Int
+        let verse: Int
+        let text: String
+        let at: Date
+    }
+
+    enum ActivityType: String, Codable {
+        case readChapter = "READ_CHAPTER", prayedHour = "PRAYED_HOUR", prayed = "PRAYED", quizPassed = "QUIZ_PASSED"
+        case planDay = "PLAN_DAY", highlight = "HIGHLIGHT", bookmark = "BOOKMARK", note = "NOTE"
+    }
+
+    /** One thing done on one day: "JHN.3" read, "JHN.3.16" highlighted. Doing it again that day replaces it. */
+    struct Activity: Codable, Hashable {
+        let type: ActivityType
+        let ref: String
+        let day: Int
+        let title: String
+        let at: Date
+    }
+
     private struct Snapshot: Codable {
         var chaptersRead: [ChapterRead] = []
         var activeDays: Set<Int> = []
         var hoursPrayed: Int = 0
+        /** `hour:<id>` and `prayer:<id>`, as the Android favourites table. */
+        var favorites: Set<String> = []
+        var plans: [PlanProgress] = []
+        /** The best result per quiz key. */
+        var quizzes: [String: QuizResult] = [:]
+        var bookmarks: [Bookmark] = []
+        var highlights: [Highlight] = []
+        var notes: [Note] = []
+        var activity: [Activity] = []
+
+        init() {}
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            chaptersRead = try c.decodeIfPresent([ChapterRead].self, forKey: .chaptersRead) ?? []
+            activeDays = try c.decodeIfPresent(Set<Int>.self, forKey: .activeDays) ?? []
+            hoursPrayed = try c.decodeIfPresent(Int.self, forKey: .hoursPrayed) ?? 0
+            favorites = try c.decodeIfPresent(Set<String>.self, forKey: .favorites) ?? []
+            plans = try c.decodeIfPresent([PlanProgress].self, forKey: .plans) ?? []
+            quizzes = try c.decodeIfPresent([String: QuizResult].self, forKey: .quizzes) ?? [:]
+            bookmarks = try c.decodeIfPresent([Bookmark].self, forKey: .bookmarks) ?? []
+            highlights = try c.decodeIfPresent([Highlight].self, forKey: .highlights) ?? []
+            notes = try c.decodeIfPresent([Note].self, forKey: .notes) ?? []
+            activity = try c.decodeIfPresent([Activity].self, forKey: .activity) ?? []
+        }
     }
 
     private var snapshot = Snapshot()
     private let file: URL?
+    /** Called after every saved change; sync uses it to push a few seconds later. */
+    @ObservationIgnored var onChange: (() -> Void)?
 
     init() {
         let dir = try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
@@ -65,28 +116,288 @@ final class ProgressStore {
 
     var chaptersRead: Int { snapshot.chaptersRead.count }
     var hoursPrayed: Int { snapshot.hoursPrayed }
+    /** Days (as `Streaks.dayNumber`) on which something was read or prayed. */
+    var activeDays: Set<Int> { snapshot.activeDays }
+
+    /** The chapters read on one day, in the order they were read. */
+    func chaptersRead(onDay day: Int) -> [ChapterRead] {
+        snapshot.chaptersRead.filter { Streaks.dayNumber($0.at) == day }
+    }
     var currentStreak: Int { Streaks.current(snapshot.activeDays, today: Streaks.dayNumber(Date())) }
     var longestStreak: Int { Streaks.longest(snapshot.activeDays) }
+
+    /** The chapters read, per book. */
+    var readByBook: [String: Set<Int>] {
+        snapshot.chaptersRead.reduce(into: [:]) { $0[$1.book, default: []].insert($1.chapter) }
+    }
 
     func isRead(_ book: String, _ chapter: Int) -> Bool {
         snapshot.chaptersRead.contains { $0.book == book && $0.chapter == chapter }
     }
 
-    func markChapterRead(_ book: String, _ chapter: Int) {
+    func markChapterRead(_ book: String, _ chapter: Int, title: String = "") {
         guard !isRead(book, chapter) else { return }
         snapshot.chaptersRead.append(ChapterRead(book: book, chapter: chapter, at: Date()))
         snapshot.activeDays.insert(Streaks.dayNumber(Date()))
+        log(.readChapter, "\(book).\(chapter)", title.isEmpty ? "\(book) \(chapter)" : title)
         save()
     }
 
-    func markHourPrayed() {
+    /** `ref` is `hour:<id>` or `prayer:<id>` (the favourite id); a prayer from the list counts as prayed, not as an hour. */
+    func markHourPrayed(ref: String = "", title: String = "") {
         snapshot.hoursPrayed += 1
         snapshot.activeDays.insert(Streaks.dayNumber(Date()))
+        if !title.isEmpty { log(ref.hasPrefix("prayer:") ? .prayed : .prayedHour, ref, title) }
         save()
+    }
+
+    func isFavorite(_ id: String) -> Bool { snapshot.favorites.contains(id) }
+
+    func setFavorite(_ id: String, _ on: Bool) {
+        if on { snapshot.favorites.insert(id) } else { snapshot.favorites.remove(id) }
+        save()
+    }
+
+    // MARK: Plans and quizzes
+
+    var activePlan: PlanProgress? { snapshot.plans.first { $0.active } }
+    var quizzesPassed: Int { snapshot.quizzes.values.filter(\.passed).count }
+    var plans: [PlanProgress] { snapshot.plans }
+    var favorites: [String] { snapshot.favorites.sorted() }
+    /** Finished plans: no longer active, with at least one day done. */
+    var plansCompleted: Int { snapshot.plans.filter { !$0.active && !$0.completedDays.isEmpty }.count }
+    var councilPlanCompleted: Bool { snapshot.plans.contains { $0.planId == "councils" && !$0.active && !$0.completedDays.isEmpty } }
+    /** Bookmarks, highlights and notes together. */
+    var savedCount: Int { snapshot.bookmarks.count + snapshot.highlights.count + snapshot.notes.count }
+
+    func plan(_ id: String) -> PlanProgress? { snapshot.plans.first { $0.planId == id } }
+
+    /** Starting a plan makes it the active one; another plan in progress keeps its days but steps aside. */
+    func startPlan(_ id: String) {
+        for i in snapshot.plans.indices { snapshot.plans[i].active = false }
+        snapshot.plans.removeAll { $0.planId == id }
+        snapshot.plans.append(PlanProgress(planId: id, startedAt: Date(), completedDays: [], active: true))
+        save()
+    }
+
+    func stopPlan(_ id: String) {
+        snapshot.plans.removeAll { $0.planId == id }
+        save()
+    }
+
+    func completePlanDay(_ id: String, _ day: Int, totalDays: Int, title: String = "") {
+        guard let i = snapshot.plans.firstIndex(where: { $0.planId == id }) else { return }
+        snapshot.plans[i].completedDays.insert(day)
+        snapshot.plans[i].active = snapshot.plans[i].completedDays.count < totalDays
+        snapshot.activeDays.insert(Streaks.dayNumber(Date()))
+        if !title.isEmpty { log(.planDay, "plan:\(id):\(day)", title) }
+        save()
+    }
+
+    func quizPassed(_ key: String) -> Bool { snapshot.quizzes[key]?.passed == true }
+
+    func saveQuizResult(_ key: String, score: Int, total: Int, passed: Bool, title: String = "") {
+        // A later, lower score never takes away a pass.
+        if let old = snapshot.quizzes[key], old.passed, !passed { return }
+        snapshot.quizzes[key] = QuizResult(key: key, score: score, total: total, passed: passed, at: Date())
+        if passed {
+            snapshot.activeDays.insert(Streaks.dayNumber(Date()))
+            log(.quizPassed, key, title.isEmpty ? key : title)
+        }
+        save()
+    }
+
+    // MARK: Verses kept while reading
+
+    var bookmarks: [Bookmark] { snapshot.bookmarks.sorted { $0.at > $1.at } }
+    var highlights: [Highlight] { snapshot.highlights.sorted { $0.at > $1.at } }
+    var notes: [Note] { snapshot.notes.sorted { $0.at > $1.at } }
+    /** Newest first. */
+    var activity: [Activity] { snapshot.activity.sorted { $0.at > $1.at } }
+
+    func highlightsIn(_ book: String, _ chapter: Int) -> [Int: Int] {
+        var out: [Int: Int] = [:]
+        for h in snapshot.highlights where h.book == book && h.chapter == chapter { out[h.verse] = h.color }
+        return out
+    }
+
+    func highlight(_ ref: VerseRef) -> Int? {
+        snapshot.highlights.first { $0.book == ref.book && $0.chapter == ref.chapter && $0.verse == ref.verse }?.color
+    }
+
+    func isBookmarked(_ ref: VerseRef) -> Bool {
+        snapshot.bookmarks.contains { $0.book == ref.book && $0.chapter == ref.chapter && $0.verse == ref.verse }
+    }
+
+    func note(_ ref: VerseRef) -> String {
+        snapshot.notes.first { $0.book == ref.book && $0.chapter == ref.chapter && $0.verse == ref.verse }?.text ?? ""
+    }
+
+    /** `title` is the verse's label, kept with the activity so the log reads without the Bible database. */
+    func setBookmark(_ ref: VerseRef, _ on: Bool, title: String) {
+        snapshot.bookmarks.removeAll { $0.book == ref.book && $0.chapter == ref.chapter && $0.verse == ref.verse }
+        if on {
+            snapshot.bookmarks.append(Bookmark(book: ref.book, chapter: ref.chapter, verse: ref.verse, at: Date()))
+            log(.bookmark, ref.key, title)
+        }
+        save()
+    }
+
+    /** A colour index, or nil to clear the highlight. */
+    func setHighlight(_ ref: VerseRef, _ color: Int?, title: String) {
+        snapshot.highlights.removeAll { $0.book == ref.book && $0.chapter == ref.chapter && $0.verse == ref.verse }
+        if let color {
+            snapshot.highlights.append(Highlight(book: ref.book, chapter: ref.chapter, verse: ref.verse, color: color, at: Date()))
+            log(.highlight, ref.key, title)
+        }
+        save()
+    }
+
+    /** A blank note deletes the note. */
+    func saveNote(_ ref: VerseRef, _ text: String, title: String) {
+        snapshot.notes.removeAll { $0.book == ref.book && $0.chapter == ref.chapter && $0.verse == ref.verse }
+        let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !clean.isEmpty {
+            snapshot.notes.append(Note(book: ref.book, chapter: ref.chapter, verse: ref.verse, text: clean, at: Date()))
+            log(.note, ref.key, title)
+        }
+        save()
+    }
+
+    private func log(_ type: ActivityType, _ ref: String, _ title: String) {
+        let day = Streaks.dayNumber(Date())
+        snapshot.activity.removeAll { $0.type == type && $0.ref == ref && $0.day == day }
+        snapshot.activity.append(Activity(type: type, ref: ref, day: day, title: title, at: Date()))
     }
 
     private func save() {
         guard let file, let data = try? JSONEncoder().encode(snapshot) else { return }
         try? data.write(to: file, options: .atomic)
+        onChange?()
+    }
+
+    /** Removes all progress from this device (sign-out); the account keeps its copy. */
+    func clear() {
+        snapshot = Snapshot()
+        // Written directly, without onChange: an empty snapshot must never be pushed over the account's copy.
+        if let file, let data = try? JSONEncoder().encode(snapshot) { try? data.write(to: file, options: .atomic) }
+    }
+
+    // MARK: Sync
+
+    /**
+     * The account's copy in Supabase (`user_snapshots.data`), in exactly the shape the Android app writes
+     * (UserSnapshot in UserRepository.kt): times in milliseconds since 1970, so one account works on both phones.
+     */
+    struct Remote: Codable {
+        struct Bookmark: Codable { let book: String; let chapter: Int; let verse: Int; let createdAt: Int64 }
+        struct Highlight: Codable { let book: String; let chapter: Int; let verse: Int; let color: Int; let createdAt: Int64 }
+        struct Note: Codable { let book: String; let chapter: Int; let verse: Int; let text: String; let updatedAt: Int64 }
+        struct ChapterRead: Codable { let book: String; let chapter: Int; let readAt: Int64 }
+        struct Activity: Codable { let type: String; let ref: String; let epochDay: Int; let title: String; let at: Int64 }
+        struct Plan: Codable { let planId: String; let startedAt: Int64; let completedDays: [Int]; let active: Bool }
+        struct Quiz: Codable { let key: String; let score: Int; let total: Int; let passed: Bool; let at: Int64 }
+        struct Favorite: Codable { let id: String; let addedAt: Int64 }
+
+        var bookmarks: [Bookmark] = []
+        var highlights: [Highlight] = []
+        var notes: [Note] = []
+        var chaptersRead: [ChapterRead] = []
+        var activity: [Activity] = []
+        var plans: [Plan] = []
+        var quizResults: [Quiz] = []
+        var favorites: [Favorite] = []
+
+        init() {}
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            bookmarks = (try? c.decodeIfPresent([Bookmark].self, forKey: .bookmarks)) ?? []
+            highlights = (try? c.decodeIfPresent([Highlight].self, forKey: .highlights)) ?? []
+            notes = (try? c.decodeIfPresent([Note].self, forKey: .notes)) ?? []
+            chaptersRead = (try? c.decodeIfPresent([ChapterRead].self, forKey: .chaptersRead)) ?? []
+            activity = (try? c.decodeIfPresent([Activity].self, forKey: .activity)) ?? []
+            plans = (try? c.decodeIfPresent([Plan].self, forKey: .plans)) ?? []
+            quizResults = (try? c.decodeIfPresent([Quiz].self, forKey: .quizResults)) ?? []
+            favorites = (try? c.decodeIfPresent([Favorite].self, forKey: .favorites)) ?? []
+        }
+    }
+
+    private static func ms(_ date: Date) -> Int64 { Int64((date.timeIntervalSince1970 * 1000).rounded()) }
+    private static func date(_ ms: Int64) -> Date { Date(timeIntervalSince1970: Double(ms) / 1000) }
+
+    func exportRemote() -> Remote {
+        var r = Remote()
+        r.bookmarks = snapshot.bookmarks.map { .init(book: $0.book, chapter: $0.chapter, verse: $0.verse, createdAt: Self.ms($0.at)) }
+        r.highlights = snapshot.highlights.map {
+            .init(book: $0.book, chapter: $0.chapter, verse: $0.verse, color: $0.color, createdAt: Self.ms($0.at))
+        }
+        r.notes = snapshot.notes.map { .init(book: $0.book, chapter: $0.chapter, verse: $0.verse, text: $0.text, updatedAt: Self.ms($0.at)) }
+        r.chaptersRead = snapshot.chaptersRead.map { .init(book: $0.book, chapter: $0.chapter, readAt: Self.ms($0.at)) }
+        r.activity = snapshot.activity.map { .init(type: $0.type.rawValue, ref: $0.ref, epochDay: $0.day, title: $0.title, at: Self.ms($0.at)) }
+        r.plans = snapshot.plans.map {
+            .init(planId: $0.planId, startedAt: Self.ms($0.startedAt), completedDays: $0.completedDays.sorted(), active: $0.active)
+        }
+        r.quizResults = snapshot.quizzes.values.map {
+            .init(key: $0.key, score: $0.score, total: $0.total, passed: $0.passed, at: Self.ms($0.at))
+        }
+        // Favourites carry no date on iOS yet; the time of the push stands in for it.
+        let now = Self.ms(Date())
+        r.favorites = snapshot.favorites.sorted().map { .init(id: $0, addedAt: now) }
+        return r
+    }
+
+    /** Merges the account's copy in, the same rules as Android's UserRepository.merge: nothing local is lost. */
+    func merge(_ remote: Remote) {
+        func same(_ b: String, _ c: Int, _ v: Int) -> (String, Int, Int) -> Bool { { $0 == b && $1 == c && $2 == v } }
+        for b in remote.bookmarks where !snapshot.bookmarks.contains(where: { same(b.book, b.chapter, b.verse)($0.book, $0.chapter, $0.verse) }) {
+            snapshot.bookmarks.append(Bookmark(book: b.book, chapter: b.chapter, verse: b.verse, at: Self.date(b.createdAt)))
+        }
+        for h in remote.highlights {
+            // The later change wins.
+            if let i = snapshot.highlights.firstIndex(where: { same(h.book, h.chapter, h.verse)($0.book, $0.chapter, $0.verse) }) {
+                if snapshot.highlights[i].at < Self.date(h.createdAt) {
+                    snapshot.highlights[i] = Highlight(book: h.book, chapter: h.chapter, verse: h.verse, color: h.color, at: Self.date(h.createdAt))
+                }
+            } else {
+                snapshot.highlights.append(Highlight(book: h.book, chapter: h.chapter, verse: h.verse, color: h.color, at: Self.date(h.createdAt)))
+            }
+        }
+        for n in remote.notes {
+            let note = Note(book: n.book, chapter: n.chapter, verse: n.verse, text: n.text, at: Self.date(n.updatedAt))
+            if let i = snapshot.notes.firstIndex(where: { same(n.book, n.chapter, n.verse)($0.book, $0.chapter, $0.verse) }) {
+                if snapshot.notes[i].at < note.at { snapshot.notes[i] = note }
+            } else {
+                snapshot.notes.append(note)
+            }
+        }
+        for c in remote.chaptersRead where !isRead(c.book, c.chapter) {
+            snapshot.chaptersRead.append(ChapterRead(book: c.book, chapter: c.chapter, at: Self.date(c.readAt)))
+        }
+        for a in remote.activity {
+            guard let type = ActivityType(rawValue: a.type),
+                  !snapshot.activity.contains(where: { $0.type == type && $0.ref == a.ref && $0.day == a.epochDay }) else { continue }
+            snapshot.activity.append(Activity(type: type, ref: a.ref, day: a.epochDay, title: a.title, at: Self.date(a.at)))
+        }
+        snapshot.activeDays.formUnion(snapshot.activity.map(\.day))
+        snapshot.activeDays.formUnion(snapshot.chaptersRead.map { Streaks.dayNumber($0.at) })
+        // Android counts the hours prayed from the log; never fewer than this device already counted.
+        snapshot.hoursPrayed = max(snapshot.hoursPrayed, snapshot.activity.filter { $0.type == .prayedHour }.count)
+        for p in remote.plans {
+            if let i = snapshot.plans.firstIndex(where: { $0.planId == p.planId }) {
+                snapshot.plans[i].completedDays.formUnion(p.completedDays)
+                snapshot.plans[i].active = snapshot.plans[i].active && p.active
+            } else {
+                snapshot.plans.append(PlanProgress(planId: p.planId, startedAt: Self.date(p.startedAt), completedDays: Set(p.completedDays), active: p.active))
+            }
+        }
+        // Only one plan may be active; keep the most recently started.
+        let active = snapshot.plans.filter(\.active).max { $0.startedAt < $1.startedAt }?.planId
+        for i in snapshot.plans.indices { snapshot.plans[i].active = snapshot.plans[i].planId == active }
+        for q in remote.quizResults where snapshot.quizzes[q.key]?.passed != true {
+            snapshot.quizzes[q.key] = QuizResult(key: q.key, score: q.score, total: q.total, passed: q.passed, at: Self.date(q.at))
+        }
+        snapshot.favorites.formUnion(remote.favorites.map(\.id))
+        save()
     }
 }

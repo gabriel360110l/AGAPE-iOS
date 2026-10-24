@@ -5,6 +5,26 @@ import Observation
 enum Route: Hashable {
     /** A chapter, optionally scrolled to a verse (0 = the top). Deep link: agape://bible/JHN/3?verse=16 */
     case reader(book: String, chapter: Int, verse: Int = 0)
+    /** An hour or service of the prayer book. Deep link: agape://prayer/vespers */
+    case hour(String)
+    /** One prayer from prayers_extra.json. */
+    case prayerText(String)
+    /** The Church: an article, the councils, one council, the Fathers, one Father, the heads of the churches. */
+    case article(String)
+    case councils
+    case council(String)
+    case fathers
+    case father(String)
+    case leaders
+    /** The prayer rope for the Jesus Prayer. */
+    case chotki
+    /** How the Church fasts: today's rule, the seasons and why. */
+    case fasting
+    case plans
+    case plan(String)
+    case planDay(plan: String, day: Int)
+    /** A quiz by key (`chapter:MAT.1`, `book:MRK`, `plan:<id>:<day>`, `council:<id>`); from a plan day it completes that day. */
+    case quiz(key: String, title: String, plan: String = "", day: Int = 0)
 }
 
 enum AppTab: Hashable {
@@ -38,7 +58,12 @@ final class Navigation {
         let parts = url.pathComponents.filter { $0 != "/" }
         switch url.host {
         case "home": tab = .home
-        case "prayer": tab = .prayer
+        case "fasting":
+            tab = .prayer
+            prayer = [.fasting]
+        case "prayer":
+            tab = .prayer
+            if let id = parts.first { prayer = [.hour(id)] }
         case "bible":
             tab = .bible
             if parts.count >= 2, let chapter = Int(parts[1]) {
