@@ -2,7 +2,7 @@ import SwiftUI
 
 /**
  * The Bible tab: the books of the chosen Church's canon, Old and New Testament, each folding open to its chapters.
- * The Church section (councils, Fathers, patriarchs and popes) follows with its screens.
+ * Church: the councils, the Fathers, the heads of the churches and articles on the tradition and its history.
  */
 struct BibleView: View {
     @Environment(AppModel.self) private var model
@@ -65,22 +65,12 @@ struct BibleView: View {
                     Text(theme.t("bible_translation_note"))
                         .textRole(theme.type.bodySmall).foregroundStyle(c.inkFaint).padding(20)
                 case .church:
-                    AgapeCard {
-                        Kicker(theme.t("bible_church"))
-                        Text(comingSoon).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted).padding(.top, 6)
-                    }
-                    .padding(16)
+                    ChurchSectionView()
                 }
             }
             .padding(.bottom, 24)
         }
         .toolbar(.hidden, for: .navigationBar)
-    }
-
-    private var comingSoon: String {
-        theme.language == .dutch
-            ? "Concilies, kerkvaders en patriarchen en pausen komen hier, zoals in de Android-app."
-            : "Councils, Church Fathers and patriarchs and popes come here, as in the Android app."
     }
 }
 

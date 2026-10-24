@@ -1,8 +1,8 @@
 import SwiftUI
 
 /**
- * Search through everything, offline: a reference such as John 3:16, books, verses, hours and prayers, the Fathers'
- * commentary and the saints. Filters narrow the results; the searches that led somewhere are kept (SearchScreen.kt).
+ * Search through everything, offline: a reference such as John 3:16, books, verses, hours and prayers, councils,
+ * Fathers and articles, the Fathers' commentary and the saints. Filters narrow the results; the searches that led somewhere are kept (SearchScreen.kt).
  */
 struct SearchView: View {
     @Environment(AppModel.self) private var model
@@ -110,6 +110,9 @@ struct SearchView: View {
         case let .prayer(id): nav.open(.prayerText(id))
         case .calendar: nav.tab = .calendar
         case let .plan(id): nav.open(.plan(id))
+        case let .council(id): nav.open(.council(id))
+        case let .father(id): nav.open(.father(id))
+        case let .article(id): nav.open(.article(id))
         }
     }
 }

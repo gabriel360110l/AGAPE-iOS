@@ -69,19 +69,40 @@ struct AgapeCard<Content: View>: View {
     @Environment(\.agape) private var theme
     var padding: CGFloat = 18
     var action: (() -> Void)? = nil
+    /** A quieter card, sunk into the page: for notes and context rather than the main content. */
+    var tonal = false
     @ViewBuilder var content: Content
 
     var body: some View {
         let card = VStack(alignment: .leading, spacing: 0) { content }
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .background(tonal ? theme.colors.surfaceSunken.opacity(0.7) : .clear, in: theme.cardShape)
             .contentShape(theme.cardShape)
-            .agapeGlass(.surface, in: theme.cardShape, interactive: action != nil)
+            .agapeGlass(tonal ? .clear : .surface, in: theme.cardShape, interactive: action != nil)
         if let action {
             Button(action: action) { card }.buttonStyle(PressableStyle())
         } else {
             card
         }
+    }
+}
+
+/** The first letter of a name in a soft round of gold and the primary colour, for the Fathers. */
+struct Monogram: View {
+    @Environment(\.agape) private var theme
+    let name: String
+    var size: CGFloat = 48
+
+    var body: some View {
+        let c = theme.colors
+        Text(String(name.trimmingCharacters(in: .whitespaces).prefix(1)))
+            .font(theme.type.headlineSmall.family.font(size: size * 0.46, weight: 600))
+            .foregroundStyle(c.ink)
+            .frame(width: size, height: size)
+            .background(LinearGradient(colors: [c.accent.opacity(0.35), c.primary.opacity(0.25)], startPoint: .topLeading, endPoint: .bottomTrailing),
+                        in: Circle())
+            .accessibilityHidden(true)
     }
 }
 

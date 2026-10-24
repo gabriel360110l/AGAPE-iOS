@@ -9,6 +9,13 @@ enum Route: Hashable {
     case hour(String)
     /** One prayer from prayers_extra.json. */
     case prayerText(String)
+    /** The Church: an article, the councils, one council, the Fathers, one Father, the heads of the churches. */
+    case article(String)
+    case councils
+    case council(String)
+    case fathers
+    case father(String)
+    case leaders
     /** The prayer rope for the Jesus Prayer. */
     case chotki
     case plans

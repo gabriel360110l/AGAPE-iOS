@@ -274,7 +274,109 @@ struct Council: Codable, Identifiable, Hashable {
     let year: String
     let recognizedBy: [Tradition]
     let name: L10n
+    let convokedBy: L10n?
+    let place: L10n?
+    let participants: String?
+    let keyFigures: [String]?
+    /** The teaching the council answered. */
+    let heresy: L10n?
+    /** One-paragraph summary of why the council met. */
     let summary: L10n
+    let background: L10nLines?
+    let events: L10nLines?
+    let decisions: [L10n]?
+    /** Short summaries of the most important canons. */
+    let canons: [L10n]?
+    let outcome: L10nLines?
+    /** A note per tradition, keyed by its raw value (EASTERN_ORTHODOX, …). */
+    let traditionNotes: [String: L10n]?
     let passages: [String]
     let quiz: [QuizQuestion]?
+    /** Catholic councils after the Great Schism, marked as such in the timeline. */
+    let afterSchism: Bool?
+
+    func note(_ tradition: Tradition) -> L10n? { traditionNotes?[tradition.rawValue] }
+}
+
+/** Full texts of a council (NPNF II/14 and others), keyed by council id in council_texts.json. */
+struct CouncilTexts: Codable, Hashable {
+    var documents: [CouncilDocument]? = nil
+    var canons: [CanonText]? = nil
+    var source: String? = nil
+    /** The documents are AGAPE's own provisional renderings of key passages, not an official translation. */
+    var provisional: Bool? = nil
+}
+
+struct CouncilDocument: Codable, Hashable {
+    let title: String
+    let paragraphs: [String]
+    let titleNl: String?
+    let paragraphsNl: [String]?
+
+    var hasDutch: Bool { !(paragraphsNl ?? []).isEmpty }
+    func title(_ language: AppLanguage) -> String { language == .dutch && hasDutch ? (titleNl ?? title) : title }
+    func paragraphs(_ language: AppLanguage) -> [String] { language == .dutch && hasDutch ? (paragraphsNl ?? paragraphs) : paragraphs }
+}
+
+struct CanonText: Codable, Hashable {
+    let number: Int
+    let text: String
+    let textNl: String?
+
+    func text(_ language: AppLanguage) -> String {
+        if language == .dutch, let nl = textNl, !nl.isEmpty { return nl }
+        return text
+    }
+}
+
+/** church.json: articles on the tradition and its history, the Fathers, and the heads of the churches. */
+struct ChurchFile: Codable {
+    let articles: [ChurchArticle]
+    let fathers: [ChurchFather]
+    let leaders: [ChurchLeader]?
+}
+
+enum ChurchSection: String, Codable { case HISTORY, TRADITION }
+
+struct ChurchArticle: Codable, Identifiable, Hashable {
+    let id: String
+    let section: ChurchSection
+    let traditions: [Tradition]
+    let title: L10n
+    let summary: L10n
+    let body: L10nLines
+}
+
+struct ChurchFather: Codable, Identifiable, Hashable {
+    let id: String
+    let name: L10n
+    let era: String
+    let place: L10n?
+    let feast: L10n?
+    let traditions: [Tradition]
+    let group: String?
+    let summary: L10n
+    let life: L10nLines?
+    let works: [L10n]?
+    let teaching: L10nLines?
+    let quote: L10n?
+    let quoteSource: String?
+    /** The name used in the father_quotes table, when this Father has commentary there. */
+    let dbName: String?
+}
+
+struct ChurchLeader: Codable, Hashable {
+    let tradition: Tradition
+    let church: L10n
+    let title: L10n
+    let current: String
+    let since: String
+    let wiki: String
+    let notable: [NotableLeader]?
+}
+
+struct NotableLeader: Codable, Hashable {
+    let name: String
+    let years: String
+    let note: L10n
 }

@@ -7,17 +7,21 @@ enum SearchTarget: Hashable {
     case prayer(String)
     case calendar
     case plan(String)
+    case council(String)
+    case father(String)
+    case article(String)
 }
 
-/** The filters above the results. Church joins when its screens are ported. */
+/** The filters above the results. */
 enum SearchKind: CaseIterable, Hashable {
-    case all, bible, prayers, fathers, saints, plans
+    case all, bible, prayers, church, fathers, saints, plans
 
     var labelKey: String {
         switch self {
         case .all: "search_all"
         case .bible: "search_bible"
         case .prayers: "search_prayers"
+        case .church: "search_church"
         case .fathers: "search_fathers"
         case .saints: "search_saints"
         case .plans: "search_plans"
@@ -78,6 +82,19 @@ enum SearchEngine {
         }
         for p in content.listedPrayers(tradition) where p.title.has(q, lang) || p.body[lang].contains(where: { $0.matches(q) }) {
             out.append(SearchHit(kind: .prayers, title: p.title[lang], subtitle: p.subtitle?[lang] ?? "", target: .prayer(p.id)))
+        }
+
+        for council in content.everyCouncil where council.name.has(q, lang) || council.heresy?.has(q, lang) == true
+            || council.year.contains(q) || (council.keyFigures ?? []).contains(where: { $0.matches(q) }) || council.summary.has(q, lang) {
+            out.append(SearchHit(kind: .church, title: council.name[lang], subtitle: "\(council.year) · \(council.heresy?[lang] ?? "")",
+                                 target: .council(council.id)))
+        }
+        for f in content.fathers(tradition) where f.name.has(q, lang) || f.summary.has(q, lang) || f.place?.has(q, lang) == true {
+            out.append(SearchHit(kind: .church, title: f.name[lang], subtitle: "\(f.era) · \(f.summary[lang])", target: .father(f.id)))
+        }
+        for a in content.articles(tradition, .TRADITION) + content.articles(tradition, .HISTORY)
+            where a.title.has(q, lang) || a.body[lang].contains(where: { $0.matches(q) }) {
+            out.append(SearchHit(kind: .church, title: a.title[lang], subtitle: a.summary[lang], target: .article(a.id)))
         }
 
         if q.count >= 3 {

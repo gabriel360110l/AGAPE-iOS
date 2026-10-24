@@ -98,6 +98,24 @@ final class ContentRepository {
 
     func council(_ id: String) -> Council? { allCouncils.first { $0.id == id } }
 
+    /** All 21 councils in order, for the timeline; the ones a Church does not receive are shown there for context. */
+    var everyCouncil: [Council] { allCouncils }
+
+    private lazy var councilTextFile: [String: CouncilTexts] = load("council_texts.json") ?? [:]
+    func councilTexts(_ id: String) -> CouncilTexts { councilTextFile[id] ?? CouncilTexts() }
+
+    // MARK: The Church: articles, Fathers, leaders
+
+    private lazy var church: ChurchFile = load("church.json") ?? ChurchFile(articles: [], fathers: [], leaders: [])
+
+    func articles(_ tradition: Tradition, _ section: ChurchSection) -> [ChurchArticle] {
+        church.articles.filter { $0.section == section && $0.traditions.contains(tradition) }
+    }
+    func article(_ id: String) -> ChurchArticle? { church.articles.first { $0.id == id } }
+    func fathers(_ tradition: Tradition) -> [ChurchFather] { church.fathers.filter { $0.traditions.contains(tradition) } }
+    func father(_ id: String) -> ChurchFather? { church.fathers.first { $0.id == id } }
+    func leaders(_ tradition: Tradition) -> [ChurchLeader] { (church.leaders ?? []).filter { $0.tradition == tradition } }
+
     // MARK: Verse of the day
 
     private lazy var verseOfDayFile: VerseOfDayFile? = load("verse_of_day.json")

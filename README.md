@@ -70,7 +70,7 @@ style's own surface colour, so it stays calm.
 | Read aloud (hours, prayers, saint of the day, prayer rope) | done |
 | Search, offline: references (John 3:16, joh 3), books, verses, hours and prayers, Fathers' commentary, saints, plans; filters and recent searches | done |
 | Calendar: month with feasts and your active days, the day in Gregorian, Julian and Coptic, saints with icons and lives, readings (bundled; Byzantine from orthocal.info when online) | done |
-| Councils and Fathers in search | next |
+| Church: councils as a timeline (story, decisions, canons, texts, quiz), Church Fathers with their commentary, patriarchs and popes, articles on the tradition and history; all of it in search | done |
 | Reading plans (8, per Church's canon and councils), plan days locked behind quizzes, plan card on Home and Bible | done |
 | Quizzes: written ones, and generated from the text for every chapter and book; chapter and book quiz at the end of the reader | done |
 | Streak card (current, longest, chapters, hours, quizzes) in the profile sheet | done |

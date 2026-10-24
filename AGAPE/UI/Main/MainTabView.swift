@@ -58,6 +58,18 @@ private struct TabStack<Root: View>: View {
                         if id == RosaryView.id { RosaryView() } else { HourView(hourId: id) }
                     case .chotki:
                         ChotkiView()
+                    case let .article(id):
+                        ArticleView(articleId: id)
+                    case .councils:
+                        CouncilsView()
+                    case let .council(id):
+                        CouncilView(councilId: id)
+                    case .fathers:
+                        FathersView()
+                    case let .father(id):
+                        FatherView(fatherId: id)
+                    case .leaders:
+                        LeadersView()
                     case let .prayerText(id):
                         PrayerTextView(prayerId: id)
                     case .plans:

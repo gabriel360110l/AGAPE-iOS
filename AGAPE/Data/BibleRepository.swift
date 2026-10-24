@@ -192,6 +192,12 @@ actor BibleRepository {
                [ref.book, ref.chapter, ref.verse])
     }
 
+    /** Everything one Father wrote on Scripture, in the order of the table. */
+    func quotes(by father: String, limit: Int = 200) -> [FatherQuote] {
+        quotes("SELECT book, chapter, verse, verse_end, father, year, source, text FROM father_quotes WHERE father = ? ORDER BY rowid LIMIT ?",
+               [father, limit])
+    }
+
     /** Verses containing `text` in the language's translation, in canonical order. */
     func searchVerses(_ text: String, _ language: AppLanguage, limit: Int = 80) -> [Verse] {
         query("SELECT book, chapter, verse, text FROM verses WHERE translation = ? AND text LIKE ? ESCAPE '\\' LIMIT ?",
