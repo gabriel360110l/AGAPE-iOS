@@ -71,7 +71,7 @@ struct HomeView: View {
         .toolbarColorScheme(.dark, for: .navigationBar)
         .sheet(isPresented: $showSettings) { QuickSettingsView() }
         .sheet(isPresented: $showDayStatus) {
-            DayStatusSheet(status: dayStatus) { showDayStatus = false; nav.tab = .calendar }
+            DayStatusSheet(status: dayStatus, tradition: tradition) { showDayStatus = false; nav.tab = .calendar }
         }
         .task(id: "\(verseRef?.description ?? "")-\(lang.tag)") {
             guard let ref = verseRef else { return }
@@ -115,7 +115,7 @@ struct HomeView: View {
         return VStack(alignment: .leading, spacing: 0) {
             // The church on the left, help and settings high on the right; under them, whether today is a feast or a fast.
             HStack(alignment: .center, spacing: 10) {
-                BackdropPill(symbol: tradition.cross, text: theme.t(tradition.nameKey), edge: onBackdrop.opacity(0.28)) {
+                BackdropPill(mark: .cross, tradition: tradition, text: theme.t(tradition.nameKey), edge: onBackdrop.opacity(0.28)) {
                     showSettings = true
                 }
                 Spacer()
@@ -126,7 +126,7 @@ struct HomeView: View {
                     }
                 }
             }
-            BackdropPill(symbol: dayStatus.symbol, text: dayStatus.badge[lang],
+            BackdropPill(mark: .status(dayStatus.kind), tradition: tradition, text: dayStatus.badge[lang],
                          edge: dayStatus.kind == .feast ? c.accent.opacity(0.7) : onBackdrop.opacity(0.30)) {
                 showDayStatus = true
             }
@@ -295,8 +295,11 @@ private struct Stat: View {
 
 /** A dark pill over the picture with a symbol in the accent colour: the church, and today's feast or fast. */
 private struct BackdropPill: View {
+    enum Mark { case cross, status(DayObservanceKind) }
+
     @Environment(\.agape) private var theme
-    let symbol: String
+    let mark: Mark
+    let tradition: Tradition
     let text: String
     let edge: Color
     let action: () -> Void
@@ -304,7 +307,10 @@ private struct BackdropPill: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 7) {
-                Text(symbol).textRole(theme.type.labelLarge).foregroundStyle(theme.colors.accent)
+                switch mark {
+                case .cross: CrossMark(tradition: tradition, size: 15, color: theme.colors.accent)
+                case let .status(kind): DayStatusMark(kind: kind, tradition: tradition, size: 14, color: theme.colors.accent)
+                }
                 Text(text).textRole(theme.type.labelMedium).foregroundStyle(onBackdrop.opacity(0.95)).lineLimit(1)
             }
             .padding(.horizontal, 13).padding(.vertical, 7)
@@ -320,13 +326,14 @@ private struct BackdropPill: View {
 private struct DayStatusSheet: View {
     @Environment(\.agape) private var theme
     let status: LiturgicalDayStatus
+    let tradition: Tradition
     let openCalendar: () -> Void
 
     var body: some View {
         let c = theme.colors
         let lang = theme.language
         VStack(alignment: .leading, spacing: 10) {
-            Text(status.symbol).font(.system(size: 28)).foregroundStyle(c.accent)
+            DayStatusMark(kind: status.kind, tradition: tradition, size: 28, color: c.accent)
             Text(status.title[lang]).textRole(theme.type.headlineSmall).foregroundStyle(c.primary)
                 .fixedSize(horizontal: false, vertical: true)
             Text(status.badge[lang]).textRole(theme.type.labelLarge).foregroundStyle(c.accent)

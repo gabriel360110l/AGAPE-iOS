@@ -141,6 +141,7 @@ private struct RuleCard: View {
 
 /** A small round mark for how strict a day is: empty for no fast, filling up to a total fast. */
 struct FastMark: View {
+    @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
     let level: FastLevel
     var size: CGFloat = 12
@@ -162,7 +163,7 @@ struct FastMark: View {
                 Circle().fill(c.accent.opacity(fill)).padding(size / 6)
             }
             if level == .fastFree {
-                Text("☦").font(.system(size: size * 0.45)).foregroundStyle(c.primary)
+                CrossMark(tradition: model.tradition, size: size * 0.5, color: c.primary)
             }
         }
         .frame(width: size, height: size)

@@ -160,12 +160,12 @@ final class ContentRepository {
      * The icon for a day's commemorations, given their English names in order: the first name with an icon of its own
      * wins; the general icons of Christ and the Mother of God are tried only after that.
      */
-    func iconFor(_ names: [String]) -> IconEntry? {
+    func iconFor(_ names: [String], _ tradition: Tradition) -> IconEntry? {
         func match(fallback: Bool) -> IconEntry? {
             for name in names {
                 let range = NSRange(name.startIndex..., in: name)
                 if let hit = iconPatterns.first(where: { icon, patterns in
-                    (icon.fallback ?? false) == fallback && patterns.contains { $0.firstMatch(in: name, range: range) != nil }
+                    (icon.fallback ?? false) == fallback && IconChoice.allowed(icon.key, tradition) && patterns.contains { $0.firstMatch(in: name, range: range) != nil }
                 }) { return hit.0 }
             }
             return nil

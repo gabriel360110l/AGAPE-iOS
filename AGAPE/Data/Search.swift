@@ -61,12 +61,21 @@ enum SearchEngine {
             }
         }
 
-        for b in canon where b.name[lang].matches(q) || b.name.en.matches(q) {
+        // "Evangeliën", "gospel": the four Gospels, which no book name contains.
+        let gospels = ["MAT", "MRK", "LUK", "JHN"]
+        let gospelWords = ["evangelie", "evangelien", "gospel", "evangelist"]
+        let folded = q.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+        let askedForGospels = gospelWords.contains { $0.hasPrefix(folded) || folded.hasPrefix($0) } && folded.count >= 3
+        for b in canon where b.name[lang].matches(q) || b.name.en.matches(q) || (askedForGospels && gospels.contains(b.id))
+            || (BookAliases.names[b.id] ?? []).contains(where: { $0.matches(q) }) {
             out.append(SearchHit(kind: .bible, title: b.name[lang], subtitle: String((b.intro?[lang] ?? "").prefix(120)),
                                  target: .verse(book: b.id, chapter: 1, verse: 0)))
         }
         if q.count >= 3 {
-            for v in await model.bible.searchVerses(q, lang) {
+            // The Gospels first, then the rest of the New Testament, then the Old.
+            let nt = canon.filter { $0.testament == .NT && !gospels.contains($0.id) }.map(\.id)
+            let ot = canon.filter { $0.testament == .OT }.map(\.id)
+            for v in await model.bible.searchVerses(q, lang, order: gospels + nt + ot) {
                 out.append(SearchHit(kind: .bible, title: content.passageLabel(Passage(v.book, v.chapter, v.verse), lang), subtitle: v.text,
                                      target: .verse(book: v.book, chapter: v.chapter, verse: v.verse)))
             }
@@ -119,6 +128,19 @@ enum SearchEngine {
         }
         return out
     }
+}
+
+/** Other spellings people type for a book, in both languages. */
+enum BookAliases {
+    static let names: [String: [String]] = [
+        "MAT": ["Mattheus", "Matthew", "Mattheüs", "Matth"],
+        "MRK": ["Marcus", "Markus", "Mark"],
+        "LUK": ["Lucas", "Lukas", "Luke"],
+        "JHN": ["John", "Johannes", "Joh"],
+        "ACT": ["Acts", "Handelingen"],
+        "REV": ["Apocalyps", "Openbaring", "Revelation"],
+        "PSA": ["Psalm", "Psalmen"],
+    ]
 }
 
 extension String {

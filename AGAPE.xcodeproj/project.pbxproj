@@ -71,6 +71,7 @@
 				Data/LiturgicalCalendar.swift,
 				Data/Saints.swift,
 				Data/Streaks.swift,
+				UI/Components/CrossMark.swift,
 				UI/Theme/Palette.swift,
 			);
 			target = A6A9E0020000000000000020 /* AGAPEWidgets */;

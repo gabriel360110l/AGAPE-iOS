@@ -24,9 +24,7 @@ struct StartupIntro: View {
             c.background
             RadialGradient(colors: [c.accent.opacity(0.12), .clear], center: .center, startRadius: 0, endRadius: 420)
             VStack(spacing: 0) {
-                Text(tradition?.cross ?? "☩")
-                    .font(.system(size: 32))
-                    .foregroundStyle(c.accent)
+                CrossMark(tradition: tradition ?? .orientalOrthodox, size: 36, color: c.accent)
                     .opacity(step >= 1 ? 1 : 0)
                     .animation(fastOutSlowIn(320), value: step >= 1)
                     .scaleEffect(step >= 1 ? 1 : 0.82)
