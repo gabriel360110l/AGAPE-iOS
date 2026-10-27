@@ -152,7 +152,7 @@ struct ChotkiView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(dutch ? "Gebedssnoer, knoop \(current) van \(total)" : "Prayer rope, knot \(current) of \(total)")
         .accessibilityAddTraits(.isButton)
-        .accessibilityAction(perform: advance)
+        .accessibilityAction(.default, advance)
     }
 
     private func advance() {

@@ -16,7 +16,8 @@ targets:
         buildPhase: resources
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: agape.app
+        DEVELOPMENT_TEAM: C7888WCYUR
+        PRODUCT_BUNDLE_IDENTIFIER: agapfdsbdfrbdfre.app
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: AGAPE/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: AGAPE
@@ -51,7 +52,8 @@ targets:
       - AGAPE/UI/Theme/Palette.swift
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: agape.app.widgets
+        DEVELOPMENT_TEAM: C7888WCYUR
+        PRODUCT_BUNDLE_IDENTIFIER: agapfdsbdfrbdfre.app.widgets
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: AGAPEWidgets/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: AGAPE
@@ -68,7 +70,8 @@ targets:
       - target: AGAPE
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: agape.app.tests
+        DEVELOPMENT_TEAM: C7888WCYUR
+        PRODUCT_BUNDLE_IDENTIFIER: agapfdsbdfrbdfre.app.tests
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_VERSION: 5.0
 schemes:

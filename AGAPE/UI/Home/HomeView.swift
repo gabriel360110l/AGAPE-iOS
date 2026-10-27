@@ -2,10 +2,12 @@ import Combine
 import SwiftUI
 import UIKit
 
-/** Cream on the dark backdrop, whatever the style: the backdrop is always dark. */
+/** Cream on the photograph, in both light and dark. */
 private let onBackdrop = Color(argb: 0xFFF4EEE3)
-/** The darkest tone the backdrop fades through, so light text stays readable in light mode too. */
+/** Near-black used to keep the verse readable on a bright photograph. */
 private let backdropInk = Color(argb: 0xFF0E0B09)
+/** A warm brown veil for light mode, so the photograph is not covered by a black slab. */
+private let backdropWarm = Color(argb: 0xFF3A2C24)
 
 /**
  * Home: the verse of the day over the picture of the day (Read · Share), then where you left off, your progress, the
@@ -129,8 +131,7 @@ struct HomeView: View {
                 showDayStatus = true
             }
             .padding(.top, 10)
-            Spacer().frame(height: 92)
-            Kicker(theme.t("home_today"), color: onBackdrop.opacity(0.75))
+            Kicker(theme.t("home_today"), color: onBackdrop.opacity(0.75)).padding(.top, 16)
             Text(dateLine).textRole(theme.type.bodyLarge).foregroundStyle(onBackdrop.opacity(0.92)).padding(.top, 4)
             GoldRule().padding(.top, 12)
             if ChurchCalendar.isPaschalSeason(tradition, today) {
@@ -172,19 +173,45 @@ struct HomeView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             ZStack {
-                backdropInk
+                c.isDark ? backdropInk : c.background
                 BundledImage(path: model.content.background(for: today.date, tradition: model.tradition)?.file)
-                LinearGradient(stops: [
-                    .init(color: backdropInk.opacity(0.45), location: 0),
-                    .init(color: backdropInk.opacity(0.10), location: 0.28),
-                    .init(color: backdropInk.opacity(0.55), location: 0.62),
-                    .init(color: backdropInk.opacity(0.92), location: 0.86),
-                    .init(color: c.background, location: 1),
-                ], startPoint: .top, endPoint: .bottom)
+                heroFade(page: c.background, dark: c.isDark)
             }
             .clipped()
         }
         .environment(\.colorScheme, .dark)
+    }
+
+    /**
+     * Dark mode keeps a deep scrim so the cream type stays readable.
+     * Light mode only warms the type, then lets the photograph dissolve into the page colour
+     * instead of ending in a near-black band.
+     */
+    private func heroFade(page: Color, dark: Bool) -> some View {
+        ZStack {
+            if dark {
+                LinearGradient(stops: [
+                    .init(color: backdropInk.opacity(0.55), location: 0),
+                    .init(color: backdropInk.opacity(0.42), location: 0.42),
+                    .init(color: backdropInk.opacity(0.18), location: 0.68),
+                    .init(color: backdropInk.opacity(0.72), location: 0.88),
+                    .init(color: page, location: 1),
+                ], startPoint: .top, endPoint: .bottom)
+            } else {
+                LinearGradient(stops: [
+                    .init(color: backdropWarm.opacity(0.52), location: 0),
+                    .init(color: backdropWarm.opacity(0.34), location: 0.38),
+                    .init(color: backdropWarm.opacity(0.10), location: 0.62),
+                    .init(color: .clear, location: 0.78),
+                ], startPoint: .top, endPoint: .bottom)
+                LinearGradient(stops: [
+                    .init(color: .clear, location: 0.55),
+                    .init(color: page.opacity(0.28), location: 0.72),
+                    .init(color: page.opacity(0.72), location: 0.86),
+                    .init(color: page, location: 0.96),
+                ], startPoint: .top, endPoint: .bottom)
+            }
+        }
     }
 
     // MARK: Reading and progress
