@@ -46,7 +46,7 @@ struct VerseWidgetView: View {
     @ViewBuilder private func content(_ c: AgapeColors) -> some View {
         switch family {
         case .accessoryInline:
-            Text("\(entry.tradition.cross) \(entry.verseLabel)")
+            Text(entry.verseLabel)
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 1) {
                 Text(entry.verseLabel).font(.caption2.weight(.semibold)).widgetAccentable()
@@ -56,7 +56,7 @@ struct VerseWidgetView: View {
         default:
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 6) {
-                    Text(entry.tradition.cross).foregroundStyle(c.accent)
+                    CrossMark(tradition: entry.tradition, size: 12, color: c.accent)
                     Text(entry.t("VERSE OF THE DAY", "VERS VAN DE DAG"))
                         .font(.system(size: 10, weight: .semibold)).tracking(1.2).foregroundStyle(c.inkMuted)
                 }
@@ -94,12 +94,16 @@ struct DayWidgetView: View {
     @ViewBuilder private func content(_ c: AgapeColors) -> some View {
         switch family {
         case .accessoryInline:
-            Text("\(entry.status.symbol) \(entry.dayTitle)")
+            Text(entry.dayTitle)
         case .accessoryCircular:
             ZStack {
                 AccessoryWidgetBackground()
                 VStack(spacing: 0) {
-                    Text(entry.fast.level.isFast ? "🕯" : entry.tradition.cross).font(.system(size: 16))
+                    if entry.fast.level.isFast {
+                        Image(systemName: "flame").font(.system(size: 14, weight: .semibold))
+                    } else {
+                        CrossMark(tradition: entry.tradition, size: 15, color: .primary)
+                    }
                     Text("\(entry.day.day)").font(.serif(16, .semibold))
                 }
             }
@@ -163,7 +167,11 @@ struct DayWidgetView: View {
 
     private func fastBadge(_ c: AgapeColors) -> some View {
         HStack(spacing: 4) {
-            Text(entry.fast.level.isFast ? "🕯" : entry.tradition.cross).font(.system(size: 11))
+            if entry.fast.level.isFast {
+                Image(systemName: "flame").font(.system(size: 11, weight: .semibold)).foregroundStyle(c.accent)
+            } else {
+                CrossMark(tradition: entry.tradition, size: 11, color: c.accent)
+            }
             Text(entry.fastLine).font(.system(size: 11, weight: .medium)).foregroundStyle(c.primary).lineLimit(2)
         }
     }

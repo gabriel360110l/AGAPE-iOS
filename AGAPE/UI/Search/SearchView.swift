@@ -35,7 +35,8 @@ struct SearchView: View {
         }
         .scrollDismissesKeyboard(.immediately)
         .navigationTitle(theme.t("tab_search"))
-        .searchable(text: $query, prompt: theme.t("search_hint"))
+        // Always shown, not only after pulling the list down.
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: theme.t("search_hint"))
         .autocorrectionDisabled()
         .task(id: "\(trimmed)|\(theme.language.rawValue)|\(model.tradition.rawValue)") {
             let q = trimmed

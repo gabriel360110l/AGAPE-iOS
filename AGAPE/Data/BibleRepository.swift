@@ -198,10 +198,18 @@ actor BibleRepository {
                [father, limit])
     }
 
-    /** Verses containing `text` in the language's translation, in canonical order. */
-    func searchVerses(_ text: String, _ language: AppLanguage, limit: Int = 80) -> [Verse] {
-        query("SELECT book, chapter, verse, text FROM verses WHERE translation = ? AND text LIKE ? ESCAPE '\\' LIMIT ?",
-              [translation(language), "%" + Self.escapeLike(text) + "%", limit]) { s in
+    /**
+     * Verses containing `text` in the language's translation. `order` ranks the books (the Gospels first, then the rest
+     * of the New and the Old Testament); without it the database's own key order would fill the limit with 1 Chronicles,
+     * 1 Kings… before the Gospels are reached.
+     */
+    func searchVerses(_ text: String, _ language: AppLanguage, order: [String] = [], limit: Int = 80) -> [Verse] {
+        let rank = order.isEmpty ? "0" : "CASE book " + order.indices.map { "WHEN ? THEN \($0)" }.joined(separator: " ") + " ELSE \(order.count) END"
+        var args: [Any] = [translation(language), "%" + Self.escapeLike(text) + "%"]
+        args += order.map { $0 as Any }
+        args.append(limit)
+        return query("SELECT book, chapter, verse, text FROM verses WHERE translation = ? AND text LIKE ? ESCAPE '\\' ORDER BY \(rank), chapter, verse LIMIT ?",
+                     args) { s in
             Verse(book: Self.text(s, 0), chapter: Self.int(s, 1), verse: Self.int(s, 2), text: Self.text(s, 3))
         }
     }

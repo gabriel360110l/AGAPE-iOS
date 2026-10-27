@@ -152,7 +152,7 @@ private struct ContinueCard: View {
                 HStack(alignment: .top) {
                     Kicker(pos == nil ? (lang == .dutch ? "Begin hier" : "Start here") : theme.t("home_continue"), color: c.accent)
                     Spacer()
-                    Text(model.tradition.cross).font(.system(size: 22)).foregroundStyle(c.accent.opacity(0.9))
+                    CrossMark(tradition: model.tradition, size: 22, color: c.accent.opacity(0.9))
                 }
                 Text("\(model.content.bookName(bookId, lang)) \(chapter)")
                     .textRole(theme.type.headlineMedium).foregroundStyle(c.onPrimary).padding(.top, 6)

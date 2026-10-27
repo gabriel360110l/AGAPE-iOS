@@ -69,9 +69,11 @@ struct PrayerView: View {
                             HStack(spacing: 12) {
                                 ForEach(extras) { e in
                                     AgapeCard(padding: 16, action: { nav.open(.hour(e.id)) }) {
-                                        Text(e.name[lang]).textRole(theme.type.titleMedium).foregroundStyle(c.ink).lineLimit(2)
+                                        // Two lines kept for both, so every card is the same size side by side.
+                                        Text(e.name[lang]).textRole(theme.type.titleMedium).foregroundStyle(c.ink)
+                                            .lineLimit(2, reservesSpace: true)
                                         Text(e.subtitle?[lang] ?? "").textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
-                                            .lineLimit(2).padding(.top, 4)
+                                            .lineLimit(2, reservesSpace: true).padding(.top, 4)
                                     }
                                     .frame(width: 200)
                                 }

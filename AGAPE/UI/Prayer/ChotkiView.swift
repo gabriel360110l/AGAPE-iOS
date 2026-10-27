@@ -135,7 +135,7 @@ struct ChotkiView: View {
             }
             .padding(18)
             VStack(spacing: 0) {
-                Text("☦").textRole(theme.type.headlineMedium).foregroundStyle(c.accent)
+                CrossMark(tradition: .easternOrthodox, size: 26, color: c.accent)
                 Text("\(current)").font(AgapeFont.sourceSans.font(size: 36, weight: 600)).foregroundStyle(c.primary)
                     .contentTransition(.numericText()).padding(.top, 4)
                 Text(dutch ? "van \(total) knopen" : "of \(total) knots").textRole(theme.type.labelMedium).foregroundStyle(c.inkMuted)
@@ -152,7 +152,7 @@ struct ChotkiView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(dutch ? "Gebedssnoer, knoop \(current) van \(total)" : "Prayer rope, knot \(current) of \(total)")
         .accessibilityAddTraits(.isButton)
-        .accessibilityAction(perform: advance)
+        .accessibilityAction(.default, advance)
     }
 
     private func advance() {

@@ -173,14 +173,16 @@ private struct DayCell: View {
                 .frame(height: 5)
                 .padding(.top, 2)
             }
+            // A fixed height, so the seven cells share the full width (an aspect ratio squeezed them to the left).
             .frame(maxWidth: .infinity)
-            .aspectRatio(0.82, contentMode: .fit)
+            .frame(height: coptic == nil ? 50 : 60)
             .background(shape.fill(isSelected ? c.primary : .clear))
             .overlay(shape.stroke(isToday && !isSelected ? c.accent : .clear, lineWidth: 1))
             .padding(2)
             .contentShape(shape)
         }
         .buttonStyle(.plain)
+        .frame(maxWidth: .infinity)
         .accessibilityLabel(CalendarText.fullDate(day, theme.language))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

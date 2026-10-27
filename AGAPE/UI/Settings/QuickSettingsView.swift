@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /**
  * The profile, opened from the gear on Home (MeScreen.kt and SettingsScreen.kt): the streak and its numbers, medals,
@@ -13,6 +14,15 @@ struct QuickSettingsView: View {
     @State private var confirmDelete = false
     @State private var confirmSignOut = false
     @State private var openDoc: String?
+
+    private var sheetScheme: ColorScheme {
+        switch model.settings.themeMode {
+        case .light: .light
+        case .dark: .dark
+        // The screen's own trait is the phone's setting, whatever the app window was forced to.
+        case .system: UIScreen.main.traitCollection.userInterfaceStyle == .dark ? .dark : .light
+        }
+    }
 
     var body: some View {
         @Bindable var settings = model.settings
@@ -93,6 +103,8 @@ struct QuickSettingsView: View {
             }
         }
         .presentationDetents([.large])
+        // A sheet keeps the colour scheme it opened with; this makes it follow Light, Dark or Automatic at once.
+        .preferredColorScheme(sheetScheme)
         .overlay {
             if !model.settings.tourSeen.contains(TourStop.me.rawValue) { TourOverlay(stop: .me) }
         }
