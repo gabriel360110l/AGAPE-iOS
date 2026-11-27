@@ -78,12 +78,13 @@ struct HomeView: View {
             verseText = await model.bible.passageText(ref, lang)
         }
         .task(id: "\(today)|\(tradition.rawValue)") {
-            // As on Android, the Orthodox readings of the day come from orthocal.info when online.
+            // As on Android, the readings of the day come from orthocal.info (EO) or api.coptic.io (OO) when online.
             onlineReadings = []
-            guard readings.isEmpty, tradition == .easternOrthodox else { return }
-            let found = await OnlineReadings.orthodox(today, books: model.content.books) ?? []
+            guard readings.isEmpty, tradition != .catholic else { return }
+            let found = await OnlineReadings.forDay(tradition, today, books: model.content.books) ?? []
             guard !Task.isCancelled else { return }
-            onlineReadings = found
+            var seen = Set<String>()
+            onlineReadings = found.map(\.passage).filter { seen.insert($0.description).inserted }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
             today = CivilDate()

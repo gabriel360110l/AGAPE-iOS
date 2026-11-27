@@ -366,7 +366,7 @@ private struct DayReadings: View {
         AgapeCard(padding: 0) {
             Kicker(theme.t("calendar_readings")).padding(.horizontal, 18).padding(.top, 18).padding(.bottom, 6)
             if readings.isEmpty {
-                Text(theme.t(online == nil && tradition == .easternOrthodox ? "calendar_readings_loading" : "calendar_readings_none"))
+                Text(theme.t(online == nil && tradition != .catholic ? "calendar_readings_loading" : "calendar_readings_none"))
                     .textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
                     .padding(.horizontal, 18).padding(.bottom, 18)
             }
@@ -398,17 +398,11 @@ private struct DayReadings: View {
         }
         .task(id: "\(day)|\(tradition.rawValue)") {
             online = nil
-            guard bundled.isEmpty, tradition == .easternOrthodox else { online = []; return }
-            let passages = await OnlineReadings.orthodox(day, books: model.content.books) ?? []
+            guard bundled.isEmpty, tradition != .catholic else { online = []; return }
+            // orthocal.info for the Eastern Orthodox, api.coptic.io for the Oriental Orthodox (DailyRepository.kt).
+            let found = await OnlineReadings.forDay(tradition, day, books: model.content.books) ?? []
             guard !Task.isCancelled else { return }
-            online = passages.map { p in
-                let role: String
-                if p.book == "PSA" { role = "psalm" }
-                else if ["MAT", "MRK", "LUK", "JHN"].contains(p.book) { role = "gospel" }
-                else if model.content.book(p.book)?.testament == .NT { role = "apostle" }
-                else { role = "old_testament" }
-                return Shown(role: role, passage: p, display: p.description)
-            }
+            online = found.map { Shown(role: $0.role, passage: $0.passage, display: $0.passage.description) }
         }
     }
 }
@@ -466,12 +460,21 @@ enum CalendarText {
         case "second_reading": "reading_second"
         case "psalm", "psalm_gospel": "reading_psalm"
         case "acclamation": "reading_acclamation"
-        case "gospel", "matins_gospel": "reading_gospel"
+        case "gospel": "reading_gospel"
         case "epistle", "apostle": "reading_apostle"
         case "old_testament", "vespers": "reading_old_testament"
         case "pauline": "reading_pauline"
         case "catholic_epistle": "reading_catholic_epistle"
         case "acts": "reading_acts"
+        case "vespers_psalm": "reading_vespers_psalm"
+        case "vespers_gospel": "reading_vespers_gospel"
+        case "matins_psalm": "reading_matins_psalm"
+        case "matins_gospel": "reading_matins_gospel"
+        case "liturgy_psalm": "reading_liturgy_psalm"
+        case "liturgy_gospel": "reading_liturgy_gospel"
+        case "prophecy": "reading_prophecy"
+        case "eleventh_hour_psalm": "reading_eleventh_hour_psalm"
+        case "eleventh_hour_gospel": "reading_eleventh_hour_gospel"
         default: "reading_other"
         }
     }
