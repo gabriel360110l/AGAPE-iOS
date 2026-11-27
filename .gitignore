@@ -7,3 +7,4 @@ build/
 *.dSYM.zip
 *.dSYM
 AGAPE/Supabase.plist
+__pycache__/
