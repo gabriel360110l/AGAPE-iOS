@@ -47,7 +47,7 @@ struct TourOverlay: View {
                     }
                     Ornament().frame(maxWidth: .infinity).padding(.vertical, 14)
                     PrimaryButton(title: theme.t("tour_got_it")) {
-                        withAnimation(.easeOut(duration: 0.25)) { model.settings.tourSeen.insert(stop.rawValue) }
+                        withAnimation(.easeOut(duration: 0.25)) { _ = model.settings.tourSeen.insert(stop.rawValue) }
                     }
                 }
                 .padding(16)
