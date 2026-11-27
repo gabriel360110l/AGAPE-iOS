@@ -27,6 +27,28 @@ struct ChapterCommentary: Codable, Hashable {
     /** How the Fathers read the chapter, in our own words. */
     let fathers: L10n?
     let themes: L10nLines?
+    /** One-sentence and longer retellings of the chapter; both optional. */
+    let shortSummary: L10n?
+    let longSummary: L10n?
+    /** Patterns, hidden names, typology and links with the rest of Scripture; optional. */
+    let patterns: L10n?
+    /** How the chapter is used in the liturgy, per tradition, so each reader sees only their own. */
+    let liturgy: TraditionL10n?
+}
+
+/** One text per tradition (keys eo, oo, ca), each in both app languages. */
+struct TraditionL10n: Codable, Hashable {
+    let eo: L10n?
+    let oo: L10n?
+    let ca: L10n?
+
+    subscript(_ tradition: Tradition) -> L10n? {
+        switch tradition {
+        case .easternOrthodox: eo
+        case .orientalOrthodox: oo
+        case .catholic: ca
+        }
+    }
 }
 
 struct BookCommentary: Codable {
