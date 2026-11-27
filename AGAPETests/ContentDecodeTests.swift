@@ -27,6 +27,7 @@ final class ContentDecodeTests: XCTestCase {
         decode("content/icons.json", as: [IconEntry].self)
         decode("content/saints_unified.json", as: UnifiedSaints.self)
         decode("backgrounds/backgrounds.json", as: [BackgroundEntry].self)
+        decode("content/saints.json", as: SaintsFile.self)
     }
 
     func testEveryCommentaryAndQuizDecodes() throws {
@@ -46,7 +47,18 @@ final class ContentDecodeTests: XCTestCase {
         let content = ContentRepository()
         XCTAssertEqual(content.councils(.easternOrthodox).count, 7)
         XCTAssertEqual(content.councils(.orientalOrthodox).count, 3)
-        XCTAssertFalse(content.localCouncils(.easternOrthodox).isEmpty)
+        XCTAssertFalse(content.localCouncils.isEmpty)
+        XCTAssertFalse(content.everyCouncil.contains { $0.local == true })
+    }
+
+    func testSaintsSection() {
+        let content = ContentRepository()
+        XCTAssertGreaterThan(content.sectionSaints.count, 400)
+        XCTAssertNotNil(content.sectionSaint("theotokos"))
+        for saint in content.sectionSaints {
+            XCTAssertFalse(saint.feasts.isEmpty, saint.id)
+            if let father = saint.father { XCTAssertNotNil(content.father(father), "\(saint.id) → \(father)") }
+        }
     }
 
     func testCalendarArticles() {

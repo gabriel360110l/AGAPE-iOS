@@ -77,6 +77,10 @@ private struct TabStack<Root: View>: View {
                         FatherView(fatherId: id)
                     case .leaders:
                         LeadersView()
+                    case .saints:
+                        SaintsView()
+                    case let .saint(id):
+                        SaintView(saintId: id)
                     case let .prayerText(id):
                         PrayerTextView(prayerId: id)
                     case .plans:

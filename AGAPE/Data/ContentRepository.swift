@@ -127,9 +127,9 @@ final class ContentRepository {
     /** The councils counted as ecumenical (or general, for Catholics), in their traditional numbering. */
     private var ecumenical: [Council] { allCouncils.filter { !($0.local ?? false) }.sorted { $0.number < $1.number } }
 
-    /** Local councils and synods the tradition receives, in date order. */
-    func localCouncils(_ tradition: Tradition) -> [Council] {
-        allCouncils.filter { ($0.local ?? false) && $0.recognizedBy.contains(tradition) }
+    /** Local councils and synods, received by one or more Churches but not ecumenical; in date order. */
+    var localCouncils: [Council] {
+        allCouncils.filter { $0.local ?? false }
             .sorted { (Int($0.year.prefix { $0.isNumber }) ?? 0) < (Int($1.year.prefix { $0.isNumber }) ?? 0) }
     }
 
@@ -159,6 +159,15 @@ final class ContentRepository {
     func fathers(_ tradition: Tradition) -> [ChurchFather] { church.fathers.filter { $0.traditions.contains(tradition) } }
     func father(_ id: String) -> ChurchFather? { church.fathers.first { $0.id == id } }
     func leaders(_ tradition: Tradition) -> [ChurchLeader] { (church.leaders ?? []).filter { $0.tradition == tradition } }
+
+    // MARK: The Saints section (saints.json)
+
+    private lazy var saintsFile: SaintsFile = load("saints.json") ?? SaintsFile(saints: [])
+
+    /** All saints of the Saints section, in the generated order (by group). */
+    var sectionSaints: [SectionSaint] { saintsFile.saints }
+    func sectionSaints(_ tradition: Tradition) -> [SectionSaint] { saintsFile.saints.filter { $0.traditions.contains(tradition) } }
+    func sectionSaint(_ id: String) -> SectionSaint? { saintsFile.saints.first { $0.id == id } }
 
     // MARK: Verse of the day
 

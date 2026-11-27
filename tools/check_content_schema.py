@@ -35,6 +35,7 @@ FILES = {
     "content/icons.json": "[IconEntry]",
     "content/saints_unified.json": "UnifiedSaints",
     "backgrounds/backgrounds.json": "[BackgroundEntry]",
+    "content/saints.json": "SaintsFile",
 }
 GLOBS = {"content/commentary/*.json": "BookCommentary", "content/quizzes/[A-Z0-9]*.json": "[String: [QuizQuestion]]"}
 

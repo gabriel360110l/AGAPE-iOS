@@ -407,3 +407,58 @@ struct NotableLeader: Codable, Hashable {
     let years: String
     let note: L10n
 }
+
+// MARK: - The Saints section (saints.json)
+
+struct SaintsFile: Codable {
+    let saints: [SectionSaint]
+}
+
+/** A saint of the Saints section, with the feast days of each tradition that keeps them (Saint in ContentModels.kt). */
+struct SectionSaint: Codable, Identifiable, Hashable {
+    /** BIBLICAL, APOSTLES, MARTYRS, HIERARCHS, MONASTICS, ENLIGHTENERS or RIGHTEOUS. */
+    static let groupOrder = ["BIBLICAL", "APOSTLES", "MARTYRS", "HIERARCHS", "MONASTICS", "ENLIGHTENERS", "RIGHTEOUS"]
+
+    let id: String
+    let group: String
+    let name: L10n
+    let title: L10n
+    let lived: L10n?
+    /** Only the traditions for which a feast date was verified. */
+    let traditions: [Tradition]
+    let feasts: [SaintFeast]
+    let patronage: L10n?
+    let bio: L10n
+    /** Id of the Church Father entry when this saint is also a Father. */
+    let father: String?
+    let note: L10n?
+    let sources: [SaintSource]
+
+    var groupKey: String {
+        switch group {
+        case "BIBLICAL": "saints_group_biblical"
+        case "APOSTLES": "saints_group_apostles"
+        case "MARTYRS": "saints_group_martyrs"
+        case "HIERARCHS": "saints_group_hierarchs"
+        case "MONASTICS": "saints_group_monastics"
+        case "ENLIGHTENERS": "saints_group_enlighteners"
+        default: "saints_group_righteous"
+        }
+    }
+}
+
+struct SaintFeast: Codable, Hashable {
+    let tradition: Tradition
+    /** church (Eastern Orthodox), coptic or gregorian. */
+    let calendar: String
+    let month: Int
+    let day: Int
+    let name: L10n?
+    let date: L10n
+    let note: L10n?
+}
+
+struct SaintSource: Codable, Hashable {
+    let name: String
+    let url: String
+}
