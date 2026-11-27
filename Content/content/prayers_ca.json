@@ -5,8 +5,8 @@
   "nl": "Getijdengebed"
  },
  "intro": {
-  "en": "The Liturgy of the Hours is the public prayer of the Church. Morning and Evening Prayer are its two hinges; the Daytime hours and Night Prayer keep the whole day turned toward God. Each hour follows Week I of the four-week Psalter, with its own psalms, canticle, reading, intercessions and prayer for every day of the week; the app shows the texts of today. Hymns are classic public-domain translations (J. M. Neale, J. H. Newman); psalms and readings are from the World English Bible. Antiphons, intercessions and prayers are provisional texts of this app, not the official translation.",
-  "nl": "Het Getijdengebed is het openbare gebed van de Kerk. Lauden en Vespers zijn de twee scharnieren; de kleine uren en de Completen houden de hele dag naar God gekeerd. Elk uur volgt week I van het psalter, met eigen psalmen, lofzang, lezing, voorbeden en gebed voor iedere dag van de week; de app toont de teksten van vandaag. Psalmen en lezingen: Statenvertaling. Antifonen, voorbeden en gebeden zijn voorlopige teksten van deze app, niet de officiële vertaling."
+  "en": "The Liturgy of the Hours is the public prayer of the Church. Morning and Evening Prayer are its two hinges; the Daytime hours and Night Prayer keep the whole day turned toward God. Each hour follows Week I of the four-week Psalter, with its own psalms, canticle, reading, intercessions and prayer for every day of the week; the app shows the texts of today. The gospel canticles (Benedictus, Magnificat, Nunc dimittis) are the official ICET/ICEL English of the US Liturgy of the Hours and the official Dutch of the Nationale Raad voor Liturgie. Night Prayer antiphons, the short responsory, the concluding prayers, the blessing, the Nunc dimittis antiphon, the Dutch hymn and the Confiteor follow the official ICEL and NRL Getijdenboek texts. Hymns at the other hours are classic public-domain translations (J. M. Neale, J. H. Newman). Psalms, Old Testament canticles and short readings are from the World English Bible (and the Statenvertaling in Dutch), not the official liturgical psalter. Antiphons, intercessions and concluding prayers at the Office of Readings, Lauds, the Daytime hours and Vespers are provisional texts of this app, not the official translation. The app does not yet follow the full liturgical calendar or the four-week cycle beyond Week I.",
+  "nl": "Het Getijdengebed is het openbare gebed van de Kerk. Lauden en Vespers zijn de twee scharnieren; de kleine uren en de Completen houden de hele dag naar God gekeerd. Elk uur volgt week I van het psalter, met eigen psalmen, lofzang, lezing, voorbeden en gebed voor iedere dag van de week; de app toont de teksten van vandaag. De evangelielofzangen (Benedictus, Magnificat, Nunc dimittis) zijn de officiële teksten van de Nationale Raad voor Liturgie (en in het Engels de ICET/ICEL-tekst van de Amerikaanse Liturgy of the Hours). Antifonen, responsorium, slotgebeden, zegen, antifoon bij de Nunc dimittis, Nederlandse hymne en Confiteor van de Completen volgen het officiële Getijdenboek (NRL) en de officiële ICEL-tekst. Psalmen, oudtestamentische lofzangen en korte lezingen zijn uit de Statenvertaling (en in het Engels de World English Bible), niet uit het officiële liturgische psalmboek. Antifonen, voorbeden en slotgebeden van de Lezingendienst, Lauden, kleine uren en Vespers zijn voorlopige teksten van deze app, niet de officiële vertaling. De app volgt nog niet het volledige liturgische jaar of de vierweekse cyclus buiten week I."
  },
  "hours": [
   {
@@ -1053,15 +1053,15 @@
        "The glorious company of the apostles praise Thee. The goodly fellowship of the prophets praise Thee. The noble army of martyrs praise Thee. The holy Church throughout all the world doth acknowledge Thee: the Father of an infinite majesty; Thine adorable, true and only Son; also the Holy Ghost, the Comforter.",
        "Thou art the King of glory, O Christ. Thou art the everlasting Son of the Father. When Thou tookest upon Thee to deliver man, Thou didst not abhor the Virgin's womb. When Thou hadst overcome the sharpness of death, Thou didst open the kingdom of heaven to all believers.",
        "Thou sittest at the right hand of God, in the glory of the Father. We believe that Thou shalt come to be our judge. We therefore pray Thee, help Thy servants, whom Thou hast redeemed with Thy precious blood. Make them to be numbered with Thy saints in glory everlasting.",
-       "O Lord, in Thee have I trusted; let me never be confounded. Amen."
+       "O Lord, save Thy people, and bless Thine heritage. Govern them and lift them up for ever. Day by day we magnify Thee; and we worship Thy Name ever, world without end. Vouchsafe, O Lord, to keep us this day without sin. O Lord, have mercy upon us, have mercy upon us. O Lord, let Thy mercy lighten upon us, as our trust is in Thee. O Lord, in Thee have I trusted; let me never be confounded. Amen."
       ],
       "nl": [
-       "U, God, loven wij; U, Heer, belijden wij. U, eeuwige Vader, eert heel de aarde.",
-       "Tot U roepen alle engelen, de hemelen en alle machten; tot U roepen cherubijnen en serafijnen onophoudelijk: Heilig, heilig, heilig, Heer God der heerscharen; hemel en aarde zijn vol van de majesteit van Uw heerlijkheid.",
-       "U looft het glorierijke koor van de apostelen, de lofwaardige schaar van de profeten, het witte leger van de martelaren. Over heel de aarde belijdt U de heilige Kerk: Vader van onmetelijke majesteit; Uw aanbiddelijke, ware en enige Zoon; en de Heilige Geest, de Trooster.",
-       "U, Christus, bent de Koning der heerlijkheid, de eeuwige Zoon van de Vader. Om de mens te verlossen hebt U de schoot van de Maagd niet versmaad. U hebt de prikkel van de dood overwonnen en voor de gelovigen het rijk der hemelen geopend.",
-       "U zit aan de rechterhand van God, in de heerlijkheid van de Vader. Wij geloven dat U zult komen als onze rechter. Daarom bidden wij U: kom Uw dienaren te hulp, die U met Uw kostbaar bloed hebt vrijgekocht. Laat hen met Uw heiligen delen in de eeuwige heerlijkheid.",
-       "Op U, Heer, heb ik gehoopt; laat mij nooit beschaamd worden. Amen."
+       "U, God, loven wij. U, Heer, prijzen wij. U, eeuwige Vader, eert heel de aarde.",
+       "Tot U roepen alle engelen, tot U de hemelen en alle machten. Tot U roepen Cherubijnen en Serafijnen, die zonder ophouden zingen: Heilig, heilig, heilig de Heer, de God der hemelse machten. Vol zijn hemel en aarde van uw grote heerlijkheid.",
+       "U looft het roemvol koor der apostelen, U het lofwaardig getal der profeten. U looft de blanke stoet der martelaren, U prijst de heilige kerk over heel de aarde: U, Vader, onmetelijk in majesteit U, eniggeboren Zoon, waarachtig en hoog verheven, U, Heilige Geest, de Vertrooster.",
+       "Gij, Christus, Koning der glorie, Gij zijt de eeuwige Zoon van de Vader. Gij, die om de mens verlossing te brengen, geen vrees hebt gehad voor de schoot van de Maagd. Gij, die de prikkel van de dood hebt overwonnen en voor de gelovigen het hemels Rijk hebt geopend. Gij zit aan Gods rechterhand in de glorie van de Vader, Gij zult als rechter komen, zoals wij geloven.",
+       "U dan smeken wij: kom uw dienaars te hulp, die Gij door uw kostbaar bloed hebt gered. Laat ons geteld worden onder uw heiligen in de eeuwige heerlijkheid.",
+       "Red, Heer, uw volk en zegen uw erfdeel, hoed hen en draag hen voor immer. U willen wij prijzen, iedere dag, uw Naam verheerlijken voor altijd. Wees genadig, Heer, spaar ons deze dag voor de zonde. Ontferm U over ons, Heer, ontferm U over ons. Laat uw barmhartigheid neerdalen over ons, zoals ons vertrouwen uitgaat naar U. Op U, Heer, is onze hoop gevestigd, beschaam ons niet in eeuwigheid."
       ]
      },
      "weekday": 7
@@ -1261,7 +1261,7 @@
       "nl": [
        "Nu het daglicht de hemel vult, / heffen wij ons hart tot God omhoog, / dat Hij ons in al wat wij doen of zeggen / vandaag voor kwaad bewaart.",
        "Moge Hij onze tong weerhouden van twist, / ons leven behoeden voor toorn, / en met waakzame zorg onze ogen / behoeden voor de ijdelheid van de wereld.",
-       "Mogen ons diepste hart rein zijn, / vrij van dwaze gedachten, / en de hoogmoed van het vlees bedwongen / door matigheid in spijs en drank.",
+       "Moge ons diepste hart rein zijn, / vrij van dwaze gedachten, / en de hoogmoed van het vlees bedwongen / door matigheid in spijs en drank.",
        "Dan zullen wij, als het werk van deze dag voorbij is / en de schaduw van de nacht weer valt, / de weg van de beproeving veilig gegaan, / de eer geven aan onze God.",
        "Lof zij God de Vader, / lof zij U, eeuwige Zoon, / die wij met de Geest aanbidden / nu en tot in eeuwigheid. Amen."
       ]
@@ -2222,12 +2222,21 @@
      "weekday": 6
     },
     {
-     "kind": "scripture",
+     "kind": "text",
      "title": {
       "en": "Benedictus",
       "nl": "Benedictus"
      },
-     "ref": "LUK 1:68-79"
+     "body": {
+      "en": [
+       "Blessed be the Lord, the God of Israel; he has come to his people and set them free. He has raised up for us a mighty savior, born of the house of his servant David. Through his holy prophets he promised of old that he would save us from our enemies, from the hands of all who hate us. He promised to show mercy to our fathers and to remember his holy covenant. This was the oath he swore to our father Abraham: to set us free from the hands of our enemies, free to worship him without fear, holy and righteous in his sight all the days of our life. You, my child, shall be called the prophet of the Most High; for you will go before the Lord to prepare his way, to give his people knowledge of salvation by the forgiveness of their sins. In the tender compassion of our God the dawn from on high shall break upon us, to shine on those who dwell in darkness and the shadow of death, and to guide our feet into the way of peace.",
+       "Glory to the Father, and to the Son, and to the Holy Spirit: as it was in the beginning, is now, and will be for ever. Amen."
+      ],
+      "nl": [
+       "Geprezen zij de Heer, de God van Israël, omdat Hij omziet naar zijn volk en het bevrijdt. Een redder heeft Hij ons verwekt in het geslacht van David, zijn getrouwe; zoals Hij reeds van oudsher had verklaard bij monde van zijn heilige profeten: verlossing uit de macht van onze vijanden en uit de hand van allen die ons haten. Zo zal Hij onze vaderen barmhartig zijn, zijn heilige verbond gestand doen; de eed aan onze vader Abraham gezworen ons eenmaal te verlenen; om aan de greep van vijanden ontrukt Hem zonder vrees te dienen; in vroomheid en gerechtigheid al onze dagen voor zijn aanschijn. En gij, kind, zult profeet zijn van de Allerhoogste, want gij gaat voor de Heer uit om zijn weg te banen. Gij zult zijn volk de boodschap van verlossing brengen door de vergeving van hun zonden; dank zij de innige barmhartigheid van onze God, die als een nieuwe dag voor ons zal opgaan; om licht te brengen in het duister en de schaduw van de dood en onze voeten te geleiden op een weg van vrede.",
+       "Eer aan de Vader en de Zoon en de Heilige Geest. Zoals het was in het begin en nu en altijd en in de eeuwen der eeuwen. Amen."
+      ]
+     }
     },
     {
      "kind": "text",
@@ -2399,7 +2408,7 @@
     },
     {
      "kind": "prayer",
-     "prayerId": "our-father"
+     "prayerId": "our-father-ca"
     },
     {
      "kind": "text",
@@ -4419,12 +4428,21 @@
      "weekday": 6
     },
     {
-     "kind": "scripture",
+     "kind": "text",
      "title": {
       "en": "Magnificat",
       "nl": "Magnificat"
      },
-     "ref": "LUK 1:46-55"
+     "body": {
+      "en": [
+       "My soul proclaims the greatness of the Lord, my spirit rejoices in God my Savior for he has looked with favor on his lowly servant. From this day all generations will call me blessed: the Almighty has done great things for me, and holy is his Name. He has mercy on those who fear him in every generation. He has shown the strength of his arm, he has scattered the proud in their conceit. He has cast down the mighty from their thrones, and has lifted up the lowly. He has filled the hungry with good things, and the rich he has sent away empty. He has come to the help of his servant Israel for he has remembered his promise of mercy, the promise he made to our fathers, to Abraham and his children for ever.",
+       "Glory to the Father, and to the Son, and to the Holy Spirit: as it was in the beginning, is now, and will be for ever. Amen."
+      ],
+      "nl": [
+       "Hoog verheft nu mijn ziel de Heer, verrukt is mijn geest om God, mijn Verlosser. Zijn keus viel op zijn eenvoudige dienstmaagd: van nu af prijst ieder geslacht mij zalig. Wonderbaar is het wat Hij mij deed, de Machtige, groot is zijn Naam! Barmhartig is Hij tot in lengte van dagen voor ieder die Hem erkent. Hij doet zich gelden met krachtige arm, vermetelen drijft Hij uiteen; machtigen haalt Hij omlaag van hun troon, eenvoudigen brengt Hij tot aanzien; behoeftigen schenkt Hij overvloed, maar rijken gaan heen met ledige handen. Hij trekt zich zijn dienaar Israël aan, zijn milde erbarming indachtig; zoals Hij de vaderen heeft beloofd, voor Abraham en zijn geslacht voor altijd.",
+       "Eer aan de Vader en de Zoon en de Heilige Geest. Zoals het was in het begin en nu en altijd en in de eeuwen der eeuwen. Amen."
+      ]
+     }
     },
     {
      "kind": "text",
@@ -4596,7 +4614,7 @@
     },
     {
      "kind": "prayer",
-     "prayerId": "our-father"
+     "prayerId": "our-father-ca"
     },
     {
      "kind": "text",
@@ -4750,7 +4768,7 @@
      "kind": "text",
      "title": {
       "en": "Hymn · Before the ending of the day",
-      "nl": "Hymne · Voordat de dag ten einde gaat"
+      "nl": "Hymne · U, voor het licht ten eind zal gaan"
      },
      "body": {
       "en": [
@@ -4759,9 +4777,10 @@
        "O Father, that we ask be done, / through Jesus Christ, Thine only Son, / who, with the Holy Ghost and Thee, / doth live and reign eternally. Amen."
       ],
       "nl": [
-       "Voordat de dag ten einde gaat, / Schepper van de wereld, bidden wij / dat U met Uw vertrouwde gunst / nu onze wachter en behoeder bent.",
-       "Bewaar onze ogen voor boze dromen, / voor nachtelijke angsten en waanbeelden; / vertreed onze geestelijke vijand, / opdat wij geen bezoedeling kennen.",
-       "Vader, laat geschieden wat wij vragen, / door Jezus Christus, Uw enige Zoon, / die met de Heilige Geest en U / leeft en heerst in eeuwigheid. Amen."
+       "U, voor het licht ten eind zal gaan, / U roepen wij, o Schepper, aan, / dat Gij in uw barmhartigheid / voor ons een gids en wachter zijt.",
+       "Geef dat als ons de slaap omhult, / de droom van U ons hart vervult, / opdat het, als de dag verrijst, / in dankbaarheid uw glorie prijst.",
+       "Maak ons bestaan gezond en goed / en geef ons innerlijke gloed / houd met uw helder licht de wacht / in ’t grauwe duister van de nacht.",
+       "Getrouwe Vader zie ons aan, / wees, Zoon van God, met ons begaan, / vertroost ons, Geest, in deze tijd, / Gij die regeert in eeuwigheid. Amen."
       ]
      }
     },
@@ -4773,10 +4792,14 @@
      },
      "body": {
       "en": [
-       "Pause in silence. Look back over the day: where did I love, and where did I fail to love? Ask the Lord's mercy."
+       "A brief examination of conscience may be made. One of the penitential prayers may then be said.",
+       "I confess to almighty God and to you, my brothers and sisters, that I have greatly sinned, in my thoughts and in my words, in what I have done and in what I have failed to do, through my fault, through my fault, through my most grievous fault; therefore I ask blessed Mary ever-Virgin, all the Angels and Saints, and you, my brothers and sisters, to pray for me to the Lord our God.",
+       "May almighty God have mercy on us, forgive us our sins, and bring us to everlasting life. Amen."
       ],
       "nl": [
-       "Houd een moment stilte. Kijk terug op de dag: waar heb ik liefgehad, en waar heb ik nagelaten lief te hebben? Vraag de barmhartigheid van de Heer."
+       "Het is goed hierna een gewetensonderzoek te houden. In een gemeenschappelijke viering kan men er een boeteritus aan toevoegen.",
+       "Ik belijd voor de almachtige God, en voor u allen, dat ik gezondigd heb in woord en gedachte, in doen en laten, door mijn schuld, door mijn schuld, door mijn grote schuld. Daarom smeek ik de heilige Maria, altijd Maagd, alle Engelen en Heiligen, en u, broeders en zusters, voor mij te bidden tot de Heer, onze God.",
+       "Moge de almachtige God zich over ons ontfermen, onze zonden vergeven en ons geleiden tot het eeuwig leven. Amen."
       ]
      }
     },
@@ -4784,10 +4807,10 @@
      "kind": "rubric",
      "body": {
       "en": [
-       "Antiphon: He will cover you with His wings; you will not fear the terror of the night."
+       "Antiphon: Night holds no terrors for me sleeping under God’s wings."
       ],
       "nl": [
-       "Antifoon: Hij zal u dekken met zijn vlerken; u zult niet vrezen voor de verschrikking van de nacht."
+       "Antifoon: Wie in de schutse van de Allerhoogste woont, zal verwijlen onder de bescherming van de God des hemels."
       ]
      },
      "weekday": 7
@@ -4814,10 +4837,10 @@
      "kind": "rubric",
      "body": {
       "en": [
-       "Antiphon: Turn to me, Lord, and have mercy; save your servant who trusts in you."
+       "Antiphon: O Lord, our God, unwearied is your love for us."
       ],
       "nl": [
-       "Antifoon: Wend U tot mij, Heer, en wees mij genadig; red uw dienaar die op U vertrouwt."
+       "Antifoon: Gij zijt goed en genadig, Heer, barmhartig voor elk die U aanroept."
       ]
      },
      "weekday": 1
@@ -4844,10 +4867,10 @@
      "kind": "rubric",
      "body": {
       "en": [
-       "Antiphon: Do not hide your face from me, for in you I put my trust."
+       "Antiphon: Do not hide your face from me; in you I put my trust."
       ],
       "nl": [
-       "Antifoon: Verberg uw aangezicht niet voor mij, want op U vertrouw ik."
+       "Antifoon: Tot U, Heer, richt ik mijn geest. Kom en verlos mij, Heer, mijn hoop zijt Gij."
       ]
      },
      "weekday": 2
@@ -4902,10 +4925,10 @@
      "kind": "rubric",
      "body": {
       "en": [
-       "Antiphon: Be a rock of refuge for me, a mighty stronghold to save me."
+       "Antiphon: Lord God, be my refuge and my strength."
       ],
       "nl": [
-       "Antifoon: Wees mij een rots van toevlucht, een burcht om mij te redden."
+       "Antifoon: Wees mij, Heer, een God die mij beschermt."
       ]
      },
      "weekday": 3
@@ -4939,10 +4962,10 @@
      "kind": "rubric",
      "body": {
       "en": [
-       "Antiphon: Out of the depths I cry to you, O Lord."
+       "Antiphon: Out of the depths I cry to you, Lord."
       ],
       "nl": [
-       "Antifoon: Uit de diepten roep ik tot U, Heer."
+       "Antifoon: Uit de diepte roep ik, Heer."
       ]
      },
      "weekday": 3
@@ -4969,10 +4992,10 @@
      "kind": "rubric",
      "body": {
       "en": [
-       "Antiphon: Keep me, O God, for in you I take refuge."
+       "Antiphon: In you, my God, my body will rest in hope."
       ],
       "nl": [
-       "Antifoon: Bewaar mij, o God, want bij U schuil ik."
+       "Antifoon: Mijn lichaam kan veilig rusten."
       ]
      },
      "weekday": 4
@@ -4999,10 +5022,10 @@
      "kind": "rubric",
      "body": {
       "en": [
-       "Antiphon: Day and night I cry to you, O Lord."
+       "Antiphon: Day and night I cry to you, my God."
       ],
       "nl": [
-       "Antifoon: Dag en nacht roep ik tot U, Heer."
+       "Antifoon: Laat mijn bede doordringen tot U, Heer."
       ]
      },
      "weekday": 5
@@ -5029,10 +5052,10 @@
      "kind": "rubric",
      "body": {
       "en": [
-       "Antiphon: Have mercy on me, Lord, and hear my prayer."
+       "Antiphon: Have mercy, Lord, and hear my prayer."
       ],
       "nl": [
-       "Antifoon: Wees mij genadig, Heer, en hoor mijn gebed."
+       "Antifoon: Wees mij genadig, Heer, en verhoor mijn gebed."
       ]
      },
      "weekday": 6
@@ -5050,10 +5073,10 @@
      "kind": "rubric",
      "body": {
       "en": [
-       "Antiphon: In the night lift up your hands and bless the Lord."
+       "Antiphon: In the silent hours of night, bless the Lord."
       ],
       "nl": [
-       "Antifoon: Heft in de nacht uw handen op en zegent de Heer."
+       "Antifoon: Brengt aan de Heer uw lof, als de duisternis valt."
       ]
      },
      "weekday": 6
@@ -5084,10 +5107,10 @@
      },
      "body": {
       "en": [
-       "Into your hands, Lord, I commend my spirit. — You have redeemed us, Lord God of truth."
+       "Into your hands, Lord, I commend my spirit. — You have redeemed us, Lord God of truth. Glory to the Father, and to the Son, and to the Holy Spirit."
       ],
       "nl": [
-       "In uw handen, Heer, beveel ik mijn geest. — U hebt ons verlost, Heer, God van trouw."
+       "In uw handen, Heer, beveel ik mijn geest. — Gij zijt mijn Verlosser, getrouwe God. Eer aan de Vader en de Zoon en de heilige Geest."
       ]
      }
     },
@@ -5095,37 +5118,155 @@
      "kind": "rubric",
      "body": {
       "en": [
-       "Antiphon: Protect us, Lord, as we stay awake; watch over us as we sleep, that awake, we may keep watch with Christ, and asleep, rest in His peace."
+       "Antiphon: Protect us, Lord, as we stay awake; watch over us as we sleep, that awake, we may keep watch with Christ, and asleep, rest in his peace. (In Eastertide: alleluia.)"
       ],
       "nl": [
-       "Antifoon: Behoed ons, Heer, als wij waken; bewaar ons als wij slapen, opdat wij wakend met Christus waken en slapend rusten in Zijn vrede."
+       "Antifoon: Bewaar ons, Heer, als wij waken; bescherm ons, als wij slapen; dan zullen wij waken met Christus en rusten in vrede (In de paastijd: alleluia)."
       ]
      }
-    },
-    {
-     "kind": "scripture",
-     "title": {
-      "en": "Nunc Dimittis",
-      "nl": "Nunc Dimittis"
-     },
-     "ref": "LUK 2:29-32"
     },
     {
      "kind": "text",
      "title": {
-      "en": "Concluding prayer and blessing",
-      "nl": "Slotgebed en zegen"
+      "en": "Nunc Dimittis",
+      "nl": "Nunc Dimittis"
      },
      "body": {
       "en": [
-       "Visit, we beseech Thee, O Lord, this dwelling, and drive far from it all snares of the enemy; let Thy holy angels dwell herein to preserve us in peace; and may Thy blessing be upon us always; through Jesus Christ our Lord. Amen.",
+       "Lord, now you let your servant go in peace; your word has been fulfilled: my own eyes have seen the salvation which you have prepared in the sight of every people: a light to reveal you to the nations and the glory of your people Israel.",
+       "Glory to the Father, and to the Son, and to the Holy Spirit: as it was in the beginning, is now, and will be for ever. Amen."
+      ],
+      "nl": [
+       "Laat nu, Heer, volgens uw woord uw dienaar in vrede heengaan. Mijn ogen hebben uw heil aanschouwd dat Gij hebt bereid voor de volken: het licht dat voor alle heidenen straalt, de glorie van Israël uw volk.",
+       "Eer aan de Vader en de Zoon en de Heilige Geest. Zoals het was in het begin en nu en altijd en in de eeuwen der eeuwen. Amen."
+      ]
+     }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "Concluding prayer",
+      "nl": "Slotgebed"
+     },
+     "body": {
+      "en": [
+       "Lord, we have celebrated today the mystery of the rising of Christ to new life. May we now rest in your peace, safe from all that could harm us, and rise again refreshed and joyful, to praise you throughout another day. We ask this through Christ our Lord.",
        "May the all-powerful Lord grant us a restful night and a peaceful death. Amen."
       ],
       "nl": [
-       "Bezoek, Heer, wij bidden U, deze woning en verdrijf er alle listen van de vijand uit; laat Uw heilige engelen hier wonen om ons in vrede te bewaren, en Uw zegen zij altijd over ons; door Jezus Christus, onze Heer. Amen.",
-       "De almachtige Heer schenke ons een rustige nacht en een zalige dood. Amen."
+       "Heer, luister naar onze stem op deze dag, nu wij het mysterie van de verrijzenis hebben gevierd. Laat ons in uw vrede rusten. Bewaar ons voor alle kwaad en laat ons weer opstaan om met vreugde uw lof te bezingen. Door Christus.",
+       "Een rustige nacht en een goed einde schenke ons de almachtige Heer. Amen."
       ]
-     }
+     },
+     "weekday": 7
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "Concluding prayer",
+      "nl": "Slotgebed"
+     },
+     "body": {
+      "en": [
+       "Lord, give our bodies restful sleep and let the work we have done today bear fruit in eternal life. We ask this through Christ our Lord.",
+       "May the all-powerful Lord grant us a restful night and a peaceful death. Amen."
+      ],
+      "nl": [
+       "Heer, door het werk van deze dag hebben wij het zaad van uw koninkrijk uitgestrooid. Wij bidden U: laat het ontkiemen terwijl wij slapen, en opgroeien tot een rijke oogst. Door Christus.",
+       "Een rustige nacht en een goed einde schenke ons de almachtige Heer. Amen."
+      ]
+     },
+     "weekday": 1
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "Concluding prayer",
+      "nl": "Slotgebed"
+     },
+     "body": {
+      "en": [
+       "Lord, fill this night with your radiance. May we sleep in peace and rise with joy to welcome the light of a new day in your name. We ask this through Christ our Lord.",
+       "May the all-powerful Lord grant us a restful night and a peaceful death. Amen."
+      ],
+      "nl": [
+       "Heer, wees Gij ons licht in deze nacht. Laat ons in vrede slapen, zodat wij ons weer met vreugde oprichten bij het aanbreken van de nieuwe dag. Door Christus.",
+       "Een rustige nacht en een goed einde schenke ons de almachtige Heer. Amen."
+      ]
+     },
+     "weekday": 2
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "Concluding prayer",
+      "nl": "Slotgebed"
+     },
+     "body": {
+      "en": [
+       "Lord Jesus Christ, you have given your followers an example of gentleness and humility, a task that is easy, a burden that is light. Accept the prayers and work of this day, and give us the rest that will strengthen us to render more faithful service to you who live and reign for ever and ever.",
+       "May the all-powerful Lord grant us a restful night and a peaceful death. Amen."
+      ],
+      "nl": [
+       "Heer Jezus Christus, Gij zijt zachtmoedig en nederig van hart. Gij legt uw volgelingen een zacht juk op en een lichte last. Aanvaard ons gebed en het werk van deze dag en geef ons rust, zodat wij morgen weer beschikbaar zijn voor U. Die leeft en heerst.",
+       "Een rustige nacht en een goed einde schenke ons de almachtige Heer. Amen."
+      ]
+     },
+     "weekday": 3
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "Concluding prayer",
+      "nl": "Slotgebed"
+     },
+     "body": {
+      "en": [
+       "Lord God, send peaceful sleep to refresh our tired bodies. May your help always renew us and keep us strong in your service. We ask this through Christ our Lord.",
+       "May the all-powerful Lord grant us a restful night and a peaceful death. Amen."
+      ],
+      "nl": [
+       "Heer onze God, verkwik ons door een rustige slaap, nu wij vermoeid zijn door de arbeid van deze dag. Geef dat wij weer op krachten komen om U met lichaam en geest te blijven dienen. Door Christus.",
+       "Een rustige nacht en een goed einde schenke ons de almachtige Heer. Amen."
+      ]
+     },
+     "weekday": 4
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "Concluding prayer",
+      "nl": "Slotgebed"
+     },
+     "body": {
+      "en": [
+       "All-powerful God, keep us united with your Son in his death and burial so that we may rise to new life with him, who lives and reigns for ever and ever.",
+       "May the all-powerful Lord grant us a restful night and a peaceful death. Amen."
+      ],
+      "nl": [
+       "Almachtige God, wij bidden U: laat ons trouw blijven aan uw eniggeboren Zoon, die gestorven en begraven is, zodat wij met Hem tot een nieuw leven verrijzen. Die leeft en heerst.",
+       "Een rustige nacht en een goed einde schenke ons de almachtige Heer. Amen."
+      ]
+     },
+     "weekday": 5
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "Concluding prayer",
+      "nl": "Slotgebed"
+     },
+     "body": {
+      "en": [
+       "Lord, be with us throughout this night. When day comes may we rise from sleep to rejoice in the resurrection of your Christ, who lives and reigns for ever and ever.",
+       "May the all-powerful Lord grant us a restful night and a peaceful death. Amen."
+      ],
+      "nl": [
+       "Heer, wees met ons, deze nacht, en laat ons morgen door uw kracht weer opstaan om met vreugde de verrijzenis te gedenken van Christus, uw Zoon. Die leeft en heerst.",
+       "Een rustige nacht en een goed einde schenke ons de almachtige Heer. Amen."
+      ]
+     },
+     "weekday": 6
     },
     {
      "kind": "text",
@@ -5135,12 +5276,12 @@
      },
      "body": {
       "en": [
-       "Hail, holy Queen, Mother of mercy, our life, our sweetness and our hope. To you do we cry, poor banished children of Eve; to you do we send up our sighs, mourning and weeping in this valley of tears.",
-       "Turn then, most gracious advocate, your eyes of mercy toward us, and after this our exile show unto us the blessed fruit of your womb, Jesus. O clement, O loving, O sweet Virgin Mary."
+       "Hail, holy Queen, mother of mercy, our life, our sweetness, and our hope. To you do we cry, poor banished children of Eve. To you do we send up our sighs, mourning and weeping in this vale of tears.",
+       "Turn then, most gracious advocate, your eyes of mercy toward us, and after this exile show us the blessed fruit of your womb, Jesus. O clement, O loving, O sweet Virgin Mary."
       ],
       "nl": [
-       "Wees gegroet, Koningin, Moeder van barmhartigheid, ons leven, onze vreugde en onze hoop, wees gegroet. Tot U roepen wij, ballingen, kinderen van Eva; tot U smeken wij, zuchtend en wenend in dit dal van tranen.",
-       "Daarom dan, onze Voorspreekster, sla op ons uw barmhartige ogen, en toon ons na deze ballingschap Jezus, de gezegende vrucht van uw schoot. O goedertieren, o liefdevolle, o zoete Maagd Maria."
+       "Wees gegroet, Koningin, Moeder van barmhartigheid; ons leven, onze vreugde en onze hoop, wees gegroet. Tot u roepen wij, ballingen, kinderen van Eva; tot u smeken wij, zuchtend en wenend in dit dal van tranen.",
+       "Daarom dan, onze voorspreekster, sla op ons uw barmhartige ogen; en toon ons, na deze ballingschap, Jezus, de gezegende vrucht van uw schoot. O goedertieren, o liefdevolle, o zoete Maagd Maria."
       ]
      }
     },
@@ -5152,10 +5293,14 @@
      },
      "body": {
       "en": [
-       "Queen of heaven, rejoice, alleluia. For He whom you did merit to bear, alleluia, has risen, as He said, alleluia. Pray for us to God, alleluia."
+       "Queen of heaven, rejoice, alleluia. The Son whom you merited to bear, alleluia, has risen as he said, alleluia. Pray for us to God, alleluia.",
+       "V. Rejoice and be glad, O Virgin Mary, alleluia. R. For the Lord has truly risen, alleluia.",
+       "Let us pray. O God, who have been pleased to gladden the world by the Resurrection of your Son our Lord Jesus Christ, grant, we pray, that through his Mother, the Virgin Mary, we may receive the joys of everlasting life. Through Christ our Lord. Amen."
       ],
       "nl": [
-       "Koningin des hemels, verheug u, alleluia. Want Hij die gij waardig waart te dragen, alleluia, is verrezen zoals Hij gezegd heeft, alleluia. Bid voor ons tot God, alleluia."
+       "Koningin des hemels, verheug u, alleluia! — Omdat Hij, die gij waardig geweest zijt te dragen, alleluia! Verrezen is, zoals Hij gezegd heeft, alleluia! — Bid God voor ons, alleluia!",
+       "Verheug en verblijd u, Maagd Maria, alleluia! — Want de Heer is waarlijk verrezen, alleluia!",
+       "Laat ons bidden. God, door de verrijzenis van uw Zoon Jezus Christus, hebt Gij de vreugde geschonken aan de wereld. Wij bidden U: laat ons door zijn moeder, de Maagd Maria, eenmaal komen tot de vreugde van het eeuwig leven. Door Christus onze Heer. Amen."
       ]
      }
     }
@@ -5191,7 +5336,7 @@
        "Hail Mary…"
       ],
       "nl": [
-       "De engel des Heren heeft aan Maria geboodschapt. — En zij heeft ontvangen van de Heilige Geest.",
+       "De Engel des Heren heeft aan Maria geboodschapt. — En ze heeft ontvangen van de Heilige Geest.",
        "Wees gegroet…"
       ]
      }
@@ -5225,7 +5370,7 @@
        "Hail Mary…"
       ],
       "nl": [
-       "En het Woord is vlees geworden. — En heeft onder ons gewoond.",
+       "En het Woord is vlees geworden. — En Het heeft onder ons gewoond.",
        "Wees gegroet…"
       ]
      }
@@ -5247,7 +5392,7 @@
       ],
       "nl": [
        "Bid voor ons, heilige Moeder van God. — Opdat wij de beloften van Christus waardig worden.",
-       "Wij bidden U, Heer, stort Uw genade in onze harten, opdat wij, die door de boodschap van de engel de menswording van Christus, Uw Zoon, hebben leren kennen, door Zijn lijden en kruis gebracht worden tot de heerlijkheid van de verrijzenis; door dezelfde Christus, onze Heer. Amen."
+       "Laat ons bidden. Heer, wij hebben door de boodschap van de Engel de menswording van Christus, uw Zoon, leren kennen, wij bidden U: stort uw genade in onze harten, opdat wij door zijn lijden en kruis gebracht worden tot de heerlijkheid van de verrijzenis. Door Christus onze Heer. Amen."
       ]
      }
     }
@@ -5273,16 +5418,16 @@
      "kind": "rubric",
      "body": {
       "en": [
-       "Begin with the Sign of the Cross, the Apostles' Creed, one Our Father, three Hail Marys and the Glory Be. Then pray five decades: for each mystery, one Our Father, ten Hail Marys and the Glory Be."
+       "Begin with the Sign of the Cross, the Apostles' Creed, one Our Father, three Hail Marys and the Glory Be. Then pray five decades: for each mystery, one Our Father, ten Hail Marys, the Glory Be and the Fatima prayer. End with the Hail, Holy Queen and the closing prayer."
       ],
       "nl": [
-       "Begin met het kruisteken, de geloofsbelijdenis, één Onze Vader, drie Weesgegroeten en Eer aan de Vader. Bid dan vijf tientjes: bij elk geheim één Onze Vader, tien Weesgegroeten en Eer aan de Vader."
+       "Begin met het kruisteken, de geloofsbelijdenis, één Onze Vader, drie Weesgegroeten en Eer aan de Vader. Bid dan vijf tientjes: bij elk geheim één Onze Vader, tien Weesgegroeten, Eer aan de Vader en het Fatimagebed. Sluit af met Wees gegroet, Koningin en het slotgebed."
       ]
      }
     },
     {
      "kind": "prayer",
-     "prayerId": "our-father"
+     "prayerId": "our-father-ca"
     },
     {
      "kind": "prayer",
@@ -5291,6 +5436,21 @@
     {
      "kind": "prayer",
      "prayerId": "glory-be"
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "Fatima prayer",
+      "nl": "Fatimagebed"
+     },
+     "body": {
+      "en": [
+       "O my Jesus, forgive us our sins, save us from the fires of hell, lead all souls to heaven, especially those who have most need of your mercy."
+      ],
+      "nl": [
+       "O mijn Jezus, vergeef ons onze zonden, behoed ons voor het vuur van de hel, breng alle zielen naar de hemel, vooral diegenen die Uw barmhartigheid het meeste nodig hebben."
+      ]
+     }
     },
     {
      "kind": "heading",
@@ -5311,7 +5471,7 @@
        "1. The Annunciation  ·  2. The Visitation  ·  3. The Nativity  ·  4. The Presentation in the Temple  ·  5. The Finding in the Temple"
       ],
       "nl": [
-       "1. De boodschap van de engel  ·  2. Het bezoek aan Elisabeth  ·  3. De geboorte van Jezus  ·  4. De opdracht in de tempel  ·  5. Het terugvinden in de tempel"
+       "1. De boodschap van de engel aan Maria  ·  2. Maria bezoekt haar nicht Elisabet  ·  3. De geboorte van Jezus in Betlehem  ·  4. Jezus wordt in de tempel opgedragen  ·  5. Jezus wordt teruggevonden in de tempel"
       ]
      },
      "weekday": 1
@@ -5332,10 +5492,10 @@
      },
      "body": {
       "en": [
-       "1. The Agony in the Garden  ·  2. The Scourging  ·  3. The Crowning with Thorns  ·  4. The Carrying of the Cross  ·  5. The Crucifixion"
+       "1. The Agony in the Garden  ·  2. The Scourging at the Pillar  ·  3. The Crowning with Thorns  ·  4. The Carrying of the Cross  ·  5. The Crucifixion"
       ],
       "nl": [
-       "1. De doodsangst in de hof  ·  2. De geseling  ·  3. De doornenkroning  ·  4. De kruisdraging  ·  5. De kruisiging"
+       "1. De doodsangst van Jezus in de hof  ·  2. Jezus wordt gegeseld  ·  3. Jezus wordt met doornen gekroond  ·  4. Jezus draagt het kruis  ·  5. Jezus sterft aan het kruis"
       ]
      },
      "weekday": 2
@@ -5356,10 +5516,10 @@
      },
      "body": {
       "en": [
-       "1. The Resurrection  ·  2. The Ascension  ·  3. The Descent of the Holy Spirit  ·  4. The Assumption  ·  5. The Coronation of Mary"
+       "1. The Resurrection  ·  2. The Ascension  ·  3. The Descent of the Holy Spirit  ·  4. The Assumption of Mary  ·  5. The Coronation of Mary"
       ],
       "nl": [
-       "1. De verrijzenis  ·  2. De hemelvaart  ·  3. De nederdaling van de Heilige Geest  ·  4. De tenhemelopneming van Maria  ·  5. De kroning van Maria"
+       "1. De verrijzenis van Jezus  ·  2. De hemelvaart van Jezus  ·  3. De nederdaling van de heilige Geest  ·  4. De tenhemelopneming van Maria  ·  5. De kroning van Maria"
       ]
      },
      "weekday": 3
@@ -5383,7 +5543,7 @@
        "1. The Baptism in the Jordan  ·  2. The Wedding at Cana  ·  3. The Proclamation of the Kingdom  ·  4. The Transfiguration  ·  5. The Institution of the Eucharist"
       ],
       "nl": [
-       "1. De doop in de Jordaan  ·  2. De bruiloft te Kana  ·  3. De verkondiging van het Rijk  ·  4. De gedaanteverandering  ·  5. De instelling van de eucharistie"
+       "1. Het doopsel van Jezus in de Jordaan  ·  2. De bruiloft te Kana  ·  3. De verkondiging van het Rijk Gods  ·  4. De gedaanteverandering op de berg  ·  5. De instelling van de eucharistie"
       ]
      },
      "weekday": 4
@@ -5404,10 +5564,10 @@
      },
      "body": {
       "en": [
-       "1. The Agony in the Garden  ·  2. The Scourging  ·  3. The Crowning with Thorns  ·  4. The Carrying of the Cross  ·  5. The Crucifixion"
+       "1. The Agony in the Garden  ·  2. The Scourging at the Pillar  ·  3. The Crowning with Thorns  ·  4. The Carrying of the Cross  ·  5. The Crucifixion"
       ],
       "nl": [
-       "1. De doodsangst in de hof  ·  2. De geseling  ·  3. De doornenkroning  ·  4. De kruisdraging  ·  5. De kruisiging"
+       "1. De doodsangst van Jezus in de hof  ·  2. Jezus wordt gegeseld  ·  3. Jezus wordt met doornen gekroond  ·  4. Jezus draagt het kruis  ·  5. Jezus sterft aan het kruis"
       ]
      },
      "weekday": 5
@@ -5431,7 +5591,7 @@
        "1. The Annunciation  ·  2. The Visitation  ·  3. The Nativity  ·  4. The Presentation in the Temple  ·  5. The Finding in the Temple"
       ],
       "nl": [
-       "1. De boodschap van de engel  ·  2. Het bezoek aan Elisabeth  ·  3. De geboorte van Jezus  ·  4. De opdracht in de tempel  ·  5. Het terugvinden in de tempel"
+       "1. De boodschap van de engel aan Maria  ·  2. Maria bezoekt haar nicht Elisabet  ·  3. De geboorte van Jezus in Betlehem  ·  4. Jezus wordt in de tempel opgedragen  ·  5. Jezus wordt teruggevonden in de tempel"
       ]
      },
      "weekday": 6
@@ -5452,10 +5612,10 @@
      },
      "body": {
       "en": [
-       "1. The Resurrection  ·  2. The Ascension  ·  3. The Descent of the Holy Spirit  ·  4. The Assumption  ·  5. The Coronation of Mary"
+       "1. The Resurrection  ·  2. The Ascension  ·  3. The Descent of the Holy Spirit  ·  4. The Assumption of Mary  ·  5. The Coronation of Mary"
       ],
       "nl": [
-       "1. De verrijzenis  ·  2. De hemelvaart  ·  3. De nederdaling van de Heilige Geest  ·  4. De tenhemelopneming van Maria  ·  5. De kroning van Maria"
+       "1. De verrijzenis van Jezus  ·  2. De hemelvaart van Jezus  ·  3. De nederdaling van de heilige Geest  ·  4. De tenhemelopneming van Maria  ·  5. De kroning van Maria"
       ]
      },
      "weekday": 7
@@ -5490,6 +5650,21 @@
        "Wees gegroet, Koningin, Moeder van barmhartigheid, ons leven, onze vreugde en onze hoop, wees gegroet. Tot u roepen wij, ballingen, kinderen van Eva; tot u smeken wij, zuchtend en wenend in dit dal van tranen. Daarom dan, onze voorspreekster, sla op ons uw barmhartige ogen, en toon ons na deze ballingschap Jezus, de gezegende vrucht van uw schoot. O goedertieren, o liefdevolle, o zoete Maagd Maria."
       ]
      }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "Closing prayer",
+      "nl": "Slotgebed"
+     },
+     "body": {
+      "en": [
+       "Let us pray. O God, whose only-begotten Son, by his life, death and resurrection, has purchased for us the rewards of eternal life, grant, we beseech thee, that, meditating upon these mysteries of the most holy Rosary of the Blessed Virgin Mary, we may imitate what they contain and obtain what they promise. Through the same Christ our Lord. Amen."
+      ],
+      "nl": [
+       "Laat ons bidden. God, uw eniggeboren Zoon heeft door zijn leven, dood en verrijzenis voor ons het eeuwig leven verworven. Wij bidden U: geef dat wij, terwijl wij deze geheimen van de heilige rozenkrans van de heilige Maagd Maria overwegen, navolgen wat zij bevatten en verkrijgen wat zij beloven. Door Christus onze Heer. Amen."
+      ]
+     }
     }
    ]
   },
@@ -5498,7 +5673,7 @@
    "time": "",
    "name": {
     "en": "The Memorare",
-    "nl": "Gedenk, o allergoedigste Maagd Maria"
+    "nl": "Gedenk, o allermildste Maagd Maria"
    },
    "subtitle": {
     "en": "St Bernard of Clairvaux",
@@ -5520,7 +5695,7 @@
        "Remember, O most gracious Virgin Mary, that never was it known that anyone who fled to thy protection, implored thy help, or sought thine intercession was left unaided. Inspired by this confidence, I fly unto thee, O Virgin of virgins, my Mother; to thee do I come, before thee I stand, sinful and sorrowful. O Mother of the Word Incarnate, despise not my petitions, but in thy mercy hear and answer me. Amen."
       ],
       "nl": [
-       "Gedenk, o allergoedigste Maagd Maria, dat het nooit gehoord is dat iemand die tot u zijn toevlucht nam, uw hulp inriep of uw voorspraak vroeg, door u verlaten werd. Door dit vertrouwen bezield, kom ik tot u, o Maagd der maagden, mijn Moeder; tot u kom ik, voor u sta ik, zondig en bedroefd. O Moeder van het mensgeworden Woord, versmaad mijn woorden niet, maar hoor ze genadig aan en verhoor mij. Amen."
+       "Gedenk, o allermildste Maagd Maria, dat het nog nooit gehoord is, dat iemand die tot U zijn toevlucht nam, die om uw hulp kwam smeken en om Uw bijstand vroeg, door u in de steek werd gelaten. Gesterkt door dat vertrouwen kom ik tot u, o Maagd der maagden en sta hier voor u in mijn armzaligheid en zonde. O Moeder van het Woord, versmaad mijn woorden niet, maar in uw goedheid luister en wil mij verhoren. Amen."
       ]
      }
     }
@@ -5586,7 +5761,7 @@
        "Soul of Christ, sanctify me. Body of Christ, save me. Blood of Christ, inebriate me. Water from the side of Christ, wash me. Passion of Christ, strengthen me. O good Jesus, hear me. Within Thy wounds hide me. Suffer me not to be separated from Thee. From the malicious enemy defend me. In the hour of my death call me, and bid me come unto Thee, that with Thy saints I may praise Thee for ever and ever. Amen."
       ],
       "nl": [
-       "Ziel van Christus, heilig mij. Lichaam van Christus, red mij. Bloed van Christus, bedwelm mij. Water uit de zijde van Christus, was mij. Lijden van Christus, versterk mij. O goede Jezus, verhoor mij. Verberg mij in Uw wonden. Laat niet toe dat ik van U gescheiden word. Bescherm mij tegen de boze vijand. Roep mij in het uur van mijn dood en laat mij tot U komen, opdat ik U met Uw heiligen love in de eeuwen der eeuwen. Amen."
+       "Ziel van Christus, heilig mij. Lichaam van Christus, red mij. Bloed van Christus, verblijd mij. Water uit de zijde van Christus, was mij. Lijden van Christus, sterk mij. O goede Jezus, verhoor mij. In uw wonden, verberg mij. Laat mij niet van U gescheiden worden. Tegen de boze vijand bescherm mij. In het uur van mijn dood, roep mij en laat mij tot U komen, om met uw heiligen U te loven in de eeuwen der eeuwen. Amen."
       ]
      }
     }
@@ -5619,7 +5794,7 @@
        "O my God, I am heartily sorry for having offended Thee, and I detest all my sins because of Thy just punishments, but most of all because they offend Thee, my God, who art all good and deserving of all my love. I firmly resolve, with the help of Thy grace, to sin no more and to avoid the near occasions of sin. Amen."
       ],
       "nl": [
-       "Mijn God, ik heb oprecht berouw dat ik U beledigd heb en ik verfoei al mijn zonden om Uw rechtvaardige straffen, maar vooral omdat zij U beledigen, mijn God, die alle goedheid bent en al mijn liefde waard. Met de hulp van Uw genade neem ik mij vast voor niet meer te zondigen en de naaste gelegenheden tot zonde te vermijden. Amen."
+       "Barmhartige God, ik heb spijt over mijn zonden, omdat ik uw straffen heb verdiend; maar vooral, omdat ik U, mijn grootste Weldoener en het hoogste Goed, heb beledigd. Ik verfoei al mijn zonden en beloof, met de hulp van uw genade, mijn leven te beteren en niet meer te zondigen. Heer, wees mij zondaar genadig! Amen."
       ]
      }
     }

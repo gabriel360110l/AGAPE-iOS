@@ -1,0 +1,65 @@
+# Status of the iOS port against the plan
+
+The plan is `docs/IOS_PORT.md` in AGAPE-Android3 (27-11-2026, branch `v3/round15`). This file keeps track of what the
+iOS app (SwiftUI, iOS 18+, Liquid Glass on iOS 26) already has and what still has to come over from Android.
+Route: **A, native Swift/SwiftUI**, as Gabriel asked.
+
+Legend: ✅ done · 🟡 partly · ❌ not yet · ➖ different on iOS on purpose
+
+## Choices that differ from the plan
+
+| Plan | iOS app | Why |
+|---|---|---|
+| Minimum iOS 17 | iOS 18 | Already chosen in October; iOS 18 runs on the same iPhones (XS/XR and newer). |
+| iOS project in the Android repo, folder reference to `app/src/main/assets` | Own repo, `tools/sync_content.py` copies the assets unchanged | Pushing into the Android repo was refused earlier. The content stays one source: never edit `Content/` by hand, always sync. `tools/check_content_schema.py` and the CI job check the synced JSON against the Swift models. |
+| GRDB.swift for bible.db and user data | SQLite C API (read-only from the bundle) + JSON in Application Support | No external packages needed so far; can switch later. |
+| supabase-swift, GoogleSignIn-iOS | Plain REST + Keychain, Google via the Supabase authorize page | Works without SPM packages. Keys in git-ignored `AGAPE/Supabase.plist` (see `Supabase.example.plist`), same idea as `Secrets.xcconfig`. |
+| String Catalog | `Content/strings/{en,nl}.json` converted from strings.xml, plus `ios_{en,nl}.json` for texts only iOS still uses | The language is switched inside the app without a restart, as on Android. |
+
+## Phase 0 and the checklist (plan §9)
+
+| Item | Status |
+|---|---|
+| Xcode project with app, widget and tests | ✅ |
+| Content shared with Android | ✅ via sync (synced 27-11-2026 from `main` after PR #238) |
+| Supabase keys out of git, example file committed | ✅ `Supabase.example.plist` |
+| All JSON decodes in a Swift test | ✅ `AGAPETests/ContentDecodeTests.swift` (+ `tools/check_content_schema.py` without Xcode) |
+| Build and tests in the cloud on a Mac | ✅ `.github/workflows/ios.yml` (GitHub Actions, `macos-26`) |
+| Info.plist: 120 Hz, ATS exception for calapi, export compliance, en/nl | ✅ |
+| Privacy manifest | ✅ `AGAPE/PrivacyInfo.xcprivacy` (to re-check once location and more SDKs come in) |
+| Location text in Info.plist | ❌ comes with the sun times (§5.14) |
+| Logic tests taken over (calendar, fasting, rosary, sun, timelines) | 🟡 calendar and fasting only |
+| Snapshot JSON identical to Android (shared test) | ❌ |
+| Sign in with Apple, Google (iOS client), e-mail, delete account | 🟡 code present; Apple capability and Google iOS client must be set up by Gabriel |
+| Notifications within 64, bell as `.caf`, sun times planned ahead | 🟡 fixed times + bell (.wav); no sun times, no 64 budget yet |
+| Widget via App Group | 🟡 widget exists; App Group optional, added in Xcode by Gabriel |
+| Quiet mode rewritten (no Do Not Disturb) | ❌ |
+| `build_sacred_art.py` writes Swift | ❌ |
+| App icon 1024, screenshots, privacy/support URL, TestFlight | ❌ |
+
+## New on Android since the iOS port (October), still to do on iOS
+
+| Android (PR / date) | iOS |
+|---|---|
+| Quizzes per book in `quizzes/`, `saints.json`, local councils (`local`), calendar articles (`GUIDE`) | ✅ loaders fixed in this round (they would have broken the Church section and the quizzes) |
+| Calendar: 15 articles below the days (80cadd2) | ✅ this round |
+| Chapter Info: short/long summary, patterns, liturgy (5d534e0, 537f260) | ❌ |
+| Saints section: 458 verified saints, sources (a333a15, 3f0abd0, 3e7aa17) | ❌ |
+| Local councils and 12 new Father bios, council→Father links (fa370f4) | 🟡 data loads; no screens yet |
+| Prayer phases 1–3: Creed per tradition, shared prayer counter, quiet mode, compact Rosary with meditations, configurable prayer rope per tradition (f950d05 … 2a0a774) | ❌ |
+| Design phase 4: tokens, WCAG AA contrast, real black for prayer, Home day header with three actions (2f5894c) | ❌ |
+| New AGAPE logo and single black opening screen (6d8c557) | ❌ |
+| OO: the day's Coptic readings on Home and in the calendar (f00293b) | ❌ |
+| Fade between traditions and languages, text-size slider (353a885) | 🟡 font scale exists; no slider/fade |
+| Church transitions: Holy Door (CA), double-headed eagle (EO), Staff of Moses (OO) (round 13) | ❌ |
+| Opening with the dove (round 14, not merged on Android yet) | ❌ |
+| Sun times for the hours (`SunTimes`, `SunSchedule`, location) | ❌ |
+| Keep the screen on while praying, Core Haptics patterns, Reduce Motion | ❌ |
+
+## Order from here
+
+1. Data and logic that changed: Info sheet summaries/patterns, Coptic readings, prayer texts per tradition, rosary meditations, rope per tradition, saints section, sun times — each with the Android tests taken over.
+2. Screens and design phase 4, new logo and opening screen.
+3. System: quiet mode without Do Not Disturb, screen on, haptics, notification budget of 64, location.
+4. Animations: the three Church transitions and the dove, generated from the same HTML prototypes.
+5. App Store: icon, screenshots, privacy and support pages, TestFlight.

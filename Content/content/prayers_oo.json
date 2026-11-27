@@ -60,30 +60,17 @@
     {
      "kind": "text",
      "title": {
-      "en": "The Beginning of the Prime Prayer",
-      "nl": "Het begin van het gebed van Priem"
+      "en": "The Lord's Prayer",
+      "nl": "Het Onze Vader"
      },
      "body": {
       "en": [
-       "The prayer of Prime of the blessed day, I offer to Christ my King and my God, beseeching Him to forgive me my sins."
+       "Make us worthy to pray thankfully:",
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
       ],
       "nl": [
-       "Het gebed van Priem van deze gezegende dag draag ik op aan Christus, mijn Koning en mijn God, en ik smeek Hem mij mijn zonden te vergeven."
-      ]
-     }
-    },
-    {
-     "kind": "text",
-     "title": {
-      "en": "Come, Let Us Worship",
-      "nl": "Komt, laat ons aanbidden"
-     },
-     "body": {
-      "en": [
-       "Come, let us worship. Come, let us ask Christ our God. Come, let us worship. Come, let us entreat Christ our King. Come, let us worship. Come, let us plead with Christ our Savior. O our Lord Jesus Christ, the Word of God our God, through the intercessions of Saint Mary and of all Your saints, keep us and grant us a good beginning. Have mercy on us according to Your will forever. The night has passed; we thank You, O Lord, and we ask You to keep us this day without sin, and deliver us."
-      ],
-      "nl": [
-       "Komt, laat ons aanbidden. Komt, laat ons Christus, onze God, smeken. Komt, laat ons aanbidden. Komt, laat ons Christus, onze Koning, bidden. Komt, laat ons aanbidden. Komt, laat ons Christus, onze Verlosser, aanroepen. O onze Heer Jezus Christus, Woord van God, onze God, bewaar ons op voorspraak van de heilige Maria en van al Uw heiligen, en schenk ons een goed begin. Ontferm U over ons naar Uw wil, voor altijd. De nacht is voorbij; wij danken U, Heer, en vragen U ons deze dag zonder zonde te bewaren en ons te verlossen."
+       "Maak ons waardig om dankbaar te bidden:",
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
       ]
      }
     },
@@ -138,6 +125,82 @@
        "Then You shall be pleased with the sacrifices of righteousness, With burnt offering and whole burnt offering; Then they shall offer bulls on Your altar."
       ],
       "nl": []
+     }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "Come, Let Us Worship",
+      "nl": "Komt, laat ons aanbidden"
+     },
+     "body": {
+      "en": [
+       "Come, let us worship. Come, let us ask Christ our God. Come, let us worship. Come, let us entreat Christ our King. Come, let us worship. Come, let us plead with Christ our Savior. O our Lord Jesus Christ, the Word of God our God, through the intercessions of Saint Mary and of all Your saints, keep us and grant us a good beginning. Have mercy on us according to Your will forever. The night has passed; we thank You, O Lord, and we ask You to keep us this day without sin, and deliver us."
+      ],
+      "nl": [
+       "Komt, laat ons aanbidden. Komt, laat ons Christus, onze God, smeken. Komt, laat ons aanbidden. Komt, laat ons Christus, onze Koning, bidden. Komt, laat ons aanbidden. Komt, laat ons Christus, onze Verlosser, aanroepen. O onze Heer Jezus Christus, Woord van God, onze God, bewaar ons op voorspraak van de heilige Maria en van al Uw heiligen, en schenk ons een goed begin. Ontferm U over ons naar Uw wil, voor altijd. De nacht is voorbij; wij danken U, Heer, en vragen U ons deze dag zonder zonde te bewaren en ons te verlossen."
+      ]
+     }
+    },
+    {
+     "kind": "rubric",
+     "body": {
+      "en": [
+       "A reading from the Epistle of Saint Paul to the Ephesians. May his blessings be upon us all. Amen."
+      ],
+      "nl": [
+       "Een lezing uit de brief van de heilige Paulus aan de Efeziërs; zijn zegen zij met ons allen. Amen."
+      ]
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Ephesians 4:1-5",
+      "nl": "Efeziërs 4:1-5"
+     },
+     "ref": "EPH 4:1-5",
+     "body": {
+      "en": [
+       "I, therefore, the prisoner of the Lord, beseech you to walk worthy of the calling with which you were called,",
+       "with all lowliness and gentleness, with longsuffering, bearing with one another in love,",
+       "endeavoring to keep the unity of the Spirit in the bond of peace.",
+       "There is one body and one Spirit, just as you were called in one hope of your calling;",
+       "one Lord, one faith, one baptism."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "From the Faith of the Church",
+      "nl": "Uit het geloof van de kerk"
+     },
+     "body": {
+      "en": [
+       "One is God, the Father of all. One is His Son, Jesus Christ, the Word, who came in flesh, died and rose from the dead on the third day, and raised us together with Him.",
+       "One is the Holy Spirit, the Paraclete, who proceeds from the Father. He sanctifies all creation, and teaches us to worship the Holy Trinity, one Triune who is one in essence and one in nature. We praise Him and bless Him forever. Amen."
+      ],
+      "nl": [
+       "Eén is God, de Vader van allen. Eén is ook Zijn Zoon, Jezus Christus, het Woord, die het vlees heeft aangenomen, is gestorven, op de derde dag uit de doden is verrezen en ons met Zich heeft doen opstaan.",
+       "Eén is de Heilige Geest, de Trooster, één in Zijn hypostase, die voortkomt uit de Vader. Hij heiligt de gehele schepping en leert ons de Heilige Drie-eenheid in één Goddelijkheid en één Natuur te aanbidden. Wij prijzen Hem en zegenen Hem in eeuwigheid. Amen."
+      ]
+     }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "The Beginning of the Prime Prayer",
+      "nl": "Het begin van het gebed van Priem"
+     },
+     "body": {
+      "en": [
+       "The prayer of Prime of the blessed day, I offer to Christ my King and my God, beseeching Him to forgive me my sins."
+      ],
+      "nl": [
+       "Het gebed van Priem van deze gezegende dag draag ik op aan Christus, mijn Koning en mijn God, en ik smeek Hem mij mijn zonden te vergeven."
+      ]
      }
     },
     {
@@ -659,7 +722,7 @@
      "kind": "scripture",
      "title": {
       "en": "John 1:1-17",
-      "nl": "John 1:1-17"
+      "nl": "Johannes 1:1-17"
      },
      "ref": "JHN 1:1-17",
      "body": {
@@ -788,11 +851,11 @@
      "body": {
       "en": [
        "Make us worthy to pray thankfully:",
-       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done on earth as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive those who trespass against us. And lead us not into temptation, but deliver us from the evil one, in Christ Jesus our Lord. For Thine is the kingdom, the power, and the glory, forever. Amen."
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
       ],
       "nl": [
        "Maak ons waardig om dankbaar te bidden:",
-       "Onze Vader, die in de hemelen zijt, Uw Naam worde geheiligd. Uw Koninkrijk kome. Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood. En vergeef ons onze schulden, zoals ook wij vergeven aan onze schuldenaren. En leid ons niet in bekoring, maar verlos ons van de boze, in Christus Jezus onze Heer. Want van U is het Koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
       ]
      }
     },
@@ -827,15 +890,15 @@
      },
      "body": {
       "en": [
-       "We exalt you, the Mother of the true Light. We glorify you, O Saint, the Theotokos,1 for you brought forth unto us the Savior of the whole world; He came and saved our souls.",
-       "Glory to You, our Master, our King, Christ, the pride of the apostles, the crown of the martyrs, the joy of the righteous, the firmness of the churches, the forgiveness of sins.",
-       "We proclaim the Holy Trinity in One Godhead. We worship Him. We glorify Him.",
+       "We exalt you, the Mother of the true Light, and we glorify you, O saint and Theotokos, for you brought forth unto us the Savior of the whole world; He came and saved our souls.",
+       "Glory to You, our Master, our King, Christ, the pride of the Apostles, the crown of the martyrs, the joy of the righteous, the steadfastness of the churches, and the forgiveness of sins.",
+       "We proclaim the Holy Trinity in one Godhead. We worship Him. We glorify Him.",
        "Κύριε ἐλέησον. Κύριε ἐλέησον. Lord bless. Amen."
       ],
       "nl": [
-       "Wij verheffen u, Moeder van het ware Licht. Wij verheerlijken u, o heilige, Theotokos, want u hebt ons de Verlosser van de hele wereld gebaard; Hij is gekomen en heeft onze zielen gered.",
-       "Eer zij U, onze Meester, onze Koning, Christus, roem van de apostelen, kroon van de martelaren, vreugde van de rechtvaardigen, vastheid van de kerken, vergeving van de zonden.",
-       "Wij verkondigen de Heilige Drie-eenheid in één Godheid. Wij aanbidden Hem. Wij verheerlijken Hem.",
+       "Wij verheffen u, Moeder van het ware Licht, wij verheerlijken u, heilige Moeder Gods, want u baarde ons de Verlosser van de wereld; Hij kwam en verloste onze zielen.",
+       "Glorie zij U, onze Meester en Koning, Christus, trots van de apostelen, kroon van de martelaren, blijdschap van de rechtvaardigen, standvastigheid van de kerken, vergeving van de zonden.",
+       "Wij verkondigen de Heilige Drie-eenheid; de Ene God. Wij aanbidden Hem, wij verheerlijken Hem.",
        "Κύριε ἐλέησον. Κύριε ἐλέησον. Heer, zegen. Amen."
       ]
      }
@@ -848,20 +911,20 @@
      },
      "body": {
       "en": [
-       "We believe in one God, God the Father, the Almighty, Who created heaven and earth, and all things, seen and unseen.",
-       "We believe in one Lord Jesus Christ, the Only-Begotten Son of God, begotten of the Father before all ages; Light of Light, true God of true God, begotten not created, of one essence with the Father, by Whom all things were made; Who for us, men, and for our salvation, came down from heaven, and was incarnated of the Holy Spirit and of the Virgin Mary, and became man. And He was crucified for us under Pontius Pilate, suffered and was buried. And on the third day He rose from the dead, according to the Scriptures, and ascended into the heavens; and sat at the right hand of His Father, and also He is coming again in His glory to judge the living and the dead, whose kingdom has no end.",
-       "Yes, we believe in the Holy Spirit, the Lord, the Life-Giver, Who proceeds from the Father, Who, with the Father and the Son, is worshipped and glorified, Who spoke in the prophets.",
-       "And in one holy, catholic and apostolic church.",
+       "We believe in one God, God the Father, the Pantocrator, who created heaven and earth, and all things, seen and unseen.",
+       "We believe in one Lord Jesus Christ, the only-begotten Son of God, begotten of the Father before all ages. Light out of Light, true God of true God; begotten not created, of one essence with the Father, by whom all things were made; who for us men and for our salvation, came down from heaven, and was incarnate of the Holy Spirit and of the Virgin Mary, and became man. And He was crucified for us under Pontius Pilate, suffered and was buried. And on the third day He rose from the dead, according to the Scriptures. He ascended into the heavens and sits at the right hand of His Father, and He is coming again in His glory to judge the living and the dead, whose kingdom shall have no end.",
+       "Yes, we believe in the Holy Spirit, the Lord, the Life-Giver, who proceeds from the Father, who, with the Father and the Son, is worshipped and glorified, who spoke by the prophets.",
+       "And in one holy, catholic and apostolic Church.",
        "We confess one baptism for the remission of sins.",
-       "We look for the resurrection of the dead, and the life of the coming age. Amen."
+       "We look for the resurrection of the dead, and the life of the age to come. Amen."
       ],
       "nl": [
-       "Wij geloven in één God, God de Vader, de Almachtige, die hemel en aarde heeft geschapen, en alle dingen, zichtbaar en onzichtbaar.",
-       "Wij geloven in één Heer Jezus Christus, de eniggeboren Zoon van God, geboren uit de Vader vóór alle eeuwen; Licht uit Licht, ware God uit ware God, geboren, niet geschapen, één van wezen met de Vader, door wie alle dingen zijn gemaakt; die voor ons, mensen, en omwille van ons heil uit de hemel is neergedaald, vlees is geworden uit de Heilige Geest en uit de Maagd Maria, en mens is geworden. Hij werd voor ons gekruisigd onder Pontius Pilatus, heeft geleden en is begraven. Op de derde dag is Hij uit de doden verrezen volgens de Schriften, is opgevaren naar de hemelen en zit aan de rechterhand van Zijn Vader; en Hij komt weer in Zijn heerlijkheid om te oordelen de levenden en de doden, en aan Zijn Koninkrijk komt geen einde.",
-       "Ja, wij geloven in de Heilige Geest, de Heer, de Levendmaker, die uitgaat van de Vader, die met de Vader en de Zoon wordt aanbeden en verheerlijkt, die gesproken heeft door de profeten.",
-       "En in de ene, heilige, katholieke en apostolische Kerk.",
-       "Wij belijden één doop tot vergeving van de zonden.",
-       "Wij verwachten de opstanding van de doden en het leven van de komende eeuw. Amen."
+       "In waarheid geloven wij in één God: de Almachtige Vader, Schepper van hemel en aarde, van al wat zichtbaar en onzichtbaar is.",
+       "Wij geloven in één Heer Jezus Christus, Eniggeboren Zoon van God, vóór alle tijden geboren uit de Vader, licht uit licht, ware God uit de ware God, geboren, niet geschapen, één in wezen met de Vader, en door wie alles geschapen is. Hij is voor ons, mensen, en omwille van ons heil uit de hemel neergedaald. Hij heeft het vlees aangenomen door de Heilige Geest en uit de Maagd Maria, en is mens geworden. Hij werd voor ons gekruisigd onder Pontius Pilatus. Hij heeft geleden, is begraven en is verrezen uit de doden op de derde dag, volgens de Schriften. Hij is opgevaren ten hemel, zit aan de rechterhand van Zijn Vader. Hij zal wederkomen in Zijn heerlijkheid om te oordelen de levenden en de doden, aan Zijn rijk komt geen einde.",
+       "Ja, wij geloven in de Heilige Geest die Heer is en het leven geeft, die voortkomt uit de Vader, die met de Vader en de Zoon tezamen wordt aanbeden en verheerlijkt, die gesproken heeft door de profeten.",
+       "Wij geloven in de Ene, Heilige, Universele en Apostolische Kerk.",
+       "Wij belijden één doopsel tot vergeving van de zonden.",
+       "Wij verwachten de opstanding van de doden en het leven van het komend rijk. Amen."
       ]
      }
     },
@@ -907,11 +970,11 @@
      "body": {
       "en": [
        "Make us worthy to pray thankfully:",
-       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done on earth as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive those who trespass against us. And lead us not into temptation, but deliver us from the evil one, in Christ Jesus our Lord. For Thine is the kingdom, the power, and the glory, forever. Amen."
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
       ],
       "nl": [
        "Maak ons waardig om dankbaar te bidden:",
-       "Onze Vader, die in de hemelen zijt, Uw Naam worde geheiligd. Uw Koninkrijk kome. Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood. En vergeef ons onze schulden, zoals ook wij vergeven aan onze schuldenaren. En leid ons niet in bekoring, maar verlos ons van de boze, in Christus Jezus onze Heer. Want van U is het Koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
       ]
      }
     },
@@ -973,11 +1036,11 @@
      "body": {
       "en": [
        "Make us worthy to pray thankfully:",
-       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done on earth as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive those who trespass against us. And lead us not into temptation, but deliver us from the evil one, in Christ Jesus our Lord. For Thine is the kingdom, the power, and the glory, forever. Amen."
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
       ],
       "nl": [
        "Maak ons waardig om dankbaar te bidden:",
-       "Onze Vader, die in de hemelen zijt, Uw Naam worde geheiligd. Uw Koninkrijk kome. Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood. En vergeef ons onze schulden, zoals ook wij vergeven aan onze schuldenaren. En leid ons niet in bekoring, maar verlos ons van de boze, in Christus Jezus onze Heer. Want van U is het Koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
       ]
      }
     }
@@ -1028,6 +1091,23 @@
        "de ene God. Amen.",
        "Κύριε ἐλέησον. Κύριε ἐλέησον, Κύριε ἐλέησον, Heer, zegen ons. Amen.",
        "Eer aan de Vader en de Zoon en de Heilige Geest, nu en altijd en tot in de eeuwen der eeuwen. Amen."
+      ]
+     }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "The Lord's Prayer",
+      "nl": "Het Onze Vader"
+     },
+     "body": {
+      "en": [
+       "Make us worthy to pray thankfully:",
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
+      ],
+      "nl": [
+       "Maak ons waardig om dankbaar te bidden:",
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
       ]
      }
     },
@@ -1435,10 +1515,10 @@
     {
      "kind": "scripture",
      "title": {
-      "en": "John 14:26-31",
-      "nl": "John 14:26-31"
+      "en": "John 14:26–15:3",
+      "nl": "Johannes 14:26–15:3"
      },
-     "ref": "JHN 14:26-31",
+     "ref": "JHN 14:26-15:3",
      "body": {
       "en": [
        "But the Helper, the Holy Spirit, whom the Father will send in My name, He will teach you all things, and bring to your remembrance all things that I said to you.",
@@ -1446,7 +1526,10 @@
        "You have heard Me say to you, \"I am going away and coming back to you.' If you loved Me, you would rejoice because I said, \"I am going to the Father,' for My Father is greater than I.",
        "\"And now I have told you before it comes, that when it does come to pass, you may believe.",
        "I will no longer talk much with you, for the ruler of this world is coming, and he has nothing in Me.",
-       "But that the world may know that I love the Father, and as the Father gave Me commandment, so I do. Arise, let us go from here."
+       "But that the world may know that I love the Father, and as the Father gave Me commandment, so I do. Arise, let us go from here.",
+       "“I am the true vine, and My Father is the vinedresser.",
+       "Every branch in Me that does not bear fruit He takes away; and every branch that bears fruit He prunes, that it may bear more fruit.",
+       "You are already clean because of the word which I have spoken to you. Abide in Me, and I in you.”"
       ],
       "nl": []
      }
@@ -1555,11 +1638,11 @@
      "body": {
       "en": [
        "Make us worthy to pray thankfully:",
-       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done on earth as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive those who trespass against us. And lead us not into temptation, but deliver us from the evil one, in Christ Jesus our Lord. For Thine is the kingdom, the power, and the glory, forever. Amen."
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
       ],
       "nl": [
        "Maak ons waardig om dankbaar te bidden:",
-       "Onze Vader, die in de hemelen zijt, Uw Naam worde geheiligd. Uw Koninkrijk kome. Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood. En vergeef ons onze schulden, zoals ook wij vergeven aan onze schuldenaren. En leid ons niet in bekoring, maar verlos ons van de boze, in Christus Jezus onze Heer. Want van U is het Koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
       ]
      }
     },
@@ -1608,11 +1691,11 @@
      "body": {
       "en": [
        "Make us worthy to pray thankfully:",
-       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done on earth as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive those who trespass against us. And lead us not into temptation, but deliver us from the evil one, in Christ Jesus our Lord. For Thine is the kingdom, the power, and the glory, forever. Amen."
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
       ],
       "nl": [
        "Maak ons waardig om dankbaar te bidden:",
-       "Onze Vader, die in de hemelen zijt, Uw Naam worde geheiligd. Uw Koninkrijk kome. Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood. En vergeef ons onze schulden, zoals ook wij vergeven aan onze schuldenaren. En leid ons niet in bekoring, maar verlos ons van de boze, in Christus Jezus onze Heer. Want van U is het Koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
       ]
      }
     }
@@ -1663,6 +1746,23 @@
        "de ene God. Amen.",
        "Κύριε ἐλέησον. Κύριε ἐλέησον, Κύριε ἐλέησον, Heer, zegen ons. Amen.",
        "Eer aan de Vader en de Zoon en de Heilige Geest, nu en altijd en tot in de eeuwen der eeuwen. Amen."
+      ]
+     }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "The Lord's Prayer",
+      "nl": "Het Onze Vader"
+     },
+     "body": {
+      "en": [
+       "Make us worthy to pray thankfully:",
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
+      ],
+      "nl": [
+       "Maak ons waardig om dankbaar te bidden:",
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
       ]
      }
     },
@@ -2057,7 +2157,7 @@
      "kind": "scripture",
      "title": {
       "en": "Matthew 5:1-16",
-      "nl": "Matthew 5:1-16"
+      "nl": "Matteüs 5:1-16"
      },
      "ref": "MAT 5:1-16",
      "body": {
@@ -2186,11 +2286,11 @@
      "body": {
       "en": [
        "Make us worthy to pray thankfully:",
-       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done on earth as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive those who trespass against us. And lead us not into temptation, but deliver us from the evil one, in Christ Jesus our Lord. For Thine is the kingdom, the power, and the glory, forever. Amen."
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
       ],
       "nl": [
        "Maak ons waardig om dankbaar te bidden:",
-       "Onze Vader, die in de hemelen zijt, Uw Naam worde geheiligd. Uw Koninkrijk kome. Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood. En vergeef ons onze schulden, zoals ook wij vergeven aan onze schuldenaren. En leid ons niet in bekoring, maar verlos ons van de boze, in Christus Jezus onze Heer. Want van U is het Koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
       ]
      }
     },
@@ -2237,11 +2337,11 @@
      "body": {
       "en": [
        "Make us worthy to pray thankfully:",
-       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done on earth as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive those who trespass against us. And lead us not into temptation, but deliver us from the evil one, in Christ Jesus our Lord. For Thine is the kingdom, the power, and the glory, forever. Amen."
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
       ],
       "nl": [
        "Maak ons waardig om dankbaar te bidden:",
-       "Onze Vader, die in de hemelen zijt, Uw Naam worde geheiligd. Uw Koninkrijk kome. Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood. En vergeef ons onze schulden, zoals ook wij vergeven aan onze schuldenaren. En leid ons niet in bekoring, maar verlos ons van de boze, in Christus Jezus onze Heer. Want van U is het Koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
       ]
      }
     }
@@ -2292,6 +2392,23 @@
        "de ene God. Amen.",
        "Κύριε ἐλέησον. Κύριε ἐλέησον, Κύριε ἐλέησον, Heer, zegen ons. Amen.",
        "Eer aan de Vader en de Zoon en de Heilige Geest, nu en altijd en tot in de eeuwen der eeuwen. Amen."
+      ]
+     }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "The Lord's Prayer",
+      "nl": "Het Onze Vader"
+     },
+     "body": {
+      "en": [
+       "Make us worthy to pray thankfully:",
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
+      ],
+      "nl": [
+       "Maak ons waardig om dankbaar te bidden:",
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
       ]
      }
     },
@@ -2664,7 +2781,7 @@
      "kind": "scripture",
      "title": {
       "en": "Luke 9:10-17",
-      "nl": "Luke 9:10-17"
+      "nl": "Lucas 9:10-17"
      },
      "ref": "LUK 9:10-17",
      "body": {
@@ -2785,11 +2902,11 @@
      "body": {
       "en": [
        "Make us worthy to pray thankfully:",
-       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done on earth as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive those who trespass against us. And lead us not into temptation, but deliver us from the evil one, in Christ Jesus our Lord. For Thine is the kingdom, the power, and the glory, forever. Amen."
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
       ],
       "nl": [
        "Maak ons waardig om dankbaar te bidden:",
-       "Onze Vader, die in de hemelen zijt, Uw Naam worde geheiligd. Uw Koninkrijk kome. Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood. En vergeef ons onze schulden, zoals ook wij vergeven aan onze schuldenaren. En leid ons niet in bekoring, maar verlos ons van de boze, in Christus Jezus onze Heer. Want van U is het Koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
       ]
      }
     },
@@ -2838,11 +2955,11 @@
      "body": {
       "en": [
        "Make us worthy to pray thankfully:",
-       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done on earth as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive those who trespass against us. And lead us not into temptation, but deliver us from the evil one, in Christ Jesus our Lord. For Thine is the kingdom, the power, and the glory, forever. Amen."
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
       ],
       "nl": [
        "Maak ons waardig om dankbaar te bidden:",
-       "Onze Vader, die in de hemelen zijt, Uw Naam worde geheiligd. Uw Koninkrijk kome. Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood. En vergeef ons onze schulden, zoals ook wij vergeven aan onze schuldenaren. En leid ons niet in bekoring, maar verlos ons van de boze, in Christus Jezus onze Heer. Want van U is het Koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
       ]
      }
     }
@@ -2893,6 +3010,23 @@
        "de ene God. Amen.",
        "Κύριε ἐλέησον. Κύριε ἐλέησον, Κύριε ἐλέησον, Heer, zegen ons. Amen.",
        "Eer aan de Vader en de Zoon en de Heilige Geest, nu en altijd en tot in de eeuwen der eeuwen. Amen."
+      ]
+     }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "The Lord's Prayer",
+      "nl": "Het Onze Vader"
+     },
+     "body": {
+      "en": [
+       "Make us worthy to pray thankfully:",
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
+      ],
+      "nl": [
+       "Maak ons waardig om dankbaar te bidden:",
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
       ]
      }
     },
@@ -3243,7 +3377,7 @@
      "kind": "scripture",
      "title": {
       "en": "Luke 4:38-41",
-      "nl": "Luke 4:38-41"
+      "nl": "Lucas 4:38-41"
      },
      "ref": "LUK 4:38-41",
      "body": {
@@ -3342,11 +3476,11 @@
      "body": {
       "en": [
        "Make us worthy to pray thankfully:",
-       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done on earth as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive those who trespass against us. And lead us not into temptation, but deliver us from the evil one, in Christ Jesus our Lord. For Thine is the kingdom, the power, and the glory, forever. Amen."
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
       ],
       "nl": [
        "Maak ons waardig om dankbaar te bidden:",
-       "Onze Vader, die in de hemelen zijt, Uw Naam worde geheiligd. Uw Koninkrijk kome. Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood. En vergeef ons onze schulden, zoals ook wij vergeven aan onze schuldenaren. En leid ons niet in bekoring, maar verlos ons van de boze, in Christus Jezus onze Heer. Want van U is het Koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
       ]
      }
     },
@@ -3391,11 +3525,11 @@
      "body": {
       "en": [
        "Make us worthy to pray thankfully:",
-       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done on earth as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive those who trespass against us. And lead us not into temptation, but deliver us from the evil one, in Christ Jesus our Lord. For Thine is the kingdom, the power, and the glory, forever. Amen."
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
       ],
       "nl": [
        "Maak ons waardig om dankbaar te bidden:",
-       "Onze Vader, die in de hemelen zijt, Uw Naam worde geheiligd. Uw Koninkrijk kome. Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood. En vergeef ons onze schulden, zoals ook wij vergeven aan onze schuldenaren. En leid ons niet in bekoring, maar verlos ons van de boze, in Christus Jezus onze Heer. Want van U is het Koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
       ]
      }
     }
@@ -3446,6 +3580,23 @@
        "de ene God. Amen.",
        "Κύριε ἐλέησον. Κύριε ἐλέησον, Κύριε ἐλέησον, Heer, zegen ons. Amen.",
        "Eer aan de Vader en de Zoon en de Heilige Geest, nu en altijd en tot in de eeuwen der eeuwen. Amen."
+      ]
+     }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "The Lord's Prayer",
+      "nl": "Het Onze Vader"
+     },
+     "body": {
+      "en": [
+       "Make us worthy to pray thankfully:",
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
+      ],
+      "nl": [
+       "Maak ons waardig om dankbaar te bidden:",
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
       ]
      }
     },
@@ -3806,7 +3957,7 @@
      "kind": "scripture",
      "title": {
       "en": "Luke 2:25-32",
-      "nl": "Luke 2:25-32"
+      "nl": "Lucas 2:25-32"
      },
      "ref": "LUK 2:25-32",
      "body": {
@@ -3887,14 +4038,14 @@
        "We ask You O Lord, hear us, have mercy on us and forgive us our sins. Amen."
       ],
       "nl": [
-       "Verwaardig U, Heer, ons deze nacht zonder zonde te bewaren. Gezegend bent U, Heer, God van onze vaderen, hooggeprezen, en Uw heilige Naam is vol heerlijkheid in eeuwigheid. Amen.",
+       "Verwaardig U, Heer, ons deze nacht zonder zonde te bewaren. Gezegend bent U, Heer, God van onze vaders, hooggeprezen, en Uw heilige Naam is vol heerlijkheid in eeuwigheid. Amen.",
        "Laat Uw barmhartigheid over ons zijn, Heer, zoals wij op U vertrouwen. Want de ogen van allen wachten op U, en U geeft hun hun spijs te rechter tijd.",
        "Verhoor ons, o God onze Verlosser, hoop van alle einden der aarde. En U, Heer, bewaar ons en verlos ons van dit geslacht, tot in eeuwigheid. Amen.",
        "Gezegend bent U, Heer, leer mij Uw gerechtigheid. Gezegend bent U, Heer, doe mij Uw inzettingen verstaan. Gezegend bent U, Heer, verlicht mij door Uw gerechtigheid.",
        "Heer, Uw barmhartigheid is in eeuwigheid. Verwerp de werken van Uw handen niet. Want U, Heer, bent mijn toevlucht geworden van geslacht tot geslacht.",
        "Ik sprak tot de Heer en zei: „Ontferm U over mij en red mijn ziel, want ik heb tegen U gezondigd.” Heer, tot U neem ik mijn toevlucht; red mij en leer mij Uw wil te doen. Want U bent mijn God, en bij U is de bron van het leven. In Uw licht zien wij het licht.",
        "Laat Uw barmhartigheid zijn over hen die U kennen, en Uw gerechtigheid over de oprechten van hart.",
-       "U komt de zegen toe, U komt de lof toe, U komt alle heerlijkheid toe: Vader, Zoon en Heilige Geest, die bestaat van den beginne, nu en altijd en in eeuwigheid. Amen.",
+       "U komt de zegen toe, U komt de lof toe, U komt alle heerlijkheid toe: Vader, Zoon en Heilige Geest, die bestaat vanaf het begin, nu en altijd en in eeuwigheid. Amen.",
        "Het is goed de Heer te belijden en Uw Naam te bezingen, o Allerhoogste, om in de morgen Uw barmhartigheid te verkondigen en Uw trouw in de nachten.",
        "Wij vragen U, Heer: verhoor ons, ontferm U over ons en vergeef ons onze zonden. Amen."
       ]
@@ -3938,11 +4089,11 @@
      "body": {
       "en": [
        "Make us worthy to pray thankfully:",
-       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done on earth as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive those who trespass against us. And lead us not into temptation, but deliver us from the evil one, in Christ Jesus our Lord. For Thine is the kingdom, the power, and the glory, forever. Amen."
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
       ],
       "nl": [
        "Maak ons waardig om dankbaar te bidden:",
-       "Onze Vader, die in de hemelen zijt, Uw Naam worde geheiligd. Uw Koninkrijk kome. Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood. En vergeef ons onze schulden, zoals ook wij vergeven aan onze schuldenaren. En leid ons niet in bekoring, maar verlos ons van de boze, in Christus Jezus onze Heer. Want van U is het Koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
       ]
      }
     },
@@ -3977,15 +4128,15 @@
      },
      "body": {
       "en": [
-       "We exalt you, the Mother of the true Light. We glorify you, O Saint, the Theotokos,1 for you brought forth unto us the Savior of the whole world; He came and saved our souls.",
-       "Glory to You, our Master, our King, Christ, the pride of the apostles, the crown of the martyrs, the joy of the righteous, the firmness of the churches, the forgiveness of sins.",
-       "We proclaim the Holy Trinity in One Godhead. We worship Him. We glorify Him.",
+       "We exalt you, the Mother of the true Light, and we glorify you, O saint and Theotokos, for you brought forth unto us the Savior of the whole world; He came and saved our souls.",
+       "Glory to You, our Master, our King, Christ, the pride of the Apostles, the crown of the martyrs, the joy of the righteous, the steadfastness of the churches, and the forgiveness of sins.",
+       "We proclaim the Holy Trinity in one Godhead. We worship Him. We glorify Him.",
        "Κύριε ἐλέησον. Κύριε ἐλέησον. Lord bless. Amen."
       ],
       "nl": [
-       "Wij verheffen u, Moeder van het ware Licht. Wij verheerlijken u, o heilige, Theotokos, want u hebt ons de Verlosser van de hele wereld gebaard; Hij is gekomen en heeft onze zielen gered.",
-       "Eer zij U, onze Meester, onze Koning, Christus, roem van de apostelen, kroon van de martelaren, vreugde van de rechtvaardigen, vastheid van de kerken, vergeving van de zonden.",
-       "Wij verkondigen de Heilige Drie-eenheid in één Godheid. Wij aanbidden Hem. Wij verheerlijken Hem.",
+       "Wij verheffen u, Moeder van het ware Licht, wij verheerlijken u, heilige Moeder Gods, want u baarde ons de Verlosser van de wereld; Hij kwam en verloste onze zielen.",
+       "Glorie zij U, onze Meester en Koning, Christus, trots van de apostelen, kroon van de martelaren, blijdschap van de rechtvaardigen, standvastigheid van de kerken, vergeving van de zonden.",
+       "Wij verkondigen de Heilige Drie-eenheid; de Ene God. Wij aanbidden Hem, wij verheerlijken Hem.",
        "Κύριε ἐλέησον. Κύριε ἐλέησον. Heer, zegen. Amen."
       ]
      }
@@ -3998,20 +4149,20 @@
      },
      "body": {
       "en": [
-       "We believe in one God, God the Father, the Almighty, Who created heaven and earth, and all things, seen and unseen.",
-       "We believe in one Lord Jesus Christ, the Only-Begotten Son of God, begotten of the Father before all ages; Light of Light, true God of true God, begotten not created, of one essence with the Father, by Whom all things were made; Who for us, men, and for our salvation, came down from heaven, and was incarnated of the Holy Spirit and of the Virgin Mary, and became man. And He was crucified for us under Pontius Pilate, suffered and was buried. And on the third day He rose from the dead, according to the Scriptures, and ascended into the heavens; and sat at the right hand of His Father, and also He is coming again in His glory to judge the living and the dead, whose kingdom has no end.",
-       "Yes, we believe in the Holy Spirit, the Lord, the Life-Giver, Who proceeds from the Father, Who, with the Father and the Son, is worshipped and glorified, Who spoke in the prophets.",
-       "And in one holy, catholic and apostolic church.",
+       "We believe in one God, God the Father, the Pantocrator, who created heaven and earth, and all things, seen and unseen.",
+       "We believe in one Lord Jesus Christ, the only-begotten Son of God, begotten of the Father before all ages. Light out of Light, true God of true God; begotten not created, of one essence with the Father, by whom all things were made; who for us men and for our salvation, came down from heaven, and was incarnate of the Holy Spirit and of the Virgin Mary, and became man. And He was crucified for us under Pontius Pilate, suffered and was buried. And on the third day He rose from the dead, according to the Scriptures. He ascended into the heavens and sits at the right hand of His Father, and He is coming again in His glory to judge the living and the dead, whose kingdom shall have no end.",
+       "Yes, we believe in the Holy Spirit, the Lord, the Life-Giver, who proceeds from the Father, who, with the Father and the Son, is worshipped and glorified, who spoke by the prophets.",
+       "And in one holy, catholic and apostolic Church.",
        "We confess one baptism for the remission of sins.",
-       "We look for the resurrection of the dead, and the life of the coming age. Amen."
+       "We look for the resurrection of the dead, and the life of the age to come. Amen."
       ],
       "nl": [
-       "Wij geloven in één God, God de Vader, de Almachtige, die hemel en aarde heeft geschapen, en alle dingen, zichtbaar en onzichtbaar.",
-       "Wij geloven in één Heer Jezus Christus, de eniggeboren Zoon van God, geboren uit de Vader vóór alle eeuwen; Licht uit Licht, ware God uit ware God, geboren, niet geschapen, één van wezen met de Vader, door wie alle dingen zijn gemaakt; die voor ons, mensen, en omwille van ons heil uit de hemel is neergedaald, vlees is geworden uit de Heilige Geest en uit de Maagd Maria, en mens is geworden. Hij werd voor ons gekruisigd onder Pontius Pilatus, heeft geleden en is begraven. Op de derde dag is Hij uit de doden verrezen volgens de Schriften, is opgevaren naar de hemelen en zit aan de rechterhand van Zijn Vader; en Hij komt weer in Zijn heerlijkheid om te oordelen de levenden en de doden, en aan Zijn Koninkrijk komt geen einde.",
-       "Ja, wij geloven in de Heilige Geest, de Heer, de Levendmaker, die uitgaat van de Vader, die met de Vader en de Zoon wordt aanbeden en verheerlijkt, die gesproken heeft door de profeten.",
-       "En in de ene, heilige, katholieke en apostolische Kerk.",
-       "Wij belijden één doop tot vergeving van de zonden.",
-       "Wij verwachten de opstanding van de doden en het leven van de komende eeuw. Amen."
+       "In waarheid geloven wij in één God: de Almachtige Vader, Schepper van hemel en aarde, van al wat zichtbaar en onzichtbaar is.",
+       "Wij geloven in één Heer Jezus Christus, Eniggeboren Zoon van God, vóór alle tijden geboren uit de Vader, licht uit licht, ware God uit de ware God, geboren, niet geschapen, één in wezen met de Vader, en door wie alles geschapen is. Hij is voor ons, mensen, en omwille van ons heil uit de hemel neergedaald. Hij heeft het vlees aangenomen door de Heilige Geest en uit de Maagd Maria, en is mens geworden. Hij werd voor ons gekruisigd onder Pontius Pilatus. Hij heeft geleden, is begraven en is verrezen uit de doden op de derde dag, volgens de Schriften. Hij is opgevaren ten hemel, zit aan de rechterhand van Zijn Vader. Hij zal wederkomen in Zijn heerlijkheid om te oordelen de levenden en de doden, aan Zijn rijk komt geen einde.",
+       "Ja, wij geloven in de Heilige Geest die Heer is en het leven geeft, die voortkomt uit de Vader, die met de Vader en de Zoon tezamen wordt aanbeden en verheerlijkt, die gesproken heeft door de profeten.",
+       "Wij geloven in de Ene, Heilige, Universele en Apostolische Kerk.",
+       "Wij belijden één doopsel tot vergeving van de zonden.",
+       "Wij verwachten de opstanding van de doden en het leven van het komend rijk. Amen."
       ]
      }
     },
@@ -4057,11 +4208,11 @@
      "body": {
       "en": [
        "Make us worthy to pray thankfully:",
-       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done on earth as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive those who trespass against us. And lead us not into temptation, but deliver us from the evil one, in Christ Jesus our Lord. For Thine is the kingdom, the power, and the glory, forever. Amen."
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
       ],
       "nl": [
        "Maak ons waardig om dankbaar te bidden:",
-       "Onze Vader, die in de hemelen zijt, Uw Naam worde geheiligd. Uw Koninkrijk kome. Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood. En vergeef ons onze schulden, zoals ook wij vergeven aan onze schuldenaren. En leid ons niet in bekoring, maar verlos ons van de boze, in Christus Jezus onze Heer. Want van U is het Koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
       ]
      }
     },
@@ -4106,11 +4257,11 @@
      "body": {
       "en": [
        "Make us worthy to pray thankfully:",
-       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done on earth as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive those who trespass against us. And lead us not into temptation, but deliver us from the evil one, in Christ Jesus our Lord. For Thine is the kingdom, the power, and the glory, forever. Amen."
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
       ],
       "nl": [
        "Maak ons waardig om dankbaar te bidden:",
-       "Onze Vader, die in de hemelen zijt, Uw Naam worde geheiligd. Uw Koninkrijk kome. Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood. En vergeef ons onze schulden, zoals ook wij vergeven aan onze schuldenaren. En leid ons niet in bekoring, maar verlos ons van de boze, in Christus Jezus onze Heer. Want van U is het Koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
       ]
      }
     }
@@ -4128,332 +4279,18 @@
     "nl": "Monastiek gebed na de Completen"
    },
    "theme": {
-    "en": "Search the heart before sleep.",
-    "nl": "Doorzoek het hart voor het slapengaan."
-   },
-   "sections": [
-    {
-     "kind": "text",
-     "title": {
-      "en": "Introduction to every hour",
-      "nl": "Inleiding tot ieder uur"
-     },
-     "body": {
-      "en": [
-       "In the name of the Father and the Son and the Holy Spirit, one God. Amen.",
-       "Κύριε ἐλέησον. Κύριε ἐλέησον. Lord, bless us. Amen.",
-       "Glory to the Father and the Son and the Holy Spirit, now and always and unto the ages of ages. Amen."
-      ],
-      "nl": [
-       "In de Naam van de Vader en de Zoon en de Heilige Geest, één God, Amen.",
-       "Κύριε ἐλέησον. Κύριε ἐλέησον. Heer, zegen ons. Amen.",
-       "Glorie aan de Vader en de Zoon en de Heilige Geest, nu en altijd en tot in de eeuwen der eeuwen. Amen."
-      ]
-     }
-    },
-    {
-     "kind": "text",
-     "title": {
-      "en": "Our Father",
-      "nl": "Onze Vader"
-     },
-     "body": {
-      "en": [
-       "Lord, make us worthy to pray with thanksgiving:",
-       "Our Father, who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done on earth as it is in heaven. Give us this day our daily bread, and forgive us our trespasses, as we forgive those who trespass against us. And lead us not into temptation, but deliver us from evil. Through Jesus Christ our Lord. For Thine is the kingdom and the power and the glory forever. Amen."
-      ],
-      "nl": [
-       "Heer, maak ons waardig in dankbaarheid te bidden:",
-       "Onze Vader, Die in de hemel zijt, Uw Naam worde geheiligd. Uw koninkrijk kome. Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven, en leid ons niet in bekoring, maar verlos ons van het kwade. Door Jezus Christus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
-      ]
-     }
-    },
-    {
-     "kind": "text",
-     "title": {
-      "en": "Prayer of thanksgiving",
-      "nl": "Dankgebed"
-     },
-     "body": {
-      "en": [
-       "Let us give thanks to the God of goodness and mercy, the Father of our Lord, God and Saviour Jesus Christ. He has protected and helped us, preserved and received us, surrounded us with mercy, strengthened us and brought us to this hour.",
-       "O Master, Lord, almighty God, Father of our Lord, God and Saviour Jesus Christ, we thank You for everything, in everything and through everything. You have protected and helped us, preserved and received us, surrounded us with mercy, strengthened us and brought us to this hour.",
-       "Therefore we ask and implore Your goodness, O Lover of mankind: grant us to complete this holy day and all the days of our lives in peace and reverence for You. Turn away all envy, every temptation, every work of Satan, the schemes of evil people and the attacks of enemies, visible and invisible, from us, from all Your people and from this holy place that belongs to You.",
-       "Lead us not into temptation, but deliver us from evil, through the grace, mercy and love for mankind of Your only-begotten Son, our Lord, God and Saviour Jesus Christ. Through Him, glory, honour, praise and worship are Yours, together with Him and the life-giving Holy Spirit, of one essence with You, now and always and unto the ages of ages. Amen."
-      ],
-      "nl": [
-       "Laat ons dank zeggen aan de God van weldaad en ontferming, de Vader van onze Heer en God en Verlosser Jezus Christus, want Hij heeft ons beschermd en geholpen, bewaard en aangenomen en met ontferming omringd, Hij heeft ons gesterkt en tot dit uur geleid.",
-       "O Meester, Heer, Almachtige God, Vader van onze Heer, God en Verlosser Jezus Christus, wij danken U voor alles, om alles en in alles, want U hebt ons beschermd en geholpen, bewaard en aangenomen, met ontferming omringd, U hebt ons gesterkt en tot dit uur geleid.",
-       "Daarom vragen en bidden wij Uw goedheid, U Die de mens liefhebt: sta ons toe deze heilige dag en alle dagen van ons leven in vrede en vreze voor U te voltooien. Alle afgunst, alle bekoring, elk satanswerk, de listen van slechte mensen, de aanval van vijanden, zichtbaar en onzichtbaar, wend het af van ons en van heel Uw volk en van deze heilige plaats, die U toebehoort.",
-       "Leid ons niet in bekoring, maar verlos ons van het kwade, door de genade, de ontferming en de menslievendheid van Uw Eniggeboren Zoon, onze Heer, God en Verlosser Jezus Christus, door Wie U glorie, eer, roem en aanbidding toekomt, tezamen met Hem en de levengevende en wezensgelijke Heilige Geest, nu en altijd en tot in de eeuwen der eeuwen. Amen."
-      ]
-     }
-    },
-    {
-     "kind": "text",
-     "title": {
-      "en": "Psalm 51 (50)",
-      "nl": "Psalm 50 (51)"
-     },
-     "body": {
-      "en": [
-       "Have mercy on me, O God, according to Your loving-kindness; blot out my transgressions according to Your great compassion. Wash me thoroughly from my iniquity and cleanse me from my sin.",
-       "For I know my transgressions, and my sin is always before me. Against You, You alone, have I sinned and done what is evil in Your sight.",
-       "Cleanse me with hyssop and I shall be clean; wash me and I shall be whiter than snow. Create in me a clean heart, O God, and renew a steadfast spirit within me. Do not cast me away from Your presence, and do not take Your Holy Spirit from me.",
-       "The sacrifices of God are a broken spirit; a broken and contrite heart, O God, You will not despise. Alleluia."
-      ],
-      "nl": [
-       "Wees mij genadig, o God, naar Uw goedertierenheid; delg mijn overtredingen uit naar Uw grote barmhartigheid. Was mij geheel van mijn ongerechtigheid, reinig mij van mijn zonde.",
-       "Want ik ken mijn overtredingen, mijn zonde staat bestendig voor mij. Tegen U, U alleen, heb ik gezondigd, en gedaan wat kwaad is in Uw ogen.",
-       "Ontzondig mij met hysop, dan ben ik rein; was mij, dan ben ik witter dan sneeuw. Schep mij een rein hart, o God, en vernieuw in mijn binnenste een vaste geest. Verwerp mij niet van Uw aangezicht, en neem Uw Heilige Geest niet van mij.",
-       "De offeranden Gods zijn een verbroken geest; een verbroken en verbrijzeld hart veracht Gij niet, o God. Halleluja."
-      ]
-     }
-    },
-    {
-     "kind": "text",
-     "title": {
-      "en": "Come, let us worship",
-      "nl": "Komt, laat ons aanbidden"
-     },
-     "body": {
-      "en": [
-       "Come, let us worship and kneel. Come, let us ask Christ our God.",
-       "Come, let us worship and kneel. Come, let us pray to Christ our King.",
-       "Come, let us worship and kneel. Come, let us implore Christ our Saviour.",
-       "Our Lord Jesus Christ, the Word of God, our God, preserve us through the intercession of Saint Mary and all Your saints. May we offer worthy praise. Have mercy on us at all times, according to Your will."
-      ],
-      "nl": [
-       "Komt, laat ons aanbidden en knielen. Komt, laat ons vragen aan Christus onze God.",
-       "Komt, laat ons aanbidden en knielen. Komt, laat ons bidden tot Christus onze Koning.",
-       "Komt, laat ons aanbidden en knielen. Komt, laat ons smeken tot Christus onze Verlosser.",
-       "Onze Heer Jezus Christus, het Woord van God, onze God, bewaar ons door de voorspraak van de heilige Maria en al Uw heiligen. Laat ons een waardige verheerlijking brengen. Ontferm U te allen tijde over ons, naar Uw wil."
-      ]
-     }
-    },
-    {
-     "kind": "text",
-     "title": {
-      "en": "Praise of this hour",
-      "nl": "Lofprijzing van dit uur"
-     },
-     "body": {
-      "en": [
-       "I offer the praise of the prayer of the Veil on this blessed day to Christ, my King and God, and ask Him to forgive my sins.",
-       "From the Psalms of David the prophet; may his blessing be with us. Amen."
-      ],
-      "nl": [
-       "De lofprijzing van het voorhangsel van deze gezegende dag offer ik aan Christus, mijn Koning en God, en vraag Hem vergeving van mijn zonden.",
-       "Uit de Psalmen van David de profeet, zijn zegen zij met ons. Amen."
-      ]
-     }
-    },
-    {
-     "kind": "text",
-     "title": {
-      "en": "For the examination of the heart",
-      "nl": "Voor het onderzoek van het hart"
-     },
-     "body": {
-      "en": [
-       "Take a quiet moment before sleep to examine your heart and ask for forgiveness."
-      ],
-      "nl": [
-       "Neem voor het slapen een rustig moment om je hart te onderzoeken en om vergeving te vragen."
-      ]
-     }
-    },
-    {
-     "kind": "text",
-     "title": {
-      "en": "Psalm 4",
-      "nl": "Psalm 4"
-     },
-     "body": {
-      "en": [
-       "When I call, answer me, O God of my righteousness, who gives me room in distress; have mercy on me and hear my prayer. Be angry, but do not sin; reflect in your hearts upon your beds and be still. Offer righteous sacrifices and trust in the Lord. In peace I will lie down and sleep, for You alone, Lord, make me dwell in safety. Alleluia."
-      ],
-      "nl": [
-       "Als ik roep, antwoord mij, o God mijner gerechtigheid, Die mij ruimte maakt in benauwdheid; wees mij genadig en hoor mijn gebed. Weest toornig, maar zondigt niet; spreekt in uw hart op uw leger, en zwijgt. Offert slachtoffers van gerechtigheid, en vertrouwt op den Here. In vrede zal ik te zamen nederliggen en slapen, want Gij, Here, alleen zult mij doen veilig wonen. Halleluja."
-      ]
-     }
-    },
-    {
-     "kind": "text",
-     "title": {
-      "en": "Psalm 6",
-      "nl": "Psalm 6"
-     },
-     "body": {
-      "en": [
-       "Lord, do not rebuke me in Your anger or discipline me in Your wrath. Have mercy on me, Lord, for I am weak. Return, Lord, and deliver my soul. For in death there is no remembrance of You; who will praise You in the grave? Alleluia."
-      ],
-      "nl": [
-       "Here, straf mij niet in Uw toorn, en kastijd mij niet in Uw grimmigheid. Wees mij genadig, Here, want ik ben verzwakt. Keer weder, Here, red mijn ziel. Want in den dood is Uwer geen gedachtenis; wie zal U loven in het graf? Halleluja."
-      ]
-     }
-    },
-    {
-     "kind": "text",
-     "title": {
-      "en": "Psalm 13 (12)",
-      "nl": "Psalm 12 (13)"
-     },
-     "body": {
-      "en": [
-       "How long, Lord, will You forget me? How long will You hide Your face from me? Look upon me and answer me, Lord my God; give light to my eyes, lest I sleep in death. Alleluia."
-      ],
-      "nl": [
-       "Hoe lang, Here, zult Gij mij steeds vergeten? Hoe lang zult Gij Uw aangezicht voor mij verbergen? Aanschouw, verhoor mij, Here mijn God; verlicht mijn ogen, opdat ik in den dood niet ontslape. Halleluja."
-      ]
-     }
-    },
-    {
-     "kind": "text",
-     "title": {
-      "en": "Gospel · Luke 21:34–38",
-      "nl": "Evangelie · Lucas 21:34–38"
-     },
-     "body": {
-      "en": [
-       "Holy, holy, holy. A reading from the Gospel according to Luke. Amen.",
-       "Be watchful, lest your hearts be weighed down by excess, drunkenness and the cares of this life, and that day come upon you unexpectedly. Watch and pray at all times, that you may be found worthy to escape all these things and stand before the Son of Man. Glory be to God forever. Amen."
-      ],
-      "nl": [
-       "Heilig, heilig, heilig. Een lezing uit het Evangelie volgens Lucas. Amen.",
-       "Wacht uzelven, dat uw harten niet te eniger tijd bezwaard worden met brasserij en dronkenschap, en zorgvuldigheden dezes levens, en dat u die dag niet onvoorziens overkome. Waakt dan te aller tijd, biddende, opdat gij waardig moogt geacht worden te ontvlieden alle deze dingen, en te staan voor den Zoon des mensen. Glorie zij aan God tot in eeuwigheid. Amen."
-      ]
-     }
-    },
-    {
-     "kind": "text",
-     "title": {
-      "en": "Examination",
-      "nl": "Onderzoek"
-     },
-     "body": {
-      "en": [
-       "Search me, O God, and know my heart; test me and know my thoughts. See whether there is any harmful way in me, and lead me in the everlasting way.",
-       "If I have wronged anyone, forgive me and teach me to make amends. If I have forgotten You, draw me back. Guard the veil of my heart, so that no stranger may enter."
-      ],
-      "nl": [
-       "Onderzoek mij, o God, en ken mijn hart; beproef mij, en ken mijn gedachten. En zie of bij mij een schadelijke weg is, en leid mij op den eeuwigen weg.",
-       "Heb ik iemand onrecht gedaan, vergeef het mij, en leer mij te herstellen. Heb ik U vergeten, trek mij weder. Bewaar het voorhangsel van mijn hart, opdat geen vreemde binnenkome."
-      ]
-     }
-    },
-    {
-     "kind": "text",
-     "title": {
-      "en": "Trisagion",
-      "nl": "Trisagion"
-     },
-     "body": {
-      "en": [
-       "Holy God, Holy Mighty, Holy Immortal, have mercy on us.",
-       "Holy God, Holy Mighty, Holy Immortal, have mercy on us.",
-       "Holy God, Holy Mighty, Holy Immortal, have mercy on us.",
-       "Glory to the Father and the Son and the Holy Spirit, now and always and unto the ages of ages. Amen.",
-       "All-holy Trinity, have mercy on us. Lord, cleanse us from our sins. Master, forgive our iniquities. Holy One, visit and heal our infirmities for Your name's sake.",
-       "Κύριε ἐλέησον. Κύριε ἐλέησον. Κύριε ἐλέησον."
-      ],
-      "nl": [
-       "Heilige God, Heilige Sterke, Heilige Onsterfelijke, ontferm U over ons.",
-       "Heilige God, Heilige Sterke, Heilige Onsterfelijke, ontferm U over ons.",
-       "Heilige God, Heilige Sterke, Heilige Onsterfelijke, ontferm U over ons.",
-       "Glorie aan de Vader en de Zoon en de Heilige Geest, nu en altijd en tot in de eeuwen der eeuwen. Amen.",
-       "Allerheiligste Drie-eenheid, ontferm U over ons. Heer, reinig onze zonden. Meester, vergeef onze ongerechtigheden. Heilige, bezoek en genees onze gebreken, om Uws Naams wil.",
-       "Κύριε ἐλέησον. Κύριε ἐλέησον. Κύριε ἐλέησον."
-      ]
-     }
-    },
-    {
-     "kind": "text",
-     "title": {
-      "en": "Sanctus",
-      "nl": "Sanctus"
-     },
-     "body": {
-      "en": [
-       "Holy, holy, holy is the Lord of hosts; heaven and earth are full of Your honour and glory.",
-       "Have mercy on us, O God, almighty Father. Holy Trinity, have mercy on us.",
-       "O Lord, God of hosts, be with us, for we have no other helper in our distress and affliction but You.",
-       "Release, forgive and take away our iniquities, O God: those committed willingly and unwillingly, knowingly and unknowingly, hidden and visible.",
-       "O Lord, forgive us for the sake of Your holy name, which has been called upon us. Deal with us according to Your grace, O Lord, and not according to our sins."
-      ],
-      "nl": [
-       "Heilig, heilig, heilig is de Heer der heerscharen; hemel en aarde zijn vol van Uw eer en glorie.",
-       "Ontferm U over ons, o God, almachtige Vader. Heilige Drie-eenheid, ontferm U over ons.",
-       "O Heer, God der machten, wees met ons, want wij hebben geen andere bijstand in onze nood en verdrukking dan U.",
-       "Ontbind, vergeef en neem van ons weg, o God, onze ongerechtigheden: die wij vrijwillig hebben begaan en die wij onvrijwillig hebben begaan, die wij bewust hebben begaan en die wij onbewust hebben begaan, de verborgene en de zichtbare.",
-       "O Heer, vergeef ze ons omwille van Uw heilige Naam, die over ons uitgeroepen is. Handel volgens Uw genade, o Heer, en niet naar onze zonden."
-      ]
-     }
-    },
-    {
-     "kind": "text",
-     "title": {
-      "en": "Κύριε ἐλέησον",
-      "nl": "Κύριε ἐλέησον"
-     },
-     "body": {
-      "en": [
-       "Κύριε ἐλέησον (Lord, have mercy). Repeat 41 times, using the counter below.",
-       "We worship You, O Christ, with Your good Father and the Holy Spirit, for You have come and saved us. Have mercy on us."
-      ],
-      "nl": [
-       "Κύριε ἐλέησον (Heer, ontferm U). Herhaal dit 41 keer met de teller hieronder.",
-       "Wij aanbidden U, o Christus, met Uw goede Vader en de Heilige Geest, want U bent gekomen en hebt ons verlost. Ontferm U over ons."
-      ]
-     }
-    },
-    {
-     "kind": "text",
-     "title": {
-      "en": "Closing prayer after every hour",
-      "nl": "Slotgebed na ieder uur"
-     },
-     "body": {
-      "en": [
-       "Have mercy on us, O God, have mercy on us, You who at all times and at every hour are worshipped and glorified in heaven and on earth.",
-       "Christ, our good God, patient and full of mercy, generous in compassion, You love the righteous and have mercy on sinners, of whom I am the first. You do not desire the death of a sinner, but that they should turn and live. You call everyone to salvation through the promise of the good things to come.",
-       "O Lord, receive our prayers at this and every hour. Make our path straight and guide us to keep Your commandments. Sanctify our spirits, cleanse our bodies, guide our thoughts, purify our intentions, heal our illnesses and forgive our sins. Keep us from all sorrow and distress.",
-       "Surround us with Your holy angels so that, guided and protected by their host, we may attain the unity of faith and the knowledge of Your intangible and boundless glory, for You are blessed forever. Amen."
-      ],
-      "nl": [
-       "Ontferm U over ons, o God, ontferm U over ons, U Die op alle tijden en op alle uren in de hemel en op aarde wordt aanbeden en verheerlijkt.",
-       "Christus, onze goede God, lankmoedig en vol ontferming, grootmoedig in medeleven, U houdt van de rechtvaardigen en ontfermt Zich over de zondaars, van wie ik de eerste ben. U wilt niet de dood van de zondaar, maar dat hij zich bekeert en leeft. U roept allen tot verlossing, door de belofte van het goede dat komen zal.",
-       "O Heer, neem onze gebeden aan in deze en alle tijden. Effen ons levenspad en leid ons zodat wij Uw geboden onderhouden. Heilig onze geesten, reinig onze lichamen, leid onze gedachten, zuiver onze bedoelingen, genees onze ziekten, en vergeef onze zonden. Bewaar ons voor alle verdriet en alle hartzeer.",
-       "Omgeef ons met Uw heilige engelen zodat wij, geleid en bewaard door hun heerschare, de eenheid van het geloof en de kennis van Uw ontastbare en onbegrensde heerlijkheid bereiken, want U bent gezegend tot in eeuwigheid. Amen."
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "id": "midnight",
-   "name": {
-    "en": "Midnight",
-    "nl": "Middernacht"
-   },
-   "subtitle": {
-    "en": "Three Watches",
-    "nl": "Drie nachtwaken"
-   },
-   "time": "00:00",
-   "theme": {
-    "en": "We pray the Midnight Prayer commemorating the Second Coming of our Lord and the resurrection of the dead. We watch and pray as we await the Bridegroom.",
-    "nl": "Wij bidden het middernachtgebed en gedenken de wederkomst van onze Heer en de opstanding van de doden. Wij waken en bidden in afwachting van de Bruidegom."
+    "en": "Monastic prayer before sleep, watching the heart in the night.",
+    "nl": "Monastiek gebed voor het slapengaan, om het hart in de nacht te bewaren."
    },
    "sections": [
     {
      "kind": "rubric",
      "body": {
       "en": [
-       "We pray the Midnight Prayer commemorating the Second Coming of our Lord and the resurrection of the dead. We watch and pray as we await the Bridegroom."
+       "We pray the Prayer of the Veil before sleep (traditionally in monasteries after Compline, and also prayed individually)."
       ],
       "nl": [
-       "Wij bidden het middernachtgebed en gedenken de wederkomst van onze Heer en de opstanding van de doden. Wij waken en bidden in afwachting van de Bruidegom."
+       "Wij bidden het Gebed van het Voorhangsel voor het slapengaan (vanouds in de kloosters na de Completen, maar ook voor individueel gebed)."
       ]
      }
     },
@@ -4468,17 +4305,30 @@
        "In the name of the Father, and the Son, and the Holy Spirit,",
        "the one God. Amen.",
        "Κύριε ἐλέησον. Κύριε ἐλέησον, Κύριε ἐλέησον, Lord bless us. Amen.",
-       "Glory be to the Father, and to the Son, and to the Holy Spirit, now and forever and unto the ages of ages. Amen.",
-       "Make us worthy to pray thankfully:",
-       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done on earth as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive those who trespass against us. And lead us not into temptation, but deliver us from the evil one, in Christ Jesus our Lord. For Thine is the kingdom, the power, and the glory, forever. Amen."
+       "Glory be to the Father, and to the Son, and to the Holy Spirit, now and forever and unto the ages of ages. Amen."
       ],
       "nl": [
        "In de Naam van de Vader en de Zoon en de Heilige Geest,",
        "de ene God. Amen.",
        "Κύριε ἐλέησον. Κύριε ἐλέησον, Κύριε ἐλέησον, Heer, zegen ons. Amen.",
-       "Eer aan de Vader en de Zoon en de Heilige Geest, nu en altijd en tot in de eeuwen der eeuwen. Amen.",
+       "Eer aan de Vader en de Zoon en de Heilige Geest, nu en altijd en tot in de eeuwen der eeuwen. Amen."
+      ]
+     }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "The Lord's Prayer",
+      "nl": "Het Onze Vader"
+     },
+     "body": {
+      "en": [
+       "Make us worthy to pray thankfully:",
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
+      ],
+      "nl": [
        "Maak ons waardig om dankbaar te bidden:",
-       "Onze Vader, die in de hemelen zijt, Uw Naam worde geheiligd. Uw Koninkrijk kome. Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood. En vergeef ons onze schulden, zoals ook wij vergeven aan onze schuldenaren. En leid ons niet in bekoring, maar verlos ons van de boze, in Christus Jezus onze Heer. Want van U is het Koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
       ]
      }
     },
@@ -4536,6 +4386,1167 @@
      }
     },
     {
+     "kind": "text",
+     "title": {
+      "en": "The Beginning of the Veil Prayer",
+      "nl": "Het begin van het gebed van het Voorhangsel"
+     },
+     "body": {
+      "en": [
+       "The prayer of the Veil of this blessed day, I offer to Christ my King and my God, beseeching Him to forgive me my sins."
+      ],
+      "nl": [
+       "De lofprijzing van het Voorhangsel van deze gezegende dag offer ik aan Christus, mijn Koning en God, en vraag Hem mij mijn zonden te vergeven."
+      ]
+     }
+    },
+    {
+     "kind": "rubric",
+     "body": {
+      "en": [
+       "From the Psalms of our father David the prophet and king, may his blessings be upon us all. Amen."
+      ],
+      "nl": [
+       "Uit de psalmen van onze vader David, de profeet en koning; zijn zegen zij met ons allen. Amen."
+      ]
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 4",
+      "nl": "Psalm 4"
+     },
+     "ref": "PSA 4",
+     "body": {
+      "en": [
+       "When I cried out, God of my righteousness heard me.",
+       "In tribulation You have made room for me.",
+       "Have compassion upon me, O Lord, and hear my prayer.",
+       "O you, sons of men, how long will your hearts be heavy? Why do you love vanity, and seek falsehood? Know you that the Lord has made His Holy One wondrous.",
+       "The Lord hears me when I cry to Him.",
+       "Be angry, and do not sin; feel sorrow upon your beds for what you say in your hearts.",
+       "Offer the sacrifice of righteousness, and trust in the Lord.",
+       "Many say, \"Who can show us the good things?\" The light of Your countenance, O Lord, has been shined upon us.",
+       "You have given gladness to my heart: they have been multiplied with the fruit of their wheat and wine and oil.",
+       "I shall both lie down in peace and sleep: for You alone, O Lord, have caused me to dwell in hope. Alleluia."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 6",
+      "nl": "Psalm 6"
+     },
+     "ref": "PSA 6",
+     "body": {
+      "en": [
+       "O Lord, do not rebuke me in Your anger, nor chasten me in Your wrath.",
+       "Have mercy on me, O Lord; for I am weak: heal me, O Lord, for my bones are troubled, and my soul is grievously troubled.",
+       "But You, O Lord, how long? Return, deliver my soul: revive me for the sake of Your mercy.",
+       "For in death there is no one who is remembering You: and in Hades who is able to confess to You?",
+       "I became wearied in my groaning.",
+       "I shall wash my bed every night; I shall wet my couch with my tears.",
+       "My eye is troubled because of anger.",
+       "I have grown old because of all my enemies.",
+       "Depart away from me, all who do iniquity.",
+       "For the Lord has heard the voice of my weeping.",
+       "The Lord has heard my petition; the Lord has accepted my prayer. All my enemies shall be put to shame and greatly troubled: they shall be turned back and put to shame speedily."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 12",
+      "nl": "Psalm 12"
+     },
+     "ref": "PSA 13",
+     "body": {
+      "en": [
+       "How long, O Lord, do You forget me, for ever? How long do You turn Your face away from me? How long do I put these counsels in my soul, and these sorrows in my heart for the whole day? How long does my enemy exalt over me? Look, hearken to me, O Lord my God.",
+       "Enlighten my eyes, lest I sleep in death; lest my enemy say, \"I have prevailed against him.\"",
+       "Those who distress me will rejoice if ever I stumble.",
+       "But I have hoped in Your mercy.",
+       "My heart will rejoice in Your salvation.",
+       "I will praise the Lord Who has done good to me, and I will sing to the name of the Lord Most High."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 15",
+      "nl": "Psalm 15"
+     },
+     "ref": "PSA 16",
+     "body": {
+      "en": [
+       "Keep me, O Lord; for I have hoped in You.",
+       "I said to the Lord, \"You are my Lord, and You have no need of my goodness.\"",
+       "He has manifested His wonders to His saints who are in His earth, and He has wrought all His desires in them.",
+       "Their ailments have been multiplied who hastened after another God.",
+       "I will not assemble their meetings of blood, nor make mention of their names with my lips.",
+       "The Lord is the portion of my inheritance and my cup.",
+       "You are He who brings my inheritance back to me.",
+       "The measuring lines have fallen to me among the best, and my inheritance is confirmed for me.",
+       "I will bless the Lord who has given me understanding.",
+       "My reins too have instructed me even till the night.",
+       "I foresaw the Lord always before me; He is on my right hand, that I should not be moved.",
+       "Therefore my heart rejoiced and my tongue exulted.",
+       "Moreover also my flesh shall live in hope.",
+       "Because You shall not leave my soul in Hades.",
+       "Neither shall You suffer Your Holy One to see corruption.",
+       "You have made known to me the ways of life.",
+       "You will fill me with joy with Your face.",
+       "Delight is in Your right hand forever."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 24",
+      "nl": "Psalm 24"
+     },
+     "ref": "PSA 25",
+     "body": {
+      "en": [
+       "To You, O Lord, I have lifted up my soul. O my God, I have trusted in You.",
+       "Let me not be ashamed forever, nor let my enemies mock me.",
+       "For all who wait for You shall not be ashamed.",
+       "Let them be ashamed who wrought iniquity in vain.",
+       "Show me Your ways, O Lord; and teach me Your paths.",
+       "Lead me to Your truth, and teach me.",
+       "For You are God my Savior: and for You I have waited the whole day.",
+       "Remember, O Lord, Your compassions and Your mercies, for they exist from everlasting.",
+       "The sins of my youth and those of my ignorance do not remember.",
+       "According to Your mercy remember me, for the sake of Your goodness, O Lord.",
+       "For good and upright is the Lord: therefore He shall set a law for those who sin in the way.",
+       "He shall guide the meek in judgment. He shall teach the meek His ways.",
+       "All the ways of the Lord are mercy and truth to those who keep His covenant and His testimonies.",
+       "For the sake of Your name, O Lord, You shall forgive my sin; for it is great.",
+       "Who is the man that fears the Lord? He shall set a law for him in the way which pleases Him.",
+       "His soul shall dwell in good things; and his seed shall inherit the earth.",
+       "The Lord is the strength of those who fear Him; and the name of the Lord is for those who revere Him.",
+       "And His covenant He will manifest to them.",
+       "My eyes are ever looking towards the Lord; for He will draw my feet out of the snare.",
+       "Look upon me, and have mercy on me; for I am an only child and poor.",
+       "The afflictions of my heart have been multiplied; bring me out of my troubles.",
+       "Behold my lowliness and my toil.",
+       "And forgive all my sins.",
+       "Look upon my enemies; for they have multiplied; and they have hated me with an unjust hatred.",
+       "Keep my soul, and deliver me: let me not be put to shame; for I have hoped in You.",
+       "The harmless and upright joined themselves to me: for I waited for You, O Lord.",
+       "Deliver Israel, O God, out of all his afflictions."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 26",
+      "nl": "Psalm 26"
+     },
+     "ref": "PSA 27",
+     "body": {
+      "en": [
+       "The Lord is my light and my salvation; whom will I fear?",
+       "The Lord is the defender of my life; of whom will I be afraid?",
+       "When the wicked drew near against me to eat up my flesh, those who distress me and my enemies, they fainted and fell.",
+       "Though an army should fight me, my heart shall not be afraid.",
+       "Though war should rise up against me, in this I am confident.",
+       "One thing I have asked of the Lord, this also I will seek.",
+       "That I should dwell in the house of the Lord all the days of my life.",
+       "That I should behold the fair beauty of the Lord, and visit His holy temple.",
+       "For He hid me in His tabernacle.",
+       "In the day of my afflictions He sheltered me in the secret of His tabernacle.",
+       "He set me up on a rock.",
+       "And now, behold, He has lifted up my head over my enemies.",
+       "I went round and offered in His tabernacle a sacrifice of joy; I shall sing, and sing psalms to the Lord.",
+       "Hear, O Lord, my voice which I have uttered aloud.",
+       "Have mercy on me, and hearken to me. For You are He to whom my heart said, \"I have sought Your face: Your face, O Lord, I will seek.\"",
+       "Do not turn away Your face from me, do not reject Your servant in anger.",
+       "Be a helper to me, and do not forsake me; and do not overlook me, O God my Savior.",
+       "For my father and my mother have forsaken me, but the Lord has accepted me unto Himself.",
+       "Set a law for me, O Lord, in Your ways, and guide me in a right path, because of my enemies.",
+       "Do not deliver me over to the souls of those who afflict me; for unjust witnesses have risen up against me, and injustice has lied to itself.",
+       "I believe that I shall see the goodness of the Lord in the land of the living.",
+       "Wait for the Lord: be of good cheer and let your heart be strengthened: and wait for the Lord."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 66",
+      "nl": "Psalm 66"
+     },
+     "ref": "PSA 67",
+     "body": {
+      "en": [
+       "God shall pity us, and bless us; and reveal His face upon us and have mercy on us.",
+       "That Your way may be known on the earth, Your salvation among all nations.",
+       "Let the peoples, O God, give praise to You; let all the peoples give praise to You.",
+       "Let the nations rejoice and exult, for You will judge peoples in equity, and guide nations on the earth.",
+       "Let the peoples, O God, give praise to You; let all the peoples give praise to You.",
+       "The earth has yielded its fruit. God, our God, shall bless us.",
+       "God shall bless us; and all the ends of the earth shall fear Him."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 69",
+      "nl": "Psalm 69"
+     },
+     "ref": "PSA 70",
+     "body": {
+      "en": [
+       "O God, be mindful of my help; make haste, O Lord, to help me.",
+       "Let them be ashamed and be scorned, those who seek my soul: let them be turned backward and put to shame, those who wish to do evil unto me.",
+       "Let those who say to me, \"Aha, aha,\" be turned back in shame immediately.",
+       "Let all who seek You exult and be glad in You: and let those who love Your salvation say continually, \"Let the Lord be magnified.\"",
+       "But I am poor and weak; O God, help me.",
+       "You are my Helper and Savior, O Lord, do not delay. Alleluia."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 22",
+      "nl": "Psalm 22"
+     },
+     "ref": "PSA 23",
+     "body": {
+      "en": [
+       "The Lord is He who shepherds me; I shall need nothing.",
+       "In a place of green pasture, there He has made me dwell: by the water of rest, He has tended me.",
+       "He has restored my soul.",
+       "He has guided me into the paths of righteousness, for His name's sake.",
+       "Even if I walk in the midst of the shadow of death, I shall not fear evil things, for You are with me.",
+       "Your rod and Your staff, these comfort me.",
+       "You have prepared a table before me in the presence of those who afflict me.",
+       "You have anointed my head with oil; and Your cup makes me drunk like power.",
+       "Your mercy shall follow me all the days of my life: and my dwelling shall be in the house of the Lord unto length of days."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 29",
+      "nl": "Psalm 29"
+     },
+     "ref": "PSA 30",
+     "body": {
+      "en": [
+       "I will exalt You, O Lord; for You have accepted me, and not caused my enemies to rejoice over me.",
+       "O Lord, my God, I cried to You, and You have healed me.",
+       "O Lord, You have brought up my soul from Hades, You have delivered me from the hands of those who will go down to the pit.",
+       "Sing to the Lord, all you His saints, and confess the remembrance of His holiness.",
+       "For anger is in His wrath, but life in His favor.",
+       "Weeping shall be for the evening, but joy shall be in the morning.",
+       "I said in my prosperity, I shall never be moved. O Lord, in Your will You gave strength to my beauty.",
+       "But You turned away Your face from me, and I became troubled.",
+       "To You, O Lord, I shall cry; and to my God I shall make supplication.",
+       "What profit is there in my blood, when I go down to destruction? Shall the dust confess to You? Or shall it declare Your truth? The Lord heard, and had mercy upon me; the Lord became to me a helper.",
+       "You have turned my mourning into joy for me: You have rent off my sackcloth, and girded me with gladness.",
+       "That my glory may sing praise to You, and I shall not be troubled at heart.",
+       "O Lord, my God, I will confess to You forever."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 42",
+      "nl": "Psalm 42"
+     },
+     "ref": "PSA 43",
+     "body": {
+      "en": [
+       "Judge me, O Lord, and avenge my case, against an impure nation.",
+       "You shall deliver me from the unjust and crafty man. For You are my God and my strength.",
+       "Why have You cast me off? And why do I walk gloomingly, while the enemy oppresses me? Send forth Your light and Your truth: they have led me, and brought me to Your holy mountain, and to Your dwelling.",
+       "And I will go into the altar of God, before the face of God who gladdens my youth.",
+       "I will give praise to You with the harp, O God, my God.",
+       "Why are you sad, O my soul? And why do you trouble me? Hope in God; for I will give thanks to Him. The salvation of my face is my God."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 56",
+      "nl": "Psalm 56"
+     },
+     "ref": "PSA 57",
+     "body": {
+      "en": [
+       "Have mercy upon me, O God, have mercy upon me: for my soul has trusted in You.",
+       "And in the shadow of Your wings I will hope, until the iniquity passes away.",
+       "I will cry to God Most High; God who has benefitted me.",
+       "He sent from heaven and saved me; He gave over to reproach those who trampled on me.",
+       "God has sent forth His mercy and His truth; and He has delivered my soul from the midst of young lions: I laid down to sleep, while troubled.",
+       "As for the sons of men, their teeth are weapons and arrows, and their tongue a sharp sword.",
+       "Be You exalted, O God, above the heavens; and Your glory above all the earth.",
+       "They have prepared snares for my feet, and have bowed down my soul: they have dug a pit before me, and fallen into it.",
+       "My heart, O God, is ready, my heart is ready: I will sing, and chant in my glory.",
+       "Arise, my glory; arise, psaltery and harp.",
+       "I will rise early.",
+       "O Lord, I will confess You among the peoples: I will sing to You among the nations.",
+       "For Your mercy has been magnified up to the heavens, and Your truth up to the clouds.",
+       "Be You exalted, O God, above the heavens; and Your glory above all the earth."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 85",
+      "nl": "Psalm 85"
+     },
+     "ref": "PSA 86",
+     "body": {
+      "en": [
+       "Incline Your ear, O Lord, and hear me; for I am poor and weak.",
+       "Preserve my soul, for I am pure; save Your servant, O my God, who hopes in You.",
+       "Have mercy on me, O Lord: for to You I will cry the whole day.",
+       "Rejoice the soul of Your servant: for to You, O Lord, I have lifted up my soul.",
+       "For You, O Lord, are righteous, and gentle; and plenteous is Your mercy to all who call upon You.",
+       "Give ear to my prayer, O Lord; and attend to the voice of my supplication.",
+       "In the day of my trouble I cried to You: for You heard me.",
+       "There is none like You, O Lord, among the gods; and there is none that is able to do Your works.",
+       "All nations whom You have made shall come, and shall worship before You, O Lord; and shall glorify Your name.",
+       "For You are great, and wondrous: You alone are the great God.",
+       "Guide me, O Lord, in Your way, and I shall walk in Your truth: let my heart rejoice, that I may fear Your name.",
+       "I will confess You, O Lord my God, with all my heart; and I will glorify Your name forever.",
+       "For Your mercy is great toward me; and You have delivered my soul from the lowest Hades.",
+       "O God, transgressors have risen up against me, and an assembly of violent men have sought my soul; and have not, at first, set You before them.",
+       "But You, O Lord God, are compassionate and merciful.",
+       "You are long-suffering, and abundant in mercy and true.",
+       "Look down upon me, and have mercy on me.",
+       "Give strength to Your servant, and save the son of Your handmaid.",
+       "Establish with me a sign for good; and let those who hate me see and be ashamed.",
+       "Because You, O Lord, have helped me, and comforted me."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 90",
+      "nl": "Psalm 90"
+     },
+     "ref": "PSA 91",
+     "body": {
+      "en": [
+       "He who dwells in the help of the Most High, shall rest under the shelter of the God of heaven.",
+       "He shall say to the Lord, \"You are my defender and my refuge: my God; I will hope in Him.\"",
+       "For He shall deliver you from the snare of the hunter, and from troublesome matter.",
+       "He shall overshadow you in the midst of His shoulders, and you shall hope under His wings: His truth shall encompass you as a shield.",
+       "You shall not be afraid of the terror of the night; nor of an arrow flying in the day.",
+       "Nor of a matter walking in darkness; nor of calamity and demon of noon-day.",
+       "A thousand shall fall at your left hand, and ten thousand at your right hand; but they shall not be able to come near you.",
+       "Only with your eyes shall you observe, and see the reward of sinners.",
+       "For You, O Lord, are my hope.",
+       "You have made the Most High your refuge.",
+       "No evil things shall come upon you, and no plague shall draw near to your dwelling.",
+       "For He shall give His angels charge concerning you, to keep you in all your ways.",
+       "They shall bear you up on their hands, lest you stumble your foot against a stone.",
+       "You shall tread on the serpent and basilisk: and you shall trample on the lion and dragon.",
+       "For he has hoped in Me, and I shall deliver him: I shall protect him, because he has known My name.",
+       "He shall beseech Me, and I shall hear him.",
+       "I am with him in affliction; and I shall deliver him, and glorify him.",
+       "I shall satisfy him with length of days, and show him My salvation."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 96",
+      "nl": "Psalm 96"
+     },
+     "ref": "PSA 97",
+     "body": {
+      "en": [
+       "The Lord reigns, let the earth exult, let the many islands rejoice.",
+       "Cloud and darkness are round about Him; righteousness and judgement are the uprightness of His throne. Fire shall precede Him, and with a flame shall burn up His enemies who surround Him.",
+       "His lightnings lightened the world.",
+       "The earth saw, and trembled. The mountains melted like wax before the face of the Lord, before the face of the Lord of the whole earth.",
+       "The heavens have declared His righteousness, and all the peoples have seen His glory.",
+       "All those who worship graven images and boast in their idols shall be ashamed.",
+       "Worship Him all you His angels.",
+       "Zion heard and rejoiced; and the daughters of Judea exulted, because of Your judgements, O Lord.",
+       "For You are Lord most high over all the earth; You are greatly exalted above all the gods.",
+       "You who love the Lord, hate evil.",
+       "The Lord preserves the souls of His saints; He will deliver them from the hands of the sinners.",
+       "Light has shined for the righteous, and gladness for the upright in their heart.",
+       "Rejoice in the Lord, you righteous.",
+       "And praise the remembrance of His holiness."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 109",
+      "nl": "Psalm 109"
+     },
+     "ref": "PSA 110",
+     "body": {
+      "en": [
+       "The Lord said to my Lord, \"Sit on My right hand, until I place Your enemies under Your feet.\"",
+       "A rod of power, the Lord shall send out for You out of Zion: and You shall rule in the midst of Your enemies.",
+       "With You is dominion in the day of Your power, in the splendor of the saints.",
+       "From the womb before the morning star I have begotten You.",
+       "The Lord has sworn and shall not repent: \"You are the Priest forever, after the order of Melchizedek.\"",
+       "The Lord is at Your right hand; He dashed kings in the day of His wrath. He shall judge among the nations. He shall fill them with dead bodies, He shall crush the heads of many on the earth.",
+       "He shall drink of the brook in the way.",
+       "Therefore He shall lift up the head. Alleluia."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 114",
+      "nl": "Psalm 114"
+     },
+     "ref": "PSA 116:1-9",
+     "body": {
+      "en": [
+       "I loved, because the Lord will hear the voice of my supplication.",
+       "Because He has inclined His ear to me, I will call upon Him in all my days.",
+       "The pains of death grasped me; the dangers of Hades have found me.",
+       "I found affliction and sorrow. Then I called on the name of the Lord: \"O Lord, deliver my soul.\"",
+       "The Lord is merciful and righteous; and our God has mercy.",
+       "The Lord preserves the infants.",
+       "I was brought low, and He saved me.",
+       "Return to your resting place, O my soul, for the Lord has dealt bountifully with you. He has delivered my soul from death, my eyes from tears, and my feet from falling. I shall please the Lord in the land of the living."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 115",
+      "nl": "Psalm 115"
+     },
+     "ref": "PSA 116:10-19",
+     "body": {
+      "en": [
+       "I believed, therefore, I have spoken.",
+       "I was exceedingly humbled.",
+       "I said in my amazement, \"Every man is a liar.\"",
+       "What shall I render to the Lord for everything which He has done unto me? I shall take the cup of salvation, and call upon the name of the Lord.",
+       "I will pay my vows to the Lord, in the presence of all His people.",
+       "Precious in the sight of the Lord is the death of His saints.",
+       "O Lord, I am Your servant; I am Your servant, and the son of Your handmaid.",
+       "You have broken my bonds.",
+       "I will sacrifice to You the sacrifice of praise, and will call upon the name of the Lord.",
+       "I will pay my vows to the Lord in the presence of all His people, in the courts of the Lord's house, in the midst of Jerusalem."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 120",
+      "nl": "Psalm 120"
+     },
+     "ref": "PSA 121",
+     "body": {
+      "en": [
+       "I lifted up my eyes to the mountains, from where my help shall come.",
+       "My help shall come from the Lord, who made the heaven and the earth.",
+       "He will not let your foot be moved; and your keeper will not slumber.",
+       "Behold, He who keeps Israel shall not slumber nor sleep.",
+       "The Lord shall keep you.",
+       "The Lord shall cast a shelter upon your right hand. The sun shall not burn you by day, neither the moon by night.",
+       "The Lord shall preserve you from every evil.",
+       "The Lord shall keep your soul.",
+       "The Lord shall keep your coming in and your going out, from this time and forever. Alleluia."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 128",
+      "nl": "Psalm 128"
+     },
+     "ref": "PSA 129",
+     "body": {
+      "en": [
+       "Many times they have warred against me from my youth, let Israel now say. Many times they have warred against me from my youth, and yet they have not prevailed against me.",
+       "The sinners scourged me on my back, and prolonged their iniquity.",
+       "The Lord is righteous; He has broken the necks of sinners.",
+       "Let all who hate Zion be put to shame and turned back. Let them be as the grass of the house-tops, which withers before it is plucked up, with which the reaper does not fill his hand, nor he who gathers up sheaves, his bosom.",
+       "Neither do they who pass by say, \"The blessing of the Lord be upon you.\"",
+       "We have blessed you in the name of the Lord. Alleluia."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 129",
+      "nl": "Psalm 129"
+     },
+     "ref": "PSA 130",
+     "body": {
+      "en": [
+       "Out of the depths I have cried to You, O Lord. O Lord, hear my voice.",
+       "Let Your ears be attentive to the voice of my supplication.",
+       "If You, O Lord, should mark iniquities, O Lord, who shall stand? For through You is forgiveness.",
+       "For Your name's sake I have waited for You, O Lord. My soul has waited for Your law.",
+       "My soul has hoped in the Lord, from the morning watch till night.",
+       "From the morning watch, let Israel hope in the Lord.",
+       "For with the Lord is mercy.",
+       "And great is His redemption; and He shall redeem Israel from all his iniquities. Alleluia."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 130",
+      "nl": "Psalm 130"
+     },
+     "ref": "PSA 131",
+     "body": {
+      "en": [
+       "O Lord, my heart was not exalted, neither have my eyes been haughtily raised: neither have I walked in great matters, nor in wonders greater than me.",
+       "If I have not humbled myself, but raised my soul, as a weaned child with his mother, so is the recompense upon my soul.",
+       "Let Israel hope in the Lord, from now and forever. Alleluia."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 131",
+      "nl": "Psalm 131"
+     },
+     "ref": "PSA 132",
+     "body": {
+      "en": [
+       "Lord, remember David and all his meekness: how he swore to the Lord, and vowed to the God of Jacob, saying, \"I will not go into the dwelling of my house, or go up to the bed of my couch; I will not give sleep to my eyes, nor slumber to my eyelids, nor rest to my temples, until I find a place for the Lord, and a dwelling place for the God of Jacob.\"",
+       "Behold, we heard of it in Ephratha; we found it in the fields of the wood.",
+       "Let us enter into His dwelling, and worship at the place where His feet stood.",
+       "Arise, O Lord, into Your rest; You, and the ark of Your holy place.",
+       "Your priests shall clothe themselves with righteousness; and Your righteous shall exult.",
+       "For the sake of Your servant David, do not turn away Your face from Your anointed.",
+       "The Lord has sworn in truth to David, and He will not turn from it, \"Of the fruit of your loins I will set upon your throne.\"",
+       "If your children keep My covenant and My testimonies which I will teach them, their children also will sit upon your throne forever.",
+       "For the Lord has selected Zion, He has chosen her a dwelling for Himself.",
+       "This is My resting place forever. Here I will dwell; for I have desired it.",
+       "In blessing I shall bless her hunting. Her poor I shall satisfy with bread. Her priests I shall clothe with salvation; and her saints with rejoicing shall rejoice.",
+       "There I shall raise a horn to David.",
+       "I have prepared a lamp for My anointed.",
+       "His enemies I shall clothe with shame, and My holiness shall flourish upon Him. Alleluia."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 132",
+      "nl": "Psalm 132"
+     },
+     "ref": "PSA 133",
+     "body": {
+      "en": [
+       "Behold! What is so good, or what so pleasant, as for brothers dwelling together?",
+       "It is as ointment upon the head, that came down upon the beard, the beard of Aaron that came down to the fringe of his clothing.",
+       "As the dew of Aermon, that comes down upon the mountain of Zion.",
+       "For there the Lord commanded the blessing and the life forever. Alleluia."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 133",
+      "nl": "Psalm 133"
+     },
+     "ref": "PSA 134",
+     "body": {
+      "en": [
+       "Behold, bless the Lord, O you the servants of the Lord, who stand in the house of the Lord, in the courts of the house of our God.",
+       "In the nights lift up your hands unto the Holies, and bless the Lord.",
+       "The Lord shall bless you out of Zion, He who made heaven and earth. Alleluia."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 136",
+      "nl": "Psalm 136"
+     },
+     "ref": "PSA 137",
+     "body": {
+      "en": [
+       "By the rivers of Babylon, there we sat and wept when we remembered Zion.",
+       "We hung our harps on the willows in the midst of it. For there those who had taken us captive asked of us the words of a song.",
+       "And those who had carried us away asked a hymn, saying, \"Sing us one of the songs of Zion.\"",
+       "How will we sing the Lord's song in a strange land?",
+       "If I forget you, O Jerusalem, I shall forget my right hand. My tongue shall cling to my throat, if I did not remember you; if I did not prefer Jerusalem as the head of my joy.",
+       "Remember, O Lord, the children of Edom in the day of Jerusalem; who said, \"Tear it down, tear it down, even to its foundations.\"",
+       "Wretched daughter of Babylon! Blessed is he who will reward you with the reward you have given us.",
+       "Blessed is he who will seize and bury your infants by the rock. Alleluia."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 140",
+      "nl": "Psalm 140"
+     },
+     "ref": "PSA 141",
+     "body": {
+      "en": [
+       "O Lord, I have cried to You, hear me.",
+       "Attend to the voice of my supplication when I cry to You.",
+       "Let my prayer be set forth before You as incense.",
+       "And the lifting up of my hands as an evening sacrifice.",
+       "O Lord, set a watch on my mouth and a strong door for my lips.",
+       "Do not incline my heart to words of evil, to employ excuses for sins with men who work iniquity; and I shall not agree with their choices.",
+       "The righteous shall chasten me with mercy, and reprove me.",
+       "But do not let the oil of the sinner anoint my head: for yet my prayer also is in their pleasures.",
+       "Their mighty ones have been swallowed up near the rock: they shall hear my words, for they are delightful.",
+       "As a lump of earth, they are broken upon the ground.",
+       "Their bones have been scattered at Hades. For my eyes are to You, O Lord: O Lord, I have hoped in You; do not take away my soul.",
+       "Keep me from the snare which they have set for me.",
+       "And from the stumbling blocks of those who work iniquity.",
+       "Sinners shall fall by their own net: I am alone until iniquity passes by. Alleluia."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 145",
+      "nl": "Psalm 145"
+     },
+     "ref": "PSA 146",
+     "body": {
+      "en": [
+       "Praise the Lord, O my soul. I will praise the Lord in my life. I will sing praises to my God as long as I exist.",
+       "Do not trust in the princes, nor in the children of men, in whom there is no salvation.",
+       "Their spirit shall go forth, and they shall return to their earth.",
+       "In that day all their thoughts shall perish.",
+       "Blessed is he whose helper is the God of Jacob.",
+       "Whose hope is in the Lord his God: who made heaven and earth, the sea and all things in them.",
+       "Who keeps truth forever: who executes judgement for the oppressed, who gives food to the hungry.",
+       "The Lord looses the bound; the Lord sets up the broken down.",
+       "The Lord gives wisdom to the blind.",
+       "The Lord loves the righteous.",
+       "The Lord preserves the strangers; He accepts the orphan and widow.",
+       "But He will destroy the way of sinners.",
+       "The Lord shall reign forever, and your God, O Zion, from generation to generation. Alleluia."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 118:153-176",
+      "nl": "Psalm 118:153-176"
+     },
+     "ref": "PSA 119:153-176",
+     "body": {
+      "en": [
+       "Look upon my humiliation, and save me: for I have not forgotten Your law.",
+       "Plead my cause, and redeem me: revive me for the sake of Your word.",
+       "Salvation is far from sinners: for they have not searched out Your ordinances.",
+       "Your mercies, O Lord, are many: revive me according to Your judgments.",
+       "Many are they who persecute me and distress me: but I did not turn away from Your testimonies.",
+       "I beheld foolish men, and I suffered; for they did not keep Your words.",
+       "Behold, O Lord, I have loved Your commandments: revive me in Your mercy.",
+       "The beginning of Your words is truth; and all judgments of Your righteousness are forever.",
+       "Princes persecuted me without a cause, my heart was afraid of Your words.",
+       "I will exult because of Your words, as one who has found a great treasure.",
+       "I hated and abhorred unrighteousness; but I loved Your law.",
+       "Seven times a day I have praised You because of the judgments of Your righteousness.",
+       "Let great peace be for those who love Your law: and there is no stumbling in them.",
+       "I waited for Your salvation, O Lord, and have loved Your commandments.",
+       "My soul has kept Your testimonies, and loved them exceedingly.",
+       "I have kept Your commandments and Your testimonies; and all my ways are before You, O Lord.",
+       "Let my supplication come near before You; give me understanding according to Your word.",
+       "Let my petition come before You, revive me according to Your word.",
+       "Let my lips flow with praise, when You have taught me Your ordinances.",
+       "Let my tongue speak of Your words; for all Your commandments are righteous.",
+       "Let Your hand be for saving me; for I have desired Your commandments.",
+       "I have longed for Your salvation, O Lord; and Your law is my meditation.",
+       "My soul shall live and praise You; and Your judgments shall help me.",
+       "I have gone astray like a lost sheep; seek Your servant; for I have not forgotten Your commandments."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "rubric",
+     "body": {
+      "en": [
+       "Glory to You, O our God. Holy, holy, holy. A reading from the Gospel according to our teacher Saint John the Evangelist. May his blessings be with us all. Amen."
+      ],
+      "nl": [
+       "Eer zij U, o onze God. Heilig, heilig, heilig. Een lezing uit het Evangelie volgens onze leraar de heilige Johannes de Evangelist. Zijn zegen zij met ons allen. Amen."
+      ]
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "John 6:15-23",
+      "nl": "Johannes 6:15-23"
+     },
+     "ref": "JHN 6:15-23",
+     "body": {
+      "en": [
+       "Therefore when Jesus perceived that they were about to come and take Him by force to make Him king, He departed again to the mountain by Himself alone.",
+       "Now when evening came, His disciples went down to the sea,",
+       "got into the boat, and went over the sea toward Capernaum. And it was already dark, and Jesus had not come to them.",
+       "Then the sea arose because a great wind was blowing.",
+       "So when they had rowed about three or four miles, they saw Jesus walking on the sea and drawing near the boat; and they were afraid.",
+       "But He said to them, “It is I; do not be afraid.”",
+       "Then they willingly received Him into the boat, and immediately the boat was at the land where they were going.",
+       "On the following day, when the people who were standing on the other side of the sea saw that there was no other boat there, except that one which His disciples had entered, and that Jesus had not entered the boat with His disciples, but His disciples had gone away alone—",
+       "however, other boats came from Tiberias, near the place where they ate bread after the Lord had given thanks."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "Gospel Conclusion",
+      "nl": "Slot van het Evangelie"
+     },
+     "body": {
+      "en": [
+       "Glory to God forever. Amen.",
+       "We worship You, O Christ, with Your good Father and the Holy Spirit, for You have come and saved us."
+      ],
+      "nl": [
+       "Eer aan God in eeuwigheid. Amen.",
+       "Wij aanbidden U, o Christus, met Uw goede Vader en de Heilige Geest, want U bent gekomen en hebt ons gered."
+      ]
+     }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "Litanies",
+      "nl": "Smeekgebeden"
+     },
+     "body": {
+      "en": [
+       "O Lord, You know the alertness of my enemies, and You understand the weakness of my nature, O my Creator. For behold, into Your hands I place my spirit that You may shield me under the wings of Your goodness, lest I sleep unto death. Enlighten my eyes with the greatness of Your sayings, and raise me up to glorify You at all times, for You alone are the Good One and Lover of Mankind.",
+       "Ⲇⲟⲝⲁ Ⲡⲁⲧⲣⲓ ⲕⲉ Ⲩ̀ⲓⲱ ⲕⲉ Ⲁ̀ⲅⲓⲱ Ⲡ̀ⲛⲉⲩⲙⲁⲧⲓ:",
+       "Glory to the Father and the Son and the Holy Spirit.",
+       "O Lord, Your judgment is fearful, when people shall be gathered, the angels standing, the books opened, the deeds revealed, and thoughts examined. What will be my judgment, I who am entangled by sin? Who will quench the flames of fire around me? Who will enlighten my darkness except You, O Lord? Have mercy on me, for You are kind towards mankind.",
+       "ⲕⲉ ⲛⲩⲛ ⲕⲉ ⲁ̀ⲓ̀ ⲕⲉ ⲓⲥ ⲧⲟⲩⲥ ⲉ̀ⲱ̀ⲛⲁⲥ ⲧⲱⲛ ⲉ̀ⲱ̀ⲛⲱⲛ. Ⲁ̀ⲙⲏⲛ.",
+       "Now and forever and unto the age of all ages. Amen.",
+       "O Theotokos, because we have put our trust in you, we shall not be put to shame; and because we have attained your help and intercessions, O holy and perfect one, we shall not fear, but shall drive out our enemies and disperse them. And, in everything, we take your great help to protect us as if with a shield. We ask and entreat you, proclaiming “O Theotokos,” to save us by your intercessions, and raise us up from the darkness of sleep, in order to glorify through the power of God who was incarnate from you."
+      ],
+      "nl": [
+       "Heer, U kent de listigheid van mijn vijanden en U, mijn Schepper, doorgrondt de zwakheid van mijn natuur. Zie, ik leg mijn geest in Uw handen. Bedek mij dan met de vleugelen van Uw goedheid, opdat ik niet zal inslapen ten dode. Verlicht mijn ogen door de grootsheid van Uw woorden, en wek mij elk moment op om U te verheerlijken, want U alleen bent goed en menslievend.",
+       "Ⲇⲟⲝⲁ Ⲡⲁⲧⲣⲓ ⲕⲉ Ⲩ̀ⲓⲱ ⲕⲉ Ⲁ̀ⲅⲓⲱ Ⲡ̀ⲛⲉⲩⲙⲁⲧⲓ:",
+       "Eer aan de Vader en de Zoon en de Heilige Geest.",
+       "Uw oordeel, o Heer, is vreeswekkend; alle mensen zullen bijeen verzameld worden, de engelen opgesteld staan, de boeken geopend worden, de werken onthuld en de gedachten doorzocht worden. Met welk oordeel zal ik geoordeeld worden, ik die door zonden geboeid ben? Wie zal voor mij de gloed van het vuur doven? Wie zal mijn duisternis verlichten, als U Zich niet over mij ontfermt, o Heer? Want U bent barmhartig voor de mensen.",
+       "ⲕⲉ ⲛⲩⲛ ⲕⲉ ⲁ̀ⲓ̀ ⲕⲉ ⲓⲥ ⲧⲟⲩⲥ ⲉ̀ⲱ̀ⲛⲁⲥ ⲧⲱⲛ ⲉ̀ⲱ̀ⲛⲱⲛ. Ⲁ̀ⲙⲏⲛ.",
+       "Nu en altijd en tot in de eeuwen der eeuwen. Amen.",
+       "O Moeder Gods (Theotokos), omdat wij ons vertrouwen op u gesteld hebben, zullen wij niet beschaamd worden, maar gered worden. Omdat wij uw hulp en voorspraak hebben verkregen, o zuivere en volmaakte, zijn wij niet bevreesd, maar wij verdrijven onze vijanden en verstrooien ze. In alles gebruiken wij uw sterke hulp om ons te beschermen als een schild. Wij vragen en smeken u en wij roepen tot u, o Moeder Gods, opdat u ons redt door uw smeekbeden en ons opwekt uit de duistere slaap tot een lofzang, door de kracht van God, die uit u het vlees heeft aangenomen."
+      ]
+     }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "The Trisagion",
+      "nl": "Het Trisagion"
+     },
+     "body": {
+      "en": [
+       "Holy God, Holy Mighty, Holy Immortal, Who was born of the Virgin, have mercy on us.",
+       "Holy God, Holy Mighty, Holy Immortal, Who was crucified for us, have mercy on us.",
+       "Holy God, Holy Mighty, Holy Immortal, Who rose from the dead and ascended into the heavens, have mercy on us.",
+       "Glory to the Father, and to the Son, and to the Holy Spirit, now and forever and unto the ages of all ages. Amen.",
+       "O Holy Trinity, have mercy on us. O Holy Trinity, have mercy on us. O Holy Trinity, have mercy on us.",
+       "O Lord, forgive us our sins. O Lord, forgive us our iniquities. O Lord, forgive us our trespasses.",
+       "O Lord, visit the sick of Your people, heal them for the sake of Your holy name. Our fathers and brothers who have slept, O Lord, repose their souls.",
+       "O You Who are without sin, Lord have mercy on us. O You Who are without sin, Lord help us and receive our supplications. For Yours is the glory, the dominion, and triple holiness. Κύριε ἐλέησον. Κύριε ἐλέησον. Lord bless. Amen."
+      ],
+      "nl": [
+       "Heilige God, heilige Sterke, heilige Onsterfelijke, die uit de Maagd geboren bent, ontferm U over ons.",
+       "Heilige God, heilige Sterke, heilige Onsterfelijke, die voor ons gekruisigd bent, ontferm U over ons.",
+       "Heilige God, heilige Sterke, heilige Onsterfelijke, die uit de doden verrezen en ten hemel opgevaren bent, ontferm U over ons.",
+       "Eer aan de Vader en de Zoon en de Heilige Geest, nu en altijd en tot in de eeuwen der eeuwen. Amen.",
+       "Heilige Drie-eenheid, ontferm U over ons. Heilige Drie-eenheid, ontferm U over ons. Heilige Drie-eenheid, ontferm U over ons.",
+       "Heer, vergeef ons onze zonden. Heer, vergeef ons onze ongerechtigheden. Heer, vergeef ons onze overtredingen.",
+       "Heer, bezoek de zieken van Uw volk en genees hen omwille van Uw heilige Naam. Onze vaders en broeders die ontslapen zijn, Heer, geef hun zielen rust.",
+       "U die zonder zonde bent, Heer, ontferm U over ons. U die zonder zonde bent, Heer, help ons en aanvaard onze smeekbeden. Want van U is de heerlijkheid, de macht en de drievoudige heiligheid. Κύριε ἐλέησον. Κύριε ἐλέησον. Heer, zegen. Amen."
+      ]
+     }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "The Lord's Prayer",
+      "nl": "Het Onze Vader"
+     },
+     "body": {
+      "en": [
+       "Make us worthy to pray thankfully:",
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
+      ],
+      "nl": [
+       "Maak ons waardig om dankbaar te bidden:",
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
+      ]
+     }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "Hail to Saint Mary",
+      "nl": "Wees gegroet, heilige Maria"
+     },
+     "body": {
+      "en": [
+       "Hail to you. We ask you, O saint, full of glory, the ever virgin, the Mother of God (Theotokos), the Mother of Christ, lift up our prayers unto your beloved Son, that He may forgive us our sins.",
+       "Hail to the Holy Virgin, who bore for us the true Light, Christ our God. Ask the Lord on our behalf, that He may have mercy on our souls, and forgive us our sins.",
+       "O Virgin Mary, the holy Mother of God (Theotokos), the trusted advocate of the human race, intercede on our behalf before Christ, Whom you bore, that He may grant us the forgiveness of our sins.",
+       "Hail to you, O Virgin, the right and true queen. Hail to the pride of our race, you bore for us Emmanuel.",
+       "We ask you, remember us, our trusted advocate, before our Lord Jesus Christ, that He may forgive us our sins."
+      ],
+      "nl": [
+       "Wees gegroet. Wij vragen u, o heilige, vol van heerlijkheid, altijd-maagd, Moeder van God (Theotokos), Moeder van Christus: draag onze gebeden op tot uw geliefde Zoon, opdat Hij ons onze zonden vergeeft.",
+       "Wees gegroet, heilige Maagd, die voor ons het ware Licht hebt gebaard, Christus onze God. Vraag de Heer voor ons dat Hij Zich over onze zielen ontfermt en ons onze zonden vergeeft.",
+       "O Maagd Maria, heilige Moeder van God (Theotokos), betrouwbare voorspreekster van het mensengeslacht: bid voor ons bij Christus, die u hebt gebaard, opdat Hij ons de vergeving van onze zonden schenkt.",
+       "Wees gegroet, o Maagd, rechtmatige en ware koningin. Wees gegroet, roem van ons geslacht, die voor ons Immanuël hebt gebaard.",
+       "Wij vragen u: gedenk ons, onze betrouwbare voorspreekster, bij onze Heer Jezus Christus, opdat Hij ons onze zonden vergeeft."
+      ]
+     }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "Introduction to the Creed",
+      "nl": "Inleiding tot de Geloofsbelijdenis"
+     },
+     "body": {
+      "en": [
+       "We exalt you, the Mother of the true Light, and we glorify you, O saint and Theotokos, for you brought forth unto us the Savior of the whole world; He came and saved our souls.",
+       "Glory to You, our Master, our King, Christ, the pride of the Apostles, the crown of the martyrs, the joy of the righteous, the steadfastness of the churches, and the forgiveness of sins.",
+       "We proclaim the Holy Trinity in one Godhead. We worship Him. We glorify Him.",
+       "Κύριε ἐλέησον. Κύριε ἐλέησον. Lord bless. Amen."
+      ],
+      "nl": [
+       "Wij verheffen u, Moeder van het ware Licht, wij verheerlijken u, heilige Moeder Gods, want u baarde ons de Verlosser van de wereld; Hij kwam en verloste onze zielen.",
+       "Glorie zij U, onze Meester en Koning, Christus, trots van de apostelen, kroon van de martelaren, blijdschap van de rechtvaardigen, standvastigheid van de kerken, vergeving van de zonden.",
+       "Wij verkondigen de Heilige Drie-eenheid; de Ene God. Wij aanbidden Hem, wij verheerlijken Hem.",
+       "Κύριε ἐλέησον. Κύριε ἐλέησον. Heer, zegen. Amen."
+      ]
+     }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "The Orthodox Creed",
+      "nl": "De Orthodoxe Geloofsbelijdenis"
+     },
+     "body": {
+      "en": [
+       "We believe in one God, God the Father, the Pantocrator, who created heaven and earth, and all things, seen and unseen.",
+       "We believe in one Lord Jesus Christ, the only-begotten Son of God, begotten of the Father before all ages. Light out of Light, true God of true God; begotten not created, of one essence with the Father, by whom all things were made; who for us men and for our salvation, came down from heaven, and was incarnate of the Holy Spirit and of the Virgin Mary, and became man. And He was crucified for us under Pontius Pilate, suffered and was buried. And on the third day He rose from the dead, according to the Scriptures. He ascended into the heavens and sits at the right hand of His Father, and He is coming again in His glory to judge the living and the dead, whose kingdom shall have no end.",
+       "Yes, we believe in the Holy Spirit, the Lord, the Life-Giver, who proceeds from the Father, who, with the Father and the Son, is worshipped and glorified, who spoke by the prophets.",
+       "And in one holy, catholic and apostolic Church.",
+       "We confess one baptism for the remission of sins.",
+       "We look for the resurrection of the dead, and the life of the age to come. Amen."
+      ],
+      "nl": [
+       "In waarheid geloven wij in één God: de Almachtige Vader, Schepper van hemel en aarde, van al wat zichtbaar en onzichtbaar is.",
+       "Wij geloven in één Heer Jezus Christus, Eniggeboren Zoon van God, vóór alle tijden geboren uit de Vader, licht uit licht, ware God uit de ware God, geboren, niet geschapen, één in wezen met de Vader, en door wie alles geschapen is. Hij is voor ons, mensen, en omwille van ons heil uit de hemel neergedaald. Hij heeft het vlees aangenomen door de Heilige Geest en uit de Maagd Maria, en is mens geworden. Hij werd voor ons gekruisigd onder Pontius Pilatus. Hij heeft geleden, is begraven en is verrezen uit de doden op de derde dag, volgens de Schriften. Hij is opgevaren ten hemel, zit aan de rechterhand van Zijn Vader. Hij zal wederkomen in Zijn heerlijkheid om te oordelen de levenden en de doden, aan Zijn rijk komt geen einde.",
+       "Ja, wij geloven in de Heilige Geest die Heer is en het leven geeft, die voortkomt uit de Vader, die met de Vader en de Zoon tezamen wordt aanbeden en verheerlijkt, die gesproken heeft door de profeten.",
+       "Wij geloven in de Ene, Heilige, Universele en Apostolische Kerk.",
+       "Wij belijden één doopsel tot vergeving van de zonden.",
+       "Wij verwachten de opstanding van de doden en het leven van het komend rijk. Amen."
+      ]
+     }
+    },
+    {
+     "kind": "counter",
+     "count": 41,
+     "title": {
+      "en": "Κύριε ἐλέησον (41 times)",
+      "nl": "Κύριε ἐλέησον (41 maal)"
+     },
+     "body": {
+      "en": [
+       "Κύριε ἐλέησον."
+      ],
+      "nl": [
+       "Κύριε ἐλέησον."
+      ]
+     }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "Agios (Holy, Holy, Holy)",
+      "nl": "Agios (Heilig, heilig, heilig)"
+     },
+     "body": {
+      "en": [
+       "Holy Holy Holy. Lord of hosts. Heaven and earth are full of Your glory and honor. Have mercy on us, O God the Father, the Almighty O Holy Trinity, have mercy on us. O Lord, God of hosts, be with us. For we have no helper in our hardships and tribulations but You. Absolve, forgive, and remit, O God, our transgressions; those which we have committed willingly and those we have committed unwillingly, those which we have committed knowingly and those which we have committed unknowingly, the hidden and manifest, O Lord forgive us, for the sake of Your Holy name which is called upon us.",
+       "Let it be according to Your mercy, O Lord, and not according to our sins."
+      ],
+      "nl": [
+       "Heilig, heilig, heilig, Heer der heerscharen. Hemel en aarde zijn vol van Uw heerlijkheid en eer. Ontferm U over ons, o God de Vader, de Almachtige. Heilige Drie-eenheid, ontferm U over ons. Heer, God der heerscharen, wees met ons. Want wij hebben in onze moeiten en verdrukkingen geen helper dan U. Ontsla, vergeef en scheld kwijt, o God, onze overtredingen: die wij gewild en ongewild hebben begaan, bewust en onbewust, de verborgene en de openbare. Heer, vergeef ons, omwille van Uw heilige Naam die over ons is uitgeroepen.",
+       "Laat het zijn naar Uw barmhartigheid, Heer, en niet naar onze zonden."
+      ]
+     }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "The Lord's Prayer",
+      "nl": "Het Onze Vader"
+     },
+     "body": {
+      "en": [
+       "Make us worthy to pray thankfully:",
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
+      ],
+      "nl": [
+       "Maak ons waardig om dankbaar te bidden:",
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
+      ]
+     }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "Absolution (The Veil)",
+      "nl": "Absolutie (Het Voorhangsel)"
+     },
+     "body": {
+      "en": [
+       "O Lord and Master, Jesus Christ our God, give us rest in our sleep, repose for our bodies, and purity for our souls, and protect us from the darkness of the devastating sin.",
+       "Subdue all painful movements, quench the heat of the flesh, and annul the agitation of our bodies. Grant us an alert mind, a humble thought, a life full of virtue, and a pure and undefiled bed.",
+       "Raise us up to praise You night and morning, being steadfast in Your commandments, keeping in ourselves the thought of Your judgments at all times. Grant us to praise You the whole night, blessing Your holy name, full of glory and splendor, with Your good Father and the Holy Spirit, the Giver of Life, both now and forever and unto the age of all ages. Amen."
+      ],
+      "nl": [
+       "O Heer en Meester Jezus Christus, onze God, geef vrede in onze slaap, rust in onze lichamen, reinheid aan onze zielen en bescherm ons tegen de zwarte duisternis van de zonde.",
+       "Stil onze pijnen, verkoel de hitte van ons vlees en neem de onrust uit onze lichamen weg. Verleen ons een wakend verstand, deemoedige gedachten, een leven vol deugdzaamheid, een slaapplaats zonder smet en een reine rustplaats.",
+       "Wek ons voor de lofprijzing van de nacht en de morgen, laat ons standvastig zijn in Uw geboden en voortdurend Uw oordeel in gedachten houden. Geef dat wij U de hele nacht lofprijzen opdat wij Uw heilige Naam, vol glorie en pracht, zegenen, samen met Uw goede Vader en de levengevende Heilige Geest, nu en altijd en tot in eeuwigheid. Amen."
+      ]
+     }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "Conclusion of Every Hour",
+      "nl": "Slot van ieder uur"
+     },
+     "body": {
+      "en": [
+       "Have mercy on us, O God, and have mercy on us, who, at all times and in every hour, in heaven and on earth, is worshipped and glorified, Christ our God, the good, the long suffering, the abundant in mercy, and the great in compassion, who loves the righteous and has mercy on the sinners of whom I am chief; who does not wish the death of the sinner but rather that he returns and lives, who calls all to salvation for the promise of the blessings to come.",
+       "Lord receive from us our prayers in this hour and in every hour. Ease our life and guide us to fulfill Your commandments. Sanctify our spirits. Cleanse our bodies. Conduct our thoughts. Purify our intentions. Heal our diseases. Forgive our sins. Deliver us from every evil grief and distress of heart. Surround us by Your holy angels, that, by their camp, we may be guarded and guided, and attain the unity of faith, and the knowledge of Your imperceptible and infinite glory. For You are blessed forever. Amen."
+      ],
+      "nl": [
+       "Ontferm U over ons, o God, ontferm U over ons, U die te allen tijde en op ieder uur, in de hemel en op aarde, wordt aanbeden en verheerlijkt, Christus onze God, de goede, de lankmoedige, rijk aan barmhartigheid en groot in mededogen, die de rechtvaardigen liefheeft en Zich ontfermt over de zondaars, van wie ik de eerste ben; die de dood van de zondaar niet wil, maar dat hij zich bekeert en leeft; die allen roept tot het heil, om de belofte van de komende goederen.",
+       "Heer, aanvaard van ons onze gebeden op dit uur en op ieder uur. Maak ons leven licht en leid ons om Uw geboden te volbrengen. Heilig onze geest. Reinig ons lichaam. Leid onze gedachten. Zuiver onze bedoelingen. Genees onze ziekten. Vergeef onze zonden. Verlos ons van alle boze droefheid en benauwdheid van hart. Omring ons met Uw heilige engelen, opdat wij door hun legerschaar bewaard en geleid worden en komen tot de eenheid van het geloof en de kennis van Uw onzienlijke en oneindige heerlijkheid. Want U bent gezegend in eeuwigheid. Amen."
+      ]
+     }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "The Lord's Prayer",
+      "nl": "Het Onze Vader"
+     },
+     "body": {
+      "en": [
+       "Make us worthy to pray thankfully:",
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
+      ],
+      "nl": [
+       "Maak ons waardig om dankbaar te bidden:",
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "midnight",
+   "name": {
+    "en": "Midnight",
+    "nl": "Middernacht"
+   },
+   "subtitle": {
+    "en": "Three Watches",
+    "nl": "Drie nachtwaken"
+   },
+   "time": "00:00",
+   "theme": {
+    "en": "We pray the Midnight Prayer commemorating the Second Coming of our Lord and the resurrection of the dead. We watch and pray as we await the Bridegroom.",
+    "nl": "Wij bidden het middernachtgebed en gedenken de wederkomst van onze Heer en de opstanding van de doden. Wij waken en bidden in afwachting van de Bruidegom."
+   },
+   "sections": [
+    {
+     "kind": "rubric",
+     "body": {
+      "en": [
+       "We pray the Midnight Prayer commemorating the Second Coming of our Lord and the resurrection of the dead. We watch and pray as we await the Bridegroom."
+      ],
+      "nl": [
+       "Wij bidden het middernachtgebed en gedenken de wederkomst van onze Heer en de opstanding van de doden. Wij waken en bidden in afwachting van de Bruidegom."
+      ]
+     }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "The Introduction to Every Hour",
+      "nl": "De inleiding tot ieder uur"
+     },
+     "body": {
+      "en": [
+       "In the name of the Father, and the Son, and the Holy Spirit,",
+       "the one God. Amen.",
+       "Κύριε ἐλέησον. Κύριε ἐλέησον, Κύριε ἐλέησον, Lord bless us. Amen.",
+       "Glory be to the Father, and to the Son, and to the Holy Spirit, now and forever and unto the ages of ages. Amen.",
+       "Make us worthy to pray thankfully:",
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
+      ],
+      "nl": [
+       "In de Naam van de Vader en de Zoon en de Heilige Geest,",
+       "de ene God. Amen.",
+       "Κύριε ἐλέησον. Κύριε ἐλέησον, Κύριε ἐλέησον, Heer, zegen ons. Amen.",
+       "Eer aan de Vader en de Zoon en de Heilige Geest, nu en altijd en tot in de eeuwen der eeuwen. Amen.",
+       "Maak ons waardig om dankbaar te bidden:",
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
+      ]
+     }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "Thanksgiving Prayer",
+      "nl": "Dankgebed"
+     },
+     "body": {
+      "en": [
+       "Let us give thanks to the beneficent and merciful God, the Father of our Lord, God and Savior, Jesus Christ, for He has covered us, helped us, guarded us, accepted us to Him, had compassion on us, supported us, and has brought us to this hour. Let us also ask Him, the Lord our God, the Pantocrator, to guard us in all peace this holy day and all the days of our life.",
+       "O Master, Lord, God the Pantocrator, the Father of our Lord, God, and Savior, Jesus Christ, we thank You for every condition, concerning every condition, and in every condition. For You have covered us, helped us, guarded us, accepted us to You, had compassion on us, supported us, and brought us to this hour.",
+       "Therefore, we ask and entreat Your goodness, O Lover of Mankind. Grant us to complete this holy day, and all the days of our life, in all peace in Your fear. All envy, all temptation, all the work of Satan, the counsel of wicked men and the rising up of enemies, hidden and manifest, take them away from us and from all Your people and from this holy place that is Yours. But those things which are good and profitable do provide for us. For it is You who have given us the authority to trample on serpents and scorpions, and upon all the power of the enemy.",
+       "And lead us not into temptation, but deliver us from the evil one, by the grace, compassion and love-of-mankind, of Your only-begotten Son, our Lord, God and Savior, Jesus Christ. Through whom the glory, the honor, the dominion, and the adoration are due unto You, with Him, and the Holy Spirit, the Life-Giver, who is of one essence with You, now and at all times, and unto the age of all ages. Amen."
+      ],
+      "nl": [
+       "Laten wij danken de weldadige en barmhartige God, de Vader van onze Heer, God en Verlosser Jezus Christus, want Hij heeft ons beschut, geholpen en bewaard, ons tot Zich genomen, Zich over ons ontfermd, ons ondersteund en ons tot dit uur gebracht. Laten wij Hem, de Heer onze God, de Albeheerser, ook vragen ons in alle vrede te bewaren op deze heilige dag en alle dagen van ons leven.",
+       "O Meester, Heer, God, Albeheerser, Vader van onze Heer, God en Verlosser Jezus Christus, wij danken U voor alle dingen, om alle dingen en in alle dingen. Want U hebt ons beschut, geholpen en bewaard, ons tot U genomen, U over ons ontfermd, ons ondersteund en ons tot dit uur gebracht.",
+       "Daarom vragen en smeken wij Uw goedheid, o Minnaar van de mensen: geef ons deze heilige dag en alle dagen van ons leven in alle vrede en in Uw vreze te voltooien. Alle afgunst, alle bekoring, alle werk van satan, de raad van boze mensen en het opstaan van vijanden, verborgen en openbaar, neem dat weg van ons, van heel Uw volk en van deze heilige plaats die de Uwe is. Maar wat goed en heilzaam is, schenk ons dat. Want U hebt ons de macht gegeven om te treden op slangen en schorpioenen en op alle kracht van de vijand.",
+       "En leid ons niet in bekoring, maar verlos ons van de boze, door de genade, het mededogen en de mensenliefde van Uw eniggeboren Zoon, onze Heer, God en Verlosser Jezus Christus. Door Hem komen U de heerlijkheid, de eer, de macht en de aanbidding toe, met Hem en de Heilige Geest, de Levendmaker, die één van wezen is met U, nu en altijd en tot in de eeuwen der eeuwen. Amen."
+      ]
+     }
+    },
+    {
+     "kind": "scripture",
+     "title": {
+      "en": "Psalm 50",
+      "nl": "Psalm 50"
+     },
+     "ref": "PSA 51",
+     "body": {
+      "en": [
+       "Have mercy upon me, O God, According to Your lovingkindness; According to the multitude of Your tender mercies, Blot out my transgressions.",
+       "Wash me thoroughly from my iniquity, And cleanse me from my sin.",
+       "For I acknowledge my transgressions, And my sin is always before me.",
+       "Against You, You only, have I sinned, And done this evil in Your sight-- That You may be found just when You speak, And blameless when You judge.",
+       "Behold, I was brought forth in iniquity, And in sin my mother conceived me.",
+       "Behold, You desire truth in the inward parts, And in the hidden part You will make me to know wisdom.",
+       "Purge me with hyssop, and I shall be clean; Wash me, and I shall be whiter than snow.",
+       "Make me hear joy and gladness, That the bones You have broken may rejoice.",
+       "Hide Your face from my sins, And blot out all my iniquities.",
+       "Create in me a clean heart, O God, And renew a steadfast spirit within me.",
+       "Do not cast me away from Your presence, And do not take Your Holy Spirit from me.",
+       "Restore to me the joy of Your salvation, And uphold me by Your generous Spirit.",
+       "Then I will teach transgressors Your ways, And sinners shall be converted to You.",
+       "Deliver me from the guilt of bloodshed, O God, The God of my salvation, And my tongue shall sing aloud of Your righteousness.",
+       "O Lord, open my lips, And my mouth shall show forth Your praise.",
+       "For You do not desire sacrifice, or else I would give it; You do not delight in burnt offering.",
+       "The sacrifices of God are a broken spirit, A broken and a contrite heart-- These, O God, You will not despise.",
+       "Do good in Your good pleasure to Zion; Build the walls of Jerusalem.",
+       "Then You shall be pleased with the sacrifices of righteousness, With burnt offering and whole burnt offering; Then they shall offer bulls on Your altar."
+      ],
+      "nl": []
+     }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "Introduction to Midnight",
+      "nl": "Inleiding tot Middernacht"
+     },
+     "body": {
+      "en": [
+       "Arise, O children of the light, let us praise the Lord of hosts that He may grant us the salvation of our souls. Whenever we stand before You in the flesh, cast away from our minds the slumber of sleep. Grant us sobriety, O Lord, that we may know how to stand before You at times of prayer, and ascribe unto You the befitting glorification, and win the forgiveness of our many sins. Glory to You, O Lover of Mankind.",
+       "Behold, bless the Lord, all you servants of the Lord, you who stand in the house of the Lord, in the courts of the house of our God. By night, lift up your hands, O you saints, and bless the Lord. The Lord bless you from Zion, who created heaven and earth. Glory to You, O Lover of Mankind.",
+       "Let my cry come before You, O Lord, give me understanding according to Your word. Let my supplication come before You; deliver me according to Your word. My lips shall overflow with praise, when You have taught me Your statutes. My tongue shall speak of Your words, for all Your commandments are righteous. Let Your hand help me, for I have chosen Your precepts. I longed for Your salvation, O Lord, and Your law is my meditation. My soul shall live, and it shall praise You; and Your judgments shall help me. I have gone astray like a lost sheep; seek Your servant, for I have not forgotten Your commandments.",
+       "Glory to the Father and the Son and the Holy Spirit, now and forever and unto the age of all ages. Amen. Glory to the Father and the Son and the Holy Spirit, from now and unto the age of all ages. Amen.",
+       "Glory to You, O Good One, Lover of Mankind; glory to Your Virgin Mother and all Your saints. Glory to You, O Only-Begotten, O Holy Trinity, have mercy on us. Let God arise, and let all His enemies be scattered; and let all who hate His holy name flee before His face. But let Your people be blessed a thousand thousandfold and ten thousand ten-thousandfold, doing Your will. O Lord, open my lips, and my mouth shall declare Your praise. Amen. Alleluia."
+      ],
+      "nl": [
+       "Sta op, kinderen van het licht, laat ons de Heer der machten lofprijzen, zodat Hij ons zal begenadigen met verlossing van onze zielen. Wanneer wij lichamelijk voor U staan, neem dan de sluimer van de slaap weg uit ons denken. Schenk ons waakzaamheid, o Heer, opdat wij weten hoe wij voor U moeten staan in de gebedstijd, een waardige verheerlijking tot U omhoog zenden en vergeving van onze vele zonden mogen verkrijgen. Glorie zij aan U, die de mens liefheeft.",
+       "Komt, zegent de Heer, u, dienaren van de Heer, die in het huis van de Heer staan, in de voorhoven van het huis van onze God. Heft uw handen ’s nachts op, u heiligen, en zegent de Heer. De Heer zegene u uit Sion, Hij die hemel en aarde gemaakt heeft. Glorie zij aan U, die de mens liefheeft.",
+       "Mijn smeekgebed nadere voor Uw aangezicht; o Heer, geef mij inzicht naar Uw woord. Mijn verzoek kome voor Uw aangezicht; maak mij levend naar Uw woord. Mijn lippen zullen overvloeien van lof, want U zult mij Uw inzettingen leren. Mijn tong zal Uw woord bezingen, want al Uw geboden zijn gerechtigheid. Uw hand zij mij ter redding, want Uw bevelen heb ik verkozen. Naar Uw heil verlang ik, o Heer; Uw wet is mijn vreugde. Mijn ziel leve en love U; mogen Uw verordeningen mij helpen. Ik heb gedwaald als een verloren schaap; zoek Uw dienaar, want Uw geboden vergeet ik niet.",
+       "Glorie aan de Vader en de Zoon en de Heilige Geest, nu en altijd en tot in de eeuwen der eeuwen. Amen. Glorie aan de Vader en de Zoon en de Heilige Geest, van nu aan en tot in de eeuwen der eeuwen. Amen.",
+       "Glorie zij aan U, o Goede, Menslievende; glorie zij aan Uw Moeder de Maagd met al Uw heiligen. Glorie zij aan U, o Eniggeborene, o Heilige Drie-eenheid, ontferm U over ons. Laat God opstaan en laat al Zijn vijanden verstrooid worden, en laat allen die Zijn heilige Naam haten voor Zijn aangezicht wegvluchten. Maar laat Uw volk gezegend worden tot duizend maal duizend en tienduizend maal tienduizend, terwijl zij Uw wil vervullen. Heer, open mijn lippen en mijn mond zal Uw lof verkondigen. Amen. Halleluja."
+      ]
+     }
+    },
+    {
      "kind": "heading",
      "title": {
       "en": "First Watch",
@@ -4547,6 +5558,21 @@
       ],
       "nl": [
        "Waakzaamheid"
+      ]
+     }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "The Beginning of the First Watch",
+      "nl": "Het begin van de eerste nachtwake"
+     },
+     "body": {
+      "en": [
+       "The prayer of the first watch of midnight, I offer to Christ my King and my God, beseeching Him to forgive me my sins."
+      ],
+      "nl": [
+       "De lofprijzing van de eerste nachtwake van Middernacht offer ik aan Christus, mijn Koning en mijn God, en vraag Hem mij mijn zonden te vergeven."
       ]
      }
     },
@@ -4975,7 +6001,7 @@
      "kind": "scripture",
      "title": {
       "en": "Matthew 25:1-13",
-      "nl": "Matthew 25:1-13"
+      "nl": "Matteüs 25:1-13"
      },
      "ref": "MAT 25:1-13",
      "body": {
@@ -5101,11 +6127,11 @@
      "body": {
       "en": [
        "Make us worthy to pray thankfully:",
-       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done on earth as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive those who trespass against us. And lead us not into temptation, but deliver us from the evil one, in Christ Jesus our Lord. For Thine is the kingdom, the power, and the glory, forever. Amen."
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
       ],
       "nl": [
        "Maak ons waardig om dankbaar te bidden:",
-       "Onze Vader, die in de hemelen zijt, Uw Naam worde geheiligd. Uw Koninkrijk kome. Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood. En vergeef ons onze schulden, zoals ook wij vergeven aan onze schuldenaren. En leid ons niet in bekoring, maar verlos ons van de boze, in Christus Jezus onze Heer. Want van U is het Koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
       ]
      }
     },
@@ -5121,6 +6147,21 @@
       ],
       "nl": [
        "Berouw en tranen"
+      ]
+     }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "The Beginning of the Second Watch",
+      "nl": "Het begin van de tweede nachtwake"
+     },
+     "body": {
+      "en": [
+       "The prayer of the second watch of midnight, I offer to Christ my King and my God, beseeching Him to forgive me my sins."
+      ],
+      "nl": [
+       "De lofprijzing van de tweede nachtwake van Middernacht offer ik aan Christus, mijn Koning en mijn God, en vraag Hem mij mijn zonden te vergeven."
       ]
      }
     },
@@ -5342,7 +6383,7 @@
      "kind": "scripture",
      "title": {
       "en": "Luke 7:36-50",
-      "nl": "Luke 7:36-50"
+      "nl": "Lucas 7:36-50"
      },
      "ref": "LUK 7:36-50",
      "body": {
@@ -5470,11 +6511,11 @@
      "body": {
       "en": [
        "Make us worthy to pray thankfully:",
-       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done on earth as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive those who trespass against us. And lead us not into temptation, but deliver us from the evil one, in Christ Jesus our Lord. For Thine is the kingdom, the power, and the glory, forever. Amen."
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
       ],
       "nl": [
        "Maak ons waardig om dankbaar te bidden:",
-       "Onze Vader, die in de hemelen zijt, Uw Naam worde geheiligd. Uw Koninkrijk kome. Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood. En vergeef ons onze schulden, zoals ook wij vergeven aan onze schuldenaren. En leid ons niet in bekoring, maar verlos ons van de boze, in Christus Jezus onze Heer. Want van U is het Koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
       ]
      }
     },
@@ -5490,6 +6531,21 @@
       ],
       "nl": [
        "Oordeel en hoop"
+      ]
+     }
+    },
+    {
+     "kind": "text",
+     "title": {
+      "en": "The Beginning of the Third Watch",
+      "nl": "Het begin van de derde nachtwake"
+     },
+     "body": {
+      "en": [
+       "The prayer of the third watch of midnight, I offer to Christ my King and my God, beseeching Him to forgive me my sins."
+      ],
+      "nl": [
+       "De lofprijzing van de derde nachtwake van Middernacht offer ik aan Christus, mijn Koning en mijn God, en vraag Hem mij mijn zonden te vergeven."
       ]
      }
     },
@@ -5782,7 +6838,7 @@
      "kind": "scripture",
      "title": {
       "en": "Luke 12:32-46",
-      "nl": "Luke 12:32-46"
+      "nl": "Lucas 12:32-46"
      },
      "ref": "LUK 12:32-46",
      "body": {
@@ -5869,13 +6925,6 @@
      }
     },
     {
-     "kind": "heading",
-     "title": {
-      "en": "Conclusion",
-      "nl": "Slot"
-     }
-    },
-    {
      "kind": "counter",
      "count": 41,
      "title": {
@@ -5917,12 +6966,19 @@
      "body": {
       "en": [
        "Make us worthy to pray thankfully:",
-       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done on earth as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive those who trespass against us. And lead us not into temptation, but deliver us from the evil one, in Christ Jesus our Lord. For Thine is the kingdom, the power, and the glory, forever. Amen."
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
       ],
       "nl": [
        "Maak ons waardig om dankbaar te bidden:",
-       "Onze Vader, die in de hemelen zijt, Uw Naam worde geheiligd. Uw Koninkrijk kome. Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood. En vergeef ons onze schulden, zoals ook wij vergeven aan onze schuldenaren. En leid ons niet in bekoring, maar verlos ons van de boze, in Christus Jezus onze Heer. Want van U is het Koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
       ]
+     }
+    },
+    {
+     "kind": "heading",
+     "title": {
+      "en": "Conclusion",
+      "nl": "Slot"
      }
     },
     {
@@ -5939,8 +6995,8 @@
     {
      "kind": "scripture",
      "title": {
-      "en": "Gospel",
-      "nl": "Gospel"
+      "en": "Luke 2:29-32",
+      "nl": "Lucas 2:29-32"
      },
      "ref": "LUK 2:29-32",
      "body": {
@@ -5976,15 +7032,15 @@
      },
      "body": {
       "en": [
-       "We exalt you, the Mother of the true Light. We glorify you, O Saint, the Theotokos,1 for you brought forth unto us the Savior of the whole world; He came and saved our souls.",
-       "Glory to You, our Master, our King, Christ, the pride of the apostles, the crown of the martyrs, the joy of the righteous, the firmness of the churches, the forgiveness of sins.",
-       "We proclaim the Holy Trinity in One Godhead. We worship Him. We glorify Him.",
+       "We exalt you, the Mother of the true Light, and we glorify you, O saint and Theotokos, for you brought forth unto us the Savior of the whole world; He came and saved our souls.",
+       "Glory to You, our Master, our King, Christ, the pride of the Apostles, the crown of the martyrs, the joy of the righteous, the steadfastness of the churches, and the forgiveness of sins.",
+       "We proclaim the Holy Trinity in one Godhead. We worship Him. We glorify Him.",
        "Κύριε ἐλέησον. Κύριε ἐλέησον. Lord bless. Amen."
       ],
       "nl": [
-       "Wij verheffen u, Moeder van het ware Licht. Wij verheerlijken u, o heilige, Theotokos, want u hebt ons de Verlosser van de hele wereld gebaard; Hij is gekomen en heeft onze zielen gered.",
-       "Eer zij U, onze Meester, onze Koning, Christus, roem van de apostelen, kroon van de martelaren, vreugde van de rechtvaardigen, vastheid van de kerken, vergeving van de zonden.",
-       "Wij verkondigen de Heilige Drie-eenheid in één Godheid. Wij aanbidden Hem. Wij verheerlijken Hem.",
+       "Wij verheffen u, Moeder van het ware Licht, wij verheerlijken u, heilige Moeder Gods, want u baarde ons de Verlosser van de wereld; Hij kwam en verloste onze zielen.",
+       "Glorie zij U, onze Meester en Koning, Christus, trots van de apostelen, kroon van de martelaren, blijdschap van de rechtvaardigen, standvastigheid van de kerken, vergeving van de zonden.",
+       "Wij verkondigen de Heilige Drie-eenheid; de Ene God. Wij aanbidden Hem, wij verheerlijken Hem.",
        "Κύριε ἐλέησον. Κύριε ἐλέησον. Heer, zegen. Amen."
       ]
      }
@@ -5997,20 +7053,20 @@
      },
      "body": {
       "en": [
-       "We believe in one God, God the Father, the Almighty, Who created heaven and earth, and all things, seen and unseen.",
-       "We believe in one Lord Jesus Christ, the Only-Begotten Son of God, begotten of the Father before all ages; Light of Light, true God of true God, begotten not created, of one essence with the Father, by Whom all things were made; Who for us, men, and for our salvation, came down from heaven, and was incarnated of the Holy Spirit and of the Virgin Mary, and became man. And He was crucified for us under Pontius Pilate, suffered and was buried. And on the third day He rose from the dead, according to the Scriptures, and ascended into the heavens; and sat at the right hand of His Father, and also He is coming again in His glory to judge the living and the dead, whose kingdom has no end.",
-       "Yes, we believe in the Holy Spirit, the Lord, the Life-Giver, Who proceeds from the Father, Who, with the Father and the Son, is worshipped and glorified, Who spoke in the prophets.",
-       "And in one holy, catholic and apostolic church.",
+       "We believe in one God, God the Father, the Pantocrator, who created heaven and earth, and all things, seen and unseen.",
+       "We believe in one Lord Jesus Christ, the only-begotten Son of God, begotten of the Father before all ages. Light out of Light, true God of true God; begotten not created, of one essence with the Father, by whom all things were made; who for us men and for our salvation, came down from heaven, and was incarnate of the Holy Spirit and of the Virgin Mary, and became man. And He was crucified for us under Pontius Pilate, suffered and was buried. And on the third day He rose from the dead, according to the Scriptures. He ascended into the heavens and sits at the right hand of His Father, and He is coming again in His glory to judge the living and the dead, whose kingdom shall have no end.",
+       "Yes, we believe in the Holy Spirit, the Lord, the Life-Giver, who proceeds from the Father, who, with the Father and the Son, is worshipped and glorified, who spoke by the prophets.",
+       "And in one holy, catholic and apostolic Church.",
        "We confess one baptism for the remission of sins.",
-       "We look for the resurrection of the dead, and the life of the coming age. Amen."
+       "We look for the resurrection of the dead, and the life of the age to come. Amen."
       ],
       "nl": [
-       "Wij geloven in één God, God de Vader, de Almachtige, die hemel en aarde heeft geschapen, en alle dingen, zichtbaar en onzichtbaar.",
-       "Wij geloven in één Heer Jezus Christus, de eniggeboren Zoon van God, geboren uit de Vader vóór alle eeuwen; Licht uit Licht, ware God uit ware God, geboren, niet geschapen, één van wezen met de Vader, door wie alle dingen zijn gemaakt; die voor ons, mensen, en omwille van ons heil uit de hemel is neergedaald, vlees is geworden uit de Heilige Geest en uit de Maagd Maria, en mens is geworden. Hij werd voor ons gekruisigd onder Pontius Pilatus, heeft geleden en is begraven. Op de derde dag is Hij uit de doden verrezen volgens de Schriften, is opgevaren naar de hemelen en zit aan de rechterhand van Zijn Vader; en Hij komt weer in Zijn heerlijkheid om te oordelen de levenden en de doden, en aan Zijn Koninkrijk komt geen einde.",
-       "Ja, wij geloven in de Heilige Geest, de Heer, de Levendmaker, die uitgaat van de Vader, die met de Vader en de Zoon wordt aanbeden en verheerlijkt, die gesproken heeft door de profeten.",
-       "En in de ene, heilige, katholieke en apostolische Kerk.",
-       "Wij belijden één doop tot vergeving van de zonden.",
-       "Wij verwachten de opstanding van de doden en het leven van de komende eeuw. Amen."
+       "In waarheid geloven wij in één God: de Almachtige Vader, Schepper van hemel en aarde, van al wat zichtbaar en onzichtbaar is.",
+       "Wij geloven in één Heer Jezus Christus, Eniggeboren Zoon van God, vóór alle tijden geboren uit de Vader, licht uit licht, ware God uit de ware God, geboren, niet geschapen, één in wezen met de Vader, en door wie alles geschapen is. Hij is voor ons, mensen, en omwille van ons heil uit de hemel neergedaald. Hij heeft het vlees aangenomen door de Heilige Geest en uit de Maagd Maria, en is mens geworden. Hij werd voor ons gekruisigd onder Pontius Pilatus. Hij heeft geleden, is begraven en is verrezen uit de doden op de derde dag, volgens de Schriften. Hij is opgevaren ten hemel, zit aan de rechterhand van Zijn Vader. Hij zal wederkomen in Zijn heerlijkheid om te oordelen de levenden en de doden, aan Zijn rijk komt geen einde.",
+       "Ja, wij geloven in de Heilige Geest die Heer is en het leven geeft, die voortkomt uit de Vader, die met de Vader en de Zoon tezamen wordt aanbeden en verheerlijkt, die gesproken heeft door de profeten.",
+       "Wij geloven in de Ene, Heilige, Universele en Apostolische Kerk.",
+       "Wij belijden één doopsel tot vergeving van de zonden.",
+       "Wij verwachten de opstanding van de doden en het leven van het komend rijk. Amen."
       ]
      }
     },
@@ -6056,11 +7112,11 @@
      "body": {
       "en": [
        "Make us worthy to pray thankfully:",
-       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done on earth as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive those who trespass against us. And lead us not into temptation, but deliver us from the evil one, in Christ Jesus our Lord. For Thine is the kingdom, the power, and the glory, forever. Amen."
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
       ],
       "nl": [
        "Maak ons waardig om dankbaar te bidden:",
-       "Onze Vader, die in de hemelen zijt, Uw Naam worde geheiligd. Uw Koninkrijk kome. Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood. En vergeef ons onze schulden, zoals ook wij vergeven aan onze schuldenaren. En leid ons niet in bekoring, maar verlos ons van de boze, in Christus Jezus onze Heer. Want van U is het Koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
       ]
      }
     },
@@ -6115,11 +7171,11 @@
      "body": {
       "en": [
        "Make us worthy to pray thankfully:",
-       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done on earth as it is in heaven. Give us this day our daily bread. And forgive us our trespasses, as we forgive those who trespass against us. And lead us not into temptation, but deliver us from the evil one, in Christ Jesus our Lord. For Thine is the kingdom, the power, and the glory, forever. Amen."
+       "Our Father who art in heaven, hallowed be Thy name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread; and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one. In Christ Jesus our Lord, for Thine is the kingdom and the power and the glory forever. Amen."
       ],
       "nl": [
        "Maak ons waardig om dankbaar te bidden:",
-       "Onze Vader, die in de hemelen zijt, Uw Naam worde geheiligd. Uw Koninkrijk kome. Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood. En vergeef ons onze schulden, zoals ook wij vergeven aan onze schuldenaren. En leid ons niet in bekoring, maar verlos ons van de boze, in Christus Jezus onze Heer. Want van U is het Koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
+       "Onze Vader die in de hemelen zijt, Uw Naam worde geheiligd, Uw koninkrijk kome, Uw wil geschiede op aarde zoals in de hemel. Geef ons heden ons dagelijks brood, en vergeef ons onze schulden, zoals ook wij onze schuldenaars vergeven. En leid ons niet in bekoring, maar verlos ons van het kwade. In Christus Jezus, onze Heer. Want van U is het koninkrijk en de kracht en de heerlijkheid in eeuwigheid. Amen."
       ]
      }
     }

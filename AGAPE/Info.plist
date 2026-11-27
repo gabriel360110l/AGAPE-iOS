@@ -13,5 +13,31 @@
 			</array>
 		</dict>
 	</array>
+	<!-- English and Dutch, English first (docs/IOS_PORT.md 5.17). -->
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>nl</string>
+	</array>
+	<!-- Lets the Church transitions and the opening run at 120 Hz on ProMotion iPhones (IOS_PORT.md 5.6). -->
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+	<!-- Only standard HTTPS: no export compliance questions on every upload (IOS_PORT.md 5.19). -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<!-- The Catholic calendar API (calapi.inadiutorium.cz) is only reachable over plain HTTP (IOS_PORT.md 5.10). -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSExceptionDomains</key>
+		<dict>
+			<key>calapi.inadiutorium.cz</key>
+			<dict>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+			</dict>
+		</dict>
+	</dict>
 </dict>
 </plist>

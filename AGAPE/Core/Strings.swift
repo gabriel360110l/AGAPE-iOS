@@ -12,12 +12,17 @@ final class Strings {
 
     private init() {
         for language in AppLanguage.allCases {
-            guard let url = ContentFiles.url("strings/\(language.tag).json"),
-                  let data = try? Data(contentsOf: url),
-                  let table = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
-            else { continue }
-            tables[language] = table
+            // ios_<lang>.json: texts only the iOS screens still use (Android removed or renamed them). The shared
+            // table wins where both have a key; tools/sync_content.py never touches the ios_ files.
+            let own = Self.table("strings/ios_\(language.tag).json") ?? [:]
+            guard let shared = Self.table("strings/\(language.tag).json") else { continue }
+            tables[language] = own.merging(shared) { _, new in new }
         }
+    }
+
+    private static func table(_ path: String) -> [String: Any]? {
+        guard let url = ContentFiles.url(path), let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONSerialization.jsonObject(with: data) as? [String: Any]
     }
 
     func text(_ key: String, _ language: AppLanguage) -> String {

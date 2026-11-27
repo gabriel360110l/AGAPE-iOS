@@ -294,6 +294,8 @@ struct Council: Codable, Identifiable, Hashable {
     let quiz: [QuizQuestion]?
     /** Catholic councils after the Great Schism, marked as such in the timeline. */
     let afterSchism: Bool?
+    /** Local councils and synods: received by one or more Churches, but not ecumenical. */
+    let local: Bool?
 
     func note(_ tradition: Tradition) -> L10n? { traditionNotes?[tradition.rawValue] }
 }
@@ -336,7 +338,8 @@ struct ChurchFile: Codable {
     let leaders: [ChurchLeader]?
 }
 
-enum ChurchSection: String, Codable { case HISTORY, TRADITION }
+/** GUIDE: the articles under the Calendar (how to pray, fasting, the church year…), ordered by `calendar`. */
+enum ChurchSection: String, Codable { case HISTORY, TRADITION, GUIDE }
 
 struct ChurchArticle: Codable, Identifiable, Hashable {
     let id: String
@@ -345,6 +348,8 @@ struct ChurchArticle: Codable, Identifiable, Hashable {
     let title: L10n
     let summary: L10n
     let body: L10nLines
+    /** Position among the articles shown under the Calendar; nil for the other articles. */
+    let calendar: Int?
 }
 
 struct ChurchFather: Codable, Identifiable, Hashable {

@@ -47,6 +47,7 @@ struct CalendarView: View {
                     .padding(.horizontal, 16).padding(.top, 14)
                 DayReadings(day: selected)
                     .padding(.horizontal, 16).padding(.top, 12)
+                learn
             }
             .padding(.bottom, 32)
         }
@@ -86,6 +87,27 @@ struct CalendarView: View {
         .buttonStyle(.plain)
         .agapeGlass(.clear, in: Circle(), interactive: true)
         .accessibilityLabel(label)
+    }
+
+    /** How to pray, fasting, the church year and more, below the days (CalendarScreen.kt). */
+    @ViewBuilder private var learn: some View {
+        let c = theme.colors
+        let lang = theme.language
+        let articles = model.content.calendarArticles(model.tradition)
+        if !articles.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                Kicker(theme.t("calendar_learn"))
+                Text(theme.t("calendar_learn_intro")).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
+            }
+            .padding(.horizontal, 20).padding(.top, 26).padding(.bottom, 4)
+            ForEach(articles) { a in
+                AgapeCard(action: { nav.open(.article(a.id)) }) {
+                    Text(a.title[lang]).textRole(theme.type.titleMedium).foregroundStyle(c.ink)
+                    Text(a.summary[lang]).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted).lineLimit(2).padding(.top, 2)
+                }
+                .padding(.horizontal, 16).padding(.vertical, 4)
+            }
+        }
     }
 
     private var legend: some View {
