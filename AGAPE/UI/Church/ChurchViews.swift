@@ -23,6 +23,11 @@ struct ChurchSectionView: View {
             }
             .padding(.horizontal, 16).padding(.vertical, 8)
 
+            ChurchTile(title: theme.t("church_saints"), subtitle: theme.t("saints_count", content.sectionSaints.count), symbol: "✧") {
+                nav.open(.saints)
+            }
+            .padding(.horizontal, 16).padding(.vertical, 4)
+
             AgapeCard(action: { nav.open(.leaders) }) {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
@@ -78,7 +83,7 @@ private struct ChurchTile: View {
         let c = theme.colors
         Button(action: action) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(symbol).textRole(theme.type.headlineMedium).foregroundStyle(c.accent)
+                Text(symbol).textRole(theme.type.headlineMedium).foregroundStyle(c.accentText)
                 Spacer(minLength: 18)
                 Text(title).textRole(theme.type.titleLarge).foregroundStyle(c.onPrimary).multilineTextAlignment(.leading)
                 Text(subtitle).textRole(theme.type.bodySmall).foregroundStyle(c.onPrimary.opacity(0.75))
@@ -94,7 +99,7 @@ private struct ChurchTile: View {
 }
 
 /** A reading column with a title, used by every Church page. */
-private struct ChurchPage<Content: View>: View {
+struct ChurchPage<Content: View>: View {
     @Environment(\.agape) private var theme
     var title: String = ""
     @ViewBuilder let content: Content
@@ -113,7 +118,7 @@ private struct ChurchPage<Content: View>: View {
     }
 }
 
-private struct Paragraph: View {
+struct Paragraph: View {
     @Environment(\.agape) private var theme
     let text: String
     var italic = false
@@ -131,7 +136,7 @@ private struct Paragraph: View {
 }
 
 /** A card with a small title over it. */
-private struct TitledCard<Content: View>: View {
+struct TitledCard<Content: View>: View {
     @Environment(\.agape) private var theme
     let title: String
     var tonal = false
@@ -152,7 +157,7 @@ private struct Numbered: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text(number.map(String.init) ?? "✦").textRole(theme.type.titleMedium).foregroundStyle(theme.colors.accent).frame(width: 28, alignment: .leading)
+            Text(number.map(String.init) ?? "✦").textRole(theme.type.titleMedium).foregroundStyle(theme.colors.accentText).frame(width: 28, alignment: .leading)
             Text(text).textRole(theme.type.bodyLarge).foregroundStyle(theme.colors.ink).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.vertical, 6)
@@ -200,47 +205,63 @@ struct CouncilsView: View {
 
     var body: some View {
         let c = theme.colors
-        let lang = theme.language
         let tradition = model.tradition
         ChurchPage(title: theme.t("church_councils")) {
             Kicker(theme.t(tradition.nameKey), color: c.inkMuted)
             Text(theme.t("church_councils")).textRole(theme.type.displaySmall).foregroundStyle(c.ink)
             Text(theme.t("councils_intro")).textRole(theme.type.bodyLarge).foregroundStyle(c.inkMuted).padding(.bottom, 8)
             VStack(spacing: 0) {
-                ForEach(model.content.everyCouncil) { council in
-                    let received = council.recognizedBy.contains(tradition)
-                    Button { nav.open(.council(council.id)) } label: {
-                        HStack(alignment: .top, spacing: 8) {
-                            VStack(spacing: 6) {
-                                Text(council.year.components(separatedBy: "–").first ?? council.year)
-                                    .textRole(theme.type.titleMedium).foregroundStyle(received ? c.primary : c.inkFaint)
-                                Circle().fill(received ? c.accent : c.line).frame(width: 10, height: 10)
-                                Rectangle().fill(c.line).frame(width: 1).frame(maxHeight: .infinity)
-                            }
-                            .frame(width: 56)
-                            AgapeCard(padding: 16, tonal: !received) {
-                                Text(council.name[lang]).textRole(theme.type.titleLarge).foregroundStyle(received ? c.ink : c.inkMuted)
-                                    .multilineTextAlignment(.leading)
-                                if let place = council.place?[lang], !place.isEmpty {
-                                    Text(place).textRole(theme.type.bodySmall).foregroundStyle(c.inkFaint)
-                                }
-                                Text(council.heresy?[lang] ?? council.summary[lang]).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
-                                    .lineLimit(3).multilineTextAlignment(.leading).padding(.top, 6)
-                                if council.afterSchism == true {
-                                    Text(theme.t("council_after_schism")).textRole(theme.type.labelSmall).foregroundStyle(c.accent).padding(.top, 6)
-                                }
-                                if !received {
-                                    Text(theme.t("council_not_received")).textRole(theme.type.labelSmall).foregroundStyle(c.accent).padding(.top, 6)
-                                }
-                            }
-                            .padding(.bottom, 8)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(PressableStyle())
+                ForEach(model.content.everyCouncil) { council in row(council) }
+            }
+            // Local councils and synods are kept apart and never numbered with the ecumenical councils.
+            let local = model.content.localCouncils
+            if !local.isEmpty {
+                Ornament().padding(.top, 12)
+                Text(theme.t("councils_local_header")).textRole(theme.type.headlineSmall).foregroundStyle(c.ink).padding(.top, 8)
+                Text(theme.t("councils_local_intro")).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted).padding(.bottom, 8)
+                VStack(spacing: 0) {
+                    ForEach(local) { council in row(council) }
                 }
             }
         }
+    }
+
+    private func row(_ council: Council) -> some View {
+        let c = theme.colors
+        let lang = theme.language
+        let received = council.recognizedBy.contains(model.tradition)
+        return Button { nav.open(.council(council.id)) } label: {
+            HStack(alignment: .top, spacing: 8) {
+                VStack(spacing: 6) {
+                    Text(council.year.components(separatedBy: "–").first ?? council.year)
+                        .textRole(theme.type.titleMedium).foregroundStyle(received ? c.primary : c.inkFaint)
+                    Circle().fill(received ? c.accent : c.line).frame(width: 10, height: 10)
+                    Rectangle().fill(c.line).frame(width: 1).frame(maxHeight: .infinity)
+                }
+                .frame(width: 56)
+                AgapeCard(padding: 16, tonal: !received) {
+                    Text(council.name[lang]).textRole(theme.type.titleLarge).foregroundStyle(received ? c.ink : c.inkMuted)
+                        .multilineTextAlignment(.leading)
+                    if let place = council.place?[lang], !place.isEmpty {
+                        Text(place).textRole(theme.type.bodySmall).foregroundStyle(c.inkFaint)
+                    }
+                    Text(council.heresy?[lang] ?? council.summary[lang]).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
+                        .lineLimit(3).multilineTextAlignment(.leading).padding(.top, 6)
+                    if council.local == true {
+                        Text(theme.t("council_local_received", council.recognizedBy.map { theme.t($0.nameKey) }.joined(separator: ", ")))
+                            .textRole(theme.type.labelSmall).foregroundStyle(c.accentText).padding(.top, 6)
+                    } else if council.afterSchism == true {
+                        Text(theme.t("council_after_schism")).textRole(theme.type.labelSmall).foregroundStyle(c.accentText).padding(.top, 6)
+                    }
+                    if !received && council.local != true {
+                        Text(theme.t("council_not_received")).textRole(theme.type.labelSmall).foregroundStyle(c.accentText).padding(.top, 6)
+                    }
+                }
+                .padding(.bottom, 8)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableStyle())
     }
 }
 
@@ -487,7 +508,7 @@ struct FathersView: View {
                                 Monogram(name: f.name[lang])
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(f.name[lang]).textRole(theme.type.titleLarge).foregroundStyle(c.ink)
-                                    Text(f.era).textRole(theme.type.labelMedium).foregroundStyle(c.accent)
+                                    Text(f.era).textRole(theme.type.labelMedium).foregroundStyle(c.accentText)
                                     Text(f.summary[lang]).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted).lineLimit(2)
                                 }
                                 .multilineTextAlignment(.leading)
@@ -518,7 +539,7 @@ struct FatherView: View {
                 VStack(spacing: 4) {
                     Monogram(name: father.name[lang], size: 84)
                     Text(father.name[lang]).textRole(theme.type.displaySmall).foregroundStyle(c.ink).padding(.top, 10)
-                    Text(father.era).textRole(theme.type.titleMedium).foregroundStyle(c.accent)
+                    Text(father.era).textRole(theme.type.titleMedium).foregroundStyle(c.accentText)
                     if let place = father.place?[lang], !place.isEmpty {
                         Text(place).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
                     }

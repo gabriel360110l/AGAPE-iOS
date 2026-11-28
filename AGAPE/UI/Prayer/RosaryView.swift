@@ -16,6 +16,9 @@ struct RosaryView: View {
     @State private var set = MysterySet.today
     @State private var step = 0
     @State private var finished = false
+    /** Whole prayer texts instead of three lines; kept while stepping on, like on Android. */
+    @State private var expanded = false
+    @State private var quiet = false
 
     var body: some View {
         let c = theme.colors
@@ -46,9 +49,9 @@ struct RosaryView: View {
                     if finished {
                         FinishedCard(setTitle: set.title[lang]) { withAnimation(.snappy) { finished = false; step = 0 } }
                     } else {
-                        StepCard(step: steps[step], set: set) { p in
+                        StepCard(step: steps[step], set: set, openPassage: { p in
                             nav.open(.reader(book: p.book, chapter: p.chapter, verse: p.startVerse ?? 0))
-                        }
+                        }, expanded: $expanded)
                     }
                 }
                 .id(finished ? -1 : step)
@@ -73,17 +76,41 @@ struct RosaryView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .toolbar(.hidden, for: .tabBar)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { quiet = true } label: { Image(systemName: "moon") }
+                    .accessibilityLabel(theme.t("quiet_mode"))
+            }
+        }
+        .fullScreenCover(isPresented: $quiet) {
+            let current = steps[step]
+            let kicker = StepCard.kicker(current, theme)
+            QuietCounter(
+                headline: finished ? theme.t("rosary_done_title") : kicker,
+                detail: finished ? set.title[lang] : current.prayers.map { $0.title[lang] }.joined(separator: " · "),
+                text: nil,
+                description: "\(theme.t("rosary_title")), \(kicker), \(step + 1) / \(steps.count)",
+                onTap: { next(quietMode: true) },
+                onBack: { finished = false; go(step - 1) },
+                onExit: { quiet = false }
+            )
+            .environment(\.agape, theme)
+        }
     }
 
-    private func go(_ to: Int) {
+    private func go(_ to: Int, quietMode: Bool = false) {
         guard Rosary.steps.indices.contains(to) else { return }
         withAnimation(.easeInOut(duration: 0.22)) { step = to }
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        // A marker on every large bead: an Our Father, a new decade.
+        let marker = Rosary.kind(Rosary.steps[to].bead) == .large
+        CounterHaptics.buzz(buzzFor(marker: marker, vibration: true, quiet: quietMode, quietMarkers: model.settings.quietMarkers))
     }
 
-    private func next() {
+    private func next() { next(quietMode: false) }
+
+    private func next(quietMode: Bool) {
         if step < Rosary.steps.count - 1 {
-            go(step + 1)
+            go(step + 1, quietMode: quietMode)
         } else if !finished {
             withAnimation(.easeInOut(duration: 0.22)) { finished = true }
             UINotificationFeedbackGenerator().notificationOccurred(.success)
@@ -99,6 +126,7 @@ private struct StepCard: View {
     let step: RosaryStep
     let set: MysterySet
     let openPassage: (Passage) -> Void
+    @Binding var expanded: Bool
 
     private static let ordinals = ["rosary_first", "rosary_second", "rosary_third", "rosary_fourth", "rosary_fifth"]
 
@@ -118,30 +146,45 @@ private struct StepCard: View {
                 }
             }
             if let d = step.decade {
-                let mystery = Rosary.mysteries(set)[d]
-                Text(mystery.title[lang]).textRole(theme.type.headlineSmall).foregroundStyle(c.ink).padding(.top, 8)
-                if step.announce, let p = mystery.passage.flatMap(Passage.parse) {
-                    Button(theme.t("rosary_read", model.content.passageLabel(p, lang))) { openPassage(p) }
-                        .buttonStyle(.borderless).tint(c.primary).padding(.top, 6)
-                }
+                Text(Rosary.mysteries(set)[d].title[lang]).textRole(theme.type.headlineSmall).foregroundStyle(c.ink).padding(.top, 8)
             }
             if let intention = step.intention {
                 Text(intention[lang]).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted).padding(.top, 6)
             }
+            // Compact: each prayer in three lines, the whole text one tap away (RosaryScreen.kt, phase 3).
             ForEach(Array(step.prayers.enumerated()), id: \.offset) { _, p in
                 Text(p.title[lang]).textRole(theme.type.titleMedium).foregroundStyle(c.primary).padding(.top, 14)
                 Text(p.text[lang]).textRole(theme.type.scripture).foregroundStyle(c.ink)
+                    .lineLimit(expanded ? nil : 3)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
             }
-            if set == .glorious && step.decade == 3 && step.announce {
-                Text(theme.t("rosary_assumption_note")).textRole(theme.type.bodySmall).foregroundStyle(c.inkFaint).padding(.top, 8)
+            Button(theme.t(expanded ? "rosary_text_less" : "rosary_text_more")) {
+                withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() }
+            }
+            .buttonStyle(.borderless).tint(c.primary).padding(.top, 6)
+            // In a decade, the meditation: the fruit of the mystery and its scripture.
+            if let d = step.decade {
+                let mystery = Rosary.mysteries(set)[d]
+                Hairline().padding(.vertical, 10)
+                Kicker(theme.t("rosary_meditation"))
+                Text(theme.t("rosary_fruit", mystery.fruit[lang])).textRole(theme.type.bodyMedium).foregroundStyle(c.ink).padding(.top, 4)
+                if let p = mystery.passage.flatMap(Passage.parse) {
+                    Button(theme.t("rosary_read", model.content.passageLabel(p, lang))) { openPassage(p) }
+                        .buttonStyle(.borderless).tint(c.primary).padding(.top, 6)
+                }
+                if set == .glorious && d == 3 {
+                    Text(theme.t("rosary_assumption_note")).textRole(theme.type.bodySmall).foregroundStyle(c.inkFaint).padding(.top, 6)
+                }
             }
         }
     }
 
-    private var kicker: String {
-        if let d = step.decade, step.count > 0 { return theme.t("rosary_decade_count", theme.t(Self.ordinals[d]), step.count) }
-        if let d = step.decade { return theme.t("rosary_mystery_n", theme.t(Self.ordinals[d])) }
+    private var kicker: String { Self.kicker(step, theme) }
+
+    /** Where a step is in the Rosary: the opening, a mystery and its Hail Mary, or the closing. */
+    static func kicker(_ step: RosaryStep, _ theme: AgapeTheme) -> String {
+        if let d = step.decade, step.count > 0 { return theme.t("rosary_decade_count", theme.t(ordinals[d]), step.count) }
+        if let d = step.decade { return theme.t("rosary_mystery_n", theme.t(ordinals[d])) }
         return theme.t(step.bead == Rosary.medal ? "rosary_closing" : "rosary_opening")
     }
 }

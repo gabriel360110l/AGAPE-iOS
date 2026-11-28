@@ -254,7 +254,9 @@ private struct HourRow: View {
             Button(action: onOpen) {
                 HStack(spacing: 12) {
                     VStack(spacing: 4) {
-                        Text(hour.time).textRole(theme.type.labelLarge).foregroundStyle(isNow ? c.primary : c.inkMuted)
+                        let sunny = model.settings.followsSun(hour.id)
+                        Text(sunny ? clockText(model.settings.hourTime(hour.id, fixed: hour.minutes ?? 0)) : hour.time)
+                            .textRole(theme.type.labelLarge).foregroundStyle(isNow ? c.primary : sunny ? c.accentText : c.inkMuted)
                         Circle().fill(isNow ? c.accent : c.line).frame(width: isNow ? 10 : 6, height: isNow ? 10 : 6)
                     }
                     .frame(width: 52)

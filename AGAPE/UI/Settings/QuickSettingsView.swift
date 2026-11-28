@@ -40,7 +40,12 @@ struct QuickSettingsView: View {
                     NavigationLink { HelpView() } label: { Label(theme.t("me_help"), systemImage: "questionmark.circle") }
                 }
                 Section(theme.t("settings_church")) {
-                    Picker(theme.t("settings_church"), selection: Binding(get: { settings.currentTradition }, set: { settings.tradition = $0 })) {
+                    Picker(theme.t("settings_church"), selection: Binding(get: { settings.currentTradition }, set: { new in
+                        // The church changes under its transition, once this sheet has closed (RootView).
+                        guard new != settings.currentTradition else { return }
+                        model.switchingTo = new
+                        dismiss()
+                    })) {
                         ForEach(Tradition.allCases) { Text(theme.t($0.nameKey)).tag($0) }
                     }
                     .pickerStyle(.inline)
@@ -62,6 +67,10 @@ struct QuickSettingsView: View {
                         ForEach(ThemeMode.allCases) { Text(theme.t($0.nameKey)).tag($0) }
                     }
                     .pickerStyle(.segmented)
+                    Toggle(isOn: $settings.prayerTrueBlack) {
+                        Text(theme.t("settings_true_black"))
+                        Text(theme.t("settings_true_black_hint"))
+                    }
                 }
                 Section(theme.t("settings_language")) {
                     Picker(theme.t("settings_language"), selection: $settings.language) {
@@ -81,6 +90,15 @@ struct QuickSettingsView: View {
                     }
                 }
                 Section(theme.t("settings_more")) {
+                    Button(theme.t("settings_replay_tour")) { model.settings.tourSeen = [] }
+                    Button(theme.t("settings_replay_opening")) {
+                        // The opening plays over the app, so the sheet slides away first.
+                        dismiss()
+                        Task { @MainActor in
+                            try? await Task.sleep(for: .milliseconds(400))
+                            model.settings.openingReplay = true
+                        }
+                    }
                     Button(theme.t("legal_terms")) { openDoc = "terms" }
                     Button(theme.t("legal_privacy")) { openDoc = "privacy" }
                 }

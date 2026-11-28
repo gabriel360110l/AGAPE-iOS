@@ -13,7 +13,7 @@ struct Kicker: View {
     }
 
     var body: some View {
-        Text(text).textRole(theme.type.kicker).foregroundStyle(color ?? theme.colors.accent)
+        Text(text).textRole(theme.type.kicker).foregroundStyle(color ?? theme.colors.accentText)
     }
 }
 

@@ -54,15 +54,16 @@ private struct TabStack<Root: View>: View {
         NavigationStack(path: $path) {
             root
                 .background(AmbientBackground())
+                .translucentTabBar()
                 .navigationDestination(for: Route.self) { route in
                     switch route {
                     case let .reader(book, chapter, verse):
                         ReaderView(book: book, chapter: chapter, focusVerse: verse)
                     case let .hour(id):
                         // The Catholic prayer book's Rosary opens bead by bead instead of as plain text.
-                        if id == RosaryView.id { RosaryView() } else { HourView(hourId: id) }
+                        Group { if id == RosaryView.id { RosaryView() } else { HourView(hourId: id) } }.prayerBlack()
                     case .chotki:
-                        ChotkiView()
+                        ChotkiView().prayerBlack()
                     case .fasting:
                         FastingView()
                     case let .article(id):
@@ -77,8 +78,12 @@ private struct TabStack<Root: View>: View {
                         FatherView(fatherId: id)
                     case .leaders:
                         LeadersView()
+                    case .saints:
+                        SaintsView()
+                    case let .saint(id):
+                        SaintView(saintId: id)
                     case let .prayerText(id):
-                        PrayerTextView(prayerId: id)
+                        PrayerTextView(prayerId: id).prayerBlack()
                     case .plans:
                         PlansView()
                     case let .plan(id):
@@ -94,6 +99,20 @@ private struct TabStack<Root: View>: View {
 }
 
 private extension View {
+    /**
+     * Before iOS 26: the tab bar is a thin frosted strip that stays see-through all the time, so the page keeps running
+     * beneath it (as the see-through bar on Android). iOS 26 has its own Liquid Glass bar, which is left as it is.
+     */
+    @ViewBuilder
+    func translucentTabBar() -> some View {
+        if #available(iOS 26.0, *) {
+            self
+        } else {
+            toolbarBackground(.ultraThinMaterial, for: .tabBar)
+                .toolbarBackground(.visible, for: .tabBar)
+        }
+    }
+
     /** iOS 26: the glass tab bar folds down to a small pill while scrolling, giving the page the room. */
     @ViewBuilder
     func minimizingTabBarOnScroll() -> some View {

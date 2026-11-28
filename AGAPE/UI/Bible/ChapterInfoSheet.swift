@@ -34,6 +34,7 @@ struct ChapterInfoSheet: View {
     @State private var notes: [FatherNote] = []
     @State private var refs: [RefPreview] = []
     @State private var loaded = false
+    @State private var longOpen = false
 
     private var lang: AppLanguage { theme.language }
     private var commentary: ChapterCommentary? { model.content.commentary(book, chapter) }
@@ -93,11 +94,29 @@ struct ChapterInfoSheet: View {
         let c = theme.colors
         if let commentary {
             Text(commentary.title[lang]).textRole(theme.type.titleLarge).foregroundStyle(c.primary)
-            paragraph(commentary.summary[lang])
+            // The optional fields (short and long summary, patterns, liturgy) stay hidden when a chapter has none.
+            if let short = commentary.shortSummary?[lang], !short.isEmpty {
+                Text(short).textRole(theme.type.titleMedium).foregroundStyle(c.inkMuted).fixedSize(horizontal: false, vertical: true)
+            }
+            blocks(commentary.summary[lang])
+            if let long = commentary.longSummary?[lang], !long.isEmpty {
+                if longOpen { section(theme.t("info_long_summary")) { blocks(long) } }
+                Button { withAnimation(.easeInOut(duration: 0.2)) { longOpen.toggle() } } label: {
+                    Text(theme.t(longOpen ? "info_read_less" : "info_read_more")).textRole(theme.type.labelLarge).foregroundStyle(c.primary)
+                        .padding(.vertical, 4)
+                }
+                .buttonStyle(.plain)
+            }
+            if let patterns = commentary.patterns?[lang], !patterns.isEmpty {
+                section(theme.t("info_patterns")) { blocks(patterns, .patterns) }
+            }
             if let meaning = commentary.meaning?[lang], !meaning.isEmpty {
-                section(theme.t("info_meaning")) { paragraph(meaning) }
+                section(theme.t("info_meaning")) { blocks(meaning) }
             }
             themes(commentary.themes?[lang] ?? [])
+            if let liturgy = commentary.liturgy?[model.tradition]?[lang], !liturgy.isEmpty {
+                section(theme.t("info_liturgy")) { blocks(liturgy) }
+            }
         } else if let guide {
             Text(theme.t("info_provisional")).textRole(theme.type.labelMedium).foregroundStyle(c.inkMuted)
                 .padding(.horizontal, 12).padding(.vertical, 6)
@@ -188,6 +207,20 @@ struct ChapterInfoSheet: View {
         Text(text).textRole(theme.type.bodyLarge).foregroundStyle(theme.colors.ink).fixedSize(horizontal: false, vertical: true)
     }
 
+    /** A long text as readable blocks, with the labels of the patterns in bold (TextBlocks). */
+    private func blocks(_ text: String, _ kind: TextBlocks.Kind = .prose) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(Array(TextBlocks.split(text, kind).enumerated()), id: \.offset) { _, block in
+                if let label = block.label {
+                    Text("\(Text(label + ": ").bold())\(block.text)")
+                        .textRole(theme.type.bodyLarge).foregroundStyle(theme.colors.ink).fixedSize(horizontal: false, vertical: true)
+                } else {
+                    paragraph(block.text)
+                }
+            }
+        }
+    }
+
     private func section<Content: View>(_ title: String, @ViewBuilder _ content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Kicker(title)
@@ -198,7 +231,7 @@ struct ChapterInfoSheet: View {
 
     @ViewBuilder private func themes(_ themes: [String]) -> some View {
         if !themes.isEmpty {
-            Text(themes.joined(separator: " · ")).textRole(theme.type.labelMedium).foregroundStyle(theme.colors.accent)
+            Text(themes.joined(separator: " · ")).textRole(theme.type.labelMedium).foregroundStyle(theme.colors.accentText)
         }
     }
 }

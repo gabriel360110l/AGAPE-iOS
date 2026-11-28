@@ -27,6 +27,28 @@ struct ChapterCommentary: Codable, Hashable {
     /** How the Fathers read the chapter, in our own words. */
     let fathers: L10n?
     let themes: L10nLines?
+    /** One-sentence and longer retellings of the chapter; both optional. */
+    let shortSummary: L10n?
+    let longSummary: L10n?
+    /** Patterns, hidden names, typology and links with the rest of Scripture; optional. */
+    let patterns: L10n?
+    /** How the chapter is used in the liturgy, per tradition, so each reader sees only their own. */
+    let liturgy: TraditionL10n?
+}
+
+/** One text per tradition (keys eo, oo, ca), each in both app languages. */
+struct TraditionL10n: Codable, Hashable {
+    let eo: L10n?
+    let oo: L10n?
+    let ca: L10n?
+
+    subscript(_ tradition: Tradition) -> L10n? {
+        switch tradition {
+        case .easternOrthodox: eo
+        case .orientalOrthodox: oo
+        case .catholic: ca
+        }
+    }
 }
 
 struct BookCommentary: Codable {
@@ -294,6 +316,8 @@ struct Council: Codable, Identifiable, Hashable {
     let quiz: [QuizQuestion]?
     /** Catholic councils after the Great Schism, marked as such in the timeline. */
     let afterSchism: Bool?
+    /** Local councils and synods: received by one or more Churches, but not ecumenical. */
+    let local: Bool?
 
     func note(_ tradition: Tradition) -> L10n? { traditionNotes?[tradition.rawValue] }
 }
@@ -336,7 +360,8 @@ struct ChurchFile: Codable {
     let leaders: [ChurchLeader]?
 }
 
-enum ChurchSection: String, Codable { case HISTORY, TRADITION }
+/** GUIDE: the articles under the Calendar (how to pray, fasting, the church year…), ordered by `calendar`. */
+enum ChurchSection: String, Codable { case HISTORY, TRADITION, GUIDE }
 
 struct ChurchArticle: Codable, Identifiable, Hashable {
     let id: String
@@ -345,6 +370,8 @@ struct ChurchArticle: Codable, Identifiable, Hashable {
     let title: L10n
     let summary: L10n
     let body: L10nLines
+    /** Position among the articles shown under the Calendar; nil for the other articles. */
+    let calendar: Int?
 }
 
 struct ChurchFather: Codable, Identifiable, Hashable {
@@ -379,4 +406,59 @@ struct NotableLeader: Codable, Hashable {
     let name: String
     let years: String
     let note: L10n
+}
+
+// MARK: - The Saints section (saints.json)
+
+struct SaintsFile: Codable {
+    let saints: [SectionSaint]
+}
+
+/** A saint of the Saints section, with the feast days of each tradition that keeps them (Saint in ContentModels.kt). */
+struct SectionSaint: Codable, Identifiable, Hashable {
+    /** BIBLICAL, APOSTLES, MARTYRS, HIERARCHS, MONASTICS, ENLIGHTENERS or RIGHTEOUS. */
+    static let groupOrder = ["BIBLICAL", "APOSTLES", "MARTYRS", "HIERARCHS", "MONASTICS", "ENLIGHTENERS", "RIGHTEOUS"]
+
+    let id: String
+    let group: String
+    let name: L10n
+    let title: L10n
+    let lived: L10n?
+    /** Only the traditions for which a feast date was verified. */
+    let traditions: [Tradition]
+    let feasts: [SaintFeast]
+    let patronage: L10n?
+    let bio: L10n
+    /** Id of the Church Father entry when this saint is also a Father. */
+    let father: String?
+    let note: L10n?
+    let sources: [SaintSource]
+
+    var groupKey: String {
+        switch group {
+        case "BIBLICAL": "saints_group_biblical"
+        case "APOSTLES": "saints_group_apostles"
+        case "MARTYRS": "saints_group_martyrs"
+        case "HIERARCHS": "saints_group_hierarchs"
+        case "MONASTICS": "saints_group_monastics"
+        case "ENLIGHTENERS": "saints_group_enlighteners"
+        default: "saints_group_righteous"
+        }
+    }
+}
+
+struct SaintFeast: Codable, Hashable {
+    let tradition: Tradition
+    /** church (Eastern Orthodox), coptic or gregorian. */
+    let calendar: String
+    let month: Int
+    let day: Int
+    let name: L10n?
+    let date: L10n
+    let note: L10n?
+}
+
+struct SaintSource: Codable, Hashable {
+    let name: String
+    let url: String
 }

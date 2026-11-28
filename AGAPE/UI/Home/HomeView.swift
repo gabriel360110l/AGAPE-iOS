@@ -4,14 +4,17 @@ import UIKit
 
 /** Cream on the photograph, in both light and dark. */
 private let onBackdrop = Color(argb: 0xFFF4EEE3)
+/** The gold of the day header and the Easter greeting on the photograph (Fixed.paleGold). */
+private let paleGold = Color(argb: 0xFFF3D98B)
 /** Near-black used to keep the verse readable on a bright photograph. */
 private let backdropInk = Color(argb: 0xFF0E0B09)
 /** A warm brown veil for light mode, so the photograph is not covered by a black slab. */
 private let backdropWarm = Color(argb: 0xFF3A2C24)
 
 /**
- * Home: the verse of the day over the picture of the day (Read · Share), then where you left off, your progress, the
- * readings of the day and the saint of the day. The same order as the Android Home screen.
+ * Home: the day over the picture of the day (date, feast or saint, fasting, the Easter greeting), the three things to
+ * do (read on, pray the hour, the prayer rope or the Rosary), then the verse of the day, the readings, the plan and
+ * the progress. The same order as the Android Home screen (design phase 4).
  */
 struct HomeView: View {
     @Environment(AppModel.self) private var model
@@ -34,31 +37,32 @@ struct HomeView: View {
         ScrollView {
             VStack(spacing: 0) {
                 hero
-                reading
-                progress
+                mainActions
+                    .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 6)
+                verseCard
+                    .padding(.horizontal, 16).padding(.vertical, 6)
                 ReadingsCard(readings: readings.isEmpty ? onlineReadings : readings) { p in
                     nav.open(.reader(book: p.book, chapter: p.chapter, verse: p.startVerse ?? 0))
                 }
-                .padding(.horizontal, 16).padding(.vertical, 10)
-
-                ChotkiCard()
-                    .padding(.horizontal, 16).padding(.vertical, 6)
-                if tradition == .catholic {
-                    RosaryCard()
-                        .padding(.horizontal, 16).padding(.vertical, 6)
-                }
+                .padding(.horizontal, 16).padding(.vertical, 6)
 
                 PlanCard()
                     .padding(.horizontal, 16).padding(.vertical, 6)
 
-                if let saint = model.saints.forDate(tradition, lang, today) {
-                    SaintOfDayCard(saint: saint, kicker: theme.t(saint.isFeast ? "saint_feast" : "home_saint"))
-                        .padding(.horizontal, 16).padding(.vertical, 6)
-                        .transition(.opacity.combined(with: .move(edge: .bottom)))
-                }
+                progress
 
+                if let icon = saint?.icon {
+                    Text(theme.t("icon_credit", icon.title, icon.licence))
+                        .textRole(theme.type.labelSmall).foregroundStyle(c.inkFaint).lineLimit(2)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 24).padding(.top, 12)
+                }
                 if let b = model.content.background(for: today.date, tradition: model.tradition) {
-                    Text(theme.t("home_background_credit", b.title, b.licence))
+                    // CC BY and CC BY-SA ask for the author's name with the licence.
+                    let artist = b.artist ?? ""
+                    Text(artist.isEmpty || !b.licence.hasPrefix("CC BY")
+                         ? theme.t("home_background_credit", b.title, b.licence)
+                         : theme.t("home_background_credit_by", b.title, artist, b.licence))
                         .textRole(theme.type.labelSmall).foregroundStyle(c.inkFaint).lineLimit(2)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 24).padding(.vertical, 12)
@@ -78,12 +82,13 @@ struct HomeView: View {
             verseText = await model.bible.passageText(ref, lang)
         }
         .task(id: "\(today)|\(tradition.rawValue)") {
-            // As on Android, the Orthodox readings of the day come from orthocal.info when online.
+            // As on Android, the readings of the day come from orthocal.info (EO) or api.coptic.io (OO) when online.
             onlineReadings = []
-            guard readings.isEmpty, tradition == .easternOrthodox else { return }
-            let found = await OnlineReadings.orthodox(today, books: model.content.books) ?? []
+            guard readings.isEmpty, tradition != .catholic else { return }
+            let found = await OnlineReadings.forDay(tradition, today, books: model.content.books) ?? []
             guard !Task.isCancelled else { return }
-            onlineReadings = found
+            var seen = Set<String>()
+            onlineReadings = found.map(\.passage).filter { seen.insert($0.description).inserted }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
             today = CivilDate()
@@ -96,6 +101,8 @@ struct HomeView: View {
         // The verse may open or close a quotation of its own; the page supplies the outer quotes.
         verseText.map { "“\($0.trimmingCharacters(in: CharacterSet(charactersIn: " “”\"")))”" }
     }
+
+    private var saint: SaintOfDay? { model.saints.forDate(tradition, lang, today) }
 
     private var dayStatus: LiturgicalDayStatus { LiturgicalCalendar.dayStatus(tradition, today) }
 
@@ -111,7 +118,6 @@ struct HomeView: View {
 
     private var hero: some View {
         let c = theme.colors
-        let scripture = theme.type.scripture
         return VStack(alignment: .leading, spacing: 0) {
             // The church on the left, help and settings high on the right; under them, whether today is a feast or a fast.
             HStack(alignment: .center, spacing: 10) {
@@ -126,47 +132,17 @@ struct HomeView: View {
                     }
                 }
             }
+            dayHeader.padding(.top, 72)
             BackdropPill(mark: .status(dayStatus.kind), tradition: tradition, text: dayStatus.badge[lang],
                          edge: dayStatus.kind == .feast ? c.accent.opacity(0.7) : onBackdrop.opacity(0.30)) {
                 showDayStatus = true
             }
-            .padding(.top, 10)
-            Kicker(theme.t("home_today"), color: onBackdrop.opacity(0.75)).padding(.top, 16)
-            Text(dateLine).textRole(theme.type.bodyLarge).foregroundStyle(onBackdrop.opacity(0.92)).padding(.top, 4)
-            GoldRule().padding(.top, 12)
+            .padding(.top, 18)
             if ChurchCalendar.isPaschalSeason(tradition, today) {
                 Text(theme.t(tradition == .catholic ? "home_paschal_catholic" : "home_paschal_orthodox"))
-                    .textRole(theme.type.titleLarge).foregroundStyle(c.accent).padding(.top, 14)
+                    .textRole(theme.type.titleLarge).foregroundStyle(paleGold).padding(.top, 18)
             }
-            Text(quoted ?? "…")
-                .font(theme.type.display.font(size: scripture.size * 1.42, weight: 500))
-                .lineSpacing(scripture.size * 1.42 * 0.08)
-                .foregroundStyle(onBackdrop)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.top, 18)
-                .animation(.easeInOut, value: quoted)
-            Text(verseLabel).textRole(theme.type.headlineSmall.weight(700)).foregroundStyle(onBackdrop).padding(.top, 14)
-            GlassGroup(spacing: 10) {
-                HStack(spacing: 10) {
-                    Button {
-                        if let r = verseRef { nav.open(.reader(book: r.book, chapter: r.chapter, verse: r.startVerse ?? 0)) }
-                    } label: {
-                        Text(theme.t("home_read")).textRole(theme.type.labelLarge).padding(.horizontal, 12).padding(.vertical, 4)
-                    }
-                    .agapeGlassButton(prominent: true)
-
-                    if let quoted {
-                        ShareLink(item: "\(quoted)\n— \(verseLabel)", subject: Text(theme.t("home_share_via"))) {
-                            Text(theme.t("home_share")).textRole(theme.type.labelLarge).foregroundStyle(onBackdrop)
-                                .padding(.horizontal, 12).padding(.vertical, 4)
-                        }
-                        .agapeGlassButton()
-                    }
-                }
-            }
-            .padding(.top, 20)
-            Spacer().frame(height: 44)
+            Spacer().frame(height: 64)
         }
         .padding(.horizontal, 24)
         .padding(.top, 64)
@@ -214,29 +190,133 @@ struct HomeView: View {
         }
     }
 
-    // MARK: Reading and progress
+    // MARK: The day
 
-    private var reading: some View {
+    /** The date, and under it the feast or saint of the day; the saint opens the calendar on today. */
+    private var dayHeader: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Kicker(theme.t("home_today"), color: onBackdrop.opacity(0.8))
+            Text(dateLine).textRole(theme.type.headlineSmall).foregroundStyle(onBackdrop)
+                .accessibilityAddTraits(.isHeader).padding(.top, 4)
+            Rectangle().fill(paleGold).frame(width: 32, height: 2).padding(.top, 12)
+            if let saint {
+                Button { nav.tab = .calendar } label: {
+                    HStack(spacing: 12) {
+                        if saint.icon != nil {
+                            SaintIcon(icon: saint.icon, name: saint.name, width: 48)
+                        }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Kicker(theme.t(saint.isFeast ? "saint_feast" : "home_saint"), color: paleGold)
+                            Text(saint.name).textRole(theme.type.titleLarge).foregroundStyle(onBackdrop)
+                                .lineLimit(2).multilineTextAlignment(.leading)
+                            if !saint.others.isEmpty {
+                                Text(theme.t("home_saint_also", saint.others.joined(separator: ", ")))
+                                    .textRole(theme.type.bodySmall).foregroundStyle(onBackdrop.opacity(0.85)).lineLimit(1)
+                            }
+                        }
+                        Spacer(minLength: 8)
+                        Image(systemName: "chevron.right").foregroundStyle(onBackdrop.opacity(0.85))
+                    }
+                    .padding(.vertical, 4)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PressableStyle())
+                .padding(.top, 12)
+            }
+        }
+    }
+
+    // MARK: The three things to do
+
+    private var currentHour: PrayerHour? {
+        model.content.prayerBook(tradition).flatMap { PrayerClock.current($0.hours, minutes: PrayerClock.minutesNow()) }
+    }
+
+    /** The hour's time: the person's own reminder time for it, or the prayer book's. */
+    private func timeLine(_ hour: PrayerHour) -> String? {
+        let own = model.settings.hourReminders.compactMap(HourReminder.decode).first { $0.hourId == hour.id }
+        guard let fixed = own.map({ $0.hour * 60 + $0.minute }) ?? hour.minutes else { return nil }
+        let minutes = model.settings.hourTime(hour.id, fixed: fixed, on: today)
+        var parts = DateComponents()
+        parts.hour = minutes / 60
+        parts.minute = minutes % 60
+        guard let date = Calendar.current.date(from: parts) else { return nil }
+        let f = DateFormatter()
+        f.locale = lang.locale
+        f.timeStyle = .short
+        return f.string(from: date)
+    }
+
+    private var mainActions: some View {
         let c = theme.colors
         let pos = model.settings.lastPosition
-        return HomeSection(title: theme.t("home_reading")) {
-            Button {
-                if let pos { nav.open(.reader(book: pos.book, chapter: pos.chapter, verse: pos.verse)) }
-                else { nav.tab = .bible }
-            } label: {
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(theme.t("home_open_bible")).textRole(theme.type.headlineMedium.weight(500)).foregroundStyle(c.ink)
-                        Text(pos.map { "\(model.content.bookName($0.book, lang)) \($0.chapter)" } ?? theme.t("home_start_reading"))
-                            .textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right").foregroundStyle(c.inkFaint)
+        let hour = currentHour
+        let hourLine = hour.map { h in timeLine(h).map { theme.t("home_action_pray_hour", h.name[lang], $0) } ?? h.name[lang] }
+        return AgapeCard(padding: 0) {
+            VStack(spacing: 0) {
+                MainActionRow(title: theme.t("home_action_read"),
+                              detail: pos.map { theme.t("home_action_read_on", "\(model.content.bookName($0.book, lang)) \($0.chapter)") }
+                                  ?? theme.t("home_start_reading")) {
+                    Image(systemName: "book").font(.system(size: 20)).foregroundStyle(c.primary)
+                } action: {
+                    if let pos { nav.open(.reader(book: pos.book, chapter: pos.chapter, verse: pos.verse)) } else { nav.tab = .bible }
                 }
-                .padding(.vertical, 10)
-                .contentShape(Rectangle())
+                Hairline().padding(.leading, 72)
+                MainActionRow(title: theme.t("home_action_pray"), detail: hourLine ?? theme.t("home_action_pray_day")) {
+                    Image(systemName: "flame").font(.system(size: 20)).foregroundStyle(c.primary)
+                } action: {
+                    if let hour { nav.open(.hour(hour.id)) } else { nav.tab = .prayer }
+                }
+                Hairline().padding(.leading, 72)
+                if tradition == .catholic {
+                    MainActionRow(title: theme.t("rosary_title"), detail: theme.t("home_rosary_today", MysterySet.today.title[lang])) {
+                        RosaryMark().frame(width: 28, height: 28)
+                    } action: { nav.open(.hour(RosaryView.id)) }
+                } else {
+                    MainActionRow(title: theme.t("rope_chotki"),
+                                  detail: theme.t(tradition == .easternOrthodox ? "rope_chotki_sub" : "rope_sub_jesus_prayer")) {
+                        ChotkiMark().frame(width: 28, height: 28)
+                    } action: { nav.open(.chotki) }
+                }
             }
-            .buttonStyle(PressableStyle())
+        }
+        .clipShape(theme.cardShape)
+    }
+
+    // MARK: Verse of the day
+
+    private var verseCard: some View {
+        let c = theme.colors
+        return AgapeCard {
+            VStack(alignment: .leading, spacing: 0) {
+                Kicker(theme.t("home_verse_of_day"))
+                Text(quoted ?? "…").textRole(theme.type.scripture).foregroundStyle(c.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
+                    .animation(.easeInOut, value: quoted)
+                Text(verseLabel).textRole(theme.type.titleSmall.weight(600)).foregroundStyle(c.inkMuted).padding(.top, 8)
+                HStack(spacing: 8) {
+                    Button {
+                        if let r = verseRef { nav.open(.reader(book: r.book, chapter: r.chapter, verse: r.startVerse ?? 0)) }
+                    } label: {
+                        Text(theme.t("home_read")).textRole(theme.type.labelLarge).foregroundStyle(c.onPrimary)
+                            .padding(.horizontal, 24).padding(.vertical, 12)
+                            .background(c.primary, in: Capsule())
+                    }
+                    .buttonStyle(PressableStyle())
+                    if let quoted {
+                        ShareLink(item: "\(quoted)\n— \(verseLabel)", subject: Text(theme.t("home_share_via"))) {
+                            Text(theme.t("home_share")).textRole(theme.type.labelLarge).foregroundStyle(c.ink)
+                                .padding(.horizontal, 24).padding(.vertical, 12)
+                                .background(c.surface, in: Capsule())
+                                .overlay(Capsule().strokeBorder(c.line, lineWidth: 1))
+                        }
+                        .buttonStyle(PressableStyle())
+                    }
+                }
+                .padding(.top, 16)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -261,6 +341,36 @@ struct HomeView: View {
         return model.saints.day(tradition, today).readings
             .compactMap { $0.ref.flatMap(Passage.parse) }
             .filter { seen.insert($0.description).inserted }
+    }
+}
+
+/** One of the three main actions on Home: a mark, a title, a line saying what it opens. */
+private struct MainActionRow<Mark: View>: View {
+    @Environment(\.agape) private var theme
+    let title: String
+    let detail: String
+    @ViewBuilder var mark: Mark
+    let action: () -> Void
+
+    var body: some View {
+        let c = theme.colors
+        Button(action: action) {
+            HStack(spacing: 12) {
+                mark
+                    .frame(width: 44, height: 44)
+                    .background(c.primary.opacity(0.10), in: Circle())
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).textRole(theme.type.titleLarge).foregroundStyle(c.ink)
+                    Text(detail).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted).lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right").foregroundStyle(c.inkFaint)
+            }
+            .padding(.horizontal, 16).padding(.vertical, 12)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableStyle())
     }
 }
 
@@ -336,7 +446,7 @@ private struct DayStatusSheet: View {
             DayStatusMark(kind: status.kind, tradition: tradition, size: 28, color: c.accent)
             Text(status.title[lang]).textRole(theme.type.headlineSmall).foregroundStyle(c.primary)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(status.badge[lang]).textRole(theme.type.labelLarge).foregroundStyle(c.accent)
+            Text(status.badge[lang]).textRole(theme.type.labelLarge).foregroundStyle(c.accentText)
             Text(status.description[lang]).textRole(theme.type.bodyMedium).foregroundStyle(c.ink)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)

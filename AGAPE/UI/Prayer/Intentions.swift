@@ -72,7 +72,7 @@ struct IntentionsCard: View {
                 ForEach(IntentionCategory.allCases, id: \.self) { category in
                     let items = intentions.filter { $0.category == category }
                     if !items.isEmpty {
-                        Text(category.title[lang]).textRole(theme.type.labelMedium).foregroundStyle(c.accent)
+                        Text(category.title[lang]).textRole(theme.type.labelMedium).foregroundStyle(c.accentText)
                             .padding(.top, 12).padding(.bottom, 4)
                         FlowLayout(spacing: 8) {
                             ForEach(items) { item in

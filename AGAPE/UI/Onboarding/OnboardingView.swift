@@ -230,7 +230,7 @@ private struct TermsStep: View {
                     VStack(alignment: .leading, spacing: 10) {
                         ForEach(["terms_point_1", "terms_point_2", "terms_point_3", "terms_point_4"], id: \.self) { key in
                             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                                Text("•").foregroundStyle(c.accent)
+                                Text("•").foregroundStyle(c.accentText)
                                 Text(theme.t(key)).textRole(theme.type.bodyMedium).foregroundStyle(c.ink)
                                     .fixedSize(horizontal: false, vertical: true)
                             }

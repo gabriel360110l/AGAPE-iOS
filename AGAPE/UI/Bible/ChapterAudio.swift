@@ -108,7 +108,7 @@ struct ChapterAudioBar: View {
         HStack(spacing: 4) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(dutch ? "AUDIO VOORLEZEN · \(title):\(verse?.verse ?? 1)" : "AUDIO READER · \(title):\(verse?.verse ?? 1)")
-                    .textRole(theme.type.labelSmall).tracking(1.2).foregroundStyle(c.accent)
+                    .textRole(theme.type.labelSmall).tracking(1.2).foregroundStyle(c.accentText)
                 if let verse {
                     Text(verse.text).textRole(theme.type.bodySmall).foregroundStyle(c.ink).lineLimit(1)
                 }

@@ -2,41 +2,54 @@ import SwiftUI
 import UIKit
 
 /**
- * The prayer rope for the Jesus Prayer: 33, 50 or 100 knots round a circle, a gold bead every 11 or 10 knots and a
- * woven cross below. Each tap moves one knot on with a light tap of the phone, a firmer one on a bead and at the end;
- * a finished round counts as prayed (ChotkiScreen.kt).
+ * The prayer rope for the Jesus Prayer: 33, 50 or 100 knots round a circle, a marker knot every 10, 25 or 33 knots
+ * (or none) and the cross of the user's Church below (PrayerRopeScreen.kt). Each tap moves one knot on with a light
+ * tap of the phone, a firmer one on a marker and at the end; a finished round counts as prayed. The count is kept, so
+ * the rope can be put down and picked up again. On the Byzantine chotki the Mother of God is asked to pray for us on
+ * each marker; the other traditions keep the Jesus Prayer on every knot.
  */
 struct ChotkiView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
 
-    @State private var totalKnots = 33
-    @State private var knot = 0
-    @State private var rounds = 0
+    @AppStorage("rope.count") private var saved = ""
+    @AppStorage("rope.markers") private var markers = 10
+    @State private var count = PrayerCount(33)
     @State private var speakEachKnot = false
     @State private var speaker = Speaker()
+    @State private var confirmRestart = false
+    @State private var quiet = false
 
-    private var dutch: Bool { theme.language == .dutch }
-    private var jesusPrayer: String {
-        dutch ? "Heer Jezus Christus, Zoon van God, ontferm U over mij, zondaar." : "Lord Jesus Christ, Son of God, have mercy on me, a sinner."
+    private var tradition: Tradition { model.tradition }
+    private var lang: AppLanguage { theme.language }
+    private var jesusPrayer: String { PrayerRope.prayer[lang] }
+    private var markerPrayer: String? { PrayerRope.markerPrayer(tradition)?[lang] }
+    private var totalKnots: Int { count.total }
+    private var knot: Int { count.done }
+    private func isMarker(_ i: Int) -> Bool { PrayerRope.isMarker(i, every: markers) }
+
+    private var aboutKey: String {
+        switch tradition {
+        case .easternOrthodox: "rope_chotki_about"
+        case .orientalOrthodox: "rope_about_oo"
+        case .catholic: "rope_about_ca"
+        }
     }
-    private var theotokosPrayer: String { dutch ? "Allerheiligste Moeder Gods, red ons." : "Most Holy Theotokos, save us." }
-    private func isBead(_ i: Int) -> Bool { i > 0 && (totalKnots == 33 ? i % 11 == 0 : i % 10 == 0) }
 
     var body: some View {
         let c = theme.colors
         ScrollView {
             VStack(spacing: 0) {
-                Kicker(dutch ? "Het Jezusgebed · Komvoschoinion" : "The Jesus Prayer · Komvoschoinion")
-                Text(dutch ? "Interactief Gebedssnoer" : "Interactive Prayer Rope")
+                Kicker(theme.t(tradition == .easternOrthodox ? "rope_chotki_sub" : "rope_sub_jesus_prayer"))
+                Text(theme.t("rope_chotki"))
                     .textRole(theme.type.headlineMedium).foregroundStyle(c.primary).multilineTextAlignment(.center)
                     .padding(.top, 6)
 
                 GlassGroup(spacing: 8) {
                     HStack(spacing: 8) {
-                        ForEach([33, 50, 100], id: \.self) { count in
-                            ChoicePill(text: dutch ? "\(count) knopen" : "\(count) knots", selected: totalKnots == count) {
-                                withAnimation(.snappy) { totalKnots = count; knot = 0 }
+                        ForEach(PrayerRope.sizes, id: \.self) { size in
+                            ChoicePill(text: theme.t("rope_knots", size), selected: totalKnots == size) {
+                                withAnimation(.snappy) { setCount(PrayerCount(size)) }
                             }
                         }
                     }
@@ -45,22 +58,47 @@ struct ChotkiView: View {
 
                 rope.padding(.top, 22)
 
+                if count.rounds > 0 {
+                    Text(theme.t("rope_rounds", count.rounds))
+                        .textRole(theme.type.labelMedium).foregroundStyle(c.accentText).padding(.top, 10)
+                }
+
+                HStack(spacing: 10) {
+                    Button {
+                        withAnimation(.snappy) { setCount(count.back()) }
+                    } label: {
+                        Image(systemName: "arrow.uturn.backward")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(c.ink)
+                            .frame(width: 50, height: 50)
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .agapeGlass(.surface, in: Circle(), interactive: true)
+                    .accessibilityLabel(theme.t("rosary_previous"))
+                    .disabled(knot == 0 && count.rounds == 0)
+                    PrimaryButton(title: theme.t("rope_next"), action: advance)
+                }
+                .padding(.top, 16)
+
                 AgapeCard {
                     VStack(spacing: 0) {
-                        Kicker(dutch ? "Het Jezusgebed" : "The Jesus Prayer")
+                        Kicker(theme.t("rope_sub_jesus_prayer"))
                         Text(jesusPrayer)
                             .font(theme.type.scripture.family.font(size: theme.type.scripture.size * 1.15, weight: theme.type.scripture.weight))
                             .foregroundStyle(c.ink).padding(.top, 10)
-                        Text("Κύριε Ἰησοῦ Χριστέ, Υἱὲ τοῦ Θεοῦ, ἐλέησόν με τὸν ἁμαρτωλόν.")
-                            .textRole(theme.type.bodySmall).italic().foregroundStyle(c.inkMuted).padding(.top, 8)
-                        if isBead(knot) {
+                        if tradition == .easternOrthodox {
+                            Text("Κύριε Ἰησοῦ Χριστέ, Υἱὲ τοῦ Θεοῦ, ἐλέησόν με τὸν ἁμαρτωλόν.")
+                                .textRole(theme.type.bodySmall).italic().foregroundStyle(c.inkMuted).padding(.top, 8)
+                        }
+                        if isMarker(knot), let markerPrayer {
                             Ornament(width: 72).padding(.top, 12)
-                            Text(theotokosPrayer).textRole(theme.type.titleSmall).italic().foregroundStyle(c.accent).padding(.top, 8)
+                            Text(markerPrayer).textRole(theme.type.titleSmall).italic().foregroundStyle(c.accentText).padding(.top, 8)
                                 .transition(.opacity)
                         }
                         HStack(spacing: 10) {
                             SpeakerPill(text: jesusPrayer)
-                            ChoicePill(text: dutch ? "Spreek bij elke knoop: \(speakEachKnot ? "Aan" : "Uit")"
+                            ChoicePill(text: lang == .dutch ? "Spreek bij elke knoop: \(speakEachKnot ? "Aan" : "Uit")"
                                 : "Speak per knot: \(speakEachKnot ? "On" : "Off")", selected: speakEachKnot) {
                                 speakEachKnot.toggle()
                                 if !speakEachKnot { speaker.stop() }
@@ -73,34 +111,81 @@ struct ChotkiView: View {
                 }
                 .padding(.top, 20)
 
-                PrimaryButton(title: knot < totalKnots
-                    ? (dutch ? "Bid volgende knoop (\(knot + 1)/\(totalKnots))" : "Pray next knot (\(knot + 1)/\(totalKnots))")
-                    : (dutch ? "Opnieuw beginnen" : "Start new round"), action: advance)
-                    .padding(.top, 16)
-                if knot > 0 {
-                    Button(dutch ? "Teller terugzetten naar 0" : "Reset counter to 0") { withAnimation(.snappy) { knot = 0 } }
-                        .buttonStyle(.borderless).tint(c.inkMuted).padding(.top, 10)
+                AgapeCard {
+                    Kicker(theme.t("rope_markers")).padding(.bottom, 8)
+                    HStack(spacing: 8) {
+                        ForEach(PrayerRope.markerChoices, id: \.self) { every in
+                            ChoicePill(text: every == 0 ? theme.t("rope_markers_none") : "\(every)", selected: markers == every) {
+                                withAnimation(.snappy) { markers = every }
+                            }
+                        }
+                    }
+                    Text(theme.t(aboutKey)).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
+                        .fixedSize(horizontal: false, vertical: true).padding(.top, 12)
                 }
-                if rounds > 0 {
-                    Text(dutch ? "Vandaag gebeden rondes: \(rounds)" : "Rounds prayed today: \(rounds)")
-                        .textRole(theme.type.labelMedium).foregroundStyle(c.accent).padding(.top, 6)
+                .padding(.top, 14)
+
+                if knot > 0 || count.rounds > 0 {
+                    Button(theme.t("rope_restart")) { confirmRestart = true }
+                        .buttonStyle(.borderless).tint(c.inkMuted).padding(.top, 12)
                 }
             }
             .padding(.horizontal, 24).padding(.vertical, 12).padding(.bottom, 24)
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity)
         }
-        .navigationTitle(dutch ? "Gebedssnoer (Chotki)" : "Prayer Rope (Chotki)")
+        .navigationTitle(theme.t("rope_chotki"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .toolbar(.hidden, for: .tabBar)
-        .onDisappear { speaker.stop() }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { quiet = true } label: { Image(systemName: "moon") }
+                    .accessibilityLabel(theme.t("quiet_mode"))
+            }
+        }
+        .fullScreenCover(isPresented: $quiet) {
+            QuietCounter(
+                headline: "\(knot)",
+                detail: theme.t("rope_of", totalKnots) + (count.rounds > 0 ? " · " + theme.t("rope_rounds", count.rounds) : ""),
+                text: isMarker(knot) ? (markerPrayer ?? jesusPrayer) : jesusPrayer,
+                description: lang == .dutch ? "Gebedssnoer, knoop \(knot) van \(totalKnots)" : "Prayer rope, knot \(knot) of \(totalKnots)",
+                onTap: { advance(quietMode: true) },
+                onBack: { withAnimation(.snappy) { setCount(count.back()) } },
+                onExit: { quiet = false }
+            )
+            .environment(\.agape, theme)
+            // The rope screen underneath keeps the screen on when quiet mode closes.
+            .onDisappear { UIApplication.shared.isIdleTimerDisabled = true }
+        }
+        .alert(theme.t("rope_restart_title"), isPresented: $confirmRestart) {
+            Button(theme.t("rope_restart"), role: .destructive) { withAnimation(.snappy) { setCount(PrayerCount(totalKnots)) } }
+            Button(lang == .dutch ? "Annuleer" : "Cancel", role: .cancel) {}
+        } message: {
+            Text(theme.t("rope_restart_text"))
+        }
+        .onAppear {
+            if let restored = PrayerCount.decode(saved) { count = restored }
+            // Keep the screen awake while praying (IOS_PORT.md 5.12).
+            UIApplication.shared.isIdleTimerDisabled = true
+        }
+        .onDisappear {
+            speaker.stop()
+            UIApplication.shared.isIdleTimerDisabled = false
+        }
+    }
+
+    private func setCount(_ new: PrayerCount) {
+        count = new
+        saved = new.encode()
     }
 
     private var rope: some View {
         let c = theme.colors
+        let dutch = lang == .dutch
         let total = totalKnots
         let current = knot
+        let every = markers
         return ZStack {
             Circle().fill(c.surface)
             Circle().strokeBorder(c.line, lineWidth: 1)
@@ -115,7 +200,7 @@ struct ChotkiView: View {
                 for i in 1...total {
                     let angle = Double.pi / 2 + Double(i) / Double(total) * 2 * Double.pi
                     let p = CGPoint(x: centre.x + radius * cos(angle), y: centre.y + radius * sin(angle))
-                    let bead = total == 33 ? i % 11 == 0 : i % 10 == 0
+                    let bead = PrayerRope.isMarker(i, every: every)
                     let prayed = i <= current
                     let isCurrent = i == current
                     let r: CGFloat = isCurrent ? 7.5 : bead ? 5.8 : total == 100 ? 2.8 : 4.2
@@ -135,14 +220,14 @@ struct ChotkiView: View {
             }
             .padding(18)
             VStack(spacing: 0) {
-                CrossMark(tradition: .easternOrthodox, size: 26, color: c.accent)
+                CrossMark(tradition: tradition, size: 26, color: c.accent)
                 Text("\(current)").font(AgapeFont.sourceSans.font(size: 36, weight: 600)).foregroundStyle(c.primary)
                     .contentTransition(.numericText()).padding(.top, 4)
-                Text(dutch ? "van \(total) knopen" : "of \(total) knots").textRole(theme.type.labelMedium).foregroundStyle(c.inkMuted)
+                Text(theme.t("rope_of", total)).textRole(theme.type.labelMedium).foregroundStyle(c.inkMuted)
                 Text(current == 0 ? (dutch ? "Tik om te bidden" : "Tap to pray")
                      : current == total ? (dutch ? "Snoer voltooid · Tik voor nieuwe ronde" : "Rope completed · Tap for new round")
-                     : (dutch ? "Tik voor volgende knoop" : "Tap for next knot"))
-                    .textRole(theme.type.labelSmall).foregroundStyle(c.accent).multilineTextAlignment(.center).padding(.top, 8)
+                     : theme.t("rope_next"))
+                    .textRole(theme.type.labelSmall).foregroundStyle(c.accentText).multilineTextAlignment(.center).padding(.top, 8)
             }
             .padding(.horizontal, 36)
         }
@@ -155,26 +240,17 @@ struct ChotkiView: View {
         .accessibilityAction(.default, advance)
     }
 
-    private func advance() {
-        if knot < totalKnots {
-            withAnimation(.snappy) { knot += 1 }
-            let bead = isBead(knot)
-            if knot == totalKnots || bead {
-                UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
-            } else {
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            }
-            if speakEachKnot {
-                speaker.speak(bead && knot < totalKnots ? "\(jesusPrayer) \(theotokosPrayer)" : jesusPrayer, theme.language)
-            }
-            if knot == totalKnots {
-                rounds += 1
-                model.progress.markHourPrayed(ref: "prayer:chotki", title: dutch ? "Gebedssnoer (Chotki)" : "Prayer Rope (Chotki)")
-            }
-        } else {
-            withAnimation(.snappy) { knot = 1 }
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            if speakEachKnot { speaker.speak(jesusPrayer, theme.language) }
+    private func advance() { advance(quietMode: false) }
+
+    private func advance(quietMode: Bool) {
+        withAnimation(.snappy) { setCount(count.next(.wrap)) }
+        let marker = isMarker(knot) || count.complete
+        CounterHaptics.buzz(buzzFor(marker: marker, vibration: true, quiet: quietMode, quietMarkers: model.settings.quietMarkers))
+        if speakEachKnot {
+            if isMarker(knot), !count.complete, let markerPrayer { speaker.speak("\(jesusPrayer) \(markerPrayer)", lang) } else { speaker.speak(jesusPrayer, lang) }
+        }
+        if count.complete {
+            model.progress.markHourPrayed(ref: "prayer:chotki", title: theme.t("rope_chotki"))
         }
     }
 }

@@ -43,11 +43,11 @@ struct TourOverlay: View {
                         Text(next == .me
                              ? (theme.language == .dutch ? "Tik hierna op het tandwiel op Home." : "Next, tap the gear on Home.")
                              : theme.t("tour_next_hint", theme.t(next.tabKey))).textRole(theme.type.bodySmall)
-                            .foregroundStyle(c.accent).padding(.top, 10)
+                            .foregroundStyle(c.accentText).padding(.top, 10)
                     }
                     Ornament().frame(maxWidth: .infinity).padding(.vertical, 14)
                     PrimaryButton(title: theme.t("tour_got_it")) {
-                        withAnimation(.easeOut(duration: 0.25)) { model.settings.tourSeen.insert(stop.rawValue) }
+                        withAnimation(.easeOut(duration: 0.25)) { _ = model.settings.tourSeen.insert(stop.rawValue) }
                     }
                 }
                 .padding(16)

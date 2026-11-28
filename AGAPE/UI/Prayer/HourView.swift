@@ -30,8 +30,8 @@ struct HourView: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
 
-                ForEach(Array(sections.enumerated()), id: \.offset) { _, section in
-                    PrayerSectionView(section: section)
+                ForEach(Array(sections.enumerated()), id: \.offset) { i, section in
+                    PrayerSectionView(section: section, key: "hour:\(hour.id):\(i)")
                 }
                 IntentionsInHour()
             }
@@ -167,6 +167,7 @@ private struct PrayerSectionView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
     let section: PrayerSection
+    let key: String
 
     var body: some View {
         let lang = theme.language
@@ -179,7 +180,7 @@ private struct PrayerSectionView: View {
             }
         case .rubric:
             Text((section.body?[lang] ?? []).joined(separator: "\n"))
-                .textRole(theme.type.bodyMedium).italic().foregroundStyle(c.accent)
+                .textRole(theme.type.bodyMedium).italic().foregroundStyle(c.accentText)
         case .heading:
             VStack(spacing: 8) {
                 Ornament(width: 90)
@@ -203,7 +204,7 @@ private struct PrayerSectionView: View {
                 }
             }
         case .counter:
-            PrayerCounter(phrase: (section.body?[lang] ?? []).joined(separator: "\n"), count: max(section.count ?? 1, 1))
+            PrayerCounter(phrase: (section.body?[lang] ?? []).joined(separator: "\n"), count: max(section.count ?? 1, 1), key: key)
                 .frame(maxWidth: .infinity)
         }
     }
@@ -280,17 +281,25 @@ private struct SectionTitle: View {
     }
 }
 
-/** Lord, have mercy, counted on a ring: tap once for each prayer; when the ring is full, tap to begin again. */
+/**
+ * Lord, have mercy, counted on a ring with the same counter as the prayer rope and the Rosary (PrayerCount): a tap
+ * says one prayer, the same feel, one back by VoiceOver, and the count kept for the day under `key`. When the ring is
+ * full, a tap begins again (PrayerCounter in HourScreen.kt).
+ */
 private struct PrayerCounter: View {
+    @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let phrase: String
     let count: Int
+    let key: String
 
-    @State private var done = 0
+    @State private var state = PrayerCount(1)
 
     var body: some View {
         let c = theme.colors
-        let complete = done >= count
+        let done = state.done
+        let complete = state.complete
         VStack(spacing: 14) {
             Button(action: tap) {
                 ZStack {
@@ -299,7 +308,7 @@ private struct PrayerCounter: View {
                         .trim(from: 0, to: CGFloat(done) / CGFloat(count))
                         .stroke(c.accent, style: StrokeStyle(lineWidth: 6, lineCap: .round))
                         .rotationEffect(.degrees(-90))
-                        .animation(.easeOut(duration: 0.25), value: done)
+                        .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: done)
                     VStack(spacing: 2) {
                         Text("\(done)").textRole(theme.type.displayMedium).foregroundStyle(c.primary)
                             .contentTransition(.numericText())
@@ -312,8 +321,9 @@ private struct PrayerCounter: View {
                 .contentShape(Circle())
             }
             .buttonStyle(PressableStyle())
-            .sensoryFeedback(complete ? .success : .impact(weight: .light), trigger: done)
             .accessibilityLabel(theme.t("counter_a11y", phrase, done, count))
+            .accessibilityHint(theme.t("counter_tap"))
+            .accessibilityAction(named: theme.t("counter_back")) { set(state.back()) }
 
             if !phrase.isEmpty {
                 Text(phrase).textRole(theme.type.titleLarge).foregroundStyle(c.ink)
@@ -325,9 +335,35 @@ private struct PrayerCounter: View {
         }
         .multilineTextAlignment(.center)
         .padding(.vertical, 8)
+        .onAppear {
+            state = DailyCounts.load(key).flatMap { $0.total == count ? $0 : nil } ?? PrayerCount(count)
+        }
     }
 
     private func tap() {
-        withAnimation { done = done >= count ? 0 : done + 1 }
+        let next = state.next(.restart)
+        withAnimation(reduceMotion ? nil : .default) { set(next) }
+        CounterHaptics.buzz(buzzFor(marker: next.complete, vibration: true, quiet: false, quietMarkers: true))
+    }
+
+    private func set(_ new: PrayerCount) {
+        state = new
+        DailyCounts.save(key, new)
+    }
+}
+
+/** The counts of the hours' counters, kept for the day they were prayed on (prayerProgress.saveCount on Android). */
+enum DailyCounts {
+    private static func storageKey(_ key: String) -> String { "count.\(key)" }
+
+    static func load(_ key: String, today: CivilDate = CivilDate(), defaults: UserDefaults = .standard) -> PrayerCount? {
+        guard let value = defaults.string(forKey: storageKey(key)) else { return nil }
+        let parts = value.split(separator: "@", maxSplits: 1)
+        guard parts.count == 2, String(parts[0]) == today.description else { return nil }
+        return PrayerCount.decode(String(parts[1]))
+    }
+
+    static func save(_ key: String, _ count: PrayerCount, today: CivilDate = CivilDate(), defaults: UserDefaults = .standard) {
+        defaults.set("\(today.description)@\(count.encode())", forKey: storageKey(key))
     }
 }

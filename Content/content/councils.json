@@ -276,6 +276,7 @@
    "Theodosius I",
    "Meletius of Antioch",
    "Gregory the Theologian",
+   "Cyril of Jerusalem",
    "Gregory of Nyssa",
    "Nectarius of Constantinople"
   ],
@@ -361,10 +362,10 @@
   ],
   "outcome": {
    "en": [
-    "The unity of Christ's Person was confirmed. The Church of the East, which did not receive Ephesus, developed separately in Persia and beyond."
+    "The unity of Christ's Person was confirmed. The Church of the East, which did not receive Ephesus, developed separately in Persia and beyond. The Assyrian Church of the East does not accept the label 'Nestorian'; in the Common Christological Declaration of 1994 with the Catholic Church both confessed the same faith in Christ."
    ],
    "nl": [
-    "De eenheid van de Persoon van Christus werd bevestigd. De Kerk van het Oosten, die Efeze niet aanvaardde, ontwikkelde zich afzonderlijk in Perzië en verder."
+    "De eenheid van de Persoon van Christus werd bevestigd. De Kerk van het Oosten, die Efeze niet aanvaardde, ontwikkelde zich afzonderlijk in Perzië en verder. De Assyrische Kerk van het Oosten aanvaardt het etiket 'nestoriaans' niet; in de Gemeenschappelijke Christologische Verklaring van 1994 met de Katholieke Kerk beleden beide hetzelfde geloof in Christus."
    ]
   },
   "passages": [
@@ -430,8 +431,8 @@
    "Theodosius II"
   ],
   "heresy": {
-   "en": "Nestorianism: two subjects in Christ, the Son of God and the man Jesus, joined in will only.",
-   "nl": "Nestorianisme: twee subjecten in Christus, de Zoon van God en de mens Jezus, alleen in wil verbonden."
+   "en": "Nestorianism, as Cyril and the council understood it: two subjects in Christ, the Son of God and the man Jesus, joined only in will or honour. The council also condemned the Pelagian teaching of Celestius.",
+   "nl": "Nestorianisme, zoals Cyrillus en het concilie het opvatten: twee subjecten in Christus, de Zoon van God en de mens Jezus, alleen verbonden in wil of eer. Het concilie veroordeelde ook de pelagiaanse leer van Caelestius."
   },
   "background": {
    "en": [
@@ -463,8 +464,8 @@
     "nl": "De Maagd Maria wordt terecht Theotokos, Moeder van God, genoemd."
    },
    {
-    "en": "Nestorius is deposed; Cyril's letters (and his Twelve Anathemas) are received.",
-    "nl": "Nestorius wordt afgezet; de brieven van Cyrillus (en zijn Twaalf Anathema's) worden aanvaard."
+    "en": "Nestorius is deposed; Cyril's second letter to Nestorius is approved as agreeing with Nicaea. The Third Letter, with the Twelve Anathemas, is read into the acts but is not separately voted on as a definition; Constantinople II (553) later defended these chapters against Theodoret's attacks.",
+    "nl": "Nestorius wordt afgezet; de tweede brief van Cyrillus aan Nestorius wordt goedgekeurd als in overeenstemming met Nicea. De derde brief, met de Twaalf Anathema's, wordt in de handelingen voorgelezen maar niet afzonderlijk als geloofsdefinitie aangenomen; het Tweede Concilie van Constantinopel (553) verdedigde deze hoofdstukken later tegen de aanvallen van Theodoretus."
    },
    {
     "en": "Canon 7: no other creed may be composed in place of that of Nicaea.",
@@ -615,8 +616,8 @@
     "nl": "Eutyches en Dioscorus worden afgezet."
    },
    {
-    "en": "Thirty canons, including canon 28 on the rank of Constantinople.",
-    "nl": "Dertig canons, waaronder canon 28 over de rang van Constantinopel."
+    "en": "Twenty-eight canons, including canon 28 on the rank of Constantinople. (Some Greek collections add two extracts from the acts as canons 29 and 30.)",
+    "nl": "Achtentwintig canons, waaronder canon 28 over de rang van Constantinopel. (Sommige Griekse verzamelingen voegen twee uittreksels uit de handelingen toe als canons 29 en 30.)"
    }
   ],
   "traditionNotes": {
@@ -625,8 +626,8 @@
     "nl": "De Oriëntaals-Orthodoxe Kerken aanvaarden Chalcedon niet. Met de heilige Cyrillus belijden zij \"één vleesgeworden natuur van God het Woord\" – geen vermenging, maar de ene Christus, volkomen God en volkomen mens. Dioscorus wordt als heilige en belijder vereerd. Sinds de jaren zestig concluderen dialogen dat beide families hetzelfde geloof in andere woorden belijden."
    },
    "CATHOLIC": {
-    "en": "Rome accepted the doctrinal definition but rejected canon 28, which placed Constantinople second only to Rome.",
-    "nl": "Rome aanvaardde de geloofsdefinitie, maar verwierp canon 28, die Constantinopel direct na Rome plaatste."
+    "en": "Rome accepted the doctrinal definition but rejected canon 28, which placed Constantinople second only to Rome. The Fourth Lateran Council (1215), constitution 5, later ranked the patriarchal sees after Rome as Constantinople, Alexandria, Antioch and Jerusalem.",
+    "nl": "Rome aanvaardde de geloofsdefinitie, maar verwierp canon 28, die Constantinopel direct na Rome plaatste. Het Vierde Lateraans Concilie (1215), constitutie 5, rangschikte later de patriarchale zetels na Rome als Constantinopel, Alexandrië, Antiochië en Jeruzalem."
    }
   },
   "summary": {
@@ -708,27 +709,27 @@
    "Pope Vigilius"
   ],
   "heresy": {
-   "en": "Nestorian tendencies in the \"Three Chapters\"; also Origenist speculation.",
-   "nl": "Nestoriaanse tendensen in de \"Drie Kapittels\"; ook origenistische speculatie."
+   "en": "Nestorian tendencies attributed to the \"Three Chapters\". Origenist speculation was also condemned in this period, but whether the fifteen anathemas against Origen belong to the council's own acts is disputed.",
+   "nl": "Nestoriaanse tendensen die aan de \"Drie Kapittels\" werden toegeschreven. In dezelfde periode werd ook origenistische speculatie veroordeeld, maar of de vijftien anathema's tegen Origenes tot de eigen handelingen van het concilie behoren, wordt betwist."
   },
   "background": {
    "en": [
-    "A century after Chalcedon, the empire was still divided. Many in Egypt and Syria saw Chalcedon as a betrayal of Cyril. Emperor Justinian hoped to win them back by condemning three writers who had been favourable to Nestorius: Theodore of Mopsuestia, certain writings of Theodoret, and the letter of Ibas of Edessa.",
+    "A century after Chalcedon, the empire was still divided. Many in Egypt and Syria saw Chalcedon as a betrayal of Cyril. Emperor Justinian hoped to win them back by condemning three items that opponents of Chalcedon felt favoured Nestorius: the person and writings of Theodore of Mopsuestia, certain writings of Theodoret of Cyrus against Cyril and the Council of Ephesus, and a letter of Ibas of Edessa. Chalcedon had accepted Theodoret and Ibas as orthodox, so the condemnation was controversial, above all in the West.",
     "Pope Vigilius hesitated for years, was brought to Constantinople, and wavered between consent and refusal. The council met in May 553 without him."
    ],
    "nl": [
-    "Een eeuw na Chalcedon was het rijk nog verdeeld. Velen in Egypte en Syrië zagen Chalcedon als verraad aan Cyrillus. Keizer Justinianus hoopte hen terug te winnen door drie schrijvers te veroordelen die Nestorius gunstig gezind waren geweest: Theodorus van Mopsuestia, bepaalde geschriften van Theodoretus en de brief van Ibas van Edessa.",
+    "Een eeuw na Chalcedon was het rijk nog verdeeld. Velen in Egypte en Syrië zagen Chalcedon als verraad aan Cyrillus. Keizer Justinianus hoopte hen terug te winnen door drie zaken te veroordelen waarvan de tegenstanders van Chalcedon vonden dat ze Nestorius begunstigden: de persoon en de geschriften van Theodorus van Mopsuestia, bepaalde geschriften van Theodoretus van Cyrrhus tegen Cyrillus en het Concilie van Efeze, en een brief van Ibas van Edessa. Chalcedon had Theodoretus en Ibas als rechtgelovig aanvaard, daarom was de veroordeling omstreden, vooral in het Westen.",
     "Paus Vigilius aarzelde jarenlang, werd naar Constantinopel gebracht en schommelde tussen instemming en weigering. Het concilie kwam in mei 553 zonder hem bijeen."
    ]
   },
   "events": {
    "en": [
     "The council examined the Three Chapters and condemned them in fourteen anathemas, which interpret Chalcedon in the light of Cyril: the one hypostasis of Christ is the eternal Word. It confessed that \"one of the Holy Trinity suffered in the flesh\".",
-    "Vigilius later accepted the council's decisions. The hoped-for reunion with the non-Chalcedonian churches did not come."
+    "Vigilius first refused to condemn Theodore himself (Constitutum, May 553) and was struck from the diptychs, but in December 553 and again in February 554 he accepted the council's decisions. Several Western churches (Aquileia, Milan, parts of Africa) rejected the condemnation as a betrayal of Chalcedon, and the Three Chapters schism lasted in places until 698. The hoped-for reunion with the non-Chalcedonian churches did not come."
    ],
    "nl": [
     "Het concilie onderzocht de Drie Kapittels en veroordeelde ze in veertien anathema's, die Chalcedon lezen in het licht van Cyrillus: de ene hypostase van Christus is het eeuwige Woord. Het beleed dat \"één van de Heilige Drie-eenheid in het vlees heeft geleden\".",
-    "Vigilius aanvaardde later de besluiten van het concilie. De gehoopte hereniging met de niet-Chalcedonische kerken kwam er niet."
+    "Vigilius weigerde eerst Theodorus zelf te veroordelen (Constitutum, mei 553) en werd uit de diptieken geschrapt, maar in december 553 en opnieuw in februari 554 aanvaardde hij de besluiten van het concilie. Verschillende westerse kerken (Aquileia, Milaan, delen van Afrika) verwierpen de veroordeling als verraad aan Chalcedon, en het schisma van de Drie Kapittels duurde op sommige plaatsen tot 698. De gehoopte hereniging met de niet-Chalcedonische kerken kwam er niet."
    ]
   },
   "decisions": [
@@ -745,10 +746,15 @@
     "nl": "\"Eén van de Drie-eenheid werd in het vlees gekruisigd.\""
    }
   ],
-  "traditionNotes": {},
+  "traditionNotes": {
+   "ORIENTAL_ORTHODOX": {
+    "en": "The Oriental Orthodox Churches do not count this council as ecumenical, because it upheld Chalcedon. Its language is nevertheless Cyrilline: it condemned Nestorian readings, confessed one hypostasis of the Word and affirmed that \"one of the Holy Trinity suffered in the flesh\", which they also confess. They hold that it did not go far enough, since it still required acceptance of the Chalcedonian formula \"in two natures\".",
+    "nl": "De Oriëntaals-Orthodoxe Kerken tellen dit concilie niet als oecumenisch, omdat het Chalcedon bevestigde. De taal ervan is echter cyrillisch: het veroordeelde nestoriaanse opvattingen, beleed één hypostase van het Woord en bevestigde dat \"één van de Heilige Drie-eenheid in het vlees heeft geleden\", wat ook zij belijden. Zij vinden dat het niet ver genoeg ging, omdat het nog steeds aanvaarding van de formule van Chalcedon \"in twee naturen\" vroeg."
+   }
+  },
   "summary": {
-   "en": "Justinian hoped to reconcile the non-Chalcedonians by condemning writings of Theodore of Mopsuestia, Theodoret and Ibas (the \"Three Chapters\") that seemed to favour Nestorius.",
-   "nl": "Justinianus hoopte de niet-Chalcedoniërs te verzoenen door geschriften van Theodorus van Mopsuestia, Theodoretus en Ibas (de \"Drie Kapittels\") te veroordelen die Nestorius leken te begunstigen."
+   "en": "Justinian hoped to reconcile the non-Chalcedonians by condemning Theodore of Mopsuestia and certain writings of Theodoret and Ibas (the \"Three Chapters\") that seemed to favour Nestorius.",
+   "nl": "Justinianus hoopte de niet-Chalcedoniërs te verzoenen door Theodorus van Mopsuestia en bepaalde geschriften van Theodoretus en Ibas (de \"Drie Kapittels\") te veroordelen die Nestorius leken te begunstigen."
   }
  },
  {
@@ -860,11 +866,11 @@
   "events": {
    "en": [
     "The council met in eighteen sessions from November 680 to September 681. The letter of Pope Agatho was read: Christ, perfect God and perfect man, has two natural wills, the human will obeying the divine. The patristic florilegia were checked and some quotations offered by the monothelites were shown to be falsified.",
-    "Macarius of Antioch held to monothelitism and was deposed. Earlier leaders, including Pope Honorius, were anathematized."
+    "Macarius of Antioch held to monothelitism and was deposed. Earlier leaders of the movement, including Patriarch Sergius and Pope Honorius I, were anathematized (see the notes below for how the Catholic and Eastern Orthodox traditions read the case of Honorius)."
    ],
    "nl": [
-    "Het concilie vergaderde in achttien zittingen van november 680 tot september 681. De brief van paus Agatho werd voorgelezen: Christus, volmaakt God en volmaakt mens, heeft twee natuurlijke willen, waarbij de menselijke wil de goddelijke gehoorzaamt. De verzamelingen van vaderteksten werden gecontroleerd, en sommige citaten van de monotheleten bleken vervalst.",
-    "Macarius van Antiochië hield vast aan het monotheletisme en werd afgezet. Eerdere leiders, onder wie paus Honorius, werden veroordeeld."
+    "Het concilie vergaderde in achttien zittingen van november 680 tot september 681. De brief van paus Agatho werd voorgelezen: Christus, volmaakt God en volmaakt mens, heeft twee natuurlijke willen, waarbij de menselijke wil de goddelijke gehoorzaamt. De verzamelingen van kerkvaderteksten werden gecontroleerd, en sommige citaten van de monotheleten bleken vervalst.",
+    "Macarius van Antiochië hield vast aan het monotheletisme en werd afgezet. Eerdere leiders van de beweging, onder wie patriarch Sergius en paus Honorius I, werden veroordeeld (zie de aantekeningen hieronder voor hoe de katholieke en de oosters-orthodoxe traditie het geval-Honorius lezen)."
    ]
   },
   "decisions": [
@@ -881,7 +887,20 @@
     "nl": "Het monotheletisme en zijn leraren worden veroordeeld."
    }
   ],
-  "traditionNotes": {},
+  "traditionNotes": {
+   "ORIENTAL_ORTHODOX": {
+    "en": "The Oriental Orthodox Churches do not count this council as ecumenical. They speak of the one will and one energy of the one incarnate Word, but in the dialogue with the Eastern Orthodox they have affirmed that Christ's human will and energy are real and are not absorbed, and that the one who wills and acts is always the one hypostasis of the Word. The agreed statements of 1989 and 1990 treat the remaining difference as one of language.",
+    "nl": "De Oriëntaals-Orthodoxe Kerken tellen dit concilie niet als oecumenisch. Zij spreken van de ene wil en de ene werking van het ene vleesgeworden Woord, maar in de dialoog met de Oosters-Orthodoxen hebben zij bevestigd dat de menselijke wil en werking van Christus echt zijn en niet opgaan in de goddelijke, en dat Degene die wil en werkt steeds de ene hypostase van het Woord is. De gezamenlijke verklaringen van 1989 en 1990 zien het resterende verschil als een verschil van taal."
+   },
+   "CATHOLIC": {
+    "en": "Catholics note that Honorius I was condemned for negligence in letting the error spread, as Pope Leo II confirmed in 683; he did not define monothelitism as a teaching for the whole Church, so the case is not seen as contradicting the papal infallibility defined in 1870.",
+    "nl": "Katholieken wijzen erop dat Honorius I werd veroordeeld wegens nalatigheid bij het laten uitbreiden van de dwaling, zoals paus Leo II in 683 bevestigde; hij heeft het monotheletisme niet als leer voor de hele Kerk gedefinieerd, zodat de zaak niet als strijdig met de in 1870 gedefinieerde pauselijke onfeilbaarheid wordt gezien."
+   },
+   "EASTERN_ORTHODOX": {
+    "en": "The Eastern Orthodox cite the condemnation of Pope Honorius by an ecumenical council as an example of a bishop of Rome falling into error, a standard point in their discussion of papal infallibility.",
+    "nl": "De Oosters-Orthodoxen noemen de veroordeling van paus Honorius door een oecumenisch concilie als voorbeeld van een bisschop van Rome die in dwaling viel, een vast punt in hun gesprek over de pauselijke onfeilbaarheid."
+   }
+  },
   "summary": {
    "en": "Monothelitism taught that Christ has only one will. Maximus the Confessor and Pope Martin suffered for opposing it: without a human will, Christ would not have healed our will.",
    "nl": "Het monotheletisme leerde dat Christus slechts één wil heeft. Maximus de Belijder en paus Martinus leden omdat zij zich ertegen verzetten: zonder menselijke wil zou Christus onze wil niet hebben genezen."
@@ -1036,16 +1055,16 @@
   },
   "canons": [
    {
-    "en": "Photius is deposed and Ignatius restored.",
-    "nl": "Photius wordt afgezet en Ignatius hersteld."
+    "en": "Canon 3: the image of Christ is to be venerated with the same honour as the book of the Gospels, and likewise the images of the Mother of God, the angels and the saints.",
+    "nl": "Canon 3: het beeld van Christus moet vereerd worden met dezelfde eer als het evangelieboek, en evenzo de beelden van de Moeder Gods, de engelen en de heiligen."
    },
    {
-    "en": "Canon 3: the veneration of icons is reaffirmed.",
-    "nl": "Canon 3: de verering van iconen wordt opnieuw bevestigd."
+    "en": "Canon 11: the teaching that a human being has two souls is condemned; each person has one rational soul.",
+    "nl": "Canon 11: de leer dat een mens twee zielen heeft, wordt veroordeeld; ieder mens heeft één redelijke ziel."
    },
    {
-    "en": "Canon 21: the order of the patriarchates is confirmed.",
-    "nl": "Canon 21: de rangorde van de patriarchaten wordt bevestigd."
+    "en": "Canon 21: the patriarchs are to be honoured in the order Rome, Constantinople, Alexandria, Antioch, Jerusalem, and no secular power may depose them.",
+    "nl": "Canon 21: de patriarchen moeten geëerd worden in de volgorde Rome, Constantinopel, Alexandrië, Antiochië, Jeruzalem, en geen wereldlijke macht mag hen afzetten."
    }
   ],
   "outcome": {
@@ -1129,8 +1148,8 @@
     "nl": "Canon 3 bevestigt de verering van iconen."
    },
    {
-    "en": "Canon 21 sets the order of the five patriarchates.",
-    "nl": "Canon 21 legt de volgorde van de vijf patriarchaten vast."
+    "en": "Canon 21 sets the order of the five patriarchates: Rome, Constantinople, Alexandria, Antioch, Jerusalem.",
+    "nl": "Canon 21 legt de volgorde van de vijf patriarchaten vast: Rome, Constantinopel, Alexandrië, Antiochië, Jeruzalem."
    }
   ],
   "traditionNotes": {
@@ -1923,11 +1942,11 @@
   },
   "events": {
    "en": [
-    "The council opened in June 1245. In his sermon the pope named five wounds of the Church: the sins of the clergy, the loss of Jerusalem, the threatened Latin Empire of Constantinople, the Mongols, and the persecution by Frederick.",
+    "The council opened in June 1245. In his sermon the pope named five wounds of the Church: the sins of the clergy and people, the insolence of the Saracens and the loss of Jerusalem, the Greek schism, the Mongol threat, and the persecution by Frederick.",
     "Frederick's advocate, Thaddeus of Suessa, defended him skilfully, but on 17 July the pope declared the emperor deposed. According to tradition Innocent IV gave the cardinals their red hat at this council."
    ],
    "nl": [
-    "Het concilie opende in juni 1245. In zijn preek noemde de paus vijf wonden van de Kerk: de zonden van de geestelijkheid, het verlies van Jeruzalem, het bedreigde Latijnse Keizerrijk van Constantinopel, de Mongolen, en de vervolging door Frederik.",
+    "Het concilie opende in juni 1245. In zijn preek noemde de paus vijf wonden van de Kerk: de zonden van geestelijken en volk, de overmoed van de Saracenen en het verlies van Jeruzalem, het Griekse schisma, de Mongoolse dreiging, en de vervolging door Frederik.",
     "Frederiks advocaat, Thaddeus van Suessa, verdedigde hem bekwaam, maar op 17 juli verklaarde de paus de keizer afgezet. Volgens de overlevering gaf Innocentius IV de kardinalen op dit concilie hun rode hoed."
    ]
   },
@@ -2047,8 +2066,8 @@
     ],
     "answer": 0,
     "explanation": {
-     "en": "Clergy sins, Jerusalem, Constantinople, the Mongols and the emperor.",
-     "nl": "Zonden van de clerus, Jeruzalem, Constantinopel, de Mongolen en de keizer."
+     "en": "The sins of the clergy and people, the Saracens (Jerusalem), the Greek schism, the Mongols and the emperor.",
+     "nl": "De zonden van geestelijken en volk, de Saracenen (Jeruzalem), het Griekse schisma, de Mongolen en de keizer."
     }
    }
   ]
@@ -2316,11 +2335,11 @@
   "outcome": {
    "en": [
     "The fate of the Templars remains one of the saddest episodes of the medieval Church: a religious order destroyed largely for a king's gain.",
-    "The council also opened the Avignon period, when the popes lived in France for almost seventy years and the papacy came to be seen as dependent on the French crown."
+    "The council met in the early years of the Avignon papacy: Clement V had settled at Avignon in 1309, and the popes lived there for almost seventy years, until 1377, a period in which the papacy came to be seen as dependent on the French crown."
    ],
    "nl": [
     "Het lot van de Tempeliers blijft een van de droevigste episodes van de middeleeuwse Kerk: een kloosterorde vernietigd, grotendeels voor het gewin van een koning.",
-    "Het concilie opende ook de periode van Avignon, waarin de pausen bijna zeventig jaar in Frankrijk woonden en het pausdom afhankelijk leek van de Franse kroon."
+    "Het concilie vond plaats in de eerste jaren van het pausdom in Avignon: Clemens V had zich in 1309 in Avignon gevestigd, en de pausen woonden daar bijna zeventig jaar, tot 1377, een periode waarin het pausdom afhankelijk leek van de Franse kroon."
    ]
   },
   "passages": [
@@ -2589,7 +2608,7 @@
  {
   "id": "florence",
   "number": 17,
-  "year": "1431–1449",
+  "year": "1431–1445",
   "recognizedBy": [
    "CATHOLIC"
   ],
@@ -2762,7 +2781,13 @@
      "nl": "De gehoopte Westerse hulp kwam niet op tijd."
     }
    }
-  ]
+  ],
+  "traditionNotes": {
+   "CATHOLIC": {
+    "en": "The Catholic Church counts Basel, Ferrara and Florence as one council (1431–1445), received as ecumenical only in so far as the pope approved its decrees. The assembly that stayed at Basel, elected the antipope Felix V in 1439 and continued until 1449, is not counted.",
+    "nl": "De Katholieke Kerk telt Bazel, Ferrara en Florence als één concilie (1431–1445), dat alleen aanvaard wordt als oecumenisch voor zover de paus zijn besluiten goedkeurde. De vergadering die in Bazel bleef, in 1439 tegenpaus Felix V koos en tot 1449 doorging, wordt niet meegeteld."
+   }
+  }
  },
  {
   "id": "lateran-5",
@@ -3484,6 +3509,860 @@
      "en": "It was the first document approved, in December 1963.",
      "nl": "Het was het eerste goedgekeurde document, in december 1963."
     }
+   }
+  ]
+ },
+ {
+  "id": "hippo-carthage",
+  "number": 0,
+  "local": true,
+  "year": "393–419",
+  "recognizedBy": [
+   "EASTERN_ORTHODOX",
+   "CATHOLIC"
+  ],
+  "name": {
+   "en": "Councils of Hippo and Carthage",
+   "nl": "Concilies van Hippo en Carthago"
+  },
+  "convokedBy": {
+   "en": "Bishop Aurelius of Carthage, primate of Africa",
+   "nl": "Bisschop Aurelius van Carthago, primaat van Afrika"
+  },
+  "place": {
+   "en": "Hippo Regius and Carthage (North Africa)",
+   "nl": "Hippo Regius en Carthago (Noord-Afrika)"
+  },
+  "participants": "217 (419)",
+  "keyFigures": [
+   "Aurelius of Carthage",
+   "Augustine of Hippo"
+  ],
+  "heresy": {
+   "en": "Which books are read in church as Holy Scripture, and the discipline of the African Church.",
+   "nl": "Welke boeken in de kerk als Heilige Schrift gelezen worden, en de tucht van de Afrikaanse Kerk."
+  },
+  "summary": {
+   "en": "A series of North African councils that drew up a list of the canonical Scriptures and the Code of Canons of the African Church.",
+   "nl": "Een reeks Noord-Afrikaanse concilies die een lijst van de canonieke Schriften en de Codex van canons van de Afrikaanse Kerk opstelden."
+  },
+  "background": {
+   "en": [
+    "The bishops of Roman Africa met often under Aurelius of Carthage. At the council of Hippo in 393 the priest Augustine preached on the Creed, and the council set out which books may be read in church as divine Scripture."
+   ],
+   "nl": [
+    "De bisschoppen van Romeins Afrika kwamen vaak bijeen onder Aurelius van Carthago. Op het concilie van Hippo in 393 preekte de priester Augustinus over de geloofsbelijdenis, en het concilie legde vast welke boeken in de kerk als goddelijke Schrift gelezen mogen worden."
+   ]
+  },
+  "events": {
+   "en": [
+    "The councils of Carthage in 397 and 419 repeated the list. In 419, 217 bishops gathered the earlier African canons into one code, the Code of Canons of the African Church."
+   ],
+   "nl": [
+    "De concilies van Carthago in 397 en 419 herhaalden de lijst. In 419 brachten 217 bisschoppen de eerdere Afrikaanse canons samen in één codex, de Codex van canons van de Afrikaanse Kerk."
+   ]
+  },
+  "decisions": [
+   {
+    "en": "Only the canonical Scriptures are to be read in church as divine Scripture (Hippo 393, canon 36; Carthage 419, canon 24).",
+    "nl": "Alleen de canonieke Schriften worden in de kerk als goddelijke Schrift gelezen (Hippo 393, canon 36; Carthago 419, canon 24)."
+   },
+   {
+    "en": "The Old Testament list includes Tobit, Judith, Wisdom and Sirach (among \"the five books of Solomon\") and two books of Maccabees.",
+    "nl": "De lijst van het Oude Testament omvat Tobit, Judit, Wijsheid en Sirach (onder \"de vijf boeken van Salomo\") en twee boeken Makkabeeën."
+   },
+   {
+    "en": "The New Testament list has the 27 books, with fourteen letters of Paul and the Revelation of John.",
+    "nl": "De lijst van het Nieuwe Testament heeft de 27 boeken, met veertien brieven van Paulus en de Openbaring van Johannes."
+   }
+  ],
+  "canons": [
+   {
+    "en": "Carthage 419, canon 24: nothing besides the canonical Scriptures is to be read in church under the name of divine Scripture; the list follows.",
+    "nl": "Carthago 419, canon 24: niets anders dan de canonieke Schriften mag in de kerk onder de naam van goddelijke Schrift gelezen worden; de lijst volgt."
+   }
+  ],
+  "outcome": {
+   "en": [
+    "These were local councils, not ecumenical. Their list of the Scriptures matches the canon that the Council of Trent later defined for the Catholic Church, and the Council in Trullo (692) confirmed the canons \"of Carthage\" for the East."
+   ],
+   "nl": [
+    "Dit waren plaatselijke concilies, geen oecumenische. Hun lijst van de Schriften komt overeen met de canon die het Concilie van Trente later voor de Katholieke Kerk vastlegde, en het Concilie in Trullo (692) bevestigde de canons \"van Carthago\" voor het Oosten."
+   ]
+  },
+  "traditionNotes": {
+   "EASTERN_ORTHODOX": {
+    "en": "The Orthodox Church keeps the African Code in its canon law through the Council in Trullo. Its Old Testament is wider than this list: it also reads 1 Esdras, 3 Maccabees, the Prayer of Manasseh and Psalm 151.",
+    "nl": "De Orthodoxe Kerk houdt de Afrikaanse codex in haar kerkelijk recht via het Concilie in Trullo. Haar Oude Testament is ruimer dan deze lijst: zij leest ook 1 Esdras, 3 Makkabeeën, het Gebed van Manasse en Psalm 151."
+   },
+   "CATHOLIC": {
+    "en": "Catholics see these councils as early witnesses to the canon that the Councils of Florence and Trent later defined.",
+    "nl": "Katholieken zien deze concilies als vroege getuigen van de canon die de Concilies van Florence en Trente later vastlegden."
+   },
+   "ORIENTAL_ORTHODOX": {
+    "en": "The Oriental Orthodox Churches have their own lists of Scripture, which grew separately; the Ethiopian canon is the widest of all.",
+    "nl": "De Oriëntaals-Orthodoxe Kerken hebben eigen lijsten van de Schrift, die afzonderlijk zijn gegroeid; de Ethiopische canon is de ruimste van alle."
+   }
+  },
+  "passages": [
+   "2TI 3:14-17",
+   "LUK 24:44-45",
+   "2PE 1:19-21"
+  ],
+  "quiz": [
+   {
+    "q": {
+     "en": "Which priest preached on the Creed at the council of Hippo in 393?",
+     "nl": "Welke priester preekte op het concilie van Hippo in 393 over de geloofsbelijdenis?"
+    },
+    "options": [
+     {
+      "en": "Augustine",
+      "nl": "Augustinus"
+     },
+     {
+      "en": "Jerome",
+      "nl": "Hiëronymus"
+     },
+     {
+      "en": "Ambrose",
+      "nl": "Ambrosius"
+     }
+    ],
+    "answer": 0
+   }
+  ]
+ },
+ {
+  "id": "quinisext",
+  "number": 0,
+  "local": true,
+  "year": "692",
+  "recognizedBy": [
+   "EASTERN_ORTHODOX"
+  ],
+  "name": {
+   "en": "Council in Trullo (Quinisext)",
+   "nl": "Concilie in Trullo (Quinisextum)"
+  },
+  "convokedBy": {
+   "en": "Emperor Justinian II",
+   "nl": "Keizer Justinianus II"
+  },
+  "place": {
+   "en": "Constantinople, domed hall (Trullos) of the imperial palace",
+   "nl": "Constantinopel, koepelzaal (Trullos) van het keizerlijk paleis"
+  },
+  "participants": "211",
+  "keyFigures": [
+   "Emperor Justinian II",
+   "Patriarch Paul III of Constantinople",
+   "Pope Sergius I"
+  ],
+  "heresy": {
+   "en": "The Fifth and Sixth Councils had issued no disciplinary canons; Church discipline needed to be completed.",
+   "nl": "Het Vijfde en Zesde Concilie hadden geen disciplinaire canons uitgevaardigd; de kerkelijke tucht moest worden aangevuld."
+  },
+  "summary": {
+   "en": "A council of Eastern bishops that issued 102 canons to complete the Fifth and Sixth Ecumenical Councils, hence \"Quinisext\" (fifth-sixth).",
+   "nl": "Een concilie van oosterse bisschoppen dat 102 canons uitvaardigde om het Vijfde en Zesde Oecumenische Concilie aan te vullen, vandaar \"Quinisextum\" (vijfde-zesde)."
+  },
+  "background": {
+   "en": [
+    "The councils of 553 and 680–681 had dealt only with the faith. Emperor Justinian II called the bishops back to the same hall of the palace where the Sixth Council had met to set down canons for the life of the Church."
+   ],
+   "nl": [
+    "De concilies van 553 en 680–681 hadden alleen het geloof behandeld. Keizer Justinianus II riep de bisschoppen terug naar dezelfde zaal van het paleis waar het Zesde Concilie had vergaderd, om canons voor het leven van de Kerk vast te stellen."
+   ]
+  },
+  "events": {
+   "en": [
+    "211 bishops or representatives of bishops, almost all from the East, signed the 102 canons (Fleury; NPNF II/14). A place was left for the pope's signature at the head of the list, but Pope Sergius I refused to sign.",
+    "Several canons condemn the customs of other Churches by name: of Rome (fasting on Saturdays in Lent, celibacy required of married priests) and of Armenia (unmixed wine in the chalice)."
+   ],
+   "nl": [
+    "211 bisschoppen of vertegenwoordigers van bisschoppen, bijna allen uit het Oosten, ondertekenden de 102 canons (Fleury; NPNF II/14). Bovenaan de lijst werd plaats gelaten voor de handtekening van de paus, maar paus Sergius I weigerde te tekenen.",
+    "Verschillende canons veroordelen met name de gebruiken van andere Kerken: van Rome (vasten op zaterdagen in de Vasten, celibaat geëist van gehuwde priesters) en van Armenië (ongemengde wijn in de kelk)."
+   ]
+  },
+  "decisions": [
+   {
+    "en": "The Apostolic Canons and the canons of earlier councils and Fathers are confirmed as the law of the Church (canon 2).",
+    "nl": "De Apostolische Canons en de canons van eerdere concilies en kerkvaders worden bevestigd als het recht van de Kerk (canon 2)."
+   },
+   {
+    "en": "Married men may be ordained deacons and priests and keep living with their wives (canon 13).",
+    "nl": "Gehuwde mannen mogen tot diaken en priester gewijd worden en blijven samenleven met hun vrouw (canon 13)."
+   },
+   {
+    "en": "Constantinople has equal privileges with Old Rome and comes second after it, renewing Chalcedon canon 28 (canon 36).",
+    "nl": "Constantinopel heeft gelijke voorrechten met het Oude Rome en komt als tweede na Rome, waarmee canon 28 van Chalcedon wordt hernieuwd (canon 36)."
+   },
+   {
+    "en": "Christ is to be painted in human form, not as a lamb (canon 82).",
+    "nl": "Christus moet in menselijke gedaante geschilderd worden, niet als lam (canon 82)."
+   }
+  ],
+  "canons": [
+   {
+    "en": "Canon 32: water must be mixed with the wine at the Eucharist.",
+    "nl": "Canon 32: bij de eucharistie moet water met de wijn gemengd worden."
+   },
+   {
+    "en": "Canon 55: no fasting on Saturdays in Lent, also in Rome.",
+    "nl": "Canon 55: niet vasten op zaterdagen in de Vasten, ook niet in Rome."
+   },
+   {
+    "en": "Canon 81: nothing may be added to the Trisagion, such as \"who was crucified for us\".",
+    "nl": "Canon 81: aan het Trisagion mag niets toegevoegd worden, zoals \"die voor ons gekruisigd is\"."
+   }
+  ],
+  "outcome": {
+   "en": [
+    "This was not a new ecumenical council: the East counts its canons as completing the Fifth and Sixth. Its canons are still the backbone of Orthodox canon law; Rome never received the council as a whole, though some popes later accepted parts of it."
+   ],
+   "nl": [
+    "Dit was geen nieuw oecumenisch concilie: het Oosten rekent zijn canons tot de aanvulling van het Vijfde en Zesde. Zijn canons vormen nog altijd de ruggengraat van het orthodoxe kerkelijk recht; Rome heeft het concilie nooit als geheel aanvaard, hoewel sommige pausen later delen ervan aanvaardden."
+   ]
+  },
+  "traditionNotes": {
+   "EASTERN_ORTHODOX": {
+    "en": "The Orthodox treat these canons as part of the Sixth Ecumenical Council; the Seventh Council (787) quotes them as such.",
+    "nl": "De Orthodoxen beschouwen deze canons als deel van het Zesde Oecumenische Concilie; het Zevende Concilie (787) citeert ze ook zo."
+   },
+   "CATHOLIC": {
+    "en": "Pope Sergius I refused to sign, and Rome never received the council as a whole. Pope Hadrian I, in a letter to Tarasius, received the six councils \"with all their canons, which rightly and divinely were promulgated by them,\" and cited Trullo canon 82 as belonging to the Sixth Council (NPNF II/14). Pope John VIII accepted those canons which did not contradict the true faith, good morals and the decrees of Rome. Eastern Catholic Churches follow much of its discipline, such as married priests.",
+    "nl": "Paus Sergius I weigerde te tekenen, en Rome heeft het concilie nooit als geheel aanvaard. Paus Hadrianus I ontving, in een brief aan Tarasius, de zes concilies \"met al hun canons, die rechtmatig en goddelijk door hen zijn uitgevaardigd,\" en haalde canon 82 van Trullo aan als behorend tot het Zesde Concilie (NPNF II/14). Paus Johannes VIII aanvaardde de canons die niet in strijd waren met het ware geloof, de goede zeden en de besluiten van Rome. Oosters-katholieke Kerken volgen veel van zijn tucht, zoals gehuwde priesters."
+   },
+   "ORIENTAL_ORTHODOX": {
+    "en": "The Oriental Orthodox did not take part. Canon 32 criticises the Armenian use of unmixed wine, and canon 81 the addition \"who was crucified for us\" to the Trisagion, which the non-Chalcedonian Churches sing, addressed to Christ.",
+    "nl": "De Oriëntaals-Orthodoxen namen niet deel. Canon 32 bekritiseert het Armeense gebruik van ongemengde wijn, en canon 81 de toevoeging \"die voor ons gekruisigd is\" aan het Trisagion, die de niet-chalcedonische Kerken zingen, gericht tot Christus."
+   }
+  },
+  "passages": [
+   "1CO 14:40",
+   "1TI 3:1-13",
+   "JHN 1:29"
+  ],
+  "quiz": [
+   {
+    "q": {
+     "en": "Why is this council called \"Quinisext\"?",
+     "nl": "Waarom heet dit concilie \"Quinisextum\"?"
+    },
+    "options": [
+     {
+      "en": "It completed the Fifth and Sixth Councils with canons",
+      "nl": "Het vulde het Vijfde en Zesde Concilie aan met canons"
+     },
+     {
+      "en": "It met five or six times",
+      "nl": "Het vergaderde vijf of zes keer"
+     },
+     {
+      "en": "It issued fifty-six canons",
+      "nl": "Het vaardigde zesenvijftig canons uit"
+     }
+    ],
+    "answer": 0
+   }
+  ]
+ },
+ {
+  "id": "constantinople-879",
+  "number": 0,
+  "local": true,
+  "year": "879–880",
+  "recognizedBy": [
+   "EASTERN_ORTHODOX"
+  ],
+  "name": {
+   "en": "Council of Constantinople (879–880)",
+   "nl": "Concilie van Constantinopel (879–880)"
+  },
+  "convokedBy": {
+   "en": "Emperor Basil I, with legates of Pope John VIII",
+   "nl": "Keizer Basilius I, met legaten van paus Johannes VIII"
+  },
+  "place": {
+   "en": "Constantinople, Hagia Sophia",
+   "nl": "Constantinopel, Hagia Sophia"
+  },
+  "participants": "c. 380",
+  "keyFigures": [
+   "Patriarch Photius",
+   "Emperor Basil I",
+   "Pope John VIII"
+  ],
+  "heresy": {
+   "en": "The dispute between Rome and Constantinople over Patriarch Photius.",
+   "nl": "Het geschil tussen Rome en Constantinopel over patriarch Photius."
+  },
+  "summary": {
+   "en": "A council that confirmed Photius's reinstatement as patriarch with the agreement of Rome's legates, annulled the council of 869–870 and confirmed the Creed without additions.",
+   "nl": "Een concilie dat de heraanstelling van Photius als patriarch bevestigde met instemming van de Romeinse legaten, het concilie van 869–870 ophief en de geloofsbelijdenis zonder toevoegingen bevestigde."
+  },
+  "background": {
+   "en": [
+    "The council of 869–870 had deposed Photius. After Patriarch Ignatius died in 877, Photius returned to the patriarchal throne, and Pope John VIII agreed to recognise him."
+   ],
+   "nl": [
+    "Het concilie van 869–870 had Photius afgezet. Nadat patriarch Ignatius in 877 was gestorven, keerde Photius terug op de patriarchale troon, en paus Johannes VIII stemde ermee in hem te erkennen."
+   ]
+  },
+  "events": {
+   "en": [
+    "Some 380 bishops met in Hagia Sophia with the papal legates. They received Photius as lawful patriarch and annulled the acts of 869–870.",
+    "The council read out the Creed of Nicaea and Constantinople and forbade adding to it or taking from it. It issued three canons."
+   ],
+   "nl": [
+    "Zo'n 380 bisschoppen kwamen met de pauselijke legaten bijeen in de Hagia Sophia. Zij aanvaardden Photius als wettige patriarch en hieven de akten van 869–870 op.",
+    "Het concilie las de geloofsbelijdenis van Nicea en Constantinopel voor en verbood er iets aan toe te voegen of van af te nemen. Het vaardigde drie canons uit."
+   ]
+  },
+  "decisions": [
+   {
+    "en": "Photius is the lawful patriarch of Constantinople.",
+    "nl": "Photius is de wettige patriarch van Constantinopel."
+   },
+   {
+    "en": "The council of 869–870 is annulled.",
+    "nl": "Het concilie van 869–870 wordt opgeheven."
+   },
+   {
+    "en": "The Creed is confirmed as it stands, without additions.",
+    "nl": "De geloofsbelijdenis wordt bevestigd zoals zij luidt, zonder toevoegingen."
+   }
+  ],
+  "canons": [
+   {
+    "en": "Canon 1: those whom the pope excommunicates, Photius also holds as excommunicated, and the other way round.",
+    "nl": "Canon 1: wie de paus excommuniceert, beschouwt ook Photius als geëxcommuniceerd, en omgekeerd."
+   },
+   {
+    "en": "Canon 2: a bishop who becomes a monk may not return to the office of bishop.",
+    "nl": "Canon 2: een bisschop die monnik wordt, mag niet terugkeren in het ambt van bisschop."
+   },
+   {
+    "en": "Canon 3: a layman who strikes or imprisons a bishop is anathema.",
+    "nl": "Canon 3: een leek die een bisschop slaat of gevangenzet, is anathema."
+   }
+  ],
+  "outcome": {
+   "en": [
+    "This was a council of East and West together, but it is not counted among the seven ecumenical councils. Its canons stand in Orthodox canon law; the West later counted the council of 869–870 instead."
+   ],
+   "nl": [
+    "Dit was een concilie van Oost en West samen, maar het wordt niet tot de zeven oecumenische concilies gerekend. Zijn canons staan in het orthodoxe kerkelijk recht; het Westen telde later in plaats daarvan het concilie van 869–870."
+   ]
+  },
+  "traditionNotes": {
+   "EASTERN_ORTHODOX": {
+    "en": "The Encyclical of the Eastern Patriarchs (1848) calls this council the eighth ecumenical council. Some Orthodox theologians follow that judgement, because it upheld the Creed without the Filioque; Catholic historians do not, and officially the Orthodox Churches number seven ecumenical councils.",
+    "nl": "De Encycliek van de Oosterse Patriarchen (1848) noemt dit concilie het achtste oecumenische concilie. Sommige orthodoxe theologen volgen dat oordeel, omdat het de geloofsbelijdenis zonder het Filioque handhaafde; katholieke historici doen dat niet, en officieel tellen de Orthodoxe Kerken zeven oecumenische concilies."
+   },
+   "CATHOLIC": {
+    "en": "Pope John VIII's legates took part, but from the late eleventh century the West counted the council of 869–870 as the eighth ecumenical council.",
+    "nl": "De legaten van paus Johannes VIII namen deel, maar vanaf de late elfde eeuw telde het Westen het concilie van 869–870 als het achtste oecumenische concilie."
+   }
+  },
+  "passages": [
+   "JHN 17:20-23",
+   "EPH 4:1-6",
+   "MAT 5:23-24"
+  ],
+  "quiz": [
+   {
+    "q": {
+     "en": "Which patriarch's reinstatement did this council confirm?",
+     "nl": "Wiens heraanstelling als patriarch bevestigde dit concilie?"
+    },
+    "options": [
+     {
+      "en": "Photius",
+      "nl": "Photius"
+     },
+     {
+      "en": "Ignatius",
+      "nl": "Ignatius"
+     },
+     {
+      "en": "Tarasius",
+      "nl": "Tarasius"
+     }
+    ],
+    "answer": 0
+   }
+  ]
+ },
+ {
+  "id": "palamite",
+  "number": 0,
+  "local": true,
+  "year": "1341–1351",
+  "recognizedBy": [
+   "EASTERN_ORTHODOX"
+  ],
+  "name": {
+   "en": "Hesychast councils of Constantinople",
+   "nl": "Hesychastische concilies van Constantinopel"
+  },
+  "convokedBy": {
+   "en": "Emperors Andronikos III and John VI Kantakouzenos",
+   "nl": "Keizers Andronikos III en Johannes VI Kantakouzenos"
+  },
+  "place": {
+   "en": "Constantinople",
+   "nl": "Constantinopel"
+  },
+  "participants": "",
+  "keyFigures": [
+   "Gregory Palamas",
+   "Barlaam of Calabria",
+   "Gregory Akindynos",
+   "Nikephoros Gregoras",
+   "Emperor John VI Kantakouzenos"
+  ],
+  "heresy": {
+   "en": "Whether the light seen by the saints is the uncreated glory of God, and how God can be known while his essence stays beyond knowing.",
+   "nl": "Of het licht dat de heiligen zien de ongeschapen heerlijkheid van God is, en hoe God gekend kan worden terwijl zijn wezen onkenbaar blijft."
+  },
+  "summary": {
+   "en": "A series of councils in Constantinople that upheld the teaching of Gregory Palamas and the hesychast monks.",
+   "nl": "Een reeks concilies in Constantinopel die de leer van Gregorius Palamas en de hesychastische monniken bevestigde."
+  },
+  "background": {
+   "en": [
+    "The monks of Mount Athos prayed the Jesus Prayer in stillness (hesychia) and spoke of seeing the light of Tabor. The scholar Barlaam of Calabria mocked them and said that God can only be known indirectly.",
+    "Gregory Palamas answered that God's essence is beyond all knowing, but that God truly gives himself in his uncreated energies, and that the light of the Transfiguration is such an uncreated energy."
+   ],
+   "nl": [
+    "De monniken van de Athos baden het Jezusgebed in stilte (hesychia) en spraken over het zien van het licht van de Tabor. De geleerde Barlaam van Calabrië bespotte hen en zei dat God alleen onrechtstreeks gekend kan worden.",
+    "Gregorius Palamas antwoordde dat Gods wezen boven alle kennen uitgaat, maar dat God zich werkelijk geeft in zijn ongeschapen energieën, en dat het licht van de gedaanteverandering zo'n ongeschapen energie is."
+   ]
+  },
+  "events": {
+   "en": [
+    "In 1341 a council condemned Barlaam, who left for Italy, and soon after Gregory Akindynos. During the civil war that followed, Palamas was imprisoned and excommunicated.",
+    "In 1347 a council restored him, and he became archbishop of Thessalonica. In 1351 a final council issued a Tome condemning his opponents, including Nikephoros Gregoras, and his teaching entered the Synodikon of Orthodoxy."
+   ],
+   "nl": [
+    "In 1341 veroordeelde een concilie Barlaam, die naar Italië vertrok, en kort daarna Gregorius Akindynos. Tijdens de burgeroorlog die volgde, werd Palamas gevangengezet en geëxcommuniceerd.",
+    "In 1347 herstelde een concilie hem, en hij werd aartsbisschop van Thessaloniki. In 1351 gaf een laatste concilie een Tomus uit die zijn tegenstanders veroordeelde, onder wie Nikephoros Gregoras, en zijn leer werd opgenomen in het Synodikon van de Orthodoxie."
+   ]
+  },
+  "decisions": [
+   {
+    "en": "God is unknowable in his essence but truly known in his uncreated energies.",
+    "nl": "God is onkenbaar in zijn wezen maar werkelijk kenbaar in zijn ongeschapen energieën."
+   },
+   {
+    "en": "The light of the Transfiguration on Mount Tabor is uncreated.",
+    "nl": "Het licht van de gedaanteverandering op de berg Tabor is ongeschapen."
+   },
+   {
+    "en": "The hesychast way of prayer is defended.",
+    "nl": "De hesychastische manier van bidden wordt verdedigd."
+   }
+  ],
+  "canons": [],
+  "outcome": {
+   "en": [
+    "These were local councils of the patriarchate of Constantinople. Their teaching is read each year on the Sunday of Orthodoxy in the Synodikon, and Palamas, canonised in 1368, is remembered on the Second Sunday of Lent."
+   ],
+   "nl": [
+    "Dit waren plaatselijke concilies van het patriarchaat Constantinopel. Hun leer wordt elk jaar op de Zondag van de Orthodoxie in het Synodikon gelezen, en Palamas, heilig verklaard in 1368, wordt op de tweede zondag van de Vasten herdacht."
+   ]
+  },
+  "traditionNotes": {
+   "EASTERN_ORTHODOX": {
+    "en": "Some Orthodox theologians call the council of 1351 the Ninth Ecumenical Council; officially these councils are received as local councils whose teaching belongs to the faith of the whole Church.",
+    "nl": "Sommige orthodoxe theologen noemen het concilie van 1351 het Negende Oecumenische Concilie; officieel worden deze concilies aanvaard als plaatselijke concilies waarvan de leer tot het geloof van de hele Kerk behoort."
+   },
+   "CATHOLIC": {
+    "en": "The Catholic Church never ruled on these councils. Many Latin theologians long rejected the distinction between essence and energies; today Eastern Catholics often honour Palamas, and the question is discussed in dialogue.",
+    "nl": "De Katholieke Kerk heeft nooit over deze concilies geoordeeld. Veel Latijnse theologen verwierpen lang het onderscheid tussen wezen en energieën; tegenwoordig eren oosterse katholieken Palamas vaak, en de vraag wordt in de dialoog besproken."
+   }
+  },
+  "passages": [
+   "MAT 17:1-9",
+   "2PE 1:3-4",
+   "2PE 1:16-18"
+  ],
+  "quiz": [
+   {
+    "q": {
+     "en": "Which teaching did these councils uphold?",
+     "nl": "Welke leer bevestigden deze concilies?"
+    },
+    "options": [
+     {
+      "en": "The light of Tabor is uncreated",
+      "nl": "Het licht van de Tabor is ongeschapen"
+     },
+     {
+      "en": "The Filioque",
+      "nl": "Het Filioque"
+     },
+     {
+      "en": "Purgatory",
+      "nl": "Het vagevuur"
+     }
+    ],
+    "answer": 0
+   }
+  ]
+ },
+ {
+  "id": "jerusalem-1672",
+  "number": 0,
+  "local": true,
+  "year": "1672",
+  "recognizedBy": [
+   "EASTERN_ORTHODOX"
+  ],
+  "name": {
+   "en": "Synod of Jerusalem (Bethlehem)",
+   "nl": "Synode van Jeruzalem (Bethlehem)"
+  },
+  "convokedBy": {
+   "en": "Patriarch Dositheos II of Jerusalem",
+   "nl": "Patriarch Dositheos II van Jeruzalem"
+  },
+  "place": {
+   "en": "Bethlehem, Church of the Nativity",
+   "nl": "Bethlehem, Geboortekerk"
+  },
+  "participants": "",
+  "keyFigures": [
+   "Patriarch Dositheos II of Jerusalem",
+   "Patriarch Cyril Lucaris (†1638)"
+  ],
+  "heresy": {
+   "en": "Calvinist teaching in a confession of faith published under the name of Patriarch Cyril Lucaris.",
+   "nl": "Calvinistische leer in een geloofsbelijdenis die onder de naam van patriarch Cyrillus Lucaris was uitgegeven."
+  },
+  "summary": {
+   "en": "An Orthodox synod that answered Calvinist teaching with the Confession of Dositheos: eighteen decrees and four questions.",
+   "nl": "Een orthodoxe synode die de calvinistische leer beantwoordde met de Belijdenis van Dositheos: achttien decreten en vier vragen."
+  },
+  "background": {
+   "en": [
+    "In 1629 a confession of faith with Calvinist teaching appeared in Geneva under the name of Cyril Lucaris, patriarch of Constantinople. Protestants and Catholics in the West both asked what the Greek Church really believed."
+   ],
+   "nl": [
+    "In 1629 verscheen in Genève een geloofsbelijdenis met calvinistische leer onder de naam van Cyrillus Lucaris, patriarch van Constantinopel. Protestanten en katholieken in het Westen vroegen allebei wat de Griekse Kerk werkelijk geloofde."
+   ]
+  },
+  "events": {
+   "en": [
+    "In March 1672 Patriarch Dositheos II gathered bishops and clergy at Bethlehem for the consecration of the Church of the Nativity. The synod rejected the Calvinist articles point by point and denied that they expressed the faith of the Eastern Church."
+   ],
+   "nl": [
+    "In maart 1672 bracht patriarch Dositheos II bisschoppen en geestelijken bijeen in Bethlehem voor de wijding van de Geboortekerk. De synode verwierp de calvinistische artikelen punt voor punt en ontkende dat ze het geloof van de Oosterse Kerk uitdrukten."
+   ]
+  },
+  "decisions": [
+   {
+    "en": "Faith working through love justifies, not faith alone (decree 13).",
+    "nl": "Het geloof dat door de liefde werkt rechtvaardigt, niet het geloof alleen (decreet 13)."
+   },
+   {
+    "en": "There are seven Mysteries (sacraments) (decree 15).",
+    "nl": "Er zijn zeven mysteriën (sacramenten) (decreet 15)."
+   },
+   {
+    "en": "In the Eucharist the bread and wine are changed in their substance into the true Body and Blood of Christ (decree 17, Greek metousiosis).",
+    "nl": "In de eucharistie worden brood en wijn naar hun wezen veranderd in het ware Lichaam en Bloed van Christus (decreet 17, Grieks metousiosis)."
+   },
+   {
+    "en": "Wisdom, Judith, Tobit, Susanna, Bel and the Dragon, the Maccabees and Sirach are genuine parts of Scripture (question 3).",
+    "nl": "Wijsheid, Judit, Tobit, Susanna, Bel en de draak, de Makkabeeën en Sirach zijn echte delen van de Schrift (vraag 3)."
+   }
+  ],
+  "canons": [],
+  "outcome": {
+   "en": [
+    "The Confession of Dositheos is counted among the \"symbolic books\" of the Orthodox Church. Orthodox theologians differ on how much weight it carries, and some find its Latin-style terms, such as \"transubstantiation\", foreign to the Greek Fathers."
+   ],
+   "nl": [
+    "De Belijdenis van Dositheos wordt gerekend tot de \"symbolische boeken\" van de Orthodoxe Kerk. Orthodoxe theologen verschillen over het gewicht ervan, en sommigen vinden de Latijns gekleurde termen, zoals \"transsubstantiatie\", vreemd aan de Griekse kerkvaders."
+   ]
+  },
+  "traditionNotes": {
+   "EASTERN_ORTHODOX": {
+    "en": "A local synod, received by the Orthodox Churches as a witness to their faith against the Reformation.",
+    "nl": "Een plaatselijke synode, door de Orthodoxe Kerken aanvaard als getuigenis van hun geloof tegenover de Reformatie."
+   },
+   "CATHOLIC": {
+    "en": "Not a Catholic council, but on the Eucharist, the seven sacraments and the deuterocanonical books it agrees closely with the Council of Trent.",
+    "nl": "Geen katholiek concilie, maar over de eucharistie, de zeven sacramenten en de deuterocanonieke boeken stemt het nauw overeen met het Concilie van Trente."
+   }
+  },
+  "passages": [
+   "JHN 6:51-56",
+   "1CO 11:23-26",
+   "JAS 2:14-26"
+  ],
+  "quiz": [
+   {
+    "q": {
+     "en": "Whose confession of faith did the synod answer?",
+     "nl": "Op wiens geloofsbelijdenis gaf de synode antwoord?"
+    },
+    "options": [
+     {
+      "en": "Cyril Lucaris",
+      "nl": "Cyrillus Lucaris"
+     },
+     {
+      "en": "Martin Luther",
+      "nl": "Maarten Luther"
+     },
+     {
+      "en": "Mark of Ephesus",
+      "nl": "Marcus van Efeze"
+     }
+    ],
+    "answer": 0
+   }
+  ]
+ },
+ {
+  "id": "dvin",
+  "number": 0,
+  "local": true,
+  "year": "506, 554/555",
+  "recognizedBy": [
+   "ORIENTAL_ORTHODOX"
+  ],
+  "name": {
+   "en": "Councils of Dvin",
+   "nl": "Concilies van Dvin"
+  },
+  "convokedBy": {
+   "en": "Catholicos Babken I (506) and Catholicos Nerses II (554)",
+   "nl": "Katholikos Babken I (506) en katholikos Nerses II (554)"
+  },
+  "place": {
+   "en": "Dvin, Armenia",
+   "nl": "Dvin, Armenië"
+  },
+  "participants": "",
+  "keyFigures": [
+   "Catholicos Babken I",
+   "Catholicos Nerses II"
+  ],
+  "heresy": {
+   "en": "The teaching of Nestorius, and the Council of Chalcedon.",
+   "nl": "De leer van Nestorius, en het Concilie van Chalcedon."
+  },
+  "summary": {
+   "en": "Two councils at Dvin, the capital of Armenia, at which the Armenian Church set out its faith in Christ and, by the mid-sixth century, rejected Chalcedon.",
+   "nl": "Twee concilies in Dvin, de hoofdstad van Armenië, waarop de Armeense Kerk haar geloof in Christus vastlegde en in het midden van de zesde eeuw Chalcedon verwierp."
+  },
+  "background": {
+   "en": [
+    "The Armenian bishops had not been at Chalcedon in 451; their country was at war with Persia. In the East the dispute over Chalcedon went on, and Emperor Zeno's Henotikon (482) tried to make peace by confirming Nicaea, Constantinople and Ephesus and the Twelve Chapters of Cyril without Chalcedon."
+   ],
+   "nl": [
+    "De Armeense bisschoppen waren in 451 niet op Chalcedon geweest; hun land was in oorlog met Perzië. In het Oosten ging de strijd over Chalcedon door, en het Henotikon van keizer Zeno (482) probeerde vrede te sluiten door Nicea, Constantinopel en Efeze en de Twaalf Hoofdstukken van Cyrillus te bevestigen zonder Chalcedon."
+   ]
+  },
+  "events": {
+   "en": [
+    "In 506 Catholicos Babken I met the bishops of Armenia, Georgia and Caucasian Albania at Dvin. They accepted the Henotikon and condemned Nestorius. Whether this council already formally rejected Chalcedon is debated: some scholars and the later Armenian tradition read a rejection already in 506, while others (notably Garsoïan and Mahé) hold that 506 was a reception of the Henotikon without a formal break.",
+    "A second council under Catholicos Nerses II met at Dvin in 554 or 555. It rejected the Council of Chalcedon outright and condemned the Nestorian teaching then spreading in Persian Armenia. The Book of Canon Law of the Armenian Church attributes 87 canons to this council and associates it with the official adoption of the Armenian Church calendar, whose era is usually counted from 551/552."
+   ],
+   "nl": [
+    "In 506 kwam katholikos Babken I in Dvin bijeen met de bisschoppen van Armenië, Georgië en Kaukasisch Albanië. Zij aanvaardden het Henotikon en veroordeelden Nestorius. Of dit concilie Chalcedon toen al formeel verwierp, is omstreden: sommige geleerden en de latere Armeense traditie lezen al in 506 een verwerping, terwijl anderen (onder wie Garsoïan en Mahé) stellen dat 506 het Henotikon aanvaardde zonder een formele breuk.",
+    "Een tweede concilie onder katholikos Nerses II kwam in 554 of 555 in Dvin bijeen. Het verwierp het Concilie van Chalcedon uitdrukkelijk en veroordeelde de nestoriaanse leer die zich toen in Perzisch Armenië verspreidde. Het Boek van het Canonieke Recht van de Armeense Kerk schrijft dit concilie 87 canons toe en verbindt het met de officiële invoering van de Armeense kerkkalender, waarvan de jaartelling gewoonlijk vanaf 551/552 wordt gerekend."
+   ]
+  },
+  "decisions": [
+   {
+    "en": "The faith of Nicaea, Constantinople and Ephesus is confirmed (506).",
+    "nl": "Het geloof van Nicea, Constantinopel en Efeze wordt bevestigd (506)."
+   },
+   {
+    "en": "Nestorius and his teaching are condemned (506 and 554/555).",
+    "nl": "Nestorius en zijn leer worden veroordeeld (506 en 554/555)."
+   },
+   {
+    "en": "The Council of Chalcedon is rejected (554/555); whether 506 already implied that rejection is debated among scholars.",
+    "nl": "Het Concilie van Chalcedon wordt verworpen (554/555); of 506 die verwerping al inhield, is onder geleerden omstreden."
+   },
+   {
+    "en": "The second council issued a body of canons (87 in the Armenian Book of Canon Law) and is associated with the start of the Armenian Church calendar.",
+    "nl": "Het tweede concilie vaardigde een reeks canons uit (87 in het Armeense Boek van het Canonieke Recht) en wordt verbonden met het begin van de Armeense kerkkalender."
+   }
+  ],
+  "canons": [],
+  "outcome": {
+   "en": [
+    "These were local councils of the Armenian Church, not ecumenical councils. They mark the separation of the Armenian Church from the Chalcedonian Churches; Georgia later returned to Chalcedon (c. 607)."
+   ],
+   "nl": [
+    "Dit waren plaatselijke concilies van de Armeense Kerk, geen oecumenische concilies. Ze markeren de scheiding van de Armeense Kerk van de Chalcedonische Kerken; Georgië keerde later terug naar Chalcedon (ca. 607)."
+   ]
+  },
+  "traditionNotes": {
+   "ORIENTAL_ORTHODOX": {
+    "en": "Received by the Armenian Apostolic Church; the other Oriental Orthodox Churches share its rejection of Chalcedon.",
+    "nl": "Aanvaard door de Armeens-Apostolische Kerk; de andere Oriëntaals-Orthodoxe Kerken delen haar verwerping van Chalcedon."
+   },
+   "EASTERN_ORTHODOX": {
+    "en": "The Orthodox hold to Chalcedon. Official dialogue with the Oriental Orthodox (1989–1990) found that both families share the same faith in Christ in different words.",
+    "nl": "De Orthodoxen houden vast aan Chalcedon. De officiële dialoog met de Oriëntaals-Orthodoxen (1989–1990) stelde vast dat beide families hetzelfde geloof in Christus delen in verschillende woorden."
+   },
+   "CATHOLIC": {
+    "en": "The Catholic Church holds to Chalcedon. In 1996 Pope John Paul II and Catholicos Karekin I signed a common declaration on faith in Christ.",
+    "nl": "De Katholieke Kerk houdt vast aan Chalcedon. In 1996 ondertekenden paus Johannes Paulus II en katholikos Karekin I een gemeenschappelijke verklaring over het geloof in Christus."
+   }
+  },
+  "passages": [
+   "JHN 1:14",
+   "PHP 2:5-11",
+   "COL 2:9"
+  ],
+  "quiz": [
+   {
+    "q": {
+     "en": "Which council did the second council of Dvin (554) reject?",
+     "nl": "Welk concilie verwierp het tweede concilie van Dvin (554)?"
+    },
+    "options": [
+     {
+      "en": "Chalcedon",
+      "nl": "Chalcedon"
+     },
+     {
+      "en": "Nicaea",
+      "nl": "Nicea"
+     },
+     {
+      "en": "Ephesus",
+      "nl": "Efeze"
+     }
+    ],
+    "answer": 0
+   }
+  ]
+ },
+ {
+  "id": "manazkert",
+  "number": 0,
+  "local": true,
+  "year": "726",
+  "recognizedBy": [
+   "ORIENTAL_ORTHODOX"
+  ],
+  "name": {
+   "en": "Council of Manazkert",
+   "nl": "Concilie van Manazkert"
+  },
+  "convokedBy": {
+   "en": "Catholicos John of Odzun",
+   "nl": "Katholikos Johannes van Odzun"
+  },
+  "place": {
+   "en": "Manazkert, Armenia",
+   "nl": "Manazkert, Armenië"
+  },
+  "participants": "23 Armenian bishops, 8 vardapets, 6 Syriac bishops",
+  "keyFigures": [
+   "Catholicos John of Odzun",
+   "Patriarch Athanasius III of Antioch"
+  ],
+  "heresy": {
+   "en": "Whether Christ's body was corruptible, and the communion between the Armenian and Syriac Churches.",
+   "nl": "Of het lichaam van Christus vergankelijk was, en de gemeenschap tussen de Armeense en Syrische Kerken."
+  },
+  "summary": {
+   "en": "A council of Armenian and Syriac Orthodox bishops that restored communion between their Churches on a shared confession of Christ.",
+   "nl": "Een concilie van Armeense en Syrisch-orthodoxe bisschoppen dat de gemeenschap tussen hun Kerken herstelde op grond van een gedeelde belijdenis van Christus."
+  },
+  "background": {
+   "en": [
+    "Both Churches rejected Chalcedon, but they suspected each other: the Syriacs feared that Armenians followed Julian of Halicarnassus, who taught that Christ's body was incorruptible from the start, and they differed in customs such as unleavened bread and unmixed wine."
+   ],
+   "nl": [
+    "Beide Kerken verwierpen Chalcedon, maar ze wantrouwden elkaar: de Syriërs vreesden dat de Armeniërs Julianus van Halicarnassus volgden, die leerde dat het lichaam van Christus vanaf het begin onvergankelijk was, en ze verschilden in gebruiken zoals ongezuurd brood en ongemengde wijn."
+   ]
+  },
+  "events": {
+   "en": [
+    "Catholicos John of Odzun gathered 23 Armenian bishops and 8 vardapets; Patriarch Athanasius III of Antioch sent six Syriac bishops. Together they agreed on a confession of the one incarnate nature of the Word and condemned Chalcedon, the extreme followers of Julian of Halicarnassus, and extreme followers of Severus of Antioch (Severus himself being received).",
+    "The council also issued canons against the Paulician sect."
+   ],
+   "nl": [
+    "Katholikos Johannes van Odzun bracht 23 Armeense bisschoppen en 8 vardapets bijeen; patriarch Athanasius III van Antiochië stuurde zes Syrische bisschoppen. Samen kwamen zij een belijdenis overeen van de ene vleesgeworden natuur van het Woord en veroordeelden Chalcedon, de extreme volgelingen van Julianus van Halicarnassus, en extreme volgelingen van Severus van Antiochië (Severus zelf werd aanvaard).",
+    "Het concilie vaardigde ook canons uit tegen de sekte van de paulicianen."
+   ]
+  },
+  "decisions": [
+   {
+    "en": "Communion between the Armenian and Syriac Orthodox Churches is restored.",
+    "nl": "De gemeenschap tussen de Armeense en Syrisch-orthodoxe Kerken wordt hersteld."
+   },
+   {
+    "en": "Christ is one incarnate nature of God the Word, truly able to suffer in the flesh.",
+    "nl": "Christus is één vleesgeworden natuur van God het Woord, werkelijk in staat te lijden in het vlees."
+   },
+   {
+    "en": "The Paulicians are condemned.",
+    "nl": "De paulicianen worden veroordeeld."
+   }
+  ],
+  "canons": [],
+  "outcome": {
+   "en": [
+    "A local council, not an ecumenical one. It sealed the shared faith of the Armenian and Syriac Orthodox Churches, which remain in communion as members of the Oriental Orthodox family."
+   ],
+   "nl": [
+    "Een plaatselijk concilie, geen oecumenisch. Het bezegelde het gedeelde geloof van de Armeense en Syrisch-orthodoxe Kerken, die als leden van de Oriëntaals-Orthodoxe familie in gemeenschap blijven."
+   ]
+  },
+  "traditionNotes": {
+   "ORIENTAL_ORTHODOX": {
+    "en": "Received by the Armenian Apostolic and Syriac Orthodox Churches.",
+    "nl": "Aanvaard door de Armeens-Apostolische en de Syrisch-Orthodoxe Kerk."
+   },
+   "EASTERN_ORTHODOX": {
+    "en": "Not received; the Orthodox hold to Chalcedon and to the later councils.",
+    "nl": "Niet aanvaard; de Orthodoxen houden vast aan Chalcedon en de latere concilies."
+   },
+   "CATHOLIC": {
+    "en": "Not received; the Catholic Church holds to Chalcedon.",
+    "nl": "Niet aanvaard; de Katholieke Kerk houdt vast aan Chalcedon."
+   }
+  },
+  "passages": [
+   "HEB 2:14-18",
+   "HEB 4:15",
+   "JHN 1:14"
+  ],
+  "quiz": [
+   {
+    "q": {
+     "en": "Which two Churches were reconciled at Manazkert?",
+     "nl": "Welke twee Kerken werden in Manazkert verzoend?"
+    },
+    "options": [
+     {
+      "en": "Armenian and Syriac Orthodox",
+      "nl": "Armeense en Syrisch-orthodoxe"
+     },
+     {
+      "en": "Coptic and Ethiopian",
+      "nl": "Koptische en Ethiopische"
+     },
+     {
+      "en": "Greek and Latin",
+      "nl": "Griekse en Latijnse"
+     }
+    ],
+    "answer": 0
    }
   ]
  }

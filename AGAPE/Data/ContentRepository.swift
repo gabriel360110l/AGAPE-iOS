@@ -94,28 +94,52 @@ final class ContentRepository {
     // MARK: Plans, quizzes and councils
 
     lazy var plans: [PlanDefinition] = load("plans.json") ?? []
-    private lazy var quizFile: QuizFile = load("quizzes.json") ?? QuizFile(passMark: 0.7, quizzes: [:])
+    /** The pass mark and the quizzes that belong to no single book (plans); chapter quizzes are per book. */
+    private lazy var quizIndex: QuizFile = load("quizzes/index.json") ?? QuizFile(passMark: 0.7, quizzes: [:])
+    private var bookQuizzes: [String: [String: [QuizQuestion]]] = [:]
     private lazy var allCouncils: [Council] = load("councils.json") ?? []
 
     func plan(_ id: String) -> PlanDefinition? { plans.first { $0.id == id } }
 
-    var quizPassMark: Double { quizFile.passMark }
+    var quizPassMark: Double { quizIndex.passMark }
 
     /** Written questions for a key (`chapter:MAT.1`, `plan:<id>:<day>`, `council:<id>`), when they exist. */
     func quiz(_ key: String) -> [QuizQuestion]? {
-        if let written = quizFile.quizzes[key] { return written }
+        if key.hasPrefix("chapter:") {
+            // quizzes/BOOK.json, read once per book (ContentRepository.kt).
+            let book = String(key.dropFirst("chapter:".count).prefix { $0 != "." })
+            lock.lock(); defer { lock.unlock() }
+            if bookQuizzes[book] == nil {
+                bookQuizzes[book] = ContentFiles.data("content/quizzes/\(book).json")
+                    .flatMap { try? decoder.decode([String: [QuizQuestion]].self, from: $0) } ?? [:]
+            }
+            return bookQuizzes[book]?[key]
+        }
+        if let written = quizIndex.quizzes[key] { return written }
         guard key.hasPrefix("council:") else { return nil }
         let id = String(key.dropFirst("council:".count))
         return council(id)?.quiz.flatMap { $0.isEmpty ? nil : $0 }
     }
 
     /** Each tradition follows the councils it receives: 3 (Oriental Orthodox), 7 (Eastern Orthodox), 21 (Catholic). */
-    func councils(_ tradition: Tradition) -> [Council] { allCouncils.filter { $0.recognizedBy.contains(tradition) } }
+    func councils(_ tradition: Tradition) -> [Council] { ecumenical.filter { $0.recognizedBy.contains(tradition) } }
+
+    /** The councils counted as ecumenical (or general, for Catholics), in their traditional numbering. */
+    private var ecumenical: [Council] { allCouncils.filter { !($0.local ?? false) }.sorted { $0.number < $1.number } }
+
+    /** Local councils and synods, received by one or more Churches but not ecumenical; in date order. */
+    var localCouncils: [Council] {
+        allCouncils.filter { $0.local ?? false }
+            .sorted { (Int($0.year.prefix { $0.isNumber }) ?? 0) < (Int($1.year.prefix { $0.isNumber }) ?? 0) }
+    }
 
     func council(_ id: String) -> Council? { allCouncils.first { $0.id == id } }
 
     /** All 21 councils in order, for the timeline; the ones a Church does not receive are shown there for context. */
-    var everyCouncil: [Council] { allCouncils }
+    var everyCouncil: [Council] { ecumenical }
+
+    /** Every council, ecumenical and local, for search. */
+    var allCouncilsAndSynods: [Council] { allCouncils }
 
     private lazy var councilTextFile: [String: CouncilTexts] = load("council_texts.json") ?? [:]
     func councilTexts(_ id: String) -> CouncilTexts { councilTextFile[id] ?? CouncilTexts() }
@@ -128,9 +152,22 @@ final class ContentRepository {
         church.articles.filter { $0.section == section && $0.traditions.contains(tradition) }
     }
     func article(_ id: String) -> ChurchArticle? { church.articles.first { $0.id == id } }
+    /** The articles under the Calendar for this tradition (how to pray, fasting, the church year…), in their set order. */
+    func calendarArticles(_ tradition: Tradition) -> [ChurchArticle] {
+        church.articles.filter { $0.calendar != nil && $0.traditions.contains(tradition) }.sorted { ($0.calendar ?? 0) < ($1.calendar ?? 0) }
+    }
     func fathers(_ tradition: Tradition) -> [ChurchFather] { church.fathers.filter { $0.traditions.contains(tradition) } }
     func father(_ id: String) -> ChurchFather? { church.fathers.first { $0.id == id } }
     func leaders(_ tradition: Tradition) -> [ChurchLeader] { (church.leaders ?? []).filter { $0.tradition == tradition } }
+
+    // MARK: The Saints section (saints.json)
+
+    private lazy var saintsFile: SaintsFile = load("saints.json") ?? SaintsFile(saints: [])
+
+    /** All saints of the Saints section, in the generated order (by group). */
+    var sectionSaints: [SectionSaint] { saintsFile.saints }
+    func sectionSaints(_ tradition: Tradition) -> [SectionSaint] { saintsFile.saints.filter { $0.traditions.contains(tradition) } }
+    func sectionSaint(_ id: String) -> SectionSaint? { saintsFile.saints.first { $0.id == id } }
 
     // MARK: Verse of the day
 

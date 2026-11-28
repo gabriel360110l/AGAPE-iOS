@@ -1,0 +1,15 @@
+{
+ "bible_filter_books": "Search a Bible book…",
+ "home_continue": "Continue reading",
+ "home_continue_hint": "Pick up where you left off",
+ "home_open_bible": "Open the Bible",
+ "home_open_calendar": "Open Church Calendar",
+ "home_reading": "Reading",
+ "info_provisional": "Provisional explanation · a fuller one is being written",
+ "prayer_next": "Next: %1$@ at %2$@",
+ "prayer_notify_off": "Reminders for the hours of prayer are off.",
+ "prayer_now": "Now",
+ "rosary_beads_description": "Rosary beads. Tap the glowing bead for the next prayer, or any bead to go there.",
+ "rosary_card_body": "Pray along bead by bead, with the mysteries of the day.",
+ "settings_replay_opening": "Play the opening again"
+}

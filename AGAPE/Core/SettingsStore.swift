@@ -23,7 +23,18 @@ final class SettingsStore {
     var themeMode: ThemeMode { didSet { defaults.set(themeMode.rawValue, forKey: "theme_mode") } }
     var language: AppLanguage { didSet { defaults.set(language.rawValue, forKey: "language") } }
     var fontScale: Double { didSet { defaults.set(fontScale, forKey: "font_scale") } }
+    /** The opening animation (the dove rising from the tomb) has played: it plays once, on the very first launch. */
+    var openingSeen: Bool { didSet { defaults.set(openingSeen, forKey: "opening_seen") } }
+    /** The reader asked in Settings to see the opening once more (SettingsRepository.openingReplay). */
+    var openingReplay: Bool { didSet { defaults.set(openingReplay, forKey: "opening_replay") } }
     var prayerIntroSeen: Bool { didSet { defaults.set(prayerIntroSeen, forKey: "prayer_intro_seen") } }
+    /** Real black behind the prayer screens in dark mode. */
+    var prayerTrueBlack: Bool { didSet { defaults.set(prayerTrueBlack, forKey: "prayer_true_black") } }
+    /** In quiet mode, whether the markers of the rope are still felt as a double pulse. */
+    var quietMarkers: Bool { didSet { defaults.set(quietMarkers, forKey: "quiet_markers") } }
+    /** Whether the hours follow sunrise and sunset at `place` instead of their fixed clock times. */
+    var sunTimes: Bool { didSet { defaults.set(sunTimes, forKey: "sun_times") } }
+    var place: Place? { didSet { defaults.set(place?.encoded, forKey: "place") } }
     var prayerNotifications: Bool { didSet { defaults.set(prayerNotifications, forKey: "prayer_notifications") } }
     var inactivityReminders: Bool { didSet { defaults.set(inactivityReminders, forKey: "inactivity_reminders") } }
     /** The verse of the day as a notification each morning, at `verseMinutes` after midnight. */
@@ -49,6 +60,8 @@ final class SettingsStore {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         welcomeSeen = defaults.bool(forKey: "welcome_seen")
+        openingSeen = defaults.bool(forKey: "opening_seen")
+        openingReplay = defaults.bool(forKey: "opening_replay")
         termsAccepted = defaults.bool(forKey: "terms_accepted")
         tradition = defaults.string(forKey: "tradition").flatMap(Tradition.init(rawValue:))
         style = defaults.string(forKey: "style").flatMap(VisualStyle.init(rawValue:))
@@ -57,6 +70,10 @@ final class SettingsStore {
         language = defaults.string(forKey: "language").flatMap(AppLanguage.init(rawValue:))
             ?? (Locale.preferredLanguages.first?.hasPrefix("nl") == true ? .dutch : .english)
         prayerIntroSeen = defaults.bool(forKey: "prayer_intro_seen")
+        prayerTrueBlack = defaults.bool(forKey: "prayer_true_black")
+        quietMarkers = defaults.object(forKey: "quiet_markers") as? Bool ?? true
+        sunTimes = defaults.bool(forKey: "sun_times")
+        place = Place.decode(defaults.string(forKey: "place"))
         prayerNotifications = defaults.bool(forKey: "prayer_notifications")
         inactivityReminders = defaults.bool(forKey: "inactivity_reminders")
         dailyVerse = defaults.bool(forKey: "daily_verse")
@@ -74,6 +91,17 @@ final class SettingsStore {
     }
 
     /** Onboarding is complete up to (but not including) sign-in. */
+    /** The time of an hour today (or on `date`) in minutes after midnight, following the sun when that is chosen. */
+    func hourTime(_ hourId: String, fixed: Int, on date: CivilDate = CivilDate()) -> Int {
+        SunSchedule.timeOn(hourId, fixed: fixed, place: place, sunTimes: sunTimes, tradition: currentTradition, date: date)
+    }
+
+    /** Whether this hour's time moves with the sun now. */
+    func followsSun(_ hourId: String) -> Bool { sunTimes && place != nil && SunSchedule.follows(hourId) }
+
+    /** Whether to play the opening animation: for someone who has never opened the app before, or on request. */
+    var showsOpening: Bool { openingReplay || (!openingSeen && !welcomeSeen) }
+
     var readyForSignIn: Bool { welcomeSeen && termsAccepted && tradition != nil && style != nil }
 
     /** Screens after onboarding can rely on these being set. */

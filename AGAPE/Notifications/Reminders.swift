@@ -78,6 +78,17 @@ enum Reminders {
     /** iOS keeps at most 64 pending notifications; a week of verses and three evenings stay well inside that. */
     private static let verseDays = 7
     private static let streakDays = 3
+    /** With the sun, an hour's time changes every day, so it is set for the next few days instead of repeating. */
+    static let sunDays = 3
+    static let pendingLimit = 64
+
+    /**
+     * How many own reminders fit beside the hours, a week of verses, the streak evenings and the invitation, so the
+     * total never passes iOS's limit of 64 pending notifications (above it iOS silently drops the rest).
+     */
+    static func customBudget(hours: Int, verses: Bool, streak: Bool, inactivity: Bool) -> Int {
+        max(0, pendingLimit - hours - (verses ? verseDays : 0) - (streak ? streakDays : 0) - (inactivity ? 1 : 0))
+    }
     /** The Bible and the progress for the verse and streak notifications, handed over when the app starts. */
     private static var bible: BibleRepository?
     private static var progress: ProgressStore?
@@ -116,12 +127,31 @@ enum Reminders {
                 note.body = theme.isEmpty ? L("notif_hour_text", lang) : theme
                 note.sound = bell
                 note.userInfo = ["link": "agape://prayer/\(hour.id)"]
-                let trigger = UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: reminder.hour, minute: reminder.minute), repeats: true)
-                center.add(UNNotificationRequest(identifier: hourPrefix + hour.id, content: note, trigger: trigger))
+                let fixed = reminder.hour * 60 + reminder.minute
+                if settings.followsSun(hour.id) {
+                    let today = CivilDate()
+                    let now = Date()
+                    for offset in 0..<sunDays {
+                        let day = today.plusDays(offset)
+                        let t = settings.hourTime(hour.id, fixed: fixed, on: day)
+                        guard let fire = Calendar.current.date(bySettingHour: t / 60, minute: t % 60, second: 0, of: day.date), fire > now else { continue }
+                        let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
+                        let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
+                        center.add(UNNotificationRequest(identifier: hourPrefix + hour.id + "." + day.description, content: note, trigger: trigger))
+                    }
+                } else {
+                    let trigger = UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: reminder.hour, minute: reminder.minute), repeats: true)
+                    center.add(UNNotificationRequest(identifier: hourPrefix + hour.id, content: note, trigger: trigger))
+                }
             }
         }
         if settings.prayerNotifications {
-            for reminder in CustomReminder.all(settings) {
+            let hours = content.prayerBook(settings.currentTradition).map { book in
+                settings.hourReminders.compactMap(HourReminder.decode).filter { r in book.hours.contains { $0.id == r.hourId } }
+                    .reduce(0) { $0 + (settings.followsSun($1.hourId) ? sunDays : 1) }
+            } ?? 0
+            let budget = customBudget(hours: hours, verses: settings.dailyVerse, streak: settings.streakReminder, inactivity: settings.inactivityReminders)
+            for reminder in CustomReminder.all(settings).prefix(budget) {
                 let note = UNMutableNotificationContent()
                 note.title = reminder.label.isEmpty ? (lang == .dutch ? "Dagelijks gebed" : "Daily Prayer") : reminder.label
                 note.body = L("notif_hour_text", lang)

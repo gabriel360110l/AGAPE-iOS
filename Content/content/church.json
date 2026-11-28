@@ -88,14 +88,14 @@
      "The first, at Nicaea in 325, answered Arius, a priest of Alexandria who taught that the Son was a creature. The council confessed the Son \"of one essence\" (homoousios) with the Father and fixed a common way to calculate the date of Easter. The second, at Constantinople in 381, confessed the full divinity of the Holy Spirit and completed the Creed that all three traditions still pray, known as the Nicene-Constantinopolitan Creed.",
      "The third, at Ephesus in 431, under the leadership of Cyril of Alexandria, rejected the teaching of Nestorius and confessed Mary as Theotokos, Mother of God, because the child she bore is the eternal Word made flesh. These three councils are received by the Eastern Orthodox, the Oriental Orthodox and the Catholic Church alike.",
      "At Chalcedon in 451 the bishops spoke of Christ \"in two natures, without confusion, without change, without division, without separation\". The Oriental Orthodox Churches did not receive this council: following Cyril they confess \"one incarnate nature of God the Word\" and feared the new formula leaned towards Nestorius. The Eastern Orthodox and the Catholic Church receive Chalcedon and the councils that followed: Constantinople II (553), Constantinople III (680–681) on the human will of Christ, and Nicaea II (787) on the veneration of icons.",
-     "The Eastern Orthodox Church counts these seven councils as ecumenical. The Catholic Church counts twenty-one, continuing with councils held in the West from 869–870 to the Second Vatican Council (1962–1965). The Oriental Orthodox Churches count three. The councils section of this app lets you read the story, decisions and canons of each one, marked for the tradition you follow."
+     "The Eastern Orthodox Church counts these seven councils as ecumenical. The Catholic Church counts twenty-one: after the seven it adds the Fourth Council of Constantinople (869–870), which the Eastern Orthodox do not receive, and then the councils held in the West, from the First Lateran Council (1123) to the Second Vatican Council (1962–1965). The Oriental Orthodox Churches count three. The councils section of this app lets you read the story, decisions and canons of each one, marked for the tradition you follow."
     ],
     "nl": [
      "Toen de vervolgingen voorbij waren, kon de Kerk openlijk bijeenkomen, en de grote geloofsvragen werden voorgelegd aan concilies: bijeenkomsten van bisschoppen uit vele streken. Het voorbeeld was het Concilie van Jeruzalem in Handelingen 15. Een oecumenisch concilie (van oikoumene, de bewoonde wereld) moest spreken voor de hele Kerk, en zijn besluiten werden aanvaard als een trouw getuigenis van het geloof dat van de apostelen was overgeleverd.",
      "Het eerste, in Nicea in 325, gaf antwoord aan Arius, een priester uit Alexandrië die leerde dat de Zoon een schepsel was. Het concilie beleed de Zoon als \"één van wezen\" (homoousios) met de Vader en legde een gemeenschappelijke berekening van de paasdatum vast. Het tweede, in Constantinopel in 381, beleed de volle godheid van de Heilige Geest en voltooide de geloofsbelijdenis die alle drie de tradities nog bidden, bekend als de Geloofsbelijdenis van Nicea-Constantinopel.",
      "Het derde, in Efeze in 431, onder leiding van Cyrillus van Alexandrië, verwierp de leer van Nestorius en beleed Maria als Theotokos, Moeder van God, omdat het kind dat zij droeg het eeuwige Woord is dat vlees werd. Deze drie concilies worden aanvaard door de Oosters-Orthodoxe, de Oriëntaals-Orthodoxe en de Katholieke Kerk.",
      "In Chalcedon in 451 spraken de bisschoppen van Christus \"in twee naturen, onvermengd, onveranderd, ongedeeld, ongescheiden\". De Oriëntaals-Orthodoxe Kerken aanvaardden dit concilie niet: met Cyrillus belijden zij \"de ene vleesgeworden natuur van God het Woord\" en zij vreesden dat de nieuwe formule naar Nestorius neigde. De Oosters-Orthodoxe en de Katholieke Kerk aanvaarden Chalcedon en de concilies die volgden: Constantinopel II (553), Constantinopel III (680–681) over de menselijke wil van Christus, en Nicea II (787) over de verering van iconen.",
-     "De Oosters-Orthodoxe Kerk telt deze zeven concilies als oecumenisch. De Katholieke Kerk telt er eenentwintig en gaat verder met concilies die in het Westen werden gehouden, van 869–870 tot het Tweede Vaticaans Concilie (1962–1965). De Oriëntaals-Orthodoxe Kerken tellen er drie. In het onderdeel concilies van deze app lees je van elk concilie het verhaal, de besluiten en de canons, gemarkeerd voor de traditie die je volgt."
+     "De Oosters-Orthodoxe Kerk telt deze zeven concilies als oecumenisch. De Katholieke Kerk telt er eenentwintig: na de zeven voegt zij het Vierde Concilie van Constantinopel (869–870) toe, dat de Oosters-Orthodoxen niet aanvaarden, en daarna de concilies die in het Westen werden gehouden, van het Eerste Lateraans Concilie (1123) tot het Tweede Vaticaans Concilie (1962–1965). De Oriëntaals-Orthodoxe Kerken tellen er drie. In het onderdeel concilies van deze app lees je van elk concilie het verhaal, de besluiten en de canons, gemarkeerd voor de traditie die je volgt."
     ]
    }
   },
@@ -353,7 +353,8 @@
      "Sommige dagen zijn altijd vastendagen, zoals de Onthoofding van Johannes de Doper (29 augustus), de Kruisverheffing (14 september) en de vooravond van Theofanie (5 januari). Andere periodes zijn vrij van vasten, zoals de week na Pasen, de week na Pinksteren en de dagen van Kerstmis tot de vooravond van Theofanie. Voor de communie houden de gelovigen een volledig vasten vanaf de avond ervoor.",
      "De regels zijn een ideaal, geen wet die tegen elke prijs gehouden moet worden. Kinderen, zieken, ouderen, zwangere vrouwen en wie zwaar werkt krijgen lichtere regels, en elke gelovige wordt aangemoedigd de maat van zijn vasten af te spreken met zijn geestelijk vader of pastoor. Het doel is vrijheid: meester worden over de eigen begeerten, zodat het hart vrij is voor God en de naaste."
     ]
-   }
+   },
+   "calendar": 6
   },
   {
    "id": "tradition-eo-feasts",
@@ -384,7 +385,8 @@
      "Theofanie viert de doop van Christus in de Jordaan en de openbaring van de Drie-eenheid. Op die dag wordt de Grote Waterwijding gevierd, en de gelovigen nemen het gewijde water mee naar huis. Het Ontslapen, het inslapen van de Moeder van God, wordt voorafgegaan door twee weken vasten en is een van de meest geliefde feesten van het jaar.",
      "Elk feest heeft een tijd van voorbereiding en van nafeest, en eigen hymnen, lezingen en een eigen icoon, die midden in de kerk op een lessenaar ligt zodat de gelovigen haar kunnen vereren. Elke zondag is een klein Pasen, en elke dag van het jaar gedenkt heiligen en gebeurtenissen, zodat het hele jaar een weg wordt met Christus en zijn Kerk."
     ]
-   }
+   },
+   "calendar": 9
   },
   {
    "id": "tradition-eo-icons",
@@ -444,9 +446,10 @@
      "De liturgische dag begint in de avond, zoals in Genesis: \"het werd avond en het werd morgen\". Hij bestaat uit de Vespers, de Completen, het Middernachtofficie, de Metten (Orthros) en het Eerste, Derde, Zesde en Negende Uur. In kloosters worden ze allemaal gebeden; in parochies zijn de Vespers op zaterdagavond en de Metten voor de zondagse liturgie het meest gebruikelijk. Psalmen, hymnen van de heiligen en lezingen vullen deze diensten. Het onderdeel Gebed van deze app volgt deze uren.",
      "Thuis houden de meeste orthodoxe christenen een gebedsregel, een vaste reeks ochtend- en avondgebeden die zij met hun geestelijk vader kiezen, gebeden voor de iconenhoek. Veel gebeden beginnen met het \"gewone begin\": \"Hemelse Koning\", het Trisagion (\"Heilige God, Heilige Sterke, Heilige Onsterfelijke, ontferm U over ons\"), \"Allerheiligste Drie-eenheid\" en het Onze Vader.",
      "Het Jezusgebed is het eenvoudigste en bekendste orthodoxe gebed: \"Heer Jezus Christus, Zoon van God, ontferm U over mij, zondaar.\" Het gaat terug op de roep van de blinde en de tollenaar in de Evangeliën en werd doorgegeven door de woestijnvaders en de hesychasten, monniken die de stilte (hesychia) van het hart zochten. De heilige Gregorius Palamas verdedigde in de veertiende eeuw hun ervaring van het ongeschapen licht van God.",
-     "Het gebed wordt vaak langzaam gezegd met een gebedssnoer (komboskini of tsjotki), een geknoopt koord, terwijl men de geest in het hart brengt. De Filokalia, een verzameling geschriften over het gebed die in 1782 werd uitgegeven door de heilige Nikodemos de Hagioriet en de heilige Makarios van Korinthe, en de Russische Verhalen van een pelgrim maakten dit gebed wijd en zijd bekend. De leraren van het gebed raden aan nederig en onder begeleiding te beginnen, zonder ervaringen na te jagen: het doel is geen techniek, maar liefde voor Christus."
+     "Het gebed wordt vaak langzaam gezegd met een gebedssnoer (komboskini of chotki), een geknoopt koord, terwijl men de geest in het hart brengt. De Filokalia, een verzameling geschriften over het gebed die in 1782 werd uitgegeven door de heilige Nikodemos de Hagioriet en de heilige Makarios van Korinthe, en de Russische Verhalen van een pelgrim maakten dit gebed wijd en zijd bekend. De leraren van het gebed raden aan nederig en onder begeleiding te beginnen, zonder ervaringen na te jagen: het doel is geen techniek, maar liefde voor Christus."
     ]
-   }
+   },
+   "calendar": 4
   },
   {
    "id": "tradition-oo",
@@ -570,7 +573,8 @@
      "Het Geboortevasten duurt drieënveertig dagen voor Kerstmis op 7 januari. Het Apostelvasten begint op de dag na Pinksteren en eindigt met het feest van de apostelen Petrus en Paulus op 5 Abib (12 juli). Het Vasten van de Maagd Maria, dat velen met grote toewijding houden, duurt vijftien dagen in augustus en eindigt met het feest van haar Tenhemelopneming op 16 Mesra (22 augustus). De vooravonden van de Geboorte en van Theofanie worden als strenge vastendag gehouden (de paramoun).",
      "Kinderen, zieken, ouderen en zwangere vrouwen zijn niet aan de volle regels gebonden. Elke gelovige spreekt de maat van zijn vasten af met zijn biechtvader, zodat het de ziel dient en geen hoogmoed wordt. Een oude woestijnspreuk zegt het scherp: ook de demonen eten nooit. Zonder nederigheid en liefde maakt vasten alleen niemand heilig."
     ]
-   }
+   },
+   "calendar": 6
   },
   {
    "id": "tradition-oo-feasts",
@@ -599,9 +603,10 @@
      "De Kerk viert zeven grote feesten van de Heer. De Annunciatie (29 Baramhat, meestal 7 april), de Geboorte (29 Kiahk, gevierd op 7 januari) en Theofanie (11 Tobi, meestal 19 januari) hebben een vaste datum. Palmzondag, de Opstanding, Hemelvaart en Pinksteren verschuiven met de paasdatum, die de Koptische Kerk op de oude Alexandrijnse manier berekent, zodat Pasen meestal samenvalt met het Pasen van de Oosters-Orthodoxen.",
      "Daarnaast zijn er zeven kleine feesten van de Heer: de Besnijdenis, de Bruiloft te Kana, de Opdracht in de Tempel, Witte Donderdag, Thomaszondag, de Gedaanteverandering en de Intocht van de Heer in Egypte. Dat laatste feest, op 24 Bashans (1 juni), is bijzonder voor de Kopten: de overlevering kent vele plaatsen waar de Heilige Familie verbleef tijdens de vlucht naar Egypte (Matteüs 2:13–15), en daar staan nu kerken en kloosters.",
      "De maand Kiahk, voor de Geboorte, is gewijd aan de Maagd Maria, de Theotokos. Elke nacht in die maand komen de gelovigen samen voor de Middernachtelijke Lofprijzing met de bijzondere Kiahk-hymnen (de Theotokia's en doxologieën), soms tot de dageraad. Het Feest van het Kruis wordt gevierd op 17 Tout (27 september), ter nagedachtenis van de vinding van het Kruis door keizerin Helena, en opnieuw op 10 Baramhat.",
-     "De Goede Week, de Pascha-week genoemd, is de plechtigste tijd van het jaar. De kerk wordt in het zwart gehuld, de Liturgie wordt op de meeste dagen niet gevierd, en de gelovigen komen samen voor de uren van de Pascha met lezingen, hymnen en de profetieën. Na Goede Vrijdag en de nacht van de Apocalyps op Stille Zaterdag wordt de Opstanding 's nachts gevierd, en de vijftig dagen die volgen zijn een tijd van vreugde zonder vasten."
+     "De Goede Week, de Paschaweek genoemd, is de plechtigste tijd van het jaar. De kerk wordt in het zwart gehuld, de Liturgie wordt op de meeste dagen niet gevierd, en de gelovigen komen samen voor de uren van de Pascha met lezingen, hymnen en de profetieën. Na Goede Vrijdag en de nacht van de Apocalyps op Stille Zaterdag wordt de Opstanding 's nachts gevierd, en de vijftig dagen die volgen zijn een tijd van vreugde zonder vasten."
     ]
-   }
+   },
+   "calendar": 9
   },
   {
    "id": "tradition-oo-icons-saints",
@@ -663,7 +668,8 @@
      "De Middernachtelijke Lofprijzing, de Tasbeha, wordt in de kerk gezongen op zaterdagavond en op de vooravond van feesten, en op sommige plaatsen elke nacht. De kern bestaat uit vier lofzangen, de Hoos: het lied van Mozes bij de Rode Zee, Psalm 136, het lied van de drie jongelingen in de oven en de laatste psalmen van het psalter. Daarbij komen de Psalis, Theotokia's voor elke dag van de week en doxologieën voor de heiligen. In de maand Kiahk is de Tasbeha bijzonder rijk.",
      "De Agpeya is niet alleen voor de kerk, maar ook voor thuis en onderweg. Velen hebben een klein exemplaar op zak en bidden zo veel uren per dag als zij kunnen, op advies van hun biechtvader. Het onderdeel Gebed van deze app biedt de uren van de Agpeya, zodat je overal met de Koptische Kerk kunt bidden."
     ]
-   }
+   },
+   "calendar": 4
   },
   {
    "id": "tradition-ca",
@@ -787,7 +793,8 @@
      "Voor de communie vasten katholieken ten minste een uur van eten en drinken, behalve water en medicijnen. De Advent, de vier weken voor Kerstmis, is een tijd van hoopvolle voorbereiding met een boetekarakter, al is het geen vaste vastentijd meer. De quatertemperdagen en de vooravonden van feesten waren vroeger vastendagen, en veel gelovigen houden ze nog vrijwillig.",
      "De Oosters-Katholieke Kerken bewaren hun eigen, vaak strengere vastentradities, vergelijkbaar met die van de Orthodoxe en Oriëntaals-Orthodoxe Kerken. Voor alle katholieken geldt dat zieken, ouderen, zwangere vrouwen en wie zwaar werk doet ontheven zijn. Het gaat niet om de regel zelf, maar om bekering van het hart: \"Scheurt uw hart en niet uw kleren\" (Joël 2:13), zoals de eerste lezing van Aswoensdag zegt."
     ]
-   }
+   },
+   "calendar": 6
   },
   {
    "id": "tradition-ca-year",
@@ -818,7 +825,8 @@
      "Na Pinksteren volgen de hoogfeesten van de Heilige Drie-eenheid, Sacramentsdag en het Heilig Hart, en het jaar sluit af met het hoogfeest van Christus Koning op de laatste zondag voor de Advent. Door het jaar worden andere grote feesten gevierd, zoals Maria Lichtmis (2 februari), de heilige Jozef (19 maart), de Aankondiging van de Heer (25 maart), de Geboorte van Johannes de Doper (24 juni), de heiligen Petrus en Paulus (29 juni), Maria Tenhemelopneming (15 augustus), Allerheiligen (1 november), Allerzielen (2 november) en de Onbevlekte Ontvangenis (8 december).",
      "Elke dag van het jaar heeft zijn heilige of heiligen in de Algemene Romeinse Kalender, met plaatselijke feesten in elk land en bisdom. In Nederland wordt bijvoorbeeld de heilige Willibrordus, apostel van de Lage Landen, op 7 november gevierd. Het onderdeel Kalender van deze app toont de heiligen en feesten van elke dag."
     ]
-   }
+   },
+   "calendar": 9
   },
   {
    "id": "tradition-ca-art-saints",
@@ -844,7 +852,7 @@
     ],
     "nl": [
      "Katholieke kerken staan vol beelden: het kruisbeeld boven of bij het altaar, beelden van Maria en de heiligen, glas-in-loodramen, schilderijen en steeds vaker ook iconen uit de oosterse traditie. Net als de orthodoxen volgen katholieken het Tweede Concilie van Nicea (787): beelden worden niet aanbeden, maar vereerd, en \"wie een beeld vereert, vereert de persoon die erop is afgebeeld\". Aanbidding komt alleen God toe.",
-     "De westerse religieuze kunst heeft zich door de eeuwen heen in vele stijlen ontwikkeld, van de mozaïeken van Rome en Ravenna tot de romaanse en gotische kathedralen, de schilderkunst van Fra Angelico en de barok. De Lage Landen droegen meesters bij als Jan van Eyck, wiens Lam Godsretabel in Gent het Lam uit de Openbaring toont, aanbeden door de hele Kerk. Veel kerken hebben ook veertien kruiswegstaties, waarlangs de gelovigen de kruisweg bidden, vooral in de Veertigdagentijd.",
+     "De westerse religieuze kunst heeft zich door de eeuwen heen in vele stijlen ontwikkeld, van de mozaïeken van Rome en Ravenna tot de romaanse en gotische kathedralen, de schilderkunst van Fra Angelico en de barok. De Lage Landen droegen meesters bij als Jan van Eyck, wiens Lam Gods in Gent het Lam uit de Openbaring toont, aanbeden door de hele Kerk. Veel kerken hebben ook veertien kruiswegstaties, waarlangs de gelovigen de kruisweg bidden, vooral in de Veertigdagentijd.",
      "Katholieken geloven in de gemeenschap van de heiligen: de gelovigen op aarde, de zielen die na de dood worden gelouterd en de heiligen in de hemel vormen één familie in Christus. Daarom vragen katholieken de heiligen voor hen te bidden en bidden zij voor de overledenen, vooral op Allerzielen. De heiligen zijn geen bemiddelaars naast Christus, maar vrienden die naar Hem wijzen en met ons bidden.",
      "De Kerk erkent heiligen via een zorgvuldig proces van heiligverklaring. Na iemands dood worden het leven en de geschriften onderzocht; de persoon kan eerbiedwaardig worden verklaard, dan zalig na een erkend wonder (of martelaarschap), en heilig na een volgend wonder. Tot de bekendste heiligen horen Maria, de apostelen, Augustinus, Benedictus, Franciscus van Assisi, Thomas van Aquino, Teresa van Ávila, Thérèse van Lisieux, en in recente tijd Moeder Teresa en Johannes Paulus II.",
      "Maria, de Moeder van God, heeft een unieke plaats. De Katholieke Kerk leert haar Onbevlekte Ontvangenis (vastgelegd in 1854) en haar Tenhemelopneming (vastgelegd in 1950), en veel katholieken bidden de rozenkrans en bezoeken Mariabedevaartsoorden zoals Lourdes, Fátima en in Nederland de Sterre der Zee in Maastricht. Relieken van heiligen worden vereerd als teken dat ook het lichaam geroepen is tot de opstanding."
@@ -880,7 +888,572 @@
      "De rozenkrans is de bekendste katholieke devotie. Aan een snoer kralen bidden de gelovigen voor elk geheim het Onze Vader, tien Weesgegroetjes en het Eer aan de Vader, terwijl zij overwegen in de blijde, droevige, glorievolle en lichtende geheimen van het leven van Christus en zijn Moeder. De lichtende geheimen werden in 2002 door paus Johannes Paulus II toegevoegd. Andere devoties zijn de eucharistische aanbidding, de kruisweg en de rozenkrans van de Goddelijke Barmhartigheid.",
      "Lectio divina, het biddend lezen van de Schrift, komt uit de monastieke traditie en wordt sinds het Tweede Vaticaans Concilie door de Kerk warm aanbevolen. Men leest een tekst langzaam, overweegt die, antwoordt in gebed en rust in Gods aanwezigheid (lectio, meditatio, oratio, contemplatio). \"De Schrift niet kennen is Christus niet kennen,\" schreef de heilige Hiëronymus, en deze app nodigt je uit elke dag de Bijbel te openen."
     ]
-   }
+   },
+   "calendar": 4
+  },
+  {
+   "id": "guide-why-pray",
+   "section": "GUIDE",
+   "traditions": [
+    "EASTERN_ORTHODOX",
+    "ORIENTAL_ORTHODOX",
+    "CATHOLIC"
+   ],
+   "title": {
+    "en": "Why we pray",
+    "nl": "Waarom we bidden"
+   },
+   "summary": {
+    "en": "Prayer is not a duty to tick off but a conversation with God who loves you.",
+    "nl": "Bidden is geen plicht om af te vinken, maar een gesprek met God die van je houdt."
+   },
+   "body": {
+    "en": [
+     "To pray is to speak with God and to listen to him. Christians pray not because God needs our words, for \"your Father knows what you need before you ask him\" (Matthew 6:8), but because we need him. Prayer is to the soul what breathing is to the body: without it faith slowly suffocates.",
+     "Christ himself prayed. He withdrew to lonely places to pray (Luke 5:16), spent whole nights in prayer before great decisions (Luke 6:12), and prayed in the garden of Gethsemane and on the cross. When the disciples asked \"Lord, teach us to pray\", he gave them the Our Father (Luke 11:1–4). Whoever follows Christ learns to pray as he did.",
+     "Prayer has several sides, and a good prayer life touches all of them. Praise: we glorify God for who he is. Thanksgiving: we thank him for what he gives. Repentance: we confess where we have fallen short and ask for mercy. Intercession: we pray for others, the living and the departed, friends and enemies. Petition: we ask for what we ourselves need. Many Christians begin with praise and thanks before they ask for anything, so that prayer does not shrink to a shopping list.",
+     "Prayer changes the one who prays. It is not a way of bending God to our will, but of opening ourselves to his. \"Your will be done,\" Christ taught us to say. Over time prayer makes the heart quieter, more grateful and more loving. Christian writers through the ages compare it to standing in the sun: you do not have to do anything to become warm, only to stay there.",
+     "You do not need to be good at praying to begin. Start small and keep at it: a few minutes in the morning and the evening, at the same time and in the same place, are worth more than an hour now and then. On days when prayer feels dry, keep going anyway; faithfulness counts more than feelings. \"Pray without ceasing\" (1 Thessalonians 5:17) is the goal; a short daily rule is the way there."
+    ],
+    "nl": [
+     "Bidden is spreken met God en naar Hem luisteren. Christenen bidden niet omdat God onze woorden nodig heeft, want \"uw Vader weet wat u nodig hebt, voordat u Hem erom vraagt\" (Matteüs 6:8), maar omdat wij Hem nodig hebben. Het gebed is voor de ziel wat ademhalen is voor het lichaam: zonder gebed stikt het geloof langzaam.",
+     "Christus zelf bad. Hij trok zich terug op eenzame plaatsen om te bidden (Lucas 5:16), bracht hele nachten in gebed door voor grote beslissingen (Lucas 6:12) en bad in de hof van Getsemane en aan het kruis. Toen de leerlingen vroegen \"Heer, leer ons bidden\", gaf Hij hun het Onze Vader (Lucas 11:1–4). Wie Christus volgt, leert bidden zoals Hij.",
+     "Het gebed heeft verschillende kanten, en een goed gebedsleven raakt ze allemaal. Lofprijzing: we verheerlijken God om wie Hij is. Dankzegging: we danken Hem voor wat Hij geeft. Berouw: we belijden waar we tekortgeschoten zijn en vragen om ontferming. Voorbede: we bidden voor anderen, levenden en overledenen, vrienden en vijanden. Smeekbede: we vragen om wat we zelf nodig hebben. Veel christenen beginnen met lof en dank voordat ze iets vragen, zodat het gebed niet krimpt tot een boodschappenlijstje.",
+     "Het gebed verandert wie bidt. Het is geen manier om God naar onze wil te buigen, maar om onszelf voor de zijne te openen. \"Uw wil geschiede,\" leerde Christus ons zeggen. Na verloop van tijd maakt het gebed het hart stiller, dankbaarder en liefdevoller. Christelijke schrijvers door de eeuwen heen vergelijken het met in de zon staan: je hoeft niets te doen om warm te worden, alleen te blijven staan.",
+     "Je hoeft niet goed te zijn in bidden om te beginnen. Begin klein en houd vol: een paar minuten 's ochtends en 's avonds, op dezelfde tijd en dezelfde plek, zijn meer waard dan af en toe een uur. Op dagen dat het gebed droog aanvoelt, ga je toch door; trouw telt meer dan gevoel. \"Bid zonder ophouden\" (1 Tessalonicenzen 5:17) is het doel; een korte dagelijkse regel is de weg ernaartoe."
+    ]
+   },
+   "calendar": 1
+  },
+  {
+   "id": "guide-how-to-pray-eo",
+   "section": "GUIDE",
+   "traditions": [
+    "EASTERN_ORTHODOX"
+   ],
+   "title": {
+    "en": "How to pray, step by step",
+    "nl": "Hoe je bidt, stap voor stap"
+   },
+   "summary": {
+    "en": "Morning and evening prayer at home, each part explained and why it is there.",
+    "nl": "Het ochtend- en avondgebed thuis, elk onderdeel uitgelegd en waarom het er is."
+   },
+   "body": {
+    "en": [
+     "Orthodox prayer at home follows a set pattern that the Church has handed down. You do not have to invent your own words: the prayers of the saints carry you, and your own words find their place within them. Below is the usual order, with a short word on each part. A prayer book or the Prayer tab of this app gives the full texts.",
+     "1. Time and place. Choose a fixed time, on waking and before going to sleep, and a fixed place, usually the icon corner facing east. Many light a candle or an oil lamp. Why: a fixed rhythm carries you on days when you do not feel like praying, and the icons remind you in whose presence you stand. Christ said: \"When you pray, go into your room and shut the door\" (Matthew 6:6).",
+     "2. A moment of silence. Stand still for a little while before you begin, and remember that God is present. Why: the teachers of prayer say that you cannot rush from the noise of the day straight into prayer; attention comes first.",
+     "3. The sign of the cross and a bow. \"In the name of the Father, and of the Son, and of the Holy Spirit. Amen.\" The thumb and first two fingers are held together for the Holy Trinity, the other two are folded into the palm for the two natures of Christ, God and man. You touch forehead, chest, right shoulder and left shoulder, and bow. Why: you confess the faith with your body and place your mind, heart and strength under the cross.",
+     "4. \"Glory to you, our God, glory to you.\" Why: prayer starts with praise, not with a request. Before we ask anything, we give God the honour that is his.",
+     "5. \"O Heavenly King\", the prayer to the Holy Spirit. Why: \"we do not know what we ought to pray for, but the Spirit himself intercedes for us\" (Romans 8:26). We ask him to come and pray in us. From Pascha to Pentecost this prayer is left out and \"Christ is risen\" is sung instead.",
+     "6. The Trisagion, three times with the sign of the cross: \"Holy God, Holy Mighty, Holy Immortal, have mercy on us.\" Why: it is the song of the angels before God's throne (Isaiah 6:3), addressed to the Holy Trinity. We join the worship of heaven.",
+     "7. \"All-holy Trinity, have mercy on us\", \"Lord, have mercy\" three times, and \"Glory to the Father...\" Why: after praise comes humility. We ask the Father, the Son and the Spirit to cleanse us from our sins before we come closer.",
+     "8. The Our Father. Why: it is the prayer Christ himself gave (Matthew 6:9–13). Every other prayer is measured by it.",
+     "9. The prayers of the morning or the evening. In the morning these include short hymns to the Trinity, the prayers of the saints on waking, Psalm 51 (\"Have mercy on me, O God\"; 50 in the Greek numbering) and the Creed; in the evening, prayers of thanks for the day, of forgiveness and of protection for the night. Why: they give words to what we would hardly manage to say ourselves: offering the new day to God, and in the evening laying down the day with its faults.",
+     "10. Your own prayer for others. Name before God the people you carry: family, friends, the sick, those who have wronged you, and the departed. Why: love for our neighbour belongs to prayer. The Church always prays for the living and the dead together, for in Christ all are alive.",
+     "11. The Jesus Prayer or silence. Many end with a few minutes of \"Lord Jesus Christ, Son of God, have mercy on me, a sinner\", slowly, with a prayer rope, or with simple silence before God. Why: after many words, the heart is given time to rest in God.",
+     "12. The ending. \"Through the prayers of our holy fathers, Lord Jesus Christ our God, have mercy on us and save us. Amen.\" Then the sign of the cross. Why: we never pray alone. We end by asking the prayers of the saints, because we pray as members of the Church.",
+     "A few practical words. Short and attentive is better than long and distracted. If your mind wanders, bring it back gently, without anger. If you miss a day, start again the next. Agree the size of your prayer rule with your priest or spiritual father, so that it is neither too heavy nor too light."
+    ],
+    "nl": [
+     "Het orthodoxe gebed thuis volgt een vast patroon dat de Kerk heeft doorgegeven. Je hoeft geen eigen woorden te verzinnen: de gebeden van de heiligen dragen je, en je eigen woorden vinden daarbinnen hun plaats. Hieronder staat de gebruikelijke volgorde, met bij elk onderdeel een kort woord. Een gebedenboek of het tabblad Gebed van deze app geeft de volledige teksten.",
+     "1. Tijd en plaats. Kies een vaste tijd, bij het opstaan en voor het slapengaan, en een vaste plek, meestal de iconenhoek op het oosten. Velen steken een kaars of een olielampje aan. Waarom: een vast ritme draagt je op dagen dat je geen zin hebt om te bidden, en de iconen herinneren je eraan in wiens aanwezigheid je staat. Christus zei: \"Als u bidt, ga dan in uw binnenkamer en sluit de deur\" (Matteüs 6:6).",
+     "2. Een moment van stilte. Sta even stil voordat je begint, en bedenk dat God aanwezig is. Waarom: de leraren van het gebed zeggen dat je niet vanuit het lawaai van de dag meteen het gebed in kunt rennen; eerst komt de aandacht.",
+     "3. Het kruisteken en een buiging. \"In de naam van de Vader en de Zoon en de Heilige Geest. Amen.\" Duim en de eerste twee vingers worden samengehouden voor de Heilige Drie-eenheid, de andere twee in de handpalm gevouwen voor de twee naturen van Christus, God en mens. Je raakt voorhoofd, borst, rechterschouder en linkerschouder aan, en buigt. Waarom: je belijdt het geloof met je lichaam en stelt je verstand, je hart en je kracht onder het kruis.",
+     "4. \"Ere zij U, onze God, ere zij U.\" Waarom: het gebed begint met lof, niet met een verzoek. Voordat we iets vragen, geven we God de eer die Hem toekomt.",
+     "5. \"Hemelse Koning\", het gebed tot de Heilige Geest. Waarom: \"wij weten niet wat wij bidden moeten zoals het behoort, maar de Geest zelf pleit voor ons\" (Romeinen 8:26). We vragen Hem te komen en in ons te bidden. Van Pascha tot Pinksteren wordt dit gebed weggelaten en wordt in plaats daarvan \"Christus is opgestaan\" gezongen.",
+     "6. Het Trisagion, drie keer met het kruisteken: \"Heilige God, Heilige Sterke, Heilige Onsterfelijke, ontferm U over ons.\" Waarom: het is het lied van de engelen voor Gods troon (Jesaja 6:3), gericht tot de Heilige Drie-eenheid. We voegen ons bij de aanbidding van de hemel.",
+     "7. \"Allerheiligste Drie-eenheid, ontferm U over ons\", drie keer \"Heer, ontferm U\" en \"Eer aan de Vader...\" Waarom: na de lof komt de nederigheid. We vragen de Vader, de Zoon en de Geest ons te reinigen van onze zonden voordat we dichterbij komen.",
+     "8. Het Onze Vader. Waarom: het is het gebed dat Christus zelf gaf (Matteüs 6:9–13). Elk ander gebed wordt eraan gemeten.",
+     "9. De gebeden van de ochtend of de avond. 's Ochtends horen daarbij korte hymnen tot de Drie-eenheid, de gebeden van de heiligen bij het opstaan, Psalm 51 (\"Wees mij genadig, o God\"; 50 in de Griekse telling) en de Geloofsbelijdenis; 's avonds gebeden van dank voor de dag, om vergeving en om bescherming in de nacht. Waarom: ze geven woorden aan wat we zelf nauwelijks zouden kunnen zeggen: de nieuwe dag aan God aanbieden, en 's avonds de dag met zijn fouten neerleggen.",
+     "10. Je eigen gebed voor anderen. Noem voor God de mensen die je met je meedraagt: familie, vrienden, zieken, wie je onrecht heeft gedaan, en de overledenen. Waarom: liefde voor de naaste hoort bij het gebed. De Kerk bidt altijd voor levenden en doden samen, want in Christus leven allen.",
+     "11. Het Jezusgebed of stilte. Velen eindigen met een paar minuten \"Heer Jezus Christus, Zoon van God, ontferm U over mij, zondaar\", langzaam, met een gebedssnoer, of met eenvoudige stilte voor God. Waarom: na veel woorden krijgt het hart tijd om in God te rusten.",
+     "12. De afsluiting. \"Door de gebeden van onze heilige vaders, Heer Jezus Christus, onze God, ontferm U over ons en red ons. Amen.\" Daarna het kruisteken. Waarom: we bidden nooit alleen. We eindigen met de vraag om de gebeden van de heiligen, omdat we bidden als leden van de Kerk.",
+     "Nog een paar praktische woorden. Kort en aandachtig is beter dan lang en verstrooid. Dwalen je gedachten af, breng ze dan rustig terug, zonder boosheid. Mis je een dag, begin dan de volgende dag opnieuw. Spreek de omvang van je gebedsregel af met je priester of geestelijk vader, zodat hij niet te zwaar en niet te licht is."
+    ]
+   },
+   "calendar": 2
+  },
+  {
+   "id": "guide-how-to-pray-oo",
+   "section": "GUIDE",
+   "traditions": [
+    "ORIENTAL_ORTHODOX"
+   ],
+   "title": {
+    "en": "How to pray, step by step",
+    "nl": "Hoe je bidt, stap voor stap"
+   },
+   "summary": {
+    "en": "Praying an hour of the Agpeya at home, each part explained and why it is there.",
+    "nl": "Een uur van de Agpeya thuis bidden, elk onderdeel uitgelegd en waarom het er is."
+   },
+   "body": {
+    "en": [
+     "In the Coptic Church, personal prayer at home is shaped by the Agpeya, the Book of Hours. Every hour follows the same pattern, so once you know it you can pray any hour. Below is that pattern, with a short word on each part and why it is there. The Prayer tab of this app gives the full texts.",
+     "1. Time and place. Choose the hours you can keep, for example the Prime on waking and the Compline before sleep, and pray them at a fixed place before an icon, facing east. Why: the seven hours remember the life of Christ through the day, from his Resurrection in the morning to his burial at night. Facing east, Christians await the Lord who comes \"as the lightning comes from the east\" (Matthew 24:27).",
+     "2. Stand and be still. Copts usually pray standing, with the hands open or raised. Why: standing is the posture of someone who is awake and ready, of the servant before his master and of the risen. A moment of silence helps you to leave the business of the day behind.",
+     "3. The sign of the cross. \"In the name of the Father and the Son and the Holy Spirit, one God. Amen.\" In the Coptic Church it is made from the forehead to the chest and from the left shoulder to the right. Why: it confesses the Trinity and the one God, and places the prayer under the cross by which we are saved.",
+     "4. The opening and the Lord's Prayer. Each hour begins by asking God to make us worthy to pray, followed by the Our Father. Why: Christ himself gave us this prayer (Matthew 6:9–13), and with it we enter the presence of the Father as his children.",
+     "5. The Prayer of Thanksgiving. \"Let us give thanks to the beneficent and merciful God...\" Why: before we ask for anything, we thank God for having covered us, helped us and brought us to this hour. The Coptic Church places thanksgiving at the start of almost every service.",
+     "6. Psalm 51 (\"Have mercy on me, O God\"; Psalm 50 in the Agpeya's numbering). Why: it is the prayer of David's repentance. We cannot stand before God except as people who need his mercy, and this psalm teaches us to ask for a clean heart.",
+     "7. The psalms of the hour. Each hour has its own psalms. Why: the Psalms are the prayer book of Christ and the apostles. Praying them, we learn to speak to God with words he himself has given, in joy and in sorrow.",
+     "8. The Gospel of the hour. Each hour has a reading from the Gospel that fits its event, for example the Crucifixion at the Sixth Hour. Why: after we have spoken to God, God speaks to us. The Gospel brings the life of Christ into our own day.",
+     "9. The litanies. Short prayers (troparia) addressed to Christ and to the Mother of God, belonging to the hour. Why: they turn the reading into prayer and ask for the grace that this hour remembers.",
+     "10. \"Lord, have mercy\", many times. Why: it is the cry of the blind men and the Canaanite woman in the Gospel. Repeated slowly, the short prayer gathers the mind and lets the heart rest in one request.",
+     "11. The Trisagion, the Lord's Prayer again and the absolution of the hour. Why: we join the song of the angels (Isaiah 6:3), say once more the prayer of the Lord, and ask forgiveness for what we have done wrong during the day so far.",
+     "12. Your own prayer and the closing prayer. Pray for your family, your father of confession, the sick, the departed, and for the Church and the world. Then pray the closing prayer of the hour (\"Have mercy on us, O God, and have mercy on us...\") and end with the sign of the cross. Why: love for others belongs to prayer, and the closing prayer gathers everything we have said and gives it back to God.",
+     "Many Copts also make prostrations (metanoias) during prayer, especially during the fasts, and pray short prayers during the day such as \"My Lord Jesus Christ, help me\". You do not have to pray all seven hours from the start. Begin with one or two, and agree with your father of confession how to grow."
+    ],
+    "nl": [
+     "In de Koptische Kerk wordt het persoonlijke gebed thuis gevormd door de Agpeya, het getijdenboek. Elk uur volgt hetzelfde patroon, dus als je dat kent, kun je elk uur bidden. Hieronder staat dat patroon, met bij elk onderdeel een kort woord en waarom het er is. Het tabblad Gebed van deze app geeft de volledige teksten.",
+     "1. Tijd en plaats. Kies de uren die je kunt volhouden, bijvoorbeeld het Priemgebed bij het opstaan en de Completen voor het slapengaan, en bid ze op een vaste plek voor een icoon, op het oosten gericht. Waarom: de zeven uren gedenken het leven van Christus door de dag heen, van zijn opstanding in de ochtend tot zijn begrafenis in de nacht. Op het oosten gericht verwachten christenen de Heer die komt \"zoals de bliksem uit het oosten komt\" (Matteüs 24:27).",
+     "2. Sta en word stil. Kopten bidden meestal staand, met open of opgeheven handen. Waarom: staan is de houding van wie wakker en bereid is, van de dienaar voor zijn heer en van de opgestane. Een moment van stilte helpt je de drukte van de dag achter je te laten.",
+     "3. Het kruisteken. \"In de naam van de Vader en de Zoon en de Heilige Geest, één God. Amen.\" In de Koptische Kerk gaat het van voorhoofd naar borst en van linkerschouder naar rechterschouder. Waarom: het belijdt de Drie-eenheid en de ene God, en stelt het gebed onder het kruis waardoor we gered zijn.",
+     "4. De opening en het Onze Vader. Elk uur begint met de vraag of God ons waardig wil maken om te bidden, gevolgd door het Onze Vader. Waarom: Christus zelf gaf ons dit gebed (Matteüs 6:9–13), en daarmee treden we als zijn kinderen voor het aangezicht van de Vader.",
+     "5. Het Dankgebed. \"Laten wij danken de weldadige en barmhartige God...\" Waarom: voordat we iets vragen, danken we God dat Hij ons beschermd en geholpen heeft en ons tot dit uur heeft gebracht. De Koptische Kerk zet de dankzegging aan het begin van bijna elke dienst.",
+     "6. Psalm 51 (\"Wees mij genadig, o God\"; Psalm 50 in de telling van de Agpeya). Waarom: het is het boetegebed van David. We kunnen alleen voor God staan als mensen die zijn ontferming nodig hebben, en deze psalm leert ons te vragen om een rein hart.",
+     "7. De psalmen van het uur. Elk uur heeft zijn eigen psalmen. Waarom: de Psalmen zijn het gebedenboek van Christus en de apostelen. Door ze te bidden leren we tot God spreken met woorden die Hij zelf gegeven heeft, in vreugde en in verdriet.",
+     "8. Het Evangelie van het uur. Elk uur heeft een lezing uit het Evangelie die past bij zijn gebeurtenis, bijvoorbeeld de kruisiging bij het Zesde Uur. Waarom: nadat wij tot God gesproken hebben, spreekt God tot ons. Het Evangelie brengt het leven van Christus in onze eigen dag.",
+     "9. De litanieën. Korte gebeden (troparia) tot Christus en tot de Moeder Gods, die bij het uur horen. Waarom: ze maken van de lezing gebed en vragen om de genade die dit uur gedenkt.",
+     "10. \"Heer, ontferm U\", vele keren. Waarom: het is de roep van de blinden en van de Kanaänitische vrouw in het Evangelie. Langzaam herhaald verzamelt het korte gebed de geest en laat het het hart rusten in één vraag.",
+     "11. Het Trisagion, opnieuw het Onze Vader en de absolutie van het uur. Waarom: we voegen ons bij het lied van de engelen (Jesaja 6:3), zeggen nog eens het gebed van de Heer en vragen vergeving voor wat we tot nu toe die dag verkeerd hebben gedaan.",
+     "12. Je eigen gebed en het slotgebed. Bid voor je familie, je biechtvader, de zieken, de overledenen, en voor de Kerk en de wereld. Bid daarna het slotgebed van het uur (\"Ontferm U over ons, o God, en ontferm U over ons...\") en eindig met het kruisteken. Waarom: liefde voor anderen hoort bij het gebed, en het slotgebed verzamelt alles wat we gezegd hebben en geeft het terug aan God.",
+     "Veel Kopten maken tijdens het gebed ook knielvallen (metanias), vooral in de vastentijden, en bidden overdag korte gebeden zoals \"Mijn Heer Jezus Christus, help mij\". Je hoeft niet meteen alle zeven uren te bidden. Begin met één of twee, en spreek met je biechtvader af hoe je kunt groeien."
+    ]
+   },
+   "calendar": 2
+  },
+  {
+   "id": "guide-how-to-pray-ca",
+   "section": "GUIDE",
+   "traditions": [
+    "CATHOLIC"
+   ],
+   "title": {
+    "en": "How to pray, step by step",
+    "nl": "Hoe je bidt, stap voor stap"
+   },
+   "summary": {
+    "en": "Daily prayer at home, morning and evening, each part explained and why it is there.",
+    "nl": "Het dagelijkse gebed thuis, 's ochtends en 's avonds, elk onderdeel uitgelegd en waarom het er is."
+   },
+   "body": {
+    "en": [
+     "Catholics pray in many ways: the Mass, the Liturgy of the Hours, the Rosary, adoration and their own words. For daily prayer at home a simple pattern helps. Below is a common order for the morning and the evening, with a short word on each part and why it is there. The Prayer tab of this app gives the full texts.",
+     "1. Time and place. Choose a fixed time, in the morning and before going to sleep, and a quiet place, perhaps before a crucifix, an icon or a statue of Our Lady, with a candle. Why: a fixed rhythm carries you on days when you do not feel like praying. Christ said: \"When you pray, go into your room and shut the door\" (Matthew 6:6).",
+     "2. Become still. Take a moment of silence and remember that God is present and looks at you with love. Why: prayer begins with attention. Without it, words are only said, not prayed.",
+     "3. The sign of the cross. \"In the name of the Father, and of the Son, and of the Holy Spirit. Amen.\" With the open right hand you touch forehead, chest, left shoulder and right shoulder. Why: you confess the Holy Trinity, into whose name you were baptised, and place yourself under the cross of Christ.",
+     "4. In the morning: the offering of the day. In your own words or with a morning offering you give the coming day to God: your work, your joys and your difficulties. Why: so that the whole day, not only the minutes of prayer, belongs to God. \"Whatever you do, do everything for the glory of God\" (1 Corinthians 10:31).",
+     "5. The Our Father. Why: it is the prayer Christ himself gave (Matthew 6:9–13). The Church calls it a summary of the whole Gospel.",
+     "6. The Hail Mary. Why: its first part is taken from the words of the angel Gabriel and of Elizabeth (Luke 1:28, 42). We greet the Mother of the Lord and ask her to pray for us \"now and at the hour of our death\".",
+     "7. The Glory Be. \"Glory be to the Father, and to the Son, and to the Holy Spirit...\" Why: all prayer ends in praise of the Holy Trinity, who was, is and will be.",
+     "8. Scripture or a psalm. Read a short passage, for instance the Gospel of the day from this calendar, or pray Lauds or Vespers from the Liturgy of the Hours. Why: in prayer we not only speak, we also listen. God speaks to us through his word.",
+     "9. Your own prayer. Thank God for what you have received, and pray for your family, friends, the sick, the dying, the departed and the needs of the world. Why: intercession is a work of love, and thanksgiving keeps the heart from taking everything for granted.",
+     "10. In the evening: the examination of conscience. Look back on the day in God's light, as St Ignatius of Loyola taught: where was I grateful, where did I love, where did I fall short? Then pray an act of contrition. Why: we do not fall asleep with our sins unspoken. God's mercy is offered every evening anew.",
+     "11. A prayer to your guardian angel or a saint. Many end with \"Angel of God, my guardian dear...\" or a prayer to their patron saint. Why: we are not alone. The angels and saints are friends who pray with us and for us.",
+     "12. The ending. Finish with the sign of the cross, perhaps with holy water. Why: as we began in the name of the Trinity, so we end. Holy water recalls the water of our baptism.",
+     "During the day many pray the Angelus at morning, noon and evening, and grace before and after meals. Short and faithful is better than long and irregular. If you miss a day, simply begin again. A priest or spiritual director can help you find a rule of prayer that suits your life."
+    ],
+    "nl": [
+     "Katholieken bidden op vele manieren: de Mis, het Getijdengebed, de rozenkrans, aanbidding en hun eigen woorden. Voor het dagelijkse gebed thuis helpt een eenvoudig patroon. Hieronder staat een gebruikelijke volgorde voor de ochtend en de avond, met bij elk onderdeel een kort woord en waarom het er is. Het tabblad Gebed van deze app geeft de volledige teksten.",
+     "1. Tijd en plaats. Kies een vaste tijd, 's ochtends en voor het slapengaan, en een rustige plek, bijvoorbeeld voor een kruisbeeld, een icoon of een beeld van Onze Lieve Vrouw, met een kaars. Waarom: een vast ritme draagt je op dagen dat je geen zin hebt om te bidden. Christus zei: \"Als u bidt, ga dan in uw binnenkamer en sluit de deur\" (Matteüs 6:6).",
+     "2. Word stil. Neem een moment van stilte en bedenk dat God aanwezig is en met liefde naar je kijkt. Waarom: het gebed begint met aandacht. Zonder aandacht worden woorden alleen gezegd, niet gebeden.",
+     "3. Het kruisteken. \"In de naam van de Vader en de Zoon en de Heilige Geest. Amen.\" Met de open rechterhand raak je voorhoofd, borst, linkerschouder en rechterschouder aan. Waarom: je belijdt de Heilige Drie-eenheid, in wier naam je gedoopt bent, en stelt jezelf onder het kruis van Christus.",
+     "4. 's Ochtends: de toewijding van de dag. Met eigen woorden of met een ochtendgebed geef je de komende dag aan God: je werk, je vreugden en je moeilijkheden. Waarom: zodat de hele dag, niet alleen de minuten van het gebed, aan God toebehoort. \"Doet alles tot eer van God\" (1 Korintiërs 10:31).",
+     "5. Het Onze Vader. Waarom: het is het gebed dat Christus zelf gaf (Matteüs 6:9–13). De Kerk noemt het een samenvatting van het hele Evangelie.",
+     "6. Het Weesgegroet. Waarom: het eerste deel is genomen uit de woorden van de engel Gabriël en van Elisabet (Lucas 1:28, 42). We groeten de Moeder van de Heer en vragen haar voor ons te bidden \"nu en in het uur van onze dood\".",
+     "7. Het Eer aan de Vader. \"Eer aan de Vader en de Zoon en de Heilige Geest...\" Waarom: elk gebed eindigt in lof van de Heilige Drie-eenheid, die was, is en zal zijn.",
+     "8. De Schrift of een psalm. Lees een korte passage, bijvoorbeeld het Evangelie van de dag uit deze kalender, of bid de Lauden of de Vespers uit het Getijdengebed. Waarom: in het gebed spreken we niet alleen, we luisteren ook. God spreekt tot ons door zijn woord.",
+     "9. Je eigen gebed. Dank God voor wat je ontvangen hebt, en bid voor je familie, vrienden, zieken, stervenden, overledenen en de noden van de wereld. Waarom: voorbede is een werk van liefde, en dankbaarheid behoedt het hart ervoor alles als vanzelfsprekend te nemen.",
+     "10. 's Avonds: het gewetensonderzoek. Kijk in Gods licht terug op de dag, zoals de heilige Ignatius van Loyola leerde: waar was ik dankbaar, waar heb ik liefgehad, waar ben ik tekortgeschoten? Bid daarna een akte van berouw. Waarom: we vallen niet in slaap met onze zonden onuitgesproken. Gods barmhartigheid wordt elke avond opnieuw aangeboden.",
+     "11. Een gebed tot je engelbewaarder of een heilige. Velen eindigen met \"Engel van God, mijn bewaarder...\" of een gebed tot hun patroonheilige. Waarom: we zijn niet alleen. De engelen en heiligen zijn vrienden die met ons en voor ons bidden.",
+     "12. De afsluiting. Eindig met het kruisteken, misschien met wijwater. Waarom: zoals we begonnen in de naam van de Drie-eenheid, zo eindigen we. Wijwater herinnert aan het water van ons doopsel.",
+     "Overdag bidden velen het Angelus 's ochtends, 's middags en 's avonds, en een tafelgebed voor en na het eten. Kort en trouw is beter dan lang en onregelmatig. Mis je een dag, begin dan gewoon opnieuw. Een priester of geestelijk begeleider kan je helpen een gebedsregel te vinden die bij je leven past."
+    ]
+   },
+   "calendar": 2
+  },
+  {
+   "id": "guide-prayer-body",
+   "section": "GUIDE",
+   "traditions": [
+    "EASTERN_ORTHODOX",
+    "ORIENTAL_ORTHODOX",
+    "CATHOLIC"
+   ],
+   "title": {
+    "en": "Praying with the body",
+    "nl": "Bidden met het lichaam"
+   },
+   "summary": {
+    "en": "The sign of the cross, bowing, prostrations, standing and kneeling, and why we do them.",
+    "nl": "Het kruisteken, buigen, knielvallen, staan en knielen, en waarom we het doen."
+   },
+   "body": {
+    "en": [
+     "Christians do not pray with the mind alone. God created us as body and soul, and the Son of God became man in a real body. That is why the body takes part in prayer: what we do outwardly teaches the heart inwardly, and what lives in the heart wants to show itself outwardly.",
+     "The sign of the cross is the oldest of these gestures. Already around the year 200 the Christian writer Tertullian said that believers marked their foreheads with the cross at every step, coming in and going out, at table and at bedtime. With it we confess the Holy Trinity and the death and resurrection of Christ, and ask his protection. Orthodox Christians of the Byzantine tradition hold thumb and two fingers together and cross from the right shoulder to the left; Copts and Catholics cross from the left shoulder to the right, Catholics with the open hand. The meaning is the same everywhere.",
+     "Bowing is a sign of reverence and humility. We bow when we make the sign of the cross, before the icons, the cross and the altar, and at the name of the Holy Trinity. A small bow, touching the ground with the hand, is often called a metania, from the Greek word for repentance.",
+     "A prostration, the great metania, means going down on the knees and touching the ground with the forehead, then standing up again. It expresses the fall of man and his rising up in Christ. In the Orthodox Church prostrations belong above all to Great Lent, for instance at the prayer of St Ephrem the Syrian (\"O Lord and Master of my life\"); Copts also make them often in their prayers and during the fasts. On Sundays and in the time from Pascha to Pentecost the Orthodox do not make them, because these are days of the Resurrection.",
+     "Standing is the oldest posture of Christian prayer. In the catacombs Christians are pictured standing with raised hands. The Council of Nicaea in 325 asked that on Sundays and in the days of Pentecost the faithful pray standing, not kneeling (canon 20). In Orthodox and Coptic churches people stand through most of the service: we stand as the risen, awake and ready for the Lord.",
+     "Kneeling is the posture of the one who asks and repents. Christ himself knelt in the garden of Gethsemane (Luke 22:41). In the Catholic Mass the faithful kneel at the consecration, when the bread and wine become the Body and Blood of Christ, and genuflect, bending one knee, before the tabernacle where the Blessed Sacrament is kept. In the Orthodox Church there is a special kneeling vespers on the evening of Pentecost.",
+     "Kissing is a sign of love. The faithful kiss the icons, the cross, the Gospel book and the hand of the priest, who blesses in Christ's name. Many also pray facing east, the direction of the rising sun, the image of Christ who will come again.",
+     "These gestures are not magic and not a show. Christ warns against praying to be seen by others (Matthew 6:5). Done with attention, they help the whole person to pray; done without thought, they become empty. Do them calmly, not hastily, and let the heart go with them."
+    ],
+    "nl": [
+     "Christenen bidden niet alleen met het verstand. God heeft ons geschapen als lichaam en ziel, en de Zoon van God werd mens in een echt lichaam. Daarom doet het lichaam mee aan het gebed: wat we uiterlijk doen, leert het hart van binnen, en wat in het hart leeft, wil zich ook uiterlijk tonen.",
+     "Het kruisteken is het oudste van deze gebaren. Al rond het jaar 200 schreef de christelijke schrijver Tertullianus dat gelovigen bij elke stap hun voorhoofd met het kruis tekenden, bij het binnenkomen en weggaan, aan tafel en bij het slapengaan. Ermee belijden we de Heilige Drie-eenheid en de dood en opstanding van Christus, en vragen we om zijn bescherming. Orthodoxe christenen van de Byzantijnse traditie houden duim en twee vingers samen en kruisen van de rechter- naar de linkerschouder; Kopten en katholieken kruisen van de linker- naar de rechterschouder, katholieken met de open hand. De betekenis is overal dezelfde.",
+     "Buigen is een teken van eerbied en nederigheid. We buigen bij het kruisteken, voor de iconen, het kruis en het altaar, en bij de naam van de Heilige Drie-eenheid. Een kleine buiging waarbij de hand de grond raakt, heet vaak een metania, naar het Griekse woord voor berouw.",
+     "Een knieval, de grote metania, betekent op de knieën gaan en met het voorhoofd de grond raken, en dan weer opstaan. Hij drukt de val van de mens uit en zijn opstaan in Christus. In de orthodoxe Kerk horen knievallen vooral bij de Grote Vasten, bijvoorbeeld bij het gebed van de heilige Efrem de Syriër (\"Heer en Meester van mijn leven\"); ook Kopten maken ze vaak in hun gebeden en in de vastentijden. Op zondag en in de tijd van Pascha tot Pinksteren maken orthodoxen ze niet, omdat dat dagen van de Opstanding zijn.",
+     "Staan is de oudste houding van het christelijke gebed. In de catacomben zijn christenen afgebeeld, staand met opgeheven handen. Het Concilie van Nicea in 325 vroeg dat de gelovigen op zondag en in de dagen van Pinksteren staand bidden, niet knielend (canon 20). In orthodoxe en Koptische kerken staan de mensen het grootste deel van de dienst: we staan als opgestanen, wakker en bereid voor de Heer.",
+     "Knielen is de houding van wie vraagt en berouw heeft. Christus zelf knielde in de hof van Getsemane (Lucas 22:41). In de katholieke Mis knielen de gelovigen bij de consecratie, wanneer brood en wijn het Lichaam en Bloed van Christus worden, en ze maken een kniebuiging, met één knie, voor het tabernakel waar het Allerheiligste wordt bewaard. In de orthodoxe Kerk is er op de avond van Pinksteren een bijzondere knielvesper.",
+     "Kussen is een teken van liefde. De gelovigen kussen de iconen, het kruis, het Evangelieboek en de hand van de priester, die in Christus' naam zegent. Velen bidden ook op het oosten gericht, de richting van de opgaande zon, het beeld van Christus die terugkomt.",
+     "Deze gebaren zijn geen toverij en geen vertoning. Christus waarschuwt ervoor te bidden om door anderen gezien te worden (Matteüs 6:5). Met aandacht gedaan helpen ze de hele mens bidden; gedachteloos gedaan worden ze leeg. Doe ze rustig, niet gehaast, en laat het hart meegaan."
+    ]
+   },
+   "calendar": 3
+  },
+  {
+   "id": "guide-fasting",
+   "section": "GUIDE",
+   "traditions": [
+    "EASTERN_ORTHODOX",
+    "ORIENTAL_ORTHODOX",
+    "CATHOLIC"
+   ],
+   "title": {
+    "en": "What fasting is and why we fast",
+    "nl": "Wat vasten is en waarom we vasten"
+   },
+   "summary": {
+    "en": "Not a diet but a way to freedom: the roots of fasting in Scripture and how to begin.",
+    "nl": "Geen dieet maar een weg naar vrijheid: de wortels van het vasten in de Schrift en hoe je begint."
+   },
+   "body": {
+    "en": [
+     "To fast is to give up food, or certain kinds of food, for a time, freely and for God's sake. In the Christian tradition fasting never stands on its own: it goes together with prayer and almsgiving, the three works Christ speaks about in the Sermon on the Mount (Matthew 6:1–18). The bar under a day in this calendar shows that it is a fast day in your Church; the next article gives the rules.",
+     "Fasting runs through the whole Bible. Moses fasted forty days on Mount Sinai (Exodus 34:28) and Elijah forty days on the way to Horeb (1 Kings 19:8). The people of Nineveh fasted when Jonah preached, and God spared the city (Jonah 3:5–10). Christ fasted forty days in the desert before he began to preach (Matthew 4:2). He did not say \"if you fast\" but \"when you fast\" (Matthew 6:16), and foretold that his disciples would fast once the bridegroom was taken from them (Mark 2:20). The first Church fasted and prayed before sending out Paul and Barnabas (Acts 13:2–3).",
+     "Why do we fast? First, to become free. Hunger is one of the strongest desires we have. Whoever learns to say no to food for a while learns to say no to other desires too, and becomes master in his own house. Christian preachers have long pointed out that the first commandment in paradise was about eating (Genesis 2:16–17): man fell through food, and fasting is a way back.",
+     "Second, fasting strengthens prayer. A full stomach makes the mind heavy; a light body makes prayer more awake. Fasting makes us aware that \"man shall not live by bread alone, but by every word that comes from the mouth of God\" (Matthew 4:4).",
+     "Third, fasting is repentance. It is a way of saying with the whole body: I want to turn back to God. \"Return to me with all your heart, with fasting, with weeping and with mourning\" (Joel 2:12).",
+     "Fourth, fasting is love for the poor. What we do not spend on ourselves can be given to others. The prophet Isaiah says that the fast God wants is \"to share your bread with the hungry and bring the homeless poor into your house\" (Isaiah 58:6–7).",
+     "Fifth, fasting prepares for the feast. The great fasts lead to the great feasts: Lent to Easter, the fast before Christmas to the Nativity. After the fast, the feast is truly a feast. Fasting is a way of waiting for Christ.",
+     "Very early on Christians fasted on fixed days. The Didache, a church order from around the year 100, already asks believers to fast on Wednesdays and Fridays. Christians later explained these days as the day of Christ's betrayal and the day of his crucifixion.",
+     "What fasting is not. It is not a diet or a way to lose weight. It is not a way to earn God's love, which is given freely. It is not a reason to look down on others who fast less. The desert fathers and later teachers say: it is no use abstaining from meat while devouring your neighbour with your tongue. The fast of the stomach goes together with the fast of the eyes, the tongue and the heart: less screen, less gossip, less anger.",
+     "How to begin. Start small and grow: one fast day a week kept well is better than forty days kept badly. Children, the sick, the elderly, pregnant and breastfeeding women and those who do heavy work keep lighter rules, and health always comes first. Talk to your priest or father of confession about what suits you. And keep the fast quietly and with joy: \"When you fast, anoint your head and wash your face\" (Matthew 6:17)."
+    ],
+    "nl": [
+     "Vasten is een tijd lang afzien van eten, of van bepaalde soorten eten, vrijwillig en om God. In de christelijke traditie staat het vasten nooit op zichzelf: het hoort bij gebed en aalmoes, de drie werken waarover Christus spreekt in de Bergrede (Matteüs 6:1–18). Het streepje onder een dag in deze kalender laat zien dat het in jouw Kerk een vastendag is; het volgende artikel geeft de regels.",
+     "Het vasten loopt door de hele Bijbel. Mozes vastte veertig dagen op de berg Sinaï (Exodus 34:28) en Elia veertig dagen op weg naar de Horeb (1 Koningen 19:8). De mensen van Ninevé vastten toen Jona preekte, en God spaarde de stad (Jona 3:5–10). Christus vastte veertig dagen in de woestijn voordat Hij begon te prediken (Matteüs 4:2). Hij zei niet \"als u zou vasten\" maar \"wanneer u vast\" (Matteüs 6:16), en voorzei dat zijn leerlingen zouden vasten wanneer de bruidegom van hen weggenomen was (Marcus 2:20). De eerste Kerk vastte en bad voordat zij Paulus en Barnabas uitzond (Handelingen 13:2–3).",
+     "Waarom vasten we? Ten eerste om vrij te worden. Honger is een van de sterkste verlangens die we hebben. Wie een tijd lang nee leert zeggen tegen eten, leert ook nee zeggen tegen andere verlangens en wordt baas in eigen huis. Christelijke predikers wijzen er al lang op dat het eerste gebod in het paradijs over eten ging (Genesis 2:16–17): de mens viel door voedsel, en het vasten is een weg terug.",
+     "Ten tweede versterkt vasten het gebed. Een volle maag maakt de geest zwaar; een licht lichaam maakt het gebed wakkerder. Vasten maakt ons ervan bewust dat \"de mens niet van brood alleen zal leven, maar van elk woord dat uit de mond van God komt\" (Matteüs 4:4).",
+     "Ten derde is vasten bekering. Het is een manier om met het hele lichaam te zeggen: ik wil terugkeren naar God. \"Bekeer u tot Mij met heel uw hart, met vasten, met geween en met rouwklacht\" (Joël 2:12).",
+     "Ten vierde is vasten liefde voor de armen. Wat we niet aan onszelf uitgeven, kunnen we aan anderen geven. De profeet Jesaja zegt dat het vasten dat God wil is \"uw brood te delen met de hongerige en arme zwervers in huis te brengen\" (Jesaja 58:6–7).",
+     "Ten vijfde bereidt vasten voor op het feest. De grote vastentijden leiden naar de grote feesten: de Veertigdagentijd naar Pasen, de vasten voor Kerstmis naar de geboorte van Christus. Na het vasten is het feest echt een feest. Vasten is een manier om op Christus te wachten.",
+     "Al heel vroeg vastten christenen op vaste dagen. De Didache, een kerkorde van rond het jaar 100, vraagt de gelovigen al om op woensdag en vrijdag te vasten. Christenen legden deze dagen later uit als de dag van het verraad van Christus en de dag van zijn kruisiging.",
+     "Wat vasten niet is. Het is geen dieet en geen manier om af te vallen. Het is geen manier om Gods liefde te verdienen, die gratis gegeven wordt. Het is geen reden om neer te kijken op anderen die minder vasten. De woestijnvaders en latere leraren zeggen: het heeft geen zin vlees te laten staan en ondertussen je naaste met je tong te verslinden. Het vasten van de maag hoort bij het vasten van de ogen, de tong en het hart: minder scherm, minder roddel, minder boosheid.",
+     "Hoe je begint. Begin klein en groei: één vastendag per week goed gehouden is beter dan veertig dagen slecht gehouden. Kinderen, zieken, ouderen, zwangere vrouwen en vrouwen die borstvoeding geven en wie zwaar werk doet, houden lichtere regels, en de gezondheid gaat altijd voor. Praat met je priester of biechtvader over wat bij je past. En houd het vasten stil en met vreugde: \"Wanneer u vast, zalf dan uw hoofd en was uw gezicht\" (Matteüs 6:17)."
+    ]
+   },
+   "calendar": 5
+  },
+  {
+   "id": "guide-almsgiving",
+   "section": "GUIDE",
+   "traditions": [
+    "EASTERN_ORTHODOX",
+    "ORIENTAL_ORTHODOX",
+    "CATHOLIC"
+   ],
+   "title": {
+    "en": "Almsgiving: the third companion",
+    "nl": "Aalmoes: de derde metgezel"
+   },
+   "summary": {
+    "en": "Why giving belongs with prayer and fasting, and how to give.",
+    "nl": "Waarom geven bij gebed en vasten hoort, en hoe je geeft."
+   },
+   "body": {
+    "en": [
+     "In the Sermon on the Mount Christ speaks of three works in one breath: giving alms, praying and fasting (Matthew 6:1–18). The Church has always kept them together. Prayer without love becomes words; fasting without sharing becomes a diet. Almsgiving is the hand that completes them.",
+     "Why do we give? Because God gave first. \"Freely you have received; freely give\" (Matthew 10:8). Everything we have is a gift, and we are stewards rather than owners. And because Christ meets us in the poor: \"I was hungry and you gave me food... as you did it to one of the least of these my brothers, you did it to me\" (Matthew 25:35–40).",
+     "Giving also sets us free. Money and possessions easily take hold of the heart. \"Where your treasure is, there your heart will be also\" (Matthew 6:21). Whoever gives regularly loosens that grip and learns to trust God for tomorrow.",
+     "How should we give? In secret: \"do not let your left hand know what your right hand is doing\" (Matthew 6:3). With joy: \"God loves a cheerful giver\" (2 Corinthians 9:7). And in proportion to what we have, as the poor widow who gave two small coins gave more than all the rich (Mark 12:41–44). Many Christians follow the biblical tithe, a tenth of their income, as a measure; others begin with less and grow.",
+     "Almsgiving is more than money. Time for a lonely neighbour, a visit to someone in hospital or in prison, a meal for a family in need, patience with a difficult colleague and forgiveness for someone who hurt you are also gifts. The tradition speaks of works of mercy for the body (feeding, clothing, sheltering, visiting) and for the soul (comforting, advising, forgiving, praying for others).",
+     "During the fasts many set aside what they save by eating more simply and give it to the poor, the parish or a charity. In this way the fast becomes food for someone else."
+    ],
+    "nl": [
+     "In de Bergrede spreekt Christus in één adem over drie werken: aalmoezen geven, bidden en vasten (Matteüs 6:1–18). De Kerk heeft ze altijd bij elkaar gehouden. Gebed zonder liefde wordt woorden; vasten zonder delen wordt een dieet. De aalmoes is de hand die ze voltooit.",
+     "Waarom geven we? Omdat God eerst gaf. \"Om niet hebt u het ontvangen, geef het om niet\" (Matteüs 10:8). Alles wat we hebben is een gave, en we zijn eerder beheerders dan eigenaars. En omdat Christus ons ontmoet in de armen: \"Ik had honger en u hebt Mij te eten gegeven... voor zover u dit gedaan hebt aan een van deze minste broeders van Mij, hebt u dat voor Mij gedaan\" (Matteüs 25:35–40).",
+     "Geven maakt ook vrij. Geld en bezit grijpen gemakkelijk het hart. \"Waar uw schat is, daar zal ook uw hart zijn\" (Matteüs 6:21). Wie regelmatig geeft, maakt die greep losser en leert God te vertrouwen voor morgen.",
+     "Hoe geven we? In het verborgene: \"laat uw linkerhand niet weten wat uw rechterhand doet\" (Matteüs 6:3). Met vreugde: \"God heeft een blijmoedige gever lief\" (2 Korintiërs 9:7). En naar verhouding van wat we hebben, zoals de arme weduwe die twee kleine muntjes gaf en meer gaf dan alle rijken (Marcus 12:41–44). Veel christenen houden de bijbelse tiende, een tiende van hun inkomen, als maat aan; anderen beginnen met minder en groeien.",
+     "Aalmoes is meer dan geld. Tijd voor een eenzame buur, een bezoek aan iemand in het ziekenhuis of de gevangenis, een maaltijd voor een gezin in nood, geduld met een lastige collega en vergeving voor wie je pijn deed, zijn ook gaven. De traditie spreekt van werken van barmhartigheid voor het lichaam (voeden, kleden, onderdak geven, bezoeken) en voor de ziel (troosten, raad geven, vergeven, voor anderen bidden).",
+     "In de vastentijden zetten velen opzij wat ze besparen door eenvoudiger te eten en geven het aan de armen, de parochie of een goed doel. Zo wordt het vasten voedsel voor een ander."
+    ]
+   },
+   "calendar": 7
+  },
+  {
+   "id": "guide-church-year",
+   "section": "GUIDE",
+   "traditions": [
+    "EASTERN_ORTHODOX",
+    "ORIENTAL_ORTHODOX",
+    "CATHOLIC"
+   ],
+   "title": {
+    "en": "The church year: why feasts and fasts",
+    "nl": "Het kerkelijk jaar: waarom feesten en vasten"
+   },
+   "summary": {
+    "en": "Sunday, Easter at the centre, the moveable and fixed feasts, and what the gold days in this calendar mean.",
+    "nl": "De zondag, Pasen in het midden, de beweeglijke en vaste feesten, en wat de gouden dagen in deze kalender betekenen."
+   },
+   "body": {
+    "en": [
+     "The Church does not only remember the life of Christ, she lives it again each year. From his birth to his death and resurrection, from the sending of the Spirit to the lives of the saints, the year becomes a journey with Christ. That is why the calendar of the Church is more than a list of dates: it is a school of faith.",
+     "Sunday is the first and oldest feast. Christ rose on the first day of the week, and from the beginning Christians gathered on that day to break bread (Acts 20:7). The early Church also called it the eighth day: the day after the seven days of creation, a sign of the new creation and of the age to come. Every Sunday is a small Easter.",
+     "Easter, Pascha, is the centre of the whole year, the \"feast of feasts\". Its date moves each year, because it follows the moon as the Jewish Passover did. Around Easter lies the moveable cycle: the fast before it, Holy Week, and after it the Ascension on the fortieth day and Pentecost on the fiftieth. These feasts move with Easter.",
+     "Beside it stands the fixed cycle, feasts on the same date each year: the Nativity of Christ, Theophany or Epiphany, the Annunciation, the Transfiguration, the feasts of the Mother of God and the days of the saints. The two cycles together give each day its own colour.",
+     "The Churches rank their feasts. The Byzantine Orthodox Church keeps Pascha and twelve Great Feasts. The Coptic Church counts seven major and seven minor feasts of the Lord, besides the feasts of the Virgin Mary and the saints. The Catholic Church distinguishes solemnities, feasts and memorials. In this calendar the great feasts are shown in gold.",
+     "Fast and feast belong together. Before the great feasts comes a time of preparation: before Easter the Great Fast or Lent, before Christmas the Nativity Fast or Advent. Fasting is the waiting, the feast is the fulfilment. And after a great feast there are often days without fasting, because joy has its time too.",
+     "The Catholic Church marks the seasons with colours: violet for Advent and Lent, white or gold for Christmas, Easter and feasts of the Lord, of Mary and of saints who were not martyrs, red for Pentecost and the martyrs, and green for Ordinary Time. In the Orthodox Churches colours also change with the feasts and the fasts, though the customs differ from place to place.",
+     "Why live by such a calendar? Because time itself becomes holy. Instead of only work weeks and holidays, the year is filled with Christ. Follow it with the readings of each day in this calendar, and you will find that the Gospel slowly becomes your own story."
+    ],
+    "nl": [
+     "De Kerk herinnert zich niet alleen het leven van Christus, zij beleeft het elk jaar opnieuw. Van zijn geboorte tot zijn dood en opstanding, van de zending van de Geest tot de levens van de heiligen, wordt het jaar een reis met Christus. Daarom is de kalender van de Kerk meer dan een lijst met data: het is een school van het geloof.",
+     "De zondag is het eerste en oudste feest. Christus stond op op de eerste dag van de week, en vanaf het begin kwamen christenen op die dag samen om het brood te breken (Handelingen 20:7). De vroege Kerk noemde hem ook de achtste dag: de dag na de zeven dagen van de schepping, een teken van de nieuwe schepping en van de komende wereld. Elke zondag is een klein Pasen.",
+     "Pasen, Pascha, is het middelpunt van het hele jaar, het \"feest der feesten\". De datum verschuift elk jaar, omdat Pasen de maan volgt zoals het Joodse Pesach. Rond Pasen ligt de beweeglijke cyclus: de vasten ervoor, de Goede of Grote Week, en erna Hemelvaart op de veertigste dag en Pinksteren op de vijftigste. Deze feesten schuiven mee met Pasen.",
+     "Daarnaast staat de vaste cyclus, feesten op elk jaar dezelfde datum: de Geboorte van Christus, Theofanie of Epifanie, de Aankondiging, de Gedaanteverandering, de feesten van de Moeder Gods en de dagen van de heiligen. Samen geven de twee cycli elke dag zijn eigen kleur.",
+     "De Kerken kennen een rangorde van feesten. De Byzantijns-orthodoxe Kerk viert Pascha en twaalf Grote Feesten. De Koptische Kerk telt zeven grote en zeven kleine feesten van de Heer, naast de feesten van de Maagd Maria en de heiligen. De katholieke Kerk onderscheidt hoogfeesten, feesten en gedachtenissen. In deze kalender staan de grote feesten in goud.",
+     "Vasten en feest horen bij elkaar. Voor de grote feesten komt een tijd van voorbereiding: voor Pasen de Grote Vasten of Veertigdagentijd, voor Kerstmis de Geboortevasten of de Advent. Het vasten is het wachten, het feest is de vervulling. En na een groot feest zijn er vaak dagen zonder vasten, omdat ook de vreugde haar tijd heeft.",
+     "De katholieke Kerk geeft de tijden kleuren: paars voor de Advent en de Veertigdagentijd, wit of goud voor Kerstmis, Pasen en feesten van de Heer, van Maria en van heiligen die geen martelaar waren, rood voor Pinksteren en de martelaren, en groen voor de tijd door het jaar. Ook in de orthodoxe Kerken wisselen de kleuren met de feesten en de vasten, al verschillen de gebruiken van plaats tot plaats.",
+     "Waarom zo'n kalender volgen? Omdat de tijd zelf heilig wordt. In plaats van alleen werkweken en vakanties wordt het jaar gevuld met Christus. Volg het met de lezingen van elke dag in deze kalender, en je zult merken dat het Evangelie langzaam je eigen verhaal wordt."
+    ]
+   },
+   "calendar": 8
+  },
+  {
+   "id": "guide-calendars",
+   "section": "GUIDE",
+   "traditions": [
+    "EASTERN_ORTHODOX",
+    "ORIENTAL_ORTHODOX",
+    "CATHOLIC"
+   ],
+   "title": {
+    "en": "Old and new calendar, and the date of Easter",
+    "nl": "Oude en nieuwe kalender, en de datum van Pasen"
+   },
+   "summary": {
+    "en": "Why Christians do not always celebrate on the same day, and what the three dates in this calendar mean.",
+    "nl": "Waarom christenen niet altijd op dezelfde dag feestvieren, en wat de drie data in deze kalender betekenen."
+   },
+   "body": {
+    "en": [
+     "Under each day this calendar shows three dates: Gregorian, Julian and Coptic. They are not three different days but three ways of counting the same day. Which one a Church follows explains why Christmas or Easter sometimes falls on different dates.",
+     "The Julian calendar was introduced by Julius Caesar in 45 BC and was the calendar of the whole early Church. Its year is a little too long, about eleven minutes, so over the centuries it slowly drifted away from the sun. In 1582 Pope Gregory XIII corrected this with the Gregorian calendar, which skipped ten days and changed the rule for leap years. Today the difference is thirteen days, and from 1 March 2100 it will be fourteen.",
+     "The Catholic Church and most countries follow the Gregorian calendar. Among the Orthodox, some Churches, among them those of Constantinople, Greece, Romania and Bulgaria, adopted a revised Julian calendar in 1923 for the fixed feasts: they celebrate Christmas on 25 December, like the Catholics. Others, among them the Churches of Jerusalem, Russia, Serbia and Georgia and Mount Athos, keep the old Julian calendar: their 25 December falls on 7 January in the civil calendar. That is why one speaks of old style and new style.",
+     "The Coptic calendar comes from the old Egyptian calendar. It has twelve months of thirty days and a short thirteenth month of five or six days. Its years are counted from 284, the year Emperor Diocletian came to power, whose persecution made so many martyrs that it is called the Era of the Martyrs. The new year, Nayrouz, falls on 11 September (12 September in the year before a leap year), and Christmas, on 29 Kiahk, falls on 7 January.",
+     "Easter follows a different rule, because it depends on the moon. The Council of Nicaea in 325 asked all Churches to keep Easter on the same Sunday, and the rule became: the first Sunday after the first full moon of spring, with the spring equinox fixed on 21 March. The Catholic Church calculates this with the Gregorian calendar; almost all Orthodox Churches, Byzantine and Coptic alike, calculate it with the Julian calendar. The result is that Orthodox Easter falls between zero and five weeks after Catholic Easter. Sometimes the two coincide, as in 2025, exactly 1700 years after Nicaea.",
+     "Does it matter? The faith is the same: Christ is risen, whatever the date. But many Christians long for the day when all celebrate Easter together again, as a sign of unity. Until then, the dates in this calendar help you to see when your own Church, and your fellow Christians, celebrate."
+    ],
+    "nl": [
+     "Onder elke dag toont deze kalender drie data: Gregoriaans, Juliaans en Koptisch. Het zijn geen drie verschillende dagen, maar drie manieren om dezelfde dag te tellen. Welke een Kerk volgt, verklaart waarom Kerstmis of Pasen soms op verschillende data valt.",
+     "De Juliaanse kalender werd in 45 voor Christus ingevoerd door Julius Caesar en was de kalender van de hele vroege Kerk. Zijn jaar is iets te lang, ongeveer elf minuten, zodat hij door de eeuwen heen langzaam van de zon wegdreef. In 1582 corrigeerde paus Gregorius XIII dit met de Gregoriaanse kalender, die tien dagen oversloeg en de regel voor schrikkeljaren veranderde. Nu is het verschil dertien dagen, en vanaf 1 maart 2100 wordt het veertien.",
+     "De katholieke Kerk en de meeste landen volgen de Gregoriaanse kalender. Onder de orthodoxen hebben sommige Kerken, waaronder die van Constantinopel, Griekenland, Roemenië en Bulgarije, in 1923 voor de vaste feesten een herziene Juliaanse kalender aangenomen: zij vieren Kerstmis op 25 december, zoals de katholieken. Andere, waaronder de Kerken van Jeruzalem, Rusland, Servië en Georgië en de Berg Athos, houden de oude Juliaanse kalender: hun 25 december valt op 7 januari van de burgerlijke kalender. Daarom spreekt men van oude stijl en nieuwe stijl.",
+     "De Koptische kalender komt voort uit de oude Egyptische kalender. Hij heeft twaalf maanden van dertig dagen en een korte dertiende maand van vijf of zes dagen. Zijn jaren worden geteld vanaf 284, het jaar waarin keizer Diocletianus aan de macht kwam, wiens vervolging zoveel martelaren maakte dat men spreekt van het Tijdperk van de Martelaren. Nieuwjaar, Nayrouz, valt op 11 september (12 september in het jaar voor een schrikkeljaar), en Kerstmis, op 29 Kiahk, valt op 7 januari.",
+     "Pasen volgt een andere regel, omdat het van de maan afhangt. Het Concilie van Nicea in 325 vroeg alle Kerken Pasen op dezelfde zondag te vieren, en de regel werd: de eerste zondag na de eerste volle maan van de lente, waarbij het begin van de lente vastligt op 21 maart. De katholieke Kerk rekent dit uit met de Gregoriaanse kalender; bijna alle orthodoxe Kerken, Byzantijns en Koptisch, rekenen met de Juliaanse kalender. Het gevolg is dat het orthodoxe Pasen tussen nul en vijf weken na het katholieke Pasen valt. Soms vallen ze samen, zoals in 2025, precies 1700 jaar na Nicea.",
+     "Maakt het uit? Het geloof is hetzelfde: Christus is opgestaan, wat de datum ook is. Maar veel christenen verlangen naar de dag dat allen weer samen Pasen vieren, als teken van eenheid. Tot die tijd helpen de data in deze kalender je te zien wanneer je eigen Kerk, en je medechristenen, feestvieren."
+    ]
+   },
+   "calendar": 10
+  },
+  {
+   "id": "guide-saints",
+   "section": "GUIDE",
+   "traditions": [
+    "EASTERN_ORTHODOX",
+    "ORIENTAL_ORTHODOX",
+    "CATHOLIC"
+   ],
+   "title": {
+    "en": "Why we remember the saints every day",
+    "nl": "Waarom we elke dag de heiligen gedenken"
+   },
+   "summary": {
+    "en": "The saints of each day in this calendar: who they are, why we honour them and what a name day is.",
+    "nl": "De heiligen van elke dag in deze kalender: wie ze zijn, waarom we ze eren en wat een naamdag is."
+   },
+   "body": {
+    "en": [
+     "Every day in this calendar has its saints. They are men and women, young and old, from every century and every country, who followed Christ with their whole life: apostles and martyrs, bishops and monks, mothers and fathers, soldiers and doctors. The Church remembers them so that we are never alone on the way.",
+     "The Letter to the Hebrews speaks of \"so great a cloud of witnesses\" around us (Hebrews 12:1). The saints are not dead heroes from the past but living members of the one Church, for God \"is not God of the dead, but of the living\" (Matthew 22:32). Death does not break the bond of love in Christ.",
+     "Why do we honour them? First, as examples. Each saint shows that the Gospel can truly be lived, in very different lives. Second, as friends who pray for us. Just as we ask one another to pray, we ask the saints, who stand before God, to pray for us: \"the prayer of a righteous person has great power\" (James 5:16). We do not worship them; worship belongs to God alone. We honour God in them, because their holiness is his work.",
+     "A saint is usually remembered on the day of their death, which the early Church called their birthday into heaven. From the beginning Christians gathered at the graves of the martyrs on that day. In the Byzantine Church the lives of the saints of the day are read from the Synaxarion at Matins; in the Coptic Church the Synaxarium is read in the Liturgy after the reading from Acts; in the Catholic Church the Roman Martyrology names the saints of each day.",
+     "Many Christians carry the name of a saint, given at baptism. The day of that saint is their name day, in many countries celebrated with more joy than a birthday. It is a good custom to know the life of your patron saint, to ask their prayers and to keep their day with church and family.",
+     "Read the life of the saint of the day in this calendar, perhaps in the morning or at table. Over a year you come to know hundreds of friends of God, and you discover that holiness is not only for others."
+    ],
+    "nl": [
+     "Elke dag in deze kalender heeft zijn heiligen. Het zijn mannen en vrouwen, jong en oud, uit elke eeuw en elk land, die Christus met hun hele leven volgden: apostelen en martelaren, bisschoppen en monniken, moeders en vaders, soldaten en artsen. De Kerk gedenkt hen, zodat wij nooit alleen op weg zijn.",
+     "De Brief aan de Hebreeën spreekt van \"zo'n grote wolk van getuigen\" om ons heen (Hebreeën 12:1). De heiligen zijn geen dode helden uit het verleden, maar levende leden van de ene Kerk, want God \"is niet een God van doden, maar van levenden\" (Matteüs 22:32). De dood verbreekt de band van de liefde in Christus niet.",
+     "Waarom eren we hen? Ten eerste als voorbeeld. Elke heilige laat zien dat het Evangelie echt geleefd kan worden, in heel verschillende levens. Ten tweede als vrienden die voor ons bidden. Zoals we elkaar vragen voor ons te bidden, vragen we het de heiligen, die voor God staan: \"het gebed van een rechtvaardige vermag veel\" (Jakobus 5:16). We aanbidden hen niet; aanbidding komt alleen God toe. We eren God in hen, omdat hun heiligheid zijn werk is.",
+     "Een heilige wordt meestal gedacht op de dag van zijn of haar dood, die de vroege Kerk de geboortedag in de hemel noemde. Vanaf het begin kwamen christenen op die dag samen bij de graven van de martelaren. In de Byzantijnse Kerk worden de levens van de heiligen van de dag in de Metten gelezen uit het Synaxarion; in de Koptische Kerk wordt het Synaxarium in de Liturgie gelezen na de lezing uit Handelingen; in de katholieke Kerk noemt het Romeins Martyrologium de heiligen van elke dag.",
+     "Veel christenen dragen de naam van een heilige, gegeven bij de doop. De dag van die heilige is hun naamdag, in veel landen met meer vreugde gevierd dan een verjaardag. Het is een goede gewoonte het leven van je patroonheilige te kennen, om zijn of haar gebed te vragen en de dag te vieren met kerk en familie.",
+     "Lees het leven van de heilige van de dag in deze kalender, bijvoorbeeld 's ochtends of aan tafel. In een jaar leer je honderden vrienden van God kennen, en ontdek je dat heiligheid niet alleen voor anderen is."
+    ]
+   },
+   "calendar": 11
+  },
+  {
+   "id": "guide-icons-candles",
+   "section": "GUIDE",
+   "traditions": [
+    "EASTERN_ORTHODOX",
+    "ORIENTAL_ORTHODOX",
+    "CATHOLIC"
+   ],
+   "title": {
+    "en": "Icons, candles, incense and the prayer corner",
+    "nl": "Iconen, kaarsen, wierook en de gebedshoek"
+   },
+   "summary": {
+    "en": "What these signs mean, why Christians use them, and how to make a place of prayer at home.",
+    "nl": "Wat deze tekens betekenen, waarom christenen ze gebruiken, en hoe je thuis een plek van gebed maakt."
+   },
+   "body": {
+    "en": [
+     "Walk into an Orthodox, Coptic or Catholic church and you see images, flames and smoke. They are not decoration. Each of them speaks of the faith without words, and each can also have a place in your own home.",
+     "An icon is a holy image of Christ, the Mother of God, the angels or the saints. Because the invisible God became visible in Christ, he can be depicted: \"whoever has seen me has seen the Father\" (John 14:9). The Seventh Ecumenical Council, held at Nicaea in 787, taught that icons may be honoured, for the honour given to the image passes to the one depicted, but that worship belongs to God alone. That is why the faithful kiss icons and bow before them. Icons are painted, or as one says written, according to fixed traditions, so that they show not only a face but a person transfigured by God. In the Catholic Church statues and paintings have the same purpose.",
+     "A candle is a small offering and a prayer that keeps burning when we leave. Its light points to Christ, \"the light of the world\" (John 8:12), and to our own life, which should give light and burn up for God. In church the faithful light a candle when they enter, often with a prayer for someone. At home many keep an oil lamp (a lampada) burning before the icons.",
+     "Incense is prayer made visible. \"Let my prayer be counted as incense before you\" (Psalm 141:2), the psalmist sings, and in the Book of Revelation the smoke of incense rises before God with the prayers of the saints (Revelation 8:3–4). When the priest censes the altar, the icons and the people, he honours the image of God in each of them, for every person is an icon of God.",
+     "The prayer corner. Many Orthodox and Coptic families have an icon corner, often on an eastern wall: an icon of Christ, one of the Mother of God, perhaps the saint whose name you bear, with a cross, a candle or lamp, the Bible and a prayer book. Catholics often have a crucifix, an image of Our Lady and holy water. It need not be large or expensive; what matters is that it is a place kept for God, where the family can pray together.",
+     "Why these signs? Because we are not only spirit. We see, smell, touch and hear, and God reaches us through our senses. Seen with faith, an icon, a flame or a cloud of incense lifts the heart; looked at without faith, they remain wood, wax and smoke."
+    ],
+    "nl": [
+     "Wie een orthodoxe, Koptische of katholieke kerk binnenloopt, ziet beelden, vlammen en rook. Het is geen versiering. Elk ervan spreekt zonder woorden over het geloof, en elk kan ook een plaats krijgen in je eigen huis.",
+     "Een icoon is een heilig beeld van Christus, de Moeder Gods, de engelen of de heiligen. Omdat de onzichtbare God in Christus zichtbaar werd, kan Hij worden afgebeeld: \"Wie Mij gezien heeft, heeft de Vader gezien\" (Johannes 14:9). Het Zevende Oecumenisch Concilie, gehouden in Nicea in 787, leerde dat iconen vereerd mogen worden, want de eer die aan het beeld gegeven wordt, gaat over op wie erop staat, maar dat aanbidding alleen God toekomt. Daarom kussen de gelovigen iconen en buigen ze ervoor. Iconen worden geschilderd, of zoals men zegt geschreven, volgens vaste tradities, zodat ze niet alleen een gezicht tonen maar een mens die door God veranderd is. In de katholieke Kerk hebben beelden en schilderijen hetzelfde doel.",
+     "Een kaars is een klein offer en een gebed dat blijft branden als we weggaan. Haar licht wijst op Christus, \"het licht van de wereld\" (Johannes 8:12), en op ons eigen leven, dat licht moet geven en voor God mag opbranden. In de kerk steken de gelovigen bij het binnenkomen een kaars aan, vaak met een gebed voor iemand. Thuis laten velen een olielampje (een lampada) branden voor de iconen.",
+     "Wierook is zichtbaar geworden gebed. \"Laat mijn gebed als reukwerk voor U staan\" (Psalm 141:2), zingt de psalmist, en in het boek Openbaring stijgt de rook van het reukwerk op voor God met de gebeden van de heiligen (Openbaring 8:3–4). Wanneer de priester het altaar, de iconen en de mensen bewierookt, eert hij het beeld van God in ieder van hen, want elke mens is een icoon van God.",
+     "De gebedshoek. Veel orthodoxe en Koptische gezinnen hebben een iconenhoek, vaak aan een oostelijke muur: een icoon van Christus, een van de Moeder Gods, misschien de heilige wiens naam je draagt, met een kruis, een kaars of lampje, de Bijbel en een gebedenboek. Katholieken hebben vaak een kruisbeeld, een beeld van Onze Lieve Vrouw en wijwater. Het hoeft niet groot of duur te zijn; het gaat erom dat het een plek is die voor God bewaard wordt, waar het gezin samen kan bidden.",
+     "Waarom deze tekens? Omdat we niet alleen geest zijn. We zien, ruiken, voelen en horen, en God bereikt ons via onze zintuigen. Met geloof bekeken tillen een icoon, een vlam of een wolk wierook het hart omhoog; zonder geloof bekeken blijven het hout, was en rook."
+    ]
+   },
+   "calendar": 12
+  },
+  {
+   "id": "guide-going-to-church",
+   "section": "GUIDE",
+   "traditions": [
+    "EASTERN_ORTHODOX",
+    "ORIENTAL_ORTHODOX",
+    "CATHOLIC"
+   ],
+   "title": {
+    "en": "Going to church",
+    "nl": "Naar de kerk gaan"
+   },
+   "summary": {
+    "en": "Why we go on Sunday, what to do when you come in, and a few customs explained.",
+    "nl": "Waarom we op zondag gaan, wat je doet als je binnenkomt, en een paar gebruiken uitgelegd."
+   },
+   "body": {
+    "en": [
+     "A Christian does not pray only alone. From the first days, believers \"devoted themselves to the apostles' teaching and the fellowship, to the breaking of bread and the prayers\" (Acts 2:42). The Liturgy or the Mass on Sunday is the heart of the week: there the Church gathers around Christ, hears his word and receives his Body and Blood. \"Where two or three are gathered in my name, there am I among them\" (Matthew 18:20).",
+     "Before you go. Many prepare the evening before, with Vespers, prayers or a quiet evening. Those who want to receive Communion fast beforehand, according to the rule of their Church (see the article on confession and Communion). Dress simply and modestly: you are going to meet God, not to be seen.",
+     "When you come in. Arrive in time, preferably a little early. In Orthodox and Coptic churches it is customary to make the sign of the cross, venerate the icons with a kiss and light a candle. In Catholic churches people dip their fingers in holy water, make the sign of the cross and genuflect towards the tabernacle before taking their place. Then become quiet; the time before the service is a time of prayer, not of conversation.",
+     "During the service. Take part as much as you can: sing along, say \"Amen\", make the sign of the cross with the others. In Orthodox and Coptic churches most of the service is prayed standing; it is fine to sit if you need to. Men remove their hats; in many Orthodox and Coptic parishes women cover their heads, though customs differ. Keep your phone away, unless you use it to follow the texts.",
+     "Communion is the most sacred moment. As a rule only baptised members of that Church who have prepared themselves receive it. Guests are always welcome and may receive a blessing: in Orthodox churches the blessed bread (antidoron) at the end, in the Coptic Church the blessed bread (eulogia), and in Catholic churches many come forward with arms crossed over the chest to receive a blessing.",
+     "Why go? Because faith is not a private hobby but life in a family. In church we pray with people we did not choose, as brothers and sisters. The word \"liturgy\" means the work of the people: the service is not something we watch, but something we do together, with the angels and the saints."
+    ],
+    "nl": [
+     "Een christen bidt niet alleen in zijn eentje. Vanaf de eerste dagen \"bleven de gelovigen volharden in de leer van de apostelen en in de gemeenschap, in het breken van het brood en in de gebeden\" (Handelingen 2:42). De Liturgie of de Mis op zondag is het hart van de week: daar komt de Kerk samen rond Christus, hoort zijn woord en ontvangt zijn Lichaam en Bloed. \"Waar twee of drie in mijn naam bijeen zijn, daar ben Ik in hun midden\" (Matteüs 18:20).",
+     "Voordat je gaat. Velen bereiden zich de avond ervoor voor, met de Vespers, gebeden of een rustige avond. Wie de Communie wil ontvangen, vast vooraf volgens de regel van zijn Kerk (zie het artikel over biecht en Communie). Kleed je eenvoudig en ingetogen: je gaat God ontmoeten, niet gezien worden.",
+     "Als je binnenkomt. Kom op tijd, liefst iets vroeger. In orthodoxe en Koptische kerken is het gebruikelijk een kruisteken te maken, de iconen met een kus te vereren en een kaars aan te steken. In katholieke kerken dopen de mensen hun vingers in het wijwater, maken het kruisteken en maken een kniebuiging naar het tabernakel voordat ze hun plaats innemen. Word dan stil; de tijd voor de dienst is een tijd van gebed, niet van gesprek.",
+     "Tijdens de dienst. Doe zo veel mogelijk mee: zing mee, zeg \"Amen\", maak het kruisteken met de anderen. In orthodoxe en Koptische kerken wordt het grootste deel van de dienst staand gebeden; het is goed te gaan zitten als dat nodig is. Mannen nemen hun hoed af; in veel orthodoxe en Koptische parochies bedekken vrouwen hun hoofd, al verschillen de gebruiken. Laat je telefoon weg, tenzij je hem gebruikt om de teksten te volgen.",
+     "De Communie is het heiligste moment. In de regel ontvangen alleen gedoopte leden van die Kerk die zich hebben voorbereid haar. Gasten zijn altijd welkom en kunnen een zegen ontvangen: in orthodoxe kerken het gezegende brood (antidoron) aan het eind, in de Koptische Kerk het gezegende brood (eulogia), en in katholieke kerken komen velen naar voren met de armen gekruist over de borst om een zegen te ontvangen.",
+     "Waarom gaan? Omdat geloof geen privéhobby is, maar leven in een familie. In de kerk bidden we met mensen die we niet zelf hebben uitgekozen, als broers en zussen. Het woord \"liturgie\" betekent het werk van het volk: de dienst is niet iets waar we naar kijken, maar iets wat we samen doen, met de engelen en de heiligen."
+    ]
+   },
+   "calendar": 13
+  },
+  {
+   "id": "guide-confession-communion",
+   "section": "GUIDE",
+   "traditions": [
+    "EASTERN_ORTHODOX",
+    "ORIENTAL_ORTHODOX",
+    "CATHOLIC"
+   ],
+   "title": {
+    "en": "Confession and preparing for Communion",
+    "nl": "Biecht en voorbereiding op de Communie"
+   },
+   "summary": {
+    "en": "Why we confess, how to prepare, and the fast before Communion in your Church.",
+    "nl": "Waarom we biechten, hoe je je voorbereidt, en het vasten voor de Communie in jouw Kerk."
+   },
+   "body": {
+    "en": [
+     "In Holy Communion Christ gives himself to us: \"Whoever feeds on my flesh and drinks my blood abides in me, and I in him\" (John 6:56). Because it is so great a gift, the Church asks us to prepare for it with care. The apostle Paul writes: \"Let a person examine himself, then, and so eat of the bread and drink of the cup\" (1 Corinthians 11:28).",
+     "Confession is the sacrament, or holy mystery, in which God forgives the sins we confess with repentance. Christ gave the apostles the authority to forgive sins (John 20:22–23), and Scripture says: \"If we confess our sins, he is faithful and just to forgive us our sins\" (1 John 1:9). Before the priest, who is a witness and a physician, not a judge, we name what we have done wrong and receive the prayer of absolution.",
+     "Why confess to a priest and not only to God in silence? Because sin damages not only our bond with God but also with the Church, and in confession we are reconciled with both. Saying aloud what we have done makes repentance real, and hearing the words of forgiveness lets us truly begin again. Many also find in their confessor a spiritual guide for the whole of life.",
+     "How to prepare. Take time beforehand for an examination of conscience: go through the commandments, the Beatitudes or the past weeks, and ask what has separated you from God and from others. Be honest and concrete, without excuses and without endless detail. Then go, confess simply, listen to the advice, and receive forgiveness with gratitude.",
+     "The Orthodox Churches usually ask the faithful to go to confession regularly, especially in the fasts, and in many parishes before each Communion, as agreed with their spiritual father. The Coptic Church places great weight on the father of confession, who accompanies the believer for many years. The Catholic Church asks that grave sins be confessed at least once a year, and recommends frequent confession.",
+     "Before Communion we also fast. In the Orthodox Church the faithful normally eat and drink nothing from the evening before until they receive. In the Coptic Church the faithful fast for some hours beforehand, as their priest instructs. In the Catholic Church one abstains from food and drink, except water and medicine, for at least one hour before Communion. The sick and the weak are given lighter rules.",
+     "There is also a preparation of the heart. Christ says: \"If you are offering your gift at the altar and there remember that your brother has something against you... first be reconciled to your brother\" (Matthew 5:23–24). The Orthodox say special prayers before Communion, among them \"I believe, O Lord, and I confess\"; Catholics pray with the centurion, \"Lord, I am not worthy that you should enter under my roof, but only say the word and my soul shall be healed\" (Matthew 8:8).",
+     "Afterwards, give thanks. Stay a moment in silence, pray the prayers of thanksgiving and keep the day quiet and joyful. Communion is not a reward for the perfect but medicine for the weak, received with humility and love."
+    ],
+    "nl": [
+     "In de heilige Communie geeft Christus zichzelf aan ons: \"Wie mijn vlees eet en mijn bloed drinkt, blijft in Mij en Ik in hem\" (Johannes 6:56). Omdat het zo'n grote gave is, vraagt de Kerk ons ons er zorgvuldig op voor te bereiden. De apostel Paulus schrijft: \"Laat ieder mens zichzelf beproeven en laat hij zo van het brood eten en uit de beker drinken\" (1 Korintiërs 11:28).",
+     "De biecht is het sacrament, of heilig mysterie, waarin God de zonden vergeeft die we met berouw belijden. Christus gaf de apostelen de macht om zonden te vergeven (Johannes 20:22–23), en de Schrift zegt: \"Als wij onze zonden belijden, Hij is getrouw en rechtvaardig om ons de zonden te vergeven\" (1 Johannes 1:9). Voor de priester, die een getuige en een geneesheer is en geen rechter, noemen we wat we verkeerd hebben gedaan en ontvangen we het gebed van de absolutie.",
+     "Waarom biechten bij een priester en niet alleen in stilte bij God? Omdat de zonde niet alleen onze band met God beschadigt, maar ook die met de Kerk, en in de biecht worden we met beide verzoend. Hardop zeggen wat we gedaan hebben maakt het berouw echt, en het horen van de woorden van vergeving laat ons werkelijk opnieuw beginnen. Velen vinden in hun biechtvader ook een geestelijk begeleider voor het hele leven.",
+     "Hoe je je voorbereidt. Neem vooraf tijd voor een gewetensonderzoek: loop de geboden, de zaligsprekingen of de afgelopen weken langs, en vraag wat je van God en van anderen heeft gescheiden. Wees eerlijk en concreet, zonder uitvluchten en zonder eindeloze details. Ga dan, biecht eenvoudig, luister naar de raad en ontvang de vergeving met dankbaarheid.",
+     "De orthodoxe Kerken vragen de gelovigen meestal regelmatig te biechten, vooral in de vastentijden, en in veel parochies voor elke Communie, zoals afgesproken met hun geestelijk vader. De Koptische Kerk hecht veel waarde aan de biechtvader, die de gelovige vele jaren begeleidt. De katholieke Kerk vraagt dat zware zonden minstens één keer per jaar gebiecht worden, en raadt aan vaak te biechten.",
+     "Voor de Communie vasten we ook. In de orthodoxe Kerk eten en drinken de gelovigen normaal niets vanaf de avond ervoor tot ze de Communie ontvangen. In de Koptische Kerk vasten de gelovigen vooraf enkele uren, zoals hun priester aangeeft. In de katholieke Kerk onthoudt men zich ten minste een uur voor de Communie van eten en drinken, behalve water en medicijnen. Zieken en zwakken krijgen lichtere regels.",
+     "Er is ook een voorbereiding van het hart. Christus zegt: \"Als u uw gave naar het altaar brengt en u zich daar herinnert dat uw broeder iets tegen u heeft... ga eerst heen, verzoen u met uw broeder\" (Matteüs 5:23–24). Orthodoxen bidden voor de Communie bijzondere gebeden, waaronder \"Ik geloof, Heer, en ik belijd\"; katholieken bidden met de hoofdman, \"Heer, ik ben niet waardig dat Gij tot mij komt, maar spreek slechts één woord en ik zal gezond worden\" (Matteüs 8:8).",
+     "Dank daarna. Blijf een moment in stilte, bid de dankgebeden en houd de dag rustig en vreugdevol. De Communie is geen beloning voor de volmaakten, maar een geneesmiddel voor de zwakken, ontvangen met nederigheid en liefde."
+    ]
+   },
+   "calendar": 14
+  },
+  {
+   "id": "guide-bible-reading",
+   "section": "GUIDE",
+   "traditions": [
+    "EASTERN_ORTHODOX",
+    "ORIENTAL_ORTHODOX",
+    "CATHOLIC"
+   ],
+   "title": {
+    "en": "Reading the Bible with prayer",
+    "nl": "De Bijbel lezen met gebed"
+   },
+   "summary": {
+    "en": "How to read Scripture as a word addressed to you, with the readings of each day and the Fathers as guides.",
+    "nl": "Hoe je de Schrift leest als een woord dat tot jou gericht is, met de lezingen van elke dag en de Vaders als gids."
+   },
+   "body": {
+    "en": [
+     "\"Your word is a lamp to my feet and a light to my path\" (Psalm 119:105). For Christians the Bible is not only a book about God, but a word in which God speaks to us today. \"Ignorance of Scripture is ignorance of Christ,\" wrote St Jerome. Reading it with prayer is one of the surest ways to grow in faith.",
+     "Begin with a prayer. Ask God to open your mind and heart, as Christ \"opened their minds to understand the Scriptures\" (Luke 24:45). Before the Gospel in the Byzantine Liturgy the priest prays: \"Shine in our hearts, O Master who loves mankind, the pure light of your divine knowledge.\" Words like these, or your own, put you in the right attitude: not of a student before a textbook, but of a child listening to its Father.",
+     "Read slowly and not too much. A short passage read with attention gives more than many chapters read in haste. Read it, perhaps twice; stop at a word or sentence that touches you; think about what it says about God and about your life; answer God in prayer; and rest a moment in silence. This old way of praying with Scripture is followed in many forms in East and West.",
+     "Read with the Church. The Church gives readings for every day, chosen to fit the feasts and the seasons. This calendar shows them under each day; tap a reading to open it. In this way you read the Bible together with millions of Christians, and the Scripture and the church year shed light on each other.",
+     "Read with the Fathers. The Bible was written in the Church and is best understood in the Church. The Info button in the reader of this app gives an explanation of each chapter and how the Fathers and later Christian readers understood it. Difficult passages need not discourage you: what you understand, keep; what you do not understand yet, leave for later, or ask your priest.",
+     "Let the word bear fruit. The aim of reading is not knowledge alone but a changed life. \"Be doers of the word, and not hearers only\" (James 1:22). Take one sentence with you into the day, repeat it, and try to live it."
+    ],
+    "nl": [
+     "\"Uw woord is een lamp voor mijn voet en een licht op mijn pad\" (Psalm 119:105). Voor christenen is de Bijbel niet alleen een boek over God, maar een woord waarin God vandaag tot ons spreekt. \"Wie de Schrift niet kent, kent Christus niet,\" schreef de heilige Hiëronymus. Haar lezen met gebed is een van de zekerste manieren om te groeien in het geloof.",
+     "Begin met een gebed. Vraag God je verstand en je hart te openen, zoals Christus \"hun verstand opende, zodat zij de Schriften begrepen\" (Lucas 24:45). Voor het Evangelie in de Byzantijnse Liturgie bidt de priester: \"Laat in onze harten, mensenminnende Meester, het zuivere licht van uw goddelijke kennis stralen.\" Zulke woorden, of je eigen, brengen je in de juiste houding: niet die van een leerling voor een schoolboek, maar die van een kind dat naar zijn Vader luistert.",
+     "Lees langzaam en niet te veel. Een korte passage met aandacht gelezen geeft meer dan veel hoofdstukken in haast. Lees haar, misschien twee keer; sta stil bij een woord of zin die je raakt; denk na over wat het zegt over God en over je leven; antwoord God in gebed; en rust een moment in stilte. Deze oude manier van bidden met de Schrift wordt in vele vormen gevolgd in Oost en West.",
+     "Lees met de Kerk. De Kerk geeft lezingen voor elke dag, gekozen bij de feesten en de tijden van het jaar. Deze kalender toont ze onder elke dag; tik op een lezing om haar te openen. Zo lees je de Bijbel samen met miljoenen christenen, en werpen de Schrift en het kerkelijk jaar licht op elkaar.",
+     "Lees met de Vaders. De Bijbel is in de Kerk geschreven en wordt het best in de Kerk begrepen. De knop Info in de lezer van deze app geeft bij elk hoofdstuk een uitleg en laat zien hoe de Vaders en latere christelijke lezers het begrepen. Moeilijke passages hoeven je niet te ontmoedigen: wat je begrijpt, bewaar het; wat je nog niet begrijpt, laat het voor later, of vraag het je priester.",
+     "Laat het woord vrucht dragen. Het doel van het lezen is niet alleen kennis, maar een veranderd leven. \"Wees daders van het woord en niet alleen hoorders\" (Jakobus 1:22). Neem één zin mee de dag in, herhaal hem, en probeer hem te leven."
+    ]
+   },
+   "calendar": 15
   }
  ],
  "fathers": [
@@ -1227,7 +1800,7 @@
      "He presided briefly over the Council of 381 and then withdrew to write poetry and pray. The Orthodox Church gives the title \"Theologian\" only to him, the apostle John and Symeon the New Theologian."
     ],
     "nl": [
-     "Gregorius, dichter en minnaar van de eenzaamheid, werd bijna tegen zijn wil gewijd. In 379 kwam hij naar de kleine nicene gemeente in het ariaanse Constantinopel en preekte in een huiskapel, de Anastasia.",
+     "Gregorius, dichter en minnaar van de eenzaamheid, werd bijna tegen zijn wil gewijd. In 379 kwam hij naar de kleine gemeente die trouw bleef aan Nicea in het ariaanse Constantinopel en preekte in een huiskapel, de Anastasia.",
      "Hij zat korte tijd het concilie van 381 voor en trok zich daarna terug om te dichten en te bidden. De Orthodoxe Kerk geeft de titel \"Theoloog\" alleen aan hem, de apostel Johannes en Symeon de Nieuwe Theoloog."
     ]
    },
@@ -1432,7 +2005,7 @@
    "works": [
     {
      "en": "Homilies on Matthew, John, Romans, Hebrews and Genesis",
-     "nl": "Homilieën op Matteüs, Johannes, Romeinen, Hebreeën en Genesis"
+     "nl": "Homilieën over Matteüs, Johannes, Romeinen, Hebreeën en Genesis"
     },
     {
      "en": "On the Priesthood",
@@ -1571,7 +2144,7 @@
     },
     {
      "en": "Homilies on John and the Psalms",
-     "nl": "Homilieën op Johannes en de Psalmen"
+     "nl": "Homilieën over Johannes en de Psalmen"
     }
    ],
    "teaching": {
@@ -1691,8 +2264,11 @@
      "Met Cyrillus: één vleesgeworden natuur van God het Woord, zonder vermenging of verwarring, met afwijzing van zowel Nestorius als Eutyches."
     ]
    },
-   "quote": null,
-   "quoteSource": null,
+   "quote": {
+    "en": "I accept ‘from two natures’; I do not accept ‘two’. I am compelled to speak boldly: my soul is at stake.",
+    "nl": "Ik aanvaard ‘uit twee naturen’; ‘twee’ aanvaard ik niet. Ik ben gedwongen vrijuit te spreken: het gaat om mijn ziel."
+   },
+   "quoteSource": "Acts of the Council of Chalcedon, Session I.332 (451)",
    "dbName": null
   },
   {
@@ -1748,8 +2324,11 @@
      "Een zorgvuldig verdediger van de christologie van Cyrillus: één samengestelde natuur van het vleesgeworden Woord, waarin de eigenschappen van godheid en mensheid bewaard blijven."
     ]
    },
-   "quote": null,
-   "quoteSource": null,
+   "quote": {
+    "en": "Flesh does not renounce its existence as flesh, even if it has become God’s flesh, nor has the Word departed from his nature, even if he has been hypostatically united to flesh.",
+    "nl": "Het vlees houdt niet op vlees te zijn, ook al is het Gods vlees geworden, en het Woord is niet van zijn natuur afgeweken, ook al is Hij hypostatisch met het vlees verenigd."
+   },
+   "quoteSource": "Letter 1, to Oecumenius the Count (tr. E. W. Brooks, Patrologia Orientalis 12, 1915)",
    "dbName": "Severus of Antioch"
   },
   {
@@ -1876,7 +2455,7 @@
     "nl": "Ik aanbid de materie niet; ik aanbid de Schepper van de materie, die omwille van mij materie werd."
    },
    "quoteSource": "On the Divine Images I.16",
-   "dbName": null
+   "dbName": "John Damascene"
   },
   {
    "id": "isaac",
@@ -1905,10 +2484,12 @@
    },
    "life": {
     "en": [
-     "Isaac was bishop of Nineveh for only five months before withdrawing to live as a hermit. His Ascetical Homilies, translated into Greek, became beloved throughout the Orthodox world."
+     "Isaac was bishop of Nineveh for only five months before withdrawing to live as a hermit. His Ascetical Homilies, translated into Greek, became beloved throughout the Orthodox world.",
+     "Isaac belonged to the Church of the East, which stood outside the Council of Ephesus. His writings were translated into Greek at the Monastery of Mar Saba in the 9th century and are honoured by the Eastern Orthodox, Oriental Orthodox and Catholic Churches alike."
     ],
     "nl": [
-     "Isaak was slechts vijf maanden bisschop van Nineve voordat hij zich terugtrok als kluizenaar. Zijn Ascetische Homilieën, in het Grieks vertaald, werden in de hele orthodoxe wereld geliefd."
+     "Isaak was slechts vijf maanden bisschop van Nineve voordat hij zich terugtrok als kluizenaar. Zijn Ascetische Homilieën, in het Grieks vertaald, werden in de hele orthodoxe wereld geliefd.",
+     "Isaak behoorde tot de Kerk van het Oosten, die buiten het Concilie van Efeze stond. Zijn geschriften werden in de 9e eeuw in het klooster Mar Saba in het Grieks vertaald en worden door de Oosters-Orthodoxe, de Oriëntaals-Orthodoxe en de Katholieke Kerk gelijkelijk geëerd."
     ]
    },
    "works": [
@@ -2054,6 +2635,755 @@
    },
    "quoteSource": "On the Unity of the Church 6",
    "dbName": "Cyprian"
+  },
+  {
+   "id": "polycarp",
+   "name": {
+    "en": "Polycarp of Smyrna",
+    "nl": "Polycarpus van Smyrna"
+   },
+   "era": "c. 69–155",
+   "place": {
+    "en": "Smyrna",
+    "nl": "Smyrna"
+   },
+   "feast": {
+    "en": "23 February (East and West)",
+    "nl": "23 februari (Oost en West)"
+   },
+   "traditions": [
+    "EASTERN_ORTHODOX",
+    "ORIENTAL_ORTHODOX",
+    "CATHOLIC"
+   ],
+   "group": "APOSTOLIC",
+   "summary": {
+    "en": "Bishop of Smyrna and disciple of the apostles; martyred in old age.",
+    "nl": "Bisschop van Smyrna en leerling van de apostelen; op hoge leeftijd gemarteld."
+   },
+   "life": {
+    "en": [
+     "Irenaeus, who heard him preach as a boy, writes that Polycarp was taught by apostles and appointed bishop of Smyrna by them. Ignatius of Antioch wrote him a letter on his way to martyrdom.",
+     "He went to Rome to discuss the date of Pascha with Bishop Anicetus; they did not agree but kept communion. Around 155 he was burned in the stadium of Smyrna. The church of Smyrna recorded his death in the Martyrdom of Polycarp, the oldest martyr account outside the New Testament."
+    ],
+    "nl": [
+     "Irenaeus, die hem als jongen hoorde preken, schrijft dat Polycarpus door apostelen werd onderwezen en door hen tot bisschop van Smyrna werd aangesteld. Ignatius van Antiochië schreef hem een brief op weg naar zijn martelaarschap.",
+     "Hij reisde naar Rome om met bisschop Anicetus over de datum van Pasen te spreken; zij werden het niet eens maar bleven in gemeenschap. Rond 155 werd hij in het stadion van Smyrna verbrand. De kerk van Smyrna beschreef zijn dood in het Martelaarschap van Polycarpus, het oudste martelaarsverslag buiten het Nieuwe Testament."
+    ]
+   },
+   "works": [
+    {
+     "en": "Letter to the Philippians",
+     "nl": "Brief aan de Filippenzen"
+    },
+    {
+     "en": "Martyrdom of Polycarp (by the church of Smyrna)",
+     "nl": "Martelaarschap van Polycarpus (door de kerk van Smyrna)"
+    }
+   ],
+   "teaching": {
+    "en": [
+     "Hold fast to the teaching handed down by the apostles; whoever does not confess that Jesus Christ has come in the flesh is antichrist (Philippians 7)."
+    ],
+    "nl": [
+     "Houd vast aan de leer die de apostelen hebben overgeleverd; wie niet belijdt dat Jezus Christus in het vlees gekomen is, is een antichrist (Filippenzen 7)."
+    ]
+   },
+   "quote": {
+    "en": "Eighty and six years have I served Him, and He never did me any injury: how then can I blaspheme my King and my Saviour?",
+    "nl": "Zesentachtig jaar heb ik Hem gediend, en Hij heeft mij nooit enig onrecht gedaan: hoe zou ik dan mijn Koning en mijn Redder kunnen lasteren?"
+   },
+   "quoteSource": "Martyrdom of Polycarp 9.3 (ANF 1)",
+   "dbName": "Polycarp of Smyrna"
+  },
+  {
+   "id": "justin",
+   "name": {
+    "en": "Justin Martyr",
+    "nl": "Justinus de Martelaar"
+   },
+   "era": "c. 100–165",
+   "place": {
+    "en": "Flavia Neapolis (Samaria) and Rome",
+    "nl": "Flavia Neapolis (Samaria) en Rome"
+   },
+   "feast": {
+    "en": "1 June (East and West)",
+    "nl": "1 juni (Oost en West)"
+   },
+   "traditions": [
+    "EASTERN_ORTHODOX",
+    "ORIENTAL_ORTHODOX",
+    "CATHOLIC"
+   ],
+   "group": "EARLY",
+   "summary": {
+    "en": "Philosopher and apologist who defended the faith before the emperors.",
+    "nl": "Filosoof en apologeet die het geloof tegenover de keizers verdedigde."
+   },
+   "life": {
+    "en": [
+     "Born in Samaria to a pagan family, Justin sought the truth among the philosophers. In the Dialogue with Trypho he tells how an old man by the sea pointed him to the prophets and to Christ.",
+     "He taught in Rome wearing the philosopher's cloak and addressed his First Apology to Emperor Antoninus Pius. Around 165 he was beheaded with six companions under the prefect Rusticus."
+    ],
+    "nl": [
+     "Justinus werd in Samaria in een heidense familie geboren en zocht de waarheid bij de filosofen. In de Dialoog met Tryfon vertelt hij hoe een oude man aan zee hem naar de profeten en naar Christus wees.",
+     "Hij gaf in Rome onderwijs in de mantel van een filosoof en richtte zijn Eerste Apologie aan keizer Antoninus Pius. Rond 165 werd hij met zes metgezellen onthoofd onder de prefect Rusticus."
+    ]
+   },
+   "works": [
+    {
+     "en": "First Apology",
+     "nl": "Eerste Apologie"
+    },
+    {
+     "en": "Second Apology",
+     "nl": "Tweede Apologie"
+    },
+    {
+     "en": "Dialogue with Trypho",
+     "nl": "Dialoog met Tryfon"
+    }
+   ],
+   "teaching": {
+    "en": [
+     "The Word (Logos) sowed seeds of truth in all people; Christ is the whole Word made flesh.",
+     "His First Apology (65–67) gives the oldest full description of the Sunday Eucharist."
+    ],
+    "nl": [
+     "Het Woord (Logos) heeft zaden van waarheid in alle mensen gezaaid; Christus is het hele Woord dat vlees is geworden.",
+     "Zijn Eerste Apologie (65–67) geeft de oudste volledige beschrijving van de eucharistie op zondag."
+    ]
+   },
+   "quote": {
+    "en": "Whatever things were rightly said among all men, are the property of us Christians.",
+    "nl": "Al wat bij alle mensen goed gezegd is, behoort ons christenen toe."
+   },
+   "quoteSource": "Second Apology 13 (ANF 1)",
+   "dbName": "Justin Martyr"
+  },
+  {
+   "id": "cyril-jerusalem",
+   "name": {
+    "en": "Cyril of Jerusalem",
+    "nl": "Cyrillus van Jeruzalem"
+   },
+   "era": "c. 313–386",
+   "place": {
+    "en": "Jerusalem",
+    "nl": "Jeruzalem"
+   },
+   "feast": {
+    "en": "18 March (East and West)",
+    "nl": "18 maart (Oost en West)"
+   },
+   "traditions": [
+    "EASTERN_ORTHODOX",
+    "ORIENTAL_ORTHODOX",
+    "CATHOLIC"
+   ],
+   "group": "NICENE",
+   "summary": {
+    "en": "Bishop of Jerusalem whose catechetical lectures explain the Creed and the sacraments.",
+    "nl": "Bisschop van Jeruzalem wiens catechesen de geloofsbelijdenis en de sacramenten uitleggen."
+   },
+   "life": {
+    "en": [
+     "As a priest, around 350, Cyril gave his Catechetical Lectures to those preparing for baptism in Constantine's church of the Holy Sepulchre. He became bishop of Jerusalem soon after.",
+     "He was driven into exile three times during the Arian struggles. He took part in the Council of Constantinople in 381, where his orthodoxy was confirmed."
+    ],
+    "nl": [
+     "Als priester gaf Cyrillus rond 350 zijn catechesen aan wie zich op het doopsel voorbereidden, in Constantijns kerk van het Heilig Graf. Kort daarna werd hij bisschop van Jeruzalem.",
+     "Tijdens de ariaanse strijd werd hij drie keer verbannen. Hij nam deel aan het Concilie van Constantinopel in 381, waar zijn rechtzinnigheid werd bevestigd."
+    ]
+   },
+   "works": [
+    {
+     "en": "Catechetical Lectures",
+     "nl": "Catechesen"
+    },
+    {
+     "en": "Mystagogical Catecheses (some scholars credit them to his successor John)",
+     "nl": "Mystagogische catechesen (sommige geleerden schrijven ze toe aan zijn opvolger Johannes)"
+    }
+   ],
+   "teaching": {
+    "en": [
+     "In the Eucharist the bread and wine become the Body and Blood of Christ; the baptised receive them with faith and reverence."
+    ],
+    "nl": [
+     "In de eucharistie worden brood en wijn het Lichaam en Bloed van Christus; de gedoopten ontvangen ze met geloof en eerbied."
+    ]
+   },
+   "quote": {
+    "en": "Make your left hand a throne for the right, as for that which is to receive a King.",
+    "nl": "Maak je linkerhand tot een troon voor de rechter, want die zal een Koning ontvangen."
+   },
+   "quoteSource": "Mystagogical Catechesis 5.21 (Catechetical Lecture 23.21, NPNF II/7)",
+   "dbName": "Cyril of Jerusalem"
+  },
+  {
+   "id": "hilary",
+   "name": {
+    "en": "Hilary of Poitiers",
+    "nl": "Hilarius van Poitiers"
+   },
+   "era": "c. 310–367",
+   "place": {
+    "en": "Poitiers; exile in Phrygia",
+    "nl": "Poitiers; ballingschap in Frygië"
+   },
+   "feast": {
+    "en": "13 January (East and West)",
+    "nl": "13 januari (Oost en West)"
+   },
+   "traditions": [
+    "EASTERN_ORTHODOX",
+    "CATHOLIC"
+   ],
+   "group": "LATIN",
+   "summary": {
+    "en": "Bishop of Poitiers who defended the divinity of Christ in the West.",
+    "nl": "Bisschop van Poitiers die in het Westen de godheid van Christus verdedigde."
+   },
+   "life": {
+    "en": [
+     "A married convert from paganism, Hilary became bishop of Poitiers around 350. In 356 he was exiled to Phrygia for refusing to condemn Athanasius.",
+     "In exile he came to know Eastern theology and wrote On the Trinity. He is called the \"Athanasius of the West\", and Rome declared him a Doctor of the Church in 1851."
+    ],
+    "nl": [
+     "Hilarius was een gehuwde bekeerling uit het heidendom en werd rond 350 bisschop van Poitiers. In 356 werd hij naar Frygië verbannen omdat hij Athanasius niet wilde veroordelen.",
+     "In ballingschap leerde hij de oosterse theologie kennen en schreef hij Over de Drie-eenheid. Hij wordt de \"Athanasius van het Westen\" genoemd; Rome riep hem in 1851 uit tot kerkleraar."
+    ]
+   },
+   "works": [
+    {
+     "en": "On the Trinity",
+     "nl": "Over de Drie-eenheid"
+    },
+    {
+     "en": "Commentary on Matthew",
+     "nl": "Commentaar op Matteüs"
+    },
+    {
+     "en": "Homilies on the Psalms",
+     "nl": "Homilieën over de Psalmen"
+    }
+   ],
+   "teaching": {
+    "en": [
+     "The Son is true God from the Father, not a creature; the names Father and Son reveal one divine nature."
+    ],
+    "nl": [
+     "De Zoon is waarachtig God uit de Vader, geen schepsel; de namen Vader en Zoon openbaren één goddelijke natuur."
+    ]
+   },
+   "quote": {
+    "en": "I know, O Lord God Almighty, that I owe You, as the chief duty of my life, the devotion of all my words and thoughts to Yourself.",
+    "nl": "Ik weet, Heer, almachtige God, dat ik U als eerste plicht van mijn leven verschuldigd ben al mijn woorden en gedachten aan U te wijden."
+   },
+   "quoteSource": "On the Trinity 1.37 (NPNF II/9)",
+   "dbName": "Hilary of Poitiers"
+  },
+  {
+   "id": "ambrose",
+   "name": {
+    "en": "Ambrose of Milan",
+    "nl": "Ambrosius van Milaan"
+   },
+   "era": "c. 339–397",
+   "place": {
+    "en": "Trier, Rome and Milan",
+    "nl": "Trier, Rome en Milaan"
+   },
+   "feast": {
+    "en": "7 December (East and West)",
+    "nl": "7 december (Oost en West)"
+   },
+   "traditions": [
+    "EASTERN_ORTHODOX",
+    "CATHOLIC"
+   ],
+   "group": "LATIN",
+   "summary": {
+    "en": "Bishop of Milan, hymn writer and the man who baptised Augustine.",
+    "nl": "Bisschop van Milaan, hymnendichter en de man die Augustinus doopte."
+   },
+   "life": {
+    "en": [
+     "Ambrose was the Roman governor in Milan when the people acclaimed him bishop in 374, while he was still a catechumen. He was baptised and ordained within days.",
+     "He resisted the Arian court, made Emperor Theodosius do public penance after the massacre at Thessalonica (390) and baptised Augustine at Easter 387. He brought the singing of hymns into the Western liturgy."
+    ],
+    "nl": [
+     "Ambrosius was Romeins gouverneur in Milaan toen het volk hem in 374 tot bisschop uitriep, terwijl hij nog catechumeen was. Binnen enkele dagen werd hij gedoopt en gewijd.",
+     "Hij verzette zich tegen het ariaanse hof, liet keizer Theodosius openlijk boete doen na het bloedbad van Thessaloniki (390) en doopte Augustinus met Pasen 387. Hij bracht het zingen van hymnen in de westerse liturgie."
+    ]
+   },
+   "works": [
+    {
+     "en": "On the Holy Spirit",
+     "nl": "Over de Heilige Geest"
+    },
+    {
+     "en": "On the Mysteries",
+     "nl": "Over de mysteriën"
+    },
+    {
+     "en": "Exposition of the Gospel of Luke",
+     "nl": "Uitleg van het evangelie van Lucas"
+    },
+    {
+     "en": "Hymns",
+     "nl": "Hymnen"
+    }
+   ],
+   "teaching": {
+    "en": [
+     "The Holy Spirit is God with the Father and the Son; every gift and blessing of God comes through the Spirit."
+    ],
+    "nl": [
+     "De Heilige Geest is God met de Vader en de Zoon; elke gave en zegen van God komt door de Geest."
+    ]
+   },
+   "quote": {
+    "en": "For no blessing can be full except through the inspiration of the Holy Spirit.",
+    "nl": "Want geen zegen kan volkomen zijn dan door de inspiratie van de Heilige Geest."
+   },
+   "quoteSource": "On the Holy Spirit 1.7.89 (NPNF II/10)",
+   "dbName": "Ambrose of Milan"
+  },
+  {
+   "id": "gregory-great",
+   "name": {
+    "en": "Gregory the Great",
+    "nl": "Gregorius de Grote"
+   },
+   "era": "c. 540–604",
+   "place": {
+    "en": "Rome and Constantinople",
+    "nl": "Rome en Constantinopel"
+   },
+   "feast": {
+    "en": "12 March (East) · 3 September (West)",
+    "nl": "12 maart (Oost) · 3 september (West)"
+   },
+   "traditions": [
+    "EASTERN_ORTHODOX",
+    "CATHOLIC"
+   ],
+   "group": "LATIN",
+   "summary": {
+    "en": "Pope and monk, called \"the Dialogist\" in the East.",
+    "nl": "Paus en monnik, in het Oosten \"de Dialogist\" genoemd."
+   },
+   "life": {
+    "en": [
+     "Gregory was prefect of Rome before he gave his family property to found monasteries and became a monk. He served as papal envoy in Constantinople and was elected pope in 590.",
+     "He fed Rome in famine and plague and sent Augustine to the English in 597. The East calls him \"the Dialogist\" after his Dialogues, and the Byzantine rite ascribes the Liturgy of the Presanctified Gifts to him."
+    ],
+    "nl": [
+     "Gregorius was prefect van Rome voordat hij zijn familiebezit gaf om kloosters te stichten en monnik werd. Hij was pauselijk gezant in Constantinopel en werd in 590 tot paus gekozen.",
+     "Hij voedde Rome in hongersnood en pest en zond in 597 Augustinus naar de Engelsen. Het Oosten noemt hem \"de Dialogist\" naar zijn Dialogen, en de Byzantijnse ritus schrijft hem de Liturgie van de voorafgewijde gaven toe."
+    ]
+   },
+   "works": [
+    {
+     "en": "Moralia on Job",
+     "nl": "Moralia over Job"
+    },
+    {
+     "en": "Pastoral Rule",
+     "nl": "Regel voor herders"
+    },
+    {
+     "en": "Dialogues",
+     "nl": "Dialogen"
+    },
+    {
+     "en": "Homilies on the Gospels and on Ezekiel",
+     "nl": "Homilieën over de evangeliën en over Ezechiël"
+    }
+   ],
+   "teaching": {
+    "en": [
+     "The pastor must first rule himself in humility; Scripture is read with the heart and grows with the one who reads it."
+    ],
+    "nl": [
+     "De herder moet eerst zichzelf in nederigheid besturen; de Schrift wordt met het hart gelezen en groeit met wie haar leest."
+    ]
+   },
+   "quote": {
+    "en": "The divine words grow with the one who reads them.",
+    "nl": "De goddelijke woorden groeien met wie ze leest."
+   },
+   "quoteSource": "Homilies on Ezekiel 1.7.8 (\"divina eloquia cum legente crescunt\")",
+   "dbName": "Gregory the Dialogist"
+  },
+  {
+   "id": "bede",
+   "name": {
+    "en": "Bede the Venerable",
+    "nl": "Beda de Eerbiedwaardige"
+   },
+   "era": "c. 673–735",
+   "place": {
+    "en": "Wearmouth and Jarrow (Northumbria)",
+    "nl": "Wearmouth en Jarrow (Northumbria)"
+   },
+   "feast": {
+    "en": "25 May (West) · 27 May (East)",
+    "nl": "25 mei (West) · 27 mei (Oost)"
+   },
+   "traditions": [
+    "EASTERN_ORTHODOX",
+    "CATHOLIC"
+   ],
+   "group": "LATIN",
+   "summary": {
+    "en": "Monk of Jarrow, Bible scholar and historian of the English Church.",
+    "nl": "Monnik van Jarrow, bijbelgeleerde en geschiedschrijver van de Engelse Kerk."
+   },
+   "life": {
+    "en": [
+     "Bede was given to the monastery of Wearmouth at the age of seven and spent his life as a monk at Jarrow. He wrote commentaries on most of the Bible and finished his Ecclesiastical History of the English People in 731.",
+     "His work made dating years \"from the Incarnation\" (AD) common in the West. Rome named him a Doctor of the Church in 1899; Orthodox calendars also honour him as a Western saint from before the schism."
+    ],
+    "nl": [
+     "Beda werd op zevenjarige leeftijd aan het klooster van Wearmouth toevertrouwd en leefde zijn hele leven als monnik in Jarrow. Hij schreef commentaren op het grootste deel van de Bijbel en voltooide in 731 zijn Kerkelijke geschiedenis van het Engelse volk.",
+     "Door zijn werk werd het tellen van jaren \"vanaf de menswording\" (n.Chr.) gewoon in het Westen. Rome riep hem in 1899 uit tot kerkleraar; ook orthodoxe kalenders eren hem als westerse heilige van vóór het schisma."
+    ]
+   },
+   "works": [
+    {
+     "en": "Ecclesiastical History of the English People",
+     "nl": "Kerkelijke geschiedenis van het Engelse volk"
+    },
+    {
+     "en": "On the Reckoning of Time",
+     "nl": "Over de tijdrekening"
+    },
+    {
+     "en": "Commentaries on Scripture",
+     "nl": "Commentaren op de Schrift"
+    }
+   ],
+   "teaching": {
+    "en": [
+     "Scripture is read with the Fathers, and history shows God at work in the conversion of peoples."
+    ],
+    "nl": [
+     "De Schrift wordt met de Vaders gelezen, en de geschiedenis toont God aan het werk in de bekering van volken."
+    ]
+   },
+   "quote": {
+    "en": "I beseech thee, good Jesus, that to whom thou hast graciously granted sweetly to partake of the words of thy wisdom and knowledge, thou wilt also vouchsafe that he may some time or other come to thee, the fountain of all wisdom.",
+    "nl": "Ik smeek U, goede Jezus, dat Gij hem, aan wie Gij genadig hebt gegeven zoet te delen in de woorden van uw wijsheid en kennis, ook zult vergunnen eens tot U te komen, de bron van alle wijsheid."
+   },
+   "quoteSource": "Ecclesiastical History 5.24 (tr. Jane / Giles)",
+   "dbName": "Bede"
+  },
+  {
+   "id": "jacob-serugh",
+   "name": {
+    "en": "Jacob of Serugh",
+    "nl": "Jakob van Serug"
+   },
+   "era": "c. 451–521",
+   "place": {
+    "en": "Serugh and Batnan (Mesopotamia)",
+    "nl": "Serug en Batnan (Mesopotamië)"
+   },
+   "feast": {
+    "en": "29 November (Syriac Orthodox, Maronite) · 5 April in some Maronite calendars",
+    "nl": "29 november (Syrisch-Orthodox, Maronitisch) · 5 april in sommige Maronitische kalenders"
+   },
+   "traditions": [
+    "ORIENTAL_ORTHODOX"
+   ],
+   "group": "SYRIAC",
+   "summary": {
+    "en": "Syriac poet-bishop, called \"the Flute of the Holy Spirit\".",
+    "nl": "Syrische dichter-bisschop, \"de fluit van de Heilige Geest\" genoemd."
+   },
+   "life": {
+    "en": [
+     "Jacob studied at Edessa and served as a chorbishop in the region of Serugh. In 519 he became bishop of Batnan of Serugh and died there in 521.",
+     "He wrote hundreds of metrical homilies (memre) on Scripture and the feasts, which are still sung and read in the Syriac Churches. The Syriac Orthodox Church honours him as one of its great teachers; the Maronite Church also keeps his feast."
+    ],
+    "nl": [
+     "Jakob studeerde in Edessa en was korbisschop in de streek van Serug. In 519 werd hij bisschop van Batnan van Serug, waar hij in 521 stierf.",
+     "Hij schreef honderden metrische homilieën (memre) over de Schrift en de feesten, die in de Syrische Kerken nog worden gezongen en gelezen. De Syrisch-Orthodoxe Kerk eert hem als een van haar grote leraren; ook de Maronitische Kerk viert zijn feest."
+    ]
+   },
+   "works": [
+    {
+     "en": "Metrical homilies (memre)",
+     "nl": "Metrische homilieën (memre)"
+    },
+    {
+     "en": "Letters",
+     "nl": "Brieven"
+    }
+   ],
+   "teaching": {
+    "en": [
+     "The Old Testament is full of types of Christ and the Church; the poet reads it as a veiled picture that Christ unveils."
+    ],
+    "nl": [
+     "Het Oude Testament staat vol voorafbeeldingen van Christus en de Kerk; de dichter leest het als een gesluierd beeld dat Christus onthult."
+    ]
+   },
+   "quote": {
+    "en": "In his mysterious plans the Father had destined a bride for his only Son and presented her to him under the guise of prophetic images.",
+    "nl": "In zijn geheimvolle plan had de Vader een bruid bestemd voor zijn eniggeboren Zoon en haar aan Hem voorgesteld in de gedaante van profetische beelden."
+   },
+   "quoteSource": "Homily on the Veil on Moses' Face (Memra 79, Bedjan III)",
+   "dbName": "Jacob of Serugh"
+  },
+  {
+   "id": "philoxenus",
+   "name": {
+    "en": "Philoxenus of Mabbug",
+    "nl": "Philoxenus van Mabbug"
+   },
+   "era": "c. 440–523",
+   "place": {
+    "en": "Mabbug (Hierapolis); exile in Thrace",
+    "nl": "Mabbug (Hiërapolis); ballingschap in Thracië"
+   },
+   "feast": {
+    "en": "10 December (Syriac)",
+    "nl": "10 december (Syrisch)"
+   },
+   "traditions": [
+    "ORIENTAL_ORTHODOX"
+   ],
+   "group": "SYRIAC",
+   "summary": {
+    "en": "Bishop of Mabbug, ascetic teacher and defender of the one nature of the incarnate Word.",
+    "nl": "Bisschop van Mabbug, leraar van het ascetisch leven en verdediger van de ene natuur van het vleesgeworden Woord."
+   },
+   "life": {
+    "en": [
+     "Philoxenus (Aksenaya in Syriac) studied at Edessa and became bishop of Mabbug in 485. He was a leading opponent of the Council of Chalcedon.",
+     "In 507–508 he had a new Syriac translation of the New Testament made, the Philoxenian version. Emperor Justin I sent him into exile in 519, and he died at Philippopolis in Thrace in 523."
+    ],
+    "nl": [
+     "Philoxenus (Aksenaya in het Syrisch) studeerde in Edessa en werd in 485 bisschop van Mabbug. Hij was een van de leidende tegenstanders van het Concilie van Chalcedon.",
+     "In 507–508 liet hij een nieuwe Syrische vertaling van het Nieuwe Testament maken, de Philoxeense versie. Keizer Justinus I verbande hem in 519, en hij stierf in 523 in Philippopolis in Thracië."
+    ]
+   },
+   "works": [
+    {
+     "en": "Thirteen Discourses on the Christian Life",
+     "nl": "Dertien verhandelingen over het christelijk leven"
+    },
+    {
+     "en": "Letters",
+     "nl": "Brieven"
+    },
+    {
+     "en": "Christological treatises",
+     "nl": "Christologische verhandelingen"
+    }
+   ],
+   "teaching": {
+    "en": [
+     "Faith and simplicity come first in the spiritual life; the Word became man without change, so that one and the same suffered in the flesh."
+    ],
+    "nl": [
+     "Geloof en eenvoud komen eerst in het geestelijk leven; het Woord werd mens zonder verandering, zodat één en dezelfde in het vlees leed."
+    ]
+   },
+   "quote": {
+    "en": "It is well known that simplicity is born of purity of heart.",
+    "nl": "Het is welbekend dat eenvoud geboren wordt uit zuiverheid van hart."
+   },
+   "quoteSource": "Thirteen Discourses, Discourse 4 (tr. Budge, 1894)",
+   "dbName": "Philoxenus of Mabbug"
+  },
+  {
+   "id": "shenoute",
+   "name": {
+    "en": "Shenoute the Archimandrite",
+    "nl": "Shenoute de Archimandriet"
+   },
+   "era": "c. 348–465",
+   "place": {
+    "en": "White Monastery, Atripe (Upper Egypt)",
+    "nl": "Witte Klooster, Atripe (Opper-Egypte)"
+   },
+   "feast": {
+    "en": "7 Abib (Coptic)",
+    "nl": "7 Abib (Koptisch)"
+   },
+   "traditions": [
+    "ORIENTAL_ORTHODOX"
+   ],
+   "group": "DESERT",
+   "summary": {
+    "en": "Abbot of the White Monastery and the greatest writer in Coptic.",
+    "nl": "Abt van het Witte Klooster en de grootste schrijver in het Koptisch."
+   },
+   "life": {
+    "en": [
+     "Shenoute led the White Monastery near Sohag for decades from about 385. His federation housed thousands of monks and nuns.",
+     "He went with Cyril of Alexandria to the Council of Ephesus in 431. The Coptic Church honours him as a father of its monastic life and its literature."
+    ],
+    "nl": [
+     "Shenoute leidde vanaf ongeveer 385 tientallen jaren het Witte Klooster bij Sohag. Zijn federatie telde duizenden monniken en nonnen.",
+     "Hij ging met Cyrillus van Alexandrië naar het Concilie van Efeze in 431. De Koptische Kerk eert hem als vader van haar monastieke leven en haar literatuur."
+    ]
+   },
+   "works": [
+    {
+     "en": "Canons (monastic rules)",
+     "nl": "Canones (kloosterregels)"
+    },
+    {
+     "en": "Discourses",
+     "nl": "Redevoeringen"
+    }
+   ],
+   "teaching": {
+    "en": [
+     "Monks and lay people must live by God's law in deed: wealth is given for mercy to the poor."
+    ],
+    "nl": [
+     "Monniken en leken moeten Gods wet met daden naleven: rijkdom is gegeven voor barmhartigheid jegens de armen."
+    ]
+   },
+   "quote": {
+    "en": "Do you want your riches to be of use in the time of your need? Use them for mercy, and you will already understand their full usefulness at the hour when you give back your spirit into the hands of God. Jesus Christ, God and the Son of God, gave them to you.",
+    "nl": "Wilt gij dat uw rijkdom u tot nut is in de tijd van uw nood? Gebruik hem voor barmhartigheid, en gij zult zijn volle nut al verstaan in het uur waarin gij uw geest in de handen van God teruggeeft. Jezus Christus, God en de Zoon van God, heeft hem u gegeven."
+   },
+   "quoteSource": "On the Tongue (De lingua, CSCO 96:67, tr. from Wiesmann)",
+   "dbName": "Shenoute the Archimandrite"
+  },
+  {
+   "id": "gregory-narek",
+   "name": {
+    "en": "Gregory of Narek",
+    "nl": "Gregorius van Narek"
+   },
+   "era": "c. 951–1003",
+   "place": {
+    "en": "Monastery of Narek (near Lake Van)",
+    "nl": "Klooster van Narek (bij het Vanmeer)"
+   },
+   "feast": {
+    "en": "Holy Translators (movable Saturday in October, Armenian Apostolic) · 27 February (Roman Martyrology)",
+    "nl": "Heilige Vertalers (beweeglijke zaterdag in oktober, Armeens-Apostolisch) · 27 februari (Romeins Martyrologium)"
+   },
+   "traditions": [
+    "ORIENTAL_ORTHODOX",
+    "CATHOLIC"
+   ],
+   "group": "ARMENIAN",
+   "summary": {
+    "en": "Armenian monk and mystic, author of the Book of Lamentations.",
+    "nl": "Armeense monnik en mysticus, schrijver van het Boek der Klaagliederen."
+   },
+   "life": {
+    "en": [
+     "Gregory lived and taught at the monastery of Narek on the southern shore of Lake Van. Around 1002 he finished his Book of Lamentations, 95 prayers \"speaking with God from the depths of the heart\".",
+     "Armenians call the book simply \"Narek\" and keep it as a book of prayer. He is a saint of the Armenian Apostolic Church; in 2015 Pope Francis declared him a Doctor of the Church."
+    ],
+    "nl": [
+     "Gregorius leefde en onderwees in het klooster van Narek aan de zuidoever van het Vanmeer. Rond 1002 voltooide hij zijn Boek der Klaagliederen, 95 gebeden \"spreken met God vanuit de diepte van het hart\".",
+     "Armeniërs noemen het boek eenvoudig \"Narek\" en gebruiken het als gebedenboek. Hij is een heilige van de Armeens-Apostolische Kerk; in 2015 riep paus Franciscus hem uit tot kerkleraar."
+    ]
+   },
+   "works": [
+    {
+     "en": "Book of Lamentations (Narek)",
+     "nl": "Boek der Klaagliederen (Narek)"
+    },
+    {
+     "en": "Commentary on the Song of Songs",
+     "nl": "Commentaar op het Hooglied"
+    },
+    {
+     "en": "Odes and hymns",
+     "nl": "Oden en hymnen"
+    }
+   ],
+   "teaching": {
+    "en": [
+     "Honest repentance and trust in God's mercy open the way to healing; the sinner speaks to God as to the physician of souls."
+    ],
+    "nl": [
+     "Oprecht berouw en vertrouwen op Gods barmhartigheid openen de weg naar genezing; de zondaar spreekt tot God als tot de arts van de ziel."
+    ]
+   },
+   "quote": {
+    "en": "The voice of a sighing heart, its sobs and mournful cries, I offer up to you, O Seer of Secrets.",
+    "nl": "De stem van een zuchtend hart, zijn snikken en klaagkreten, breng ik U, o Kenner van het verborgene."
+   },
+   "quoteSource": "Book of Lamentations, Prayer 1 (tr. Samuelian)",
+   "dbName": null
+  },
+  {
+   "id": "gregory-palamas",
+   "name": {
+    "en": "Gregory Palamas",
+    "nl": "Gregorius Palamas"
+   },
+   "era": "1296–1359",
+   "place": {
+    "en": "Mount Athos and Thessalonica",
+    "nl": "Athos en Thessaloniki"
+   },
+   "feast": {
+    "en": "14 November · Second Sunday of Great Lent",
+    "nl": "14 november · Tweede zondag van de Grote Vasten"
+   },
+   "traditions": [
+    "EASTERN_ORTHODOX"
+   ],
+   "group": "BYZANTINE",
+   "summary": {
+    "en": "Athonite monk and archbishop of Thessalonica who defended hesychast prayer.",
+    "nl": "Monnik van de Athos en aartsbisschop van Thessaloniki die het hesychastisch gebed verdedigde."
+   },
+   "life": {
+    "en": [
+     "Gregory left the imperial court to become a monk on Mount Athos. When Barlaam of Calabria mocked the hesychast monks, Gregory wrote the Triads in their defence.",
+     "Councils in Constantinople in 1341, 1347 and 1351 upheld his teaching. He became archbishop of Thessalonica in 1347 and was canonised in 1368. The Orthodox Church keeps his memory on the Second Sunday of Lent."
+    ],
+    "nl": [
+     "Gregorius verliet het keizerlijk hof om monnik te worden op de Athos. Toen Barlaam van Calabrië de hesychastische monniken bespotte, schreef Gregorius de Triaden ter verdediging van hen.",
+     "Concilies in Constantinopel in 1341, 1347 en 1351 bevestigden zijn leer. Hij werd in 1347 aartsbisschop van Thessaloniki en in 1368 heilig verklaard. De Orthodoxe Kerk gedenkt hem op de tweede zondag van de Vasten."
+    ]
+   },
+   "works": [
+    {
+     "en": "Triads in Defence of the Holy Hesychasts",
+     "nl": "Triaden ter verdediging van de heilige hesychasten"
+    },
+    {
+     "en": "One Hundred and Fifty Chapters",
+     "nl": "Honderdvijftig hoofdstukken"
+    },
+    {
+     "en": "Homilies",
+     "nl": "Homilieën"
+    }
+   ],
+   "teaching": {
+    "en": [
+     "God is unknowable in his essence but truly shares himself in his uncreated energies; the light of Tabor is this uncreated light, and the saints are deified by grace."
+    ],
+    "nl": [
+     "God is in zijn wezen onkenbaar, maar deelt zich werkelijk mee in zijn ongeschapen energieën; het licht van de Tabor is dit ongeschapen licht, en de heiligen worden door genade vergoddelijkt."
+    ]
+   },
+   "quote": {
+    "en": "Let us, considering the Mystery of the Transfiguration of the Lord, strive to be illumined by this Light ourselves and encourage in ourselves love and striving towards the Unfading Glory and Beauty.",
+    "nl": "Laten wij, terwijl wij het mysterie van de gedaanteverandering van de Heer overwegen, ernaar streven zelf door dit Licht verlicht te worden en in ons de liefde en het verlangen naar de onvergankelijke Heerlijkheid en Schoonheid aanwakkeren."
+   },
+   "quoteSource": "Homily on the Holy Transfiguration",
+   "dbName": null
   }
  ],
  "leaders": [

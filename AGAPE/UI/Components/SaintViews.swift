@@ -80,7 +80,7 @@ struct SaintOfDayCard: View {
                             .lineLimit(5).padding(.top, 6)
                     }
                     if !saint.others.isEmpty {
-                        Text(theme.t("saint_also")).textRole(theme.type.labelMedium).foregroundStyle(c.accent).padding(.top, 8)
+                        Text(theme.t("saint_also")).textRole(theme.type.labelMedium).foregroundStyle(c.accentText).padding(.top, 8)
                         ForEach(saint.others.prefix(3), id: \.self) { name in
                             Text(name).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted).padding(.top, 2)
                         }

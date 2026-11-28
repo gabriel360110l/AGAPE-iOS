@@ -1,0 +1,57 @@
+# Builds the app and runs the tests on a Mac in the cloud, so compile errors show up on every push and PR
+# without anyone opening Xcode (IOS_PORT.md §5.22). No secrets needed: without AGAPE/Supabase.plist the app runs
+# without accounts, and the simulator build is not signed.
+name: iOS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  content:
+    name: Content matches the Swift models
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/check_content_schema.py
+
+  build:
+    name: Build and test (simulator)
+    needs: content
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Newest Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+      - name: Pick an iPhone simulator
+        id: sim
+        run: |
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')))")
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+      - name: Build and test
+        run: |
+          mkdir -p build
+          status=0
+          xcodebuild test \
+            -project AGAPE.xcodeproj -scheme AGAPE \
+            -destination "id=${{ steps.sim.outputs.id }}" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            -resultBundlePath build/AGAPE.xcresult > build/xcodebuild.log 2>&1 || status=$?
+          grep -E "error:|Test Case .* failed|\*\* (BUILD|TEST)" build/xcodebuild.log | sort -u | head -300 || true
+          tail -5 build/xcodebuild.log
+          exit $status
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xcodebuild-log
+          path: build/xcodebuild.log

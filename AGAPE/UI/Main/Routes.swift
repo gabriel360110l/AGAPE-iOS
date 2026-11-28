@@ -16,6 +16,9 @@ enum Route: Hashable {
     case fathers
     case father(String)
     case leaders
+    /** The Saints section: all saints by group, and one saint. */
+    case saints
+    case saint(String)
     /** The prayer rope for the Jesus Prayer. */
     case chotki
     /** How the Church fasts: today's rule, the seasons and why. */

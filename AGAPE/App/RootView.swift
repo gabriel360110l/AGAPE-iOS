@@ -8,9 +8,15 @@ import WidgetKit
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.colorScheme) private var systemScheme
+    /** The opening screen, once per launch (AgapeIntro). */
     @State private var showIntro = true
-    /** Bumped when the tradition changes, so the intro starts over with the new cross. */
-    @State private var introRun = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /** The church whose transition is running (the eagle for the Eastern Orthodox). */
+    @State private var sacredTo: Tradition?
+    /** The opening with the dove has played in this launch (it plays once, on the very first launch). */
+    @State private var openingDone = false
+    /** The app's content, which fades in again after a language change (AgapeRoot's fade). */
+    @State private var contentFade = 1.0
 
     private var accountId: String {
         if case let .signedIn(id, _, _) = model.auth.state { return id }
@@ -23,18 +29,61 @@ struct RootView: View {
         let theme = AgapeTheme(style: model.previewStyle ?? s.currentStyle, dark: dark, fontScale: s.fontScale, language: s.language)
         let inApp = s.readyForSignIn && model.auth.state.isSignedIn
         ZStack {
-            if inApp {
-                MainTabView().transition(.opacity)
-            } else if model.auth.state != .loading {
-                OnboardingView().transition(.opacity)
-            }
-            if showIntro {
-                StartupIntro(tradition: s.tradition) {
-                    withAnimation(.timingCurve(0.4, 0, 0.2, 1, duration: 0.45)) { showIntro = false }
+            Group {
+                if inApp {
+                    MainTabView().transition(.opacity)
+                } else if model.auth.state != .loading {
+                    OnboardingView().transition(.opacity)
                 }
-                .id(introRun)
-                .transition(.asymmetric(insertion: .opacity.animation(.linear(duration: 0.15)), removal: .opacity))
+            }
+            .opacity(contentFade)
+            if showIntro && !s.showsOpening {
+                StartupIntro {
+                    withAnimation(.linear(duration: 0.25)) { showIntro = false }
+                }
+                .transition(.opacity)
                 .zIndex(1)
+            }
+            // The very first launch opens with the dove rising from the tomb, in place of the short intro; it then
+            // reveals the welcome screen.
+            if s.showsOpening && !openingDone {
+                AgapeOpening(still: reduceMotion) {
+                    showIntro = false
+                    openingDone = true
+                    model.settings.openingSeen = true
+                    model.settings.openingReplay = false
+                }
+                .zIndex(3)
+            }
+            switch sacredTo {
+            case .easternOrthodox: EagleTransition(onSwap: { applySwitch() }, onDone: { sacredTo = nil }).zIndex(2)
+            case .orientalOrthodox: StaffTransition(onSwap: { applySwitch() }, onDone: { sacredTo = nil }).zIndex(2)
+            case .catholic: PortaSantaTransition(onSwap: { applySwitch() }, onDone: { sacredTo = nil }).zIndex(2)
+            case nil: EmptyView()
+            }
+        }
+        // A church chosen in Settings: its transition covers the screen and the app switches underneath. With Reduce
+        // Motion, the app switches with a short fade.
+        // A language change in the app is a short fade, as on Android, rather than a jump.
+        // Asked for again in Settings: play it once more, even when it already played in this launch.
+        .onChange(of: s.openingReplay) { _, replay in
+            if replay { openingDone = false }
+        }
+        .onChange(of: s.language) {
+            guard inApp, !reduceMotion else { return }
+            contentFade = 0
+            withAnimation(.timingCurve(0.4, 0, 0.2, 1, duration: 0.32)) { contentFade = 1 }
+        }
+        .onChange(of: model.switchingTo) { _, new in
+            guard let new else { return }
+            Task {
+                // Let the Settings sheet slide away first.
+                try? await Task.sleep(for: .milliseconds(350))
+                if !reduceMotion {
+                    sacredTo = new
+                } else {
+                    withAnimation(.easeInOut(duration: 0.35)) { applySwitch() }
+                }
             }
         }
         .animation(.easeInOut(duration: 0.45), value: inApp)
@@ -53,8 +102,6 @@ struct RootView: View {
                 s.hourReminders = HourReminder.defaults(book.hours)
             }
             Reminders.reschedule(settings: s, content: model.content)
-            introRun += 1
-            withAnimation(.linear(duration: 0.15)) { showIntro = true }
         }
         .environment(\.agape, theme)
         .environment(\.locale, s.language.locale)
@@ -68,5 +115,11 @@ struct RootView: View {
         case .light: false
         case .dark: true
         }
+    }
+
+    private func applySwitch() {
+        guard let new = model.switchingTo else { return }
+        model.settings.tradition = new
+        model.switchingTo = nil
     }
 }
