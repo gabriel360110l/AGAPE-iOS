@@ -37,9 +37,10 @@ struct RootView: View {
                 .transition(.opacity)
                 .zIndex(1)
             }
-            if sacredTo == .easternOrthodox {
-                EagleTransition(onSwap: { applySwitch() }, onDone: { sacredTo = nil })
-                    .zIndex(2)
+            switch sacredTo {
+            case .easternOrthodox: EagleTransition(onSwap: { applySwitch() }, onDone: { sacredTo = nil }).zIndex(2)
+            case .orientalOrthodox: StaffTransition(onSwap: { applySwitch() }, onDone: { sacredTo = nil }).zIndex(2)
+            default: EmptyView()
             }
         }
         // A church chosen in Settings: its transition covers the screen and the app switches underneath. Without a
@@ -49,7 +50,7 @@ struct RootView: View {
             Task {
                 // Let the Settings sheet slide away first.
                 try? await Task.sleep(for: .milliseconds(350))
-                if new == .easternOrthodox && !reduceMotion {
+                if new != .catholic && !reduceMotion {
                     sacredTo = new
                 } else {
                     withAnimation(.easeInOut(duration: 0.35)) { applySwitch() }
