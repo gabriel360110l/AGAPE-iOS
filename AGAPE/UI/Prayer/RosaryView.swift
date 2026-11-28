@@ -18,6 +18,7 @@ struct RosaryView: View {
     @State private var finished = false
     /** Whole prayer texts instead of three lines; kept while stepping on, like on Android. */
     @State private var expanded = false
+    @State private var quiet = false
 
     var body: some View {
         let c = theme.colors
@@ -75,17 +76,41 @@ struct RosaryView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .toolbar(.hidden, for: .tabBar)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { quiet = true } label: { Image(systemName: "moon") }
+                    .accessibilityLabel(theme.t("quiet_mode"))
+            }
+        }
+        .fullScreenCover(isPresented: $quiet) {
+            let current = steps[step]
+            let kicker = StepCard.kicker(current, theme)
+            QuietCounter(
+                headline: finished ? theme.t("rosary_done_title") : kicker,
+                detail: finished ? set.title[lang] : current.prayers.map { $0.title[lang] }.joined(separator: " · "),
+                text: nil,
+                description: "\(theme.t("rosary_title")), \(kicker), \(step + 1) / \(steps.count)",
+                onTap: { next(quietMode: true) },
+                onBack: { finished = false; go(step - 1) },
+                onExit: { quiet = false }
+            )
+            .environment(\.agape, theme)
+        }
     }
 
-    private func go(_ to: Int) {
+    private func go(_ to: Int, quietMode: Bool = false) {
         guard Rosary.steps.indices.contains(to) else { return }
         withAnimation(.easeInOut(duration: 0.22)) { step = to }
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        // A marker on every large bead: an Our Father, a new decade.
+        let marker = Rosary.kind(Rosary.steps[to].bead) == .large
+        CounterHaptics.buzz(buzzFor(marker: marker, vibration: true, quiet: quietMode, quietMarkers: model.settings.quietMarkers))
     }
 
-    private func next() {
+    private func next() { next(quietMode: false) }
+
+    private func next(quietMode: Bool) {
         if step < Rosary.steps.count - 1 {
-            go(step + 1)
+            go(step + 1, quietMode: quietMode)
         } else if !finished {
             withAnimation(.easeInOut(duration: 0.22)) { finished = true }
             UINotificationFeedbackGenerator().notificationOccurred(.success)
@@ -154,9 +179,12 @@ private struct StepCard: View {
         }
     }
 
-    private var kicker: String {
-        if let d = step.decade, step.count > 0 { return theme.t("rosary_decade_count", theme.t(Self.ordinals[d]), step.count) }
-        if let d = step.decade { return theme.t("rosary_mystery_n", theme.t(Self.ordinals[d])) }
+    private var kicker: String { Self.kicker(step, theme) }
+
+    /** Where a step is in the Rosary: the opening, a mystery and its Hail Mary, or the closing. */
+    static func kicker(_ step: RosaryStep, _ theme: AgapeTheme) -> String {
+        if let d = step.decade, step.count > 0 { return theme.t("rosary_decade_count", theme.t(ordinals[d]), step.count) }
+        if let d = step.decade { return theme.t("rosary_mystery_n", theme.t(ordinals[d])) }
         return theme.t(step.bead == Rosary.medal ? "rosary_closing" : "rosary_opening")
     }
 }
