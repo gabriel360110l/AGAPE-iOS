@@ -28,7 +28,7 @@ Legend: ✅ done · 🟡 partly · ❌ not yet · ➖ different on iOS on purpos
 | Info.plist: 120 Hz, ATS exception for calapi, export compliance, en/nl | ✅ |
 | Privacy manifest | ✅ `AGAPE/PrivacyInfo.xcprivacy` (to re-check once location and more SDKs come in) |
 | Location text in Info.plist | ✅ NSLocationWhenInUseUsageDescription, for the sun times |
-| Logic tests taken over (calendar, fasting, rosary, sun, timelines) | 🟡 calendar, fasting, Coptic readings, sun times, reminder budget, prayer count, palette contrast and all four animation timelines; rosary not yet |
+| Logic tests taken over (calendar, fasting, rosary, sun, timelines) | ✅ calendar, fasting, Coptic readings, sun times, reminder budget, prayer count, rope and Rosary, palette contrast and all four animation timelines |
 | Snapshot JSON identical to Android (shared test) | ❌ |
 | Sign in with Apple, Google (iOS client), e-mail, delete account | 🟡 code present; Apple capability and Google iOS client must be set up by Gabriel |
 | Notifications within 64, bell as `.caf`, sun times planned ahead | ✅ the 64 budget (ReminderBudgetTests), hours by the sun planned three days ahead; the bell stays a .wav, which iOS accepts |
