@@ -3,7 +3,7 @@ import SwiftUI
 /** Everything a screen needs to draw in the current style: colours, type, shapes and the app language. */
 struct AgapeTheme {
     let style: VisualStyle
-    let colors: AgapeColors
+    var colors: AgapeColors
     let type: AgapeType
     let language: AppLanguage
 
@@ -41,6 +41,28 @@ struct AgapeTheme {
     }
 
     static let preview = AgapeTheme(style: .navyCream, dark: false, fontScale: 1, language: .english)
+}
+
+/**
+ * Real black under the prayer screens when the person asked for it and the theme is dark, so that praying at night the
+ * screen gives off as little light as possible (TrueBlack in Theme.kt). In light mode nothing changes.
+ */
+struct PrayerBlack: ViewModifier {
+    @Environment(AppModel.self) private var model
+    @Environment(\.agape) private var theme
+
+    func body(content: Content) -> some View {
+        if model.settings.prayerTrueBlack && theme.colors.isDark {
+            var black = theme
+            black.colors = theme.colors.trueBlack()
+            return AnyView(content.environment(\.agape, black).background(Color.black.ignoresSafeArea()))
+        }
+        return AnyView(content)
+    }
+}
+
+extension View {
+    func prayerBlack() -> some View { modifier(PrayerBlack()) }
 }
 
 private struct AgapeThemeKey: EnvironmentKey {

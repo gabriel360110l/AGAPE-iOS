@@ -231,7 +231,7 @@ private struct PeriodCard: View {
                 Text(dutch ? "\(period.length) dagen" : "\(period.length) days").textRole(theme.type.labelSmall).foregroundStyle(c.inkFaint)
             }
             Text("\(Self.short(period.start, lang)) – \(Self.short(period.end, lang))")
-                .textRole(theme.type.labelMedium).foregroundStyle(c.accent).padding(.top, 2)
+                .textRole(theme.type.labelMedium).foregroundStyle(c.accentText).padding(.top, 2)
             Text(status).textRole(theme.type.labelMedium).foregroundStyle(running ? c.primary : c.inkMuted).padding(.top, 2)
             if running {
                 ProgressLine(value: Double(period.start.days(until: today) + 1) / Double(period.length)).padding(.top, 8)

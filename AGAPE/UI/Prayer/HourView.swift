@@ -179,7 +179,7 @@ private struct PrayerSectionView: View {
             }
         case .rubric:
             Text((section.body?[lang] ?? []).joined(separator: "\n"))
-                .textRole(theme.type.bodyMedium).italic().foregroundStyle(c.accent)
+                .textRole(theme.type.bodyMedium).italic().foregroundStyle(c.accentText)
         case .heading:
             VStack(spacing: 8) {
                 Ornament(width: 90)

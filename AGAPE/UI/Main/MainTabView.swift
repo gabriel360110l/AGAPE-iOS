@@ -60,9 +60,9 @@ private struct TabStack<Root: View>: View {
                         ReaderView(book: book, chapter: chapter, focusVerse: verse)
                     case let .hour(id):
                         // The Catholic prayer book's Rosary opens bead by bead instead of as plain text.
-                        if id == RosaryView.id { RosaryView() } else { HourView(hourId: id) }
+                        Group { if id == RosaryView.id { RosaryView() } else { HourView(hourId: id) } }.prayerBlack()
                     case .chotki:
-                        ChotkiView()
+                        ChotkiView().prayerBlack()
                     case .fasting:
                         FastingView()
                     case let .article(id):
@@ -82,7 +82,7 @@ private struct TabStack<Root: View>: View {
                     case let .saint(id):
                         SaintView(saintId: id)
                     case let .prayerText(id):
-                        PrayerTextView(prayerId: id)
+                        PrayerTextView(prayerId: id).prayerBlack()
                     case .plans:
                         PlansView()
                     case let .plan(id):

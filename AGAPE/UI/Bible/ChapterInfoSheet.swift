@@ -231,7 +231,7 @@ struct ChapterInfoSheet: View {
 
     @ViewBuilder private func themes(_ themes: [String]) -> some View {
         if !themes.isEmpty {
-            Text(themes.joined(separator: " · ")).textRole(theme.type.labelMedium).foregroundStyle(theme.colors.accent)
+            Text(themes.joined(separator: " · ")).textRole(theme.type.labelMedium).foregroundStyle(theme.colors.accentText)
         }
     }
 }

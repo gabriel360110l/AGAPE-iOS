@@ -61,7 +61,7 @@ struct SaintsView: View {
                 Monogram(name: saint.name[lang])
                 VStack(alignment: .leading, spacing: 2) {
                     Text(saint.name[lang]).textRole(theme.type.titleLarge).foregroundStyle(c.ink).multilineTextAlignment(.leading)
-                    Text(saint.title[lang]).textRole(theme.type.labelMedium).foregroundStyle(c.accent)
+                    Text(saint.title[lang]).textRole(theme.type.labelMedium).foregroundStyle(c.accentText)
                     Text([feast?.date[lang], names].compactMap { $0 }.joined(separator: "  ·  "))
                         .textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted).lineLimit(2)
                 }
@@ -87,7 +87,7 @@ struct SaintView: View {
                 VStack(spacing: 4) {
                     Monogram(name: saint.name[lang], size: 84)
                     Text(saint.name[lang]).textRole(theme.type.displaySmall).foregroundStyle(c.ink).padding(.top, 10)
-                    Text(saint.title[lang]).textRole(theme.type.titleMedium).foregroundStyle(c.accent)
+                    Text(saint.title[lang]).textRole(theme.type.titleMedium).foregroundStyle(c.accentText)
                     if let lived = saint.lived?[lang], !lived.isEmpty {
                         Text(lived).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
                     }

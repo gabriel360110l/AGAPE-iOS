@@ -66,7 +66,7 @@ struct PlanView: View {
                         Text(plan.title[lang]).textRole(theme.type.headlineMedium).foregroundStyle(c.ink)
                         Text(plan.description[lang]).textRole(theme.type.bodyLarge).foregroundStyle(c.inkMuted)
                         Text(theme.t("plan_length", days.count) + (plan.locked ? " · " + theme.t("plans_with_quizzes") : ""))
-                            .textRole(theme.type.labelMedium).foregroundStyle(c.accent)
+                            .textRole(theme.type.labelMedium).foregroundStyle(c.accentText)
                         if progress != nil {
                             ProgressLine(value: Double(done.count) / Double(max(days.count, 1))).padding(.vertical, 4)
                             if let next = PlanEngine.nextDay(days.count, completed: done) {
@@ -140,7 +140,7 @@ struct PlanDayView: View {
                 let council = planDay.councilId.flatMap { model.content.council($0) }
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text(plan.title[lang]).textRole(theme.type.labelLarge).foregroundStyle(c.accent)
+                        Text(plan.title[lang]).textRole(theme.type.labelLarge).foregroundStyle(c.accentText)
                         Text(title).textRole(theme.type.headlineMedium).foregroundStyle(c.ink)
                         if let council {
                             Text("\(council.year)").textRole(theme.type.labelMedium).foregroundStyle(c.inkMuted)

@@ -59,7 +59,7 @@ struct ChotkiView: View {
 
                 if count.rounds > 0 {
                     Text(theme.t("rope_rounds", count.rounds))
-                        .textRole(theme.type.labelMedium).foregroundStyle(c.accent).padding(.top, 10)
+                        .textRole(theme.type.labelMedium).foregroundStyle(c.accentText).padding(.top, 10)
                 }
 
                 HStack(spacing: 10) {
@@ -92,7 +92,7 @@ struct ChotkiView: View {
                         }
                         if isMarker(knot), let markerPrayer {
                             Ornament(width: 72).padding(.top, 12)
-                            Text(markerPrayer).textRole(theme.type.titleSmall).italic().foregroundStyle(c.accent).padding(.top, 8)
+                            Text(markerPrayer).textRole(theme.type.titleSmall).italic().foregroundStyle(c.accentText).padding(.top, 8)
                                 .transition(.opacity)
                         }
                         HStack(spacing: 10) {
@@ -206,7 +206,7 @@ struct ChotkiView: View {
                 Text(current == 0 ? (dutch ? "Tik om te bidden" : "Tap to pray")
                      : current == total ? (dutch ? "Snoer voltooid · Tik voor nieuwe ronde" : "Rope completed · Tap for new round")
                      : theme.t("rope_next"))
-                    .textRole(theme.type.labelSmall).foregroundStyle(c.accent).multilineTextAlignment(.center).padding(.top, 8)
+                    .textRole(theme.type.labelSmall).foregroundStyle(c.accentText).multilineTextAlignment(.center).padding(.top, 8)
             }
             .padding(.horizontal, 36)
         }

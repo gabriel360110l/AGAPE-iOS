@@ -83,7 +83,7 @@ private struct ChurchTile: View {
         let c = theme.colors
         Button(action: action) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(symbol).textRole(theme.type.headlineMedium).foregroundStyle(c.accent)
+                Text(symbol).textRole(theme.type.headlineMedium).foregroundStyle(c.accentText)
                 Spacer(minLength: 18)
                 Text(title).textRole(theme.type.titleLarge).foregroundStyle(c.onPrimary).multilineTextAlignment(.leading)
                 Text(subtitle).textRole(theme.type.bodySmall).foregroundStyle(c.onPrimary.opacity(0.75))
@@ -157,7 +157,7 @@ private struct Numbered: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text(number.map(String.init) ?? "✦").textRole(theme.type.titleMedium).foregroundStyle(theme.colors.accent).frame(width: 28, alignment: .leading)
+            Text(number.map(String.init) ?? "✦").textRole(theme.type.titleMedium).foregroundStyle(theme.colors.accentText).frame(width: 28, alignment: .leading)
             Text(text).textRole(theme.type.bodyLarge).foregroundStyle(theme.colors.ink).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.vertical, 6)
@@ -249,12 +249,12 @@ struct CouncilsView: View {
                         .lineLimit(3).multilineTextAlignment(.leading).padding(.top, 6)
                     if council.local == true {
                         Text(theme.t("council_local_received", council.recognizedBy.map { theme.t($0.nameKey) }.joined(separator: ", ")))
-                            .textRole(theme.type.labelSmall).foregroundStyle(c.accent).padding(.top, 6)
+                            .textRole(theme.type.labelSmall).foregroundStyle(c.accentText).padding(.top, 6)
                     } else if council.afterSchism == true {
-                        Text(theme.t("council_after_schism")).textRole(theme.type.labelSmall).foregroundStyle(c.accent).padding(.top, 6)
+                        Text(theme.t("council_after_schism")).textRole(theme.type.labelSmall).foregroundStyle(c.accentText).padding(.top, 6)
                     }
                     if !received && council.local != true {
-                        Text(theme.t("council_not_received")).textRole(theme.type.labelSmall).foregroundStyle(c.accent).padding(.top, 6)
+                        Text(theme.t("council_not_received")).textRole(theme.type.labelSmall).foregroundStyle(c.accentText).padding(.top, 6)
                     }
                 }
                 .padding(.bottom, 8)
@@ -508,7 +508,7 @@ struct FathersView: View {
                                 Monogram(name: f.name[lang])
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(f.name[lang]).textRole(theme.type.titleLarge).foregroundStyle(c.ink)
-                                    Text(f.era).textRole(theme.type.labelMedium).foregroundStyle(c.accent)
+                                    Text(f.era).textRole(theme.type.labelMedium).foregroundStyle(c.accentText)
                                     Text(f.summary[lang]).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted).lineLimit(2)
                                 }
                                 .multilineTextAlignment(.leading)
@@ -539,7 +539,7 @@ struct FatherView: View {
                 VStack(spacing: 4) {
                     Monogram(name: father.name[lang], size: 84)
                     Text(father.name[lang]).textRole(theme.type.displaySmall).foregroundStyle(c.ink).padding(.top, 10)
-                    Text(father.era).textRole(theme.type.titleMedium).foregroundStyle(c.accent)
+                    Text(father.era).textRole(theme.type.titleMedium).foregroundStyle(c.accentText)
                     if let place = father.place?[lang], !place.isEmpty {
                         Text(place).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
                     }

@@ -377,7 +377,7 @@ private struct DayReadings: View {
                 } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(theme.t(CalendarText.roleKey(r.role))).textRole(theme.type.labelMedium).foregroundStyle(c.accent)
+                            Text(theme.t(CalendarText.roleKey(r.role))).textRole(theme.type.labelMedium).foregroundStyle(c.accentText)
                             Text(r.passage.map { model.content.passageLabel($0, lang) } ?? r.display)
                                 .textRole(theme.type.titleMedium).foregroundStyle(c.ink)
                             // The full citation when the passage opened is only its first piece.

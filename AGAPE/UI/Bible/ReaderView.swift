@@ -363,9 +363,9 @@ private struct VerseRow: View {
     var body: some View {
         let c = theme.colors
         let number = Text("\(verse.verse)  ").font(theme.type.verseNumber.font).fontWeight(selected ? .bold : nil)
-            .foregroundStyle(selected ? c.primary : c.accent)
+            .foregroundStyle(selected ? c.primary : c.accentText)
         let text = Text(verse.text).font(theme.type.scripture.font).foregroundStyle(c.ink).underline(selected, color: c.accent)
-        let marker = Text(mark.map { "  \($0)" } ?? "").font(theme.type.scripture.font).foregroundStyle(c.accent)
+        let marker = Text(mark.map { "  \($0)" } ?? "").font(theme.type.scripture.font).foregroundStyle(c.accentText)
         Text("\(number)\(text)\(marker)")
             .lineSpacing(theme.type.scripture.lineSpacing)
             .frame(maxWidth: .infinity, alignment: .leading)

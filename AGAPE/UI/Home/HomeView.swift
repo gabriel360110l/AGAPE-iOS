@@ -137,7 +137,7 @@ struct HomeView: View {
             GoldRule().padding(.top, 12)
             if ChurchCalendar.isPaschalSeason(tradition, today) {
                 Text(theme.t(tradition == .catholic ? "home_paschal_catholic" : "home_paschal_orthodox"))
-                    .textRole(theme.type.titleLarge).foregroundStyle(c.accent).padding(.top, 14)
+                    .textRole(theme.type.titleLarge).foregroundStyle(c.accentText).padding(.top, 14)
             }
             Text(quoted ?? "…")
                 .font(theme.type.display.font(size: scripture.size * 1.42, weight: 500))
@@ -337,7 +337,7 @@ private struct DayStatusSheet: View {
             DayStatusMark(kind: status.kind, tradition: tradition, size: 28, color: c.accent)
             Text(status.title[lang]).textRole(theme.type.headlineSmall).foregroundStyle(c.primary)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(status.badge[lang]).textRole(theme.type.labelLarge).foregroundStyle(c.accent)
+            Text(status.badge[lang]).textRole(theme.type.labelLarge).foregroundStyle(c.accentText)
             Text(status.description[lang]).textRole(theme.type.bodyMedium).foregroundStyle(c.ink)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)

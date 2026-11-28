@@ -24,6 +24,8 @@ final class SettingsStore {
     var language: AppLanguage { didSet { defaults.set(language.rawValue, forKey: "language") } }
     var fontScale: Double { didSet { defaults.set(fontScale, forKey: "font_scale") } }
     var prayerIntroSeen: Bool { didSet { defaults.set(prayerIntroSeen, forKey: "prayer_intro_seen") } }
+    /** Real black behind the prayer screens in dark mode. */
+    var prayerTrueBlack: Bool { didSet { defaults.set(prayerTrueBlack, forKey: "prayer_true_black") } }
     var prayerNotifications: Bool { didSet { defaults.set(prayerNotifications, forKey: "prayer_notifications") } }
     var inactivityReminders: Bool { didSet { defaults.set(inactivityReminders, forKey: "inactivity_reminders") } }
     /** The verse of the day as a notification each morning, at `verseMinutes` after midnight. */
@@ -57,6 +59,7 @@ final class SettingsStore {
         language = defaults.string(forKey: "language").flatMap(AppLanguage.init(rawValue:))
             ?? (Locale.preferredLanguages.first?.hasPrefix("nl") == true ? .dutch : .english)
         prayerIntroSeen = defaults.bool(forKey: "prayer_intro_seen")
+        prayerTrueBlack = defaults.bool(forKey: "prayer_true_black")
         prayerNotifications = defaults.bool(forKey: "prayer_notifications")
         inactivityReminders = defaults.bool(forKey: "inactivity_reminders")
         dailyVerse = defaults.bool(forKey: "daily_verse")

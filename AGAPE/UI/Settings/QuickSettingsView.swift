@@ -62,6 +62,10 @@ struct QuickSettingsView: View {
                         ForEach(ThemeMode.allCases) { Text(theme.t($0.nameKey)).tag($0) }
                     }
                     .pickerStyle(.segmented)
+                    Toggle(isOn: $settings.prayerTrueBlack) {
+                        Text(theme.t("settings_true_black"))
+                        Text(theme.t("settings_true_black_hint"))
+                    }
                 }
                 Section(theme.t("settings_language")) {
                     Picker(theme.t("settings_language"), selection: $settings.language) {
