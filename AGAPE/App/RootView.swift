@@ -40,17 +40,18 @@ struct RootView: View {
             switch sacredTo {
             case .easternOrthodox: EagleTransition(onSwap: { applySwitch() }, onDone: { sacredTo = nil }).zIndex(2)
             case .orientalOrthodox: StaffTransition(onSwap: { applySwitch() }, onDone: { sacredTo = nil }).zIndex(2)
-            default: EmptyView()
+            case .catholic: PortaSantaTransition(onSwap: { applySwitch() }, onDone: { sacredTo = nil }).zIndex(2)
+            case nil: EmptyView()
             }
         }
-        // A church chosen in Settings: its transition covers the screen and the app switches underneath. Without a
-        // transition of its own yet, or with Reduce Motion, the app switches with a short fade.
+        // A church chosen in Settings: its transition covers the screen and the app switches underneath. With Reduce
+        // Motion, the app switches with a short fade.
         .onChange(of: model.switchingTo) { _, new in
             guard let new else { return }
             Task {
                 // Let the Settings sheet slide away first.
                 try? await Task.sleep(for: .milliseconds(350))
-                if new != .catholic && !reduceMotion {
+                if !reduceMotion {
                     sacredTo = new
                 } else {
                     withAnimation(.easeInOut(duration: 0.35)) { applySwitch() }
