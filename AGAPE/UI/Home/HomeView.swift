@@ -445,9 +445,28 @@ private struct DayStatusSheet: View {
     let tradition: Tradition
     let openCalendar: () -> Void
 
+    private var rule: FastRule { Fasting.rule(tradition, CivilDate()) }
+
+    /** The explanation of a day's fast, the same texts as Android's DayStatusDialog. */
+    static func fastInfoKey(_ level: FastLevel, _ tradition: Tradition) -> String {
+        switch level {
+        case .none: "fast_info_none"
+        case .fastFree: "fast_info_free"
+        case .abstinence: tradition == .catholic ? "fast_info_abstinence" : "fast_info_cheesefare"
+        case .fish, .wineOil:
+            switch tradition {
+            case .easternOrthodox: "fast_info_fast_eo"
+            case .orientalOrthodox: "fast_info_fast_oo"
+            case .catholic: "fast_info_abstinence"
+            }
+        case .strict, .total: tradition == .catholic ? "fast_info_strict_rc" : "fast_info_strict"
+        }
+    }
+
     var body: some View {
         let c = theme.colors
         let lang = theme.language
+        ScrollView {
         VStack(alignment: .leading, spacing: 10) {
             DayStatusMark(kind: status.kind, tradition: tradition, size: 28, color: c.accent)
             Text(status.title[lang]).textRole(theme.type.headlineSmall).foregroundStyle(c.primary)
@@ -455,12 +474,26 @@ private struct DayStatusSheet: View {
             Text(status.badge[lang]).textRole(theme.type.labelLarge).foregroundStyle(c.accentText)
             Text(status.description[lang]).textRole(theme.type.bodyMedium).foregroundStyle(c.ink)
                 .fixedSize(horizontal: false, vertical: true)
+            // What the fast of the day asks, and the general guideline (DayStatusDialog on Android).
+            Text(theme.t(Self.fastInfoKey(rule.level, tradition))).textRole(theme.type.bodyMedium).foregroundStyle(c.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            if rule.level == .fish {
+                Text(theme.t("fast_info_fish")).textRole(theme.type.bodyMedium).foregroundStyle(c.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Text(theme.t(tradition == .catholic ? "fast_guideline_rc" : "fast_guideline"))
+                .textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted).fixedSize(horizontal: false, vertical: true)
+            if tradition == .easternOrthodox {
+                Text(theme.t("fast_new_calendar")).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Spacer(minLength: 8)
             PrimaryButton(title: theme.t("home_open_calendar"), action: openCalendar)
         }
         .padding(24)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .presentationDetents([.medium])
+        }
+        .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
         .presentationBackground(c.background)
     }
