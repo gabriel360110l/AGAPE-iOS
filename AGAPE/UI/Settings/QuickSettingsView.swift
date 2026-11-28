@@ -40,7 +40,12 @@ struct QuickSettingsView: View {
                     NavigationLink { HelpView() } label: { Label(theme.t("me_help"), systemImage: "questionmark.circle") }
                 }
                 Section(theme.t("settings_church")) {
-                    Picker(theme.t("settings_church"), selection: Binding(get: { settings.currentTradition }, set: { settings.tradition = $0 })) {
+                    Picker(theme.t("settings_church"), selection: Binding(get: { settings.currentTradition }, set: { new in
+                        // The church changes under its transition, once this sheet has closed (RootView).
+                        guard new != settings.currentTradition else { return }
+                        model.switchingTo = new
+                        dismiss()
+                    })) {
                         ForEach(Tradition.allCases) { Text(theme.t($0.nameKey)).tag($0) }
                     }
                     .pickerStyle(.inline)

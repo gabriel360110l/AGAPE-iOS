@@ -10,6 +10,9 @@ struct RootView: View {
     @Environment(\.colorScheme) private var systemScheme
     /** The opening screen, once per launch (AgapeIntro). */
     @State private var showIntro = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /** The church whose transition is running (the eagle for the Eastern Orthodox). */
+    @State private var sacredTo: Tradition?
 
     private var accountId: String {
         if case let .signedIn(id, _, _) = model.auth.state { return id }
@@ -33,6 +36,24 @@ struct RootView: View {
                 }
                 .transition(.opacity)
                 .zIndex(1)
+            }
+            if sacredTo == .easternOrthodox {
+                EagleTransition(onSwap: { applySwitch() }, onDone: { sacredTo = nil })
+                    .zIndex(2)
+            }
+        }
+        // A church chosen in Settings: its transition covers the screen and the app switches underneath. Without a
+        // transition of its own yet, or with Reduce Motion, the app switches with a short fade.
+        .onChange(of: model.switchingTo) { _, new in
+            guard let new else { return }
+            Task {
+                // Let the Settings sheet slide away first.
+                try? await Task.sleep(for: .milliseconds(350))
+                if new == .easternOrthodox && !reduceMotion {
+                    sacredTo = new
+                } else {
+                    withAnimation(.easeInOut(duration: 0.35)) { applySwitch() }
+                }
             }
         }
         .animation(.easeInOut(duration: 0.45), value: inApp)
@@ -64,5 +85,11 @@ struct RootView: View {
         case .light: false
         case .dark: true
         }
+    }
+
+    private func applySwitch() {
+        guard let new = model.switchingTo else { return }
+        model.settings.tradition = new
+        model.switchingTo = nil
     }
 }

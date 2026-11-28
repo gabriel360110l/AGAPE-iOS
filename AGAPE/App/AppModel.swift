@@ -14,6 +14,8 @@ final class AppModel {
     var previewStyle: VisualStyle?
     /** A deep link from a tapped notification, picked up by the tabs. */
     var pendingLink: URL?
+    /** A church chosen in Settings, waiting for its transition to cover the screen before the app switches. */
+    var switchingTo: Tradition?
     let content: ContentRepository
     let bible = BibleRepository()
     let saints: SaintsRepository
