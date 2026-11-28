@@ -27,14 +27,14 @@ Legend: ✅ done · 🟡 partly · ❌ not yet · ➖ different on iOS on purpos
 | Build and tests in the cloud on a Mac | ✅ `.github/workflows/ios.yml` (GitHub Actions, `macos-26`) |
 | Info.plist: 120 Hz, ATS exception for calapi, export compliance, en/nl | ✅ |
 | Privacy manifest | ✅ `AGAPE/PrivacyInfo.xcprivacy` (to re-check once location and more SDKs come in) |
-| Location text in Info.plist | ❌ comes with the sun times (§5.14) |
-| Logic tests taken over (calendar, fasting, rosary, sun, timelines) | 🟡 calendar and fasting only |
+| Location text in Info.plist | ✅ NSLocationWhenInUseUsageDescription, for the sun times |
+| Logic tests taken over (calendar, fasting, rosary, sun, timelines) | 🟡 calendar, fasting, Coptic readings, sun times, reminder budget, prayer count, palette contrast and all four animation timelines; rosary not yet |
 | Snapshot JSON identical to Android (shared test) | ❌ |
 | Sign in with Apple, Google (iOS client), e-mail, delete account | 🟡 code present; Apple capability and Google iOS client must be set up by Gabriel |
-| Notifications within 64, bell as `.caf`, sun times planned ahead | 🟡 fixed times + bell (.wav); no sun times, no 64 budget yet |
+| Notifications within 64, bell as `.caf`, sun times planned ahead | ✅ the 64 budget (ReminderBudgetTests), hours by the sun planned three days ahead; the bell stays a .wav, which iOS accepts |
 | Widget via App Group | 🟡 widget exists; App Group optional, added in Xcode by Gabriel |
-| Quiet mode rewritten (no Do Not Disturb) | ❌ |
-| `build_sacred_art.py` writes Swift | ❌ |
+| Quiet mode rewritten (no Do Not Disturb) | ✅ QuietCounter: dimmed full screen, no status bar, screen on, haptics only (iOS lets no app turn on Focus) |
+| `build_sacred_art.py` writes Swift | ✅ tools/sync_sacred_art.py copies the generated art mark for mark into Swift |
 | App icon 1024, screenshots, privacy/support URL, TestFlight | 🟡 icon done, the rest needs Gabriel |
 
 ## New on Android since the iOS port (October), still to do on iOS
@@ -54,7 +54,7 @@ Legend: ✅ done · 🟡 partly · ❌ not yet · ➖ different on iOS on purpos
 | Church transitions: Holy Door (CA), double-headed eagle (EO), Staff of Moses (OO) (round 13) | ✅ the shared engraving, light and clock, the art of all three (tools/sync_sacred_art.py), the Holy Door, the eagle and the Staff of Moses, each with its timeline tests |
 | Opening with the dove (round 14, not merged on Android yet) | ✅ AgapeOpening (sky, A G A P E, mountains with crosses, rivers, the stone, the 3D feather dove), OpeningTimeline and DoveModel with OpeningTimelineTests; once, on the very first launch, in place of the intro; still with Reduce Motion |
 | Sun times for the hours (`SunTimes`, `SunSchedule`, location) | ✅ with SunTimesTests; city list or rough location; reminders set three days ahead when they follow the sun |
-| Keep the screen on while praying, Core Haptics patterns, Reduce Motion | 🟡 screen on and haptics on the prayer rope; Reduce Motion in the opening |
+| Keep the screen on while praying, Core Haptics patterns, Reduce Motion | ✅ screen on and haptics on the rope, Rosary and quiet mode; Reduce Motion in the intro, the dove and the church switch |
 
 ## Order from here
 
