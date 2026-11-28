@@ -95,7 +95,7 @@ struct HomeView: View {
         }
         .task(id: "\(today)|\(tradition.rawValue)|\(lang.tag)") {
             let saints = model.saints, tradition = self.tradition, lang = self.lang, today = self.today
-            let (found, bundled) = await Task.detached(priority: .userInitiated) { () -> (SaintOfDay?, [Passage]) in
+            let (foundSaint, bundled) = await Task.detached(priority: .userInitiated) { () -> (SaintOfDay?, [Passage]) in
                 var seen = Set<String>()
                 let readings = saints.day(tradition, today).readings
                     .compactMap { $0.ref.flatMap(Passage.parse) }
@@ -103,7 +103,7 @@ struct HomeView: View {
                 return (saints.forDate(tradition, lang, today), readings)
             }.value
             guard !Task.isCancelled else { return }
-            saint = found
+            saint = foundSaint
             readings = bundled
             // As on Android, the readings of the day come from orthocal.info (EO) or api.coptic.io (OO) when online.
             onlineReadings = []
