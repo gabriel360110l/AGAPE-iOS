@@ -52,7 +52,7 @@ Legend: ✅ done · 🟡 partly · ❌ not yet · ➖ different on iOS on purpos
 | OO: the day's Coptic readings on Home and in the calendar (f00293b) | ✅ with CopticReadingsTests |
 | Fade between traditions and languages, text-size slider (353a885) | 🟡 font scale exists; no slider/fade |
 | Church transitions: Holy Door (CA), double-headed eagle (EO), Staff of Moses (OO) (round 13) | ✅ the shared engraving, light and clock, the art of all three (tools/sync_sacred_art.py), the Holy Door, the eagle and the Staff of Moses, each with its timeline tests |
-| Opening with the dove (round 14, not merged on Android yet) | ❌ |
+| Opening with the dove (round 14, not merged on Android yet) | ✅ AgapeOpening (sky, A G A P E, mountains with crosses, rivers, the stone, the 3D feather dove), OpeningTimeline and DoveModel with OpeningTimelineTests; once, on the very first launch, in place of the intro; still with Reduce Motion |
 | Sun times for the hours (`SunTimes`, `SunSchedule`, location) | ✅ with SunTimesTests; city list or rough location; reminders set three days ahead when they follow the sun |
 | Keep the screen on while praying, Core Haptics patterns, Reduce Motion | 🟡 screen on and haptics on the prayer rope; Reduce Motion in the opening |
 

@@ -13,6 +13,8 @@ struct RootView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /** The church whose transition is running (the eagle for the Eastern Orthodox). */
     @State private var sacredTo: Tradition?
+    /** The opening with the dove has played in this launch (it plays once, on the very first launch). */
+    @State private var openingDone = false
 
     private var accountId: String {
         if case let .signedIn(id, _, _) = model.auth.state { return id }
@@ -30,12 +32,22 @@ struct RootView: View {
             } else if model.auth.state != .loading {
                 OnboardingView().transition(.opacity)
             }
-            if showIntro {
+            if showIntro && !s.showsOpening {
                 StartupIntro {
                     withAnimation(.linear(duration: 0.25)) { showIntro = false }
                 }
                 .transition(.opacity)
                 .zIndex(1)
+            }
+            // The very first launch opens with the dove rising from the tomb, in place of the short intro; it then
+            // reveals the welcome screen.
+            if s.showsOpening && !openingDone {
+                AgapeOpening(still: reduceMotion) {
+                    showIntro = false
+                    openingDone = true
+                    model.settings.openingSeen = true
+                }
+                .zIndex(3)
             }
             switch sacredTo {
             case .easternOrthodox: EagleTransition(onSwap: { applySwitch() }, onDone: { sacredTo = nil }).zIndex(2)
