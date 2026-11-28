@@ -15,6 +15,8 @@ struct RootView: View {
     @State private var sacredTo: Tradition?
     /** The opening with the dove has played in this launch (it plays once, on the very first launch). */
     @State private var openingDone = false
+    /** The app's content, which fades in again after a language change (AgapeRoot's fade). */
+    @State private var contentFade = 1.0
 
     private var accountId: String {
         if case let .signedIn(id, _, _) = model.auth.state { return id }
@@ -27,11 +29,14 @@ struct RootView: View {
         let theme = AgapeTheme(style: model.previewStyle ?? s.currentStyle, dark: dark, fontScale: s.fontScale, language: s.language)
         let inApp = s.readyForSignIn && model.auth.state.isSignedIn
         ZStack {
-            if inApp {
-                MainTabView().transition(.opacity)
-            } else if model.auth.state != .loading {
-                OnboardingView().transition(.opacity)
+            Group {
+                if inApp {
+                    MainTabView().transition(.opacity)
+                } else if model.auth.state != .loading {
+                    OnboardingView().transition(.opacity)
+                }
             }
+            .opacity(contentFade)
             if showIntro && !s.showsOpening {
                 StartupIntro {
                     withAnimation(.linear(duration: 0.25)) { showIntro = false }
@@ -58,6 +63,12 @@ struct RootView: View {
         }
         // A church chosen in Settings: its transition covers the screen and the app switches underneath. With Reduce
         // Motion, the app switches with a short fade.
+        // A language change in the app is a short fade, as on Android, rather than a jump.
+        .onChange(of: s.language) {
+            guard inApp, !reduceMotion else { return }
+            contentFade = 0
+            withAnimation(.timingCurve(0.4, 0, 0.2, 1, duration: 0.32)) { contentFade = 1 }
+        }
         .onChange(of: model.switchingTo) { _, new in
             guard let new else { return }
             Task {
