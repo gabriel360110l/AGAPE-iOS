@@ -224,7 +224,14 @@ struct SavedView: View {
         case .notes:
             if p.notes.isEmpty { empty }
             ForEach(p.notes, id: \.self) { n in
-                row(label(n.book, n.chapter, n.verse), subtitle: n.text) { open(.reader(book: n.book, chapter: n.chapter, verse: n.verse)) }
+                if n.book.hasPrefix(ProgressStore.planNotePrefix) {
+                    // A reflection written on a reading plan day.
+                    let planId = String(n.book.dropFirst(ProgressStore.planNotePrefix.count))
+                    let planTitle = model.content.plan(planId)?.title[lang] ?? planId
+                    row(theme.t("note_plan_day", planTitle, n.chapter), subtitle: n.text) { open(.planDay(plan: planId, day: n.chapter)) }
+                } else {
+                    row(label(n.book, n.chapter, n.verse), subtitle: n.text) { open(.reader(book: n.book, chapter: n.chapter, verse: n.verse)) }
+                }
             }
         case .prayers:
             let items = favoriteItems

@@ -12,6 +12,25 @@ struct PlansView: View {
         let plans = model.content.plans
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
+                let mine = model.progress.plans.filter(\.active).compactMap { p in model.content.plan(p.planId).map { ($0, p) } }
+                if !mine.isEmpty {
+                    Kicker(theme.t("plans_mine")).padding(.leading, 20).padding(.top, 16).padding(.bottom, 4)
+                    ForEach(mine, id: \.0.id) { plan, p in
+                        let total = model.content.planDays(plan, model.tradition, lang).count
+                        let share = Double(p.completedDays.count) / Double(max(total, 1))
+                        AgapeCard(action: { nav.open(.plan(plan.id)) }) {
+                            Text(plan.title[lang]).textRole(theme.type.titleMedium).foregroundStyle(c.ink)
+                            HStack(alignment: .lastTextBaseline) {
+                                Text(theme.t("plan_progress", p.completedDays.count, total)).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
+                                Spacer()
+                                Text(theme.t("plan_percent", Int((share * 100).rounded()))).textRole(theme.type.labelLarge).foregroundStyle(c.accentText)
+                            }
+                            .padding(.top, 4)
+                            ProgressLine(value: share).padding(.top, 6)
+                        }
+                        .padding(.horizontal, 16).padding(.vertical, 4)
+                    }
+                }
                 ForEach(PlanCategory.allCases, id: \.self) { category in
                     let list = plans.filter { $0.category == category }
                     if !list.isEmpty {
@@ -68,7 +87,14 @@ struct PlanView: View {
                         Text(theme.t("plan_length", days.count) + (plan.locked ? " · " + theme.t("plans_with_quizzes") : ""))
                             .textRole(theme.type.labelMedium).foregroundStyle(c.accentText)
                         if progress != nil {
-                            ProgressLine(value: Double(done.count) / Double(max(days.count, 1))).padding(.vertical, 4)
+                            let share = Double(done.count) / Double(max(days.count, 1))
+                            HStack(alignment: .lastTextBaseline) {
+                                Text(theme.t("plan_progress", done.count, days.count)).textRole(theme.type.titleMedium).foregroundStyle(c.ink)
+                                Spacer()
+                                Text(theme.t("plan_percent", Int((share * 100).rounded()))).textRole(theme.type.titleMedium).foregroundStyle(c.accentText)
+                            }
+                            .padding(.top, 4)
+                            ProgressLine(value: share).padding(.bottom, 4)
                             if let next = PlanEngine.nextDay(days.count, completed: done) {
                                 PrimaryButton(title: theme.t("plan_continue_day", next)) { nav.open(.planDay(plan: planId, day: next)) }
                             } else {
@@ -86,14 +112,21 @@ struct PlanView: View {
                     }
                     .padding(.horizontal, 20).padding(.vertical, 8)
 
+                    Kicker(theme.t("plan_days_title")).padding(.leading, 20).padding(.top, 4).padding(.bottom, 2)
+                    let next = progress == nil ? nil : PlanEngine.nextDay(days.count, completed: done)
+                    let notes = model.progress.planNotes(planId)
                     ForEach(days) { day in
                         let unlocked = progress != nil && PlanEngine.isUnlocked(plan, day.number, completed: done)
                         let isDone = done.contains(day.number)
+                        let readings = day.readings.map { model.content.passageLabel($0, lang) }.joined(separator: " · ")
+                        let note = notes[day.number].map { "\n✎ " + $0 } ?? ""
                         PlanRow(title: day.title?[lang] ?? theme.t("plan_day", day.number),
-                                subtitle: day.readings.map { model.content.passageLabel($0, lang) }.joined(separator: " · "),
+                                subtitle: readings + note,
                                 leading: isDone ? "checkmark.circle.fill" : unlocked ? "circle" : "lock",
                                 leadingTint: isDone ? c.accent : c.inkFaint) {
-                            EmptyView()
+                            if day.number == next {
+                                Text(theme.t("plan_next_badge")).textRole(theme.type.labelSmall).foregroundStyle(c.primary)
+                            }
                         } action: {
                             nav.open(.planDay(plan: planId, day: day.number))
                         }
@@ -168,6 +201,10 @@ struct PlanDayView: View {
                         }
                         .padding(.top, 4)
 
+                        if progress != nil {
+                            PlanNoteCard(planId: planId, day: day, label: "\(plan.title[lang]) · \(title)")
+                        }
+
                         Group {
                             if isDone {
                                 Text(theme.t("plan_day_done")).textRole(theme.type.titleMedium).foregroundStyle(c.primary)
@@ -201,6 +238,56 @@ struct PlanDayView: View {
     }
 }
 
+/**
+ * The reader's own reflection on a plan day: what struck them, a question or a prayer (PlanDayScreen.kt). Saved with a
+ * button, and also when the page closes, so nothing typed is lost.
+ */
+private struct PlanNoteCard: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.agape) private var theme
+    let planId: String
+    let day: Int
+    let label: String
+
+    @State private var text: String?
+
+    private var saved: String { model.progress.planNote(planId, day) }
+
+    var body: some View {
+        let c = theme.colors
+        let current = (text ?? saved).trimmingCharacters(in: .whitespacesAndNewlines)
+        AgapeCard {
+            HStack(spacing: 8) {
+                Image(systemName: "square.and.pencil").foregroundStyle(c.accent)
+                Kicker(theme.t("plan_note_title"))
+            }
+            Text(theme.t("plan_note_hint")).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
+            TextField(theme.t("plan_note_placeholder"), text: Binding(get: { text ?? saved }, set: { text = $0 }), axis: .vertical)
+                .lineLimit(3...10)
+                .textRole(theme.type.bodyLarge)
+                .padding(12)
+                .background(c.surfaceSunken, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .padding(.top, 10)
+            HStack {
+                Spacer()
+                if current != saved {
+                    Button(theme.t("save"), action: save).buttonStyle(.borderless).tint(c.primary)
+                } else if !saved.isEmpty {
+                    Text("✓ " + theme.t("plan_note_saved")).textRole(theme.type.labelMedium).foregroundStyle(c.primary)
+                }
+            }
+            .padding(.top, 8)
+        }
+        .onDisappear(perform: save)
+    }
+
+    private func save() {
+        guard let text, text.trimmingCharacters(in: .whitespacesAndNewlines) != saved else { return }
+        model.progress.savePlanNote(planId, day, text, title: label)
+    }
+}
+
 /** A row of a list: a title, a line or two under it, an optional symbol before and something after. */
 private struct PlanRow<Trailing: View>: View {
     @Environment(\.agape) private var theme
@@ -219,7 +306,7 @@ private struct PlanRow<Trailing: View>: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).textRole(theme.type.titleMedium).foregroundStyle(c.ink)
                     if !subtitle.isEmpty {
-                        Text(subtitle).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted).lineLimit(2)
+                        Text(subtitle).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted).lineLimit(3)
                     }
                 }
                 Spacer(minLength: 8)

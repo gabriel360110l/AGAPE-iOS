@@ -253,6 +253,25 @@ final class ProgressStore {
         save()
     }
 
+    /** A reflection on a plan day is kept as a note on book `plan:<id>`, chapter = the day (as on Android). */
+    static let planNotePrefix = "plan:"
+
+    func planNote(_ planId: String, _ day: Int) -> String {
+        note(VerseRef(book: Self.planNotePrefix + planId, chapter: day, verse: 0))
+    }
+
+    /** The days of a plan that have a reflection, with its text. */
+    func planNotes(_ planId: String) -> [Int: String] {
+        let book = Self.planNotePrefix + planId
+        var out: [Int: String] = [:]
+        for n in snapshot.notes where n.book == book { out[n.chapter] = n.text }
+        return out
+    }
+
+    func savePlanNote(_ planId: String, _ day: Int, _ text: String, title: String) {
+        saveNote(VerseRef(book: Self.planNotePrefix + planId, chapter: day, verse: 0), text, title: title)
+    }
+
     /** A blank note deletes the note. */
     func saveNote(_ ref: VerseRef, _ text: String, title: String) {
         snapshot.notes.removeAll { $0.book == ref.book && $0.chapter == ref.chapter && $0.verse == ref.verse }
