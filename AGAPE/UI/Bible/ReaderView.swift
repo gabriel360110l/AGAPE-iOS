@@ -220,8 +220,7 @@ struct ReaderView: View {
                     .overlay(Capsule().strokeBorder(c.line, lineWidth: 1))
                     .padding(.bottom, 8)
             }
-            Text(dutch ? "Tik op één of meerdere verzen om samen te markeren of te delen"
-                 : "Tap one or more verses to highlight or share together")
+            Text(theme.t("reader_select_hint"))
                 .textRole(theme.type.bodySmall).foregroundStyle(c.inkFaint)
         }
         .padding(.leading, 4).padding(.top, 8).padding(.bottom, 18)
@@ -238,6 +237,13 @@ struct ReaderView: View {
                 Group {
                     if isRead {
                         Text(theme.t("reader_read_done")).textRole(theme.type.labelLarge).foregroundStyle(c.primary)
+                        Button {
+                            withAnimation(.snappy) { model.progress.unmarkChapterRead(book, chapter) }
+                        } label: {
+                            Text(theme.t("reader_mark_unread")).textRole(theme.type.labelMedium).foregroundStyle(c.inkMuted)
+                                .padding(.vertical, 6)
+                        }
+                        .buttonStyle(.plain)
                     } else {
                         Button {
                             withAnimation(.snappy) { model.progress.markChapterRead(book, chapter, title: title) }

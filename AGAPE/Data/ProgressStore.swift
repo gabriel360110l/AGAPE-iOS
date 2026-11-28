@@ -143,6 +143,12 @@ final class ProgressStore {
         save()
     }
 
+    /** Takes back "read" for a chapter (Mark as unread, as on Android). */
+    func unmarkChapterRead(_ book: String, _ chapter: Int) {
+        snapshot.chaptersRead.removeAll { $0.book == book && $0.chapter == chapter }
+        save()
+    }
+
     /** `ref` is `hour:<id>` or `prayer:<id>` (the favourite id); a prayer from the list counts as prayed, not as an hour. */
     func markHourPrayed(ref: String = "", title: String = "") {
         snapshot.hoursPrayed += 1
