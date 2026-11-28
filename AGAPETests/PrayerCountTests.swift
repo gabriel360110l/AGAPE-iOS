@@ -127,3 +127,16 @@ final class PrayerCountTests: XCTestCase {
         XCTAssertEqual(Set(all.compactMap(\.passage)).count, 20)
     }
 }
+
+/** The counters of the hours keep their count for the day only. */
+final class DailyCountsTests: XCTestCase {
+    func testKeptForTheDayOnly() {
+        let defaults = UserDefaults(suiteName: "DailyCountsTests")!
+        defaults.removePersistentDomain(forName: "DailyCountsTests")
+        let today = CivilDate(2026, 11, 28)
+        DailyCounts.save("hour:none:3", PrayerCount(41, 12), today: today, defaults: defaults)
+        XCTAssertEqual(DailyCounts.load("hour:none:3", today: today, defaults: defaults), PrayerCount(41, 12))
+        XCTAssertNil(DailyCounts.load("hour:none:3", today: today.plusDays(1), defaults: defaults))
+        XCTAssertNil(DailyCounts.load("hour:none:4", today: today, defaults: defaults))
+    }
+}
