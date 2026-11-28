@@ -83,6 +83,9 @@ final class OpeningTimelineTests: XCTestCase {
         d.removePersistentDomain(forName: name)
         d.set(true, forKey: "welcome_seen")
         XCTAssertFalse(SettingsStore(defaults: d).showsOpening)
+        // Asked for again in Settings, it plays once more.
+        d.set(true, forKey: "opening_replay")
+        XCTAssert(SettingsStore(defaults: d).showsOpening)
         d.removePersistentDomain(forName: name)
     }
 }

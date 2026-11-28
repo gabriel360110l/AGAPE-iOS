@@ -51,6 +51,7 @@ struct RootView: View {
                     showIntro = false
                     openingDone = true
                     model.settings.openingSeen = true
+                    model.settings.openingReplay = false
                 }
                 .zIndex(3)
             }
@@ -64,6 +65,10 @@ struct RootView: View {
         // A church chosen in Settings: its transition covers the screen and the app switches underneath. With Reduce
         // Motion, the app switches with a short fade.
         // A language change in the app is a short fade, as on Android, rather than a jump.
+        // Asked for again in Settings: play it once more, even when it already played in this launch.
+        .onChange(of: s.openingReplay) { _, replay in
+            if replay { openingDone = false }
+        }
         .onChange(of: s.language) {
             guard inApp, !reduceMotion else { return }
             contentFade = 0

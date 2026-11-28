@@ -25,6 +25,8 @@ final class SettingsStore {
     var fontScale: Double { didSet { defaults.set(fontScale, forKey: "font_scale") } }
     /** The opening animation (the dove rising from the tomb) has played: it plays once, on the very first launch. */
     var openingSeen: Bool { didSet { defaults.set(openingSeen, forKey: "opening_seen") } }
+    /** The reader asked in Settings to see the opening once more (SettingsRepository.openingReplay). */
+    var openingReplay: Bool { didSet { defaults.set(openingReplay, forKey: "opening_replay") } }
     var prayerIntroSeen: Bool { didSet { defaults.set(prayerIntroSeen, forKey: "prayer_intro_seen") } }
     /** Real black behind the prayer screens in dark mode. */
     var prayerTrueBlack: Bool { didSet { defaults.set(prayerTrueBlack, forKey: "prayer_true_black") } }
@@ -59,6 +61,7 @@ final class SettingsStore {
         self.defaults = defaults
         welcomeSeen = defaults.bool(forKey: "welcome_seen")
         openingSeen = defaults.bool(forKey: "opening_seen")
+        openingReplay = defaults.bool(forKey: "opening_replay")
         termsAccepted = defaults.bool(forKey: "terms_accepted")
         tradition = defaults.string(forKey: "tradition").flatMap(Tradition.init(rawValue:))
         style = defaults.string(forKey: "style").flatMap(VisualStyle.init(rawValue:))
@@ -96,8 +99,8 @@ final class SettingsStore {
     /** Whether this hour's time moves with the sun now. */
     func followsSun(_ hourId: String) -> Bool { sunTimes && place != nil && SunSchedule.follows(hourId) }
 
-    /** Whether to play the opening animation: only for someone who has never opened the app before. */
-    var showsOpening: Bool { !openingSeen && !welcomeSeen }
+    /** Whether to play the opening animation: for someone who has never opened the app before, or on request. */
+    var showsOpening: Bool { openingReplay || (!openingSeen && !welcomeSeen) }
 
     var readyForSignIn: Bool { welcomeSeen && termsAccepted && tradition != nil && style != nil }
 
