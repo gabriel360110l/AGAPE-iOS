@@ -35,7 +35,7 @@ Legend: ✅ done · 🟡 partly · ❌ not yet · ➖ different on iOS on purpos
 | Widget via App Group | 🟡 widget exists; App Group optional, added in Xcode by Gabriel |
 | Quiet mode rewritten (no Do Not Disturb) | ❌ |
 | `build_sacred_art.py` writes Swift | ❌ |
-| App icon 1024, screenshots, privacy/support URL, TestFlight | ❌ |
+| App icon 1024, screenshots, privacy/support URL, TestFlight | 🟡 icon done, the rest needs Gabriel |
 
 ## New on Android since the iOS port (October), still to do on iOS
 
@@ -48,7 +48,7 @@ Legend: ✅ done · 🟡 partly · ❌ not yet · ➖ different on iOS on purpos
 | Local councils and 12 new Father bios, council→Father links (fa370f4) | 🟡 data loads; no screens yet |
 | Prayer phases 1–3: Creed per tradition, shared prayer counter, quiet mode, compact Rosary with meditations, configurable prayer rope per tradition (f950d05 … 2a0a774) | ❌ |
 | Design phase 4: tokens, WCAG AA contrast, real black for prayer, Home day header with three actions (2f5894c) | ❌ |
-| New AGAPE logo and single black opening screen (6d8c557) | ❌ |
+| New AGAPE logo and single black opening screen (6d8c557) | ✅ black launch screen, AgapeIntro, app icon from the new logo |
 | OO: the day's Coptic readings on Home and in the calendar (f00293b) | ❌ |
 | Fade between traditions and languages, text-size slider (353a885) | 🟡 font scale exists; no slider/fade |
 | Church transitions: Holy Door (CA), double-headed eagle (EO), Staff of Moses (OO) (round 13) | ❌ |

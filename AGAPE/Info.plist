@@ -39,5 +39,11 @@
 			</dict>
 		</dict>
 	</dict>
+	<!-- A black launch screen, so the opening continues from it without a flash (Intro.kt). -->
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+	</dict>
 </dict>
 </plist>

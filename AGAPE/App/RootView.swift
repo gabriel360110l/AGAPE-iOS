@@ -8,9 +8,8 @@ import WidgetKit
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.colorScheme) private var systemScheme
+    /** The opening screen, once per launch (AgapeIntro). */
     @State private var showIntro = true
-    /** Bumped when the tradition changes, so the intro starts over with the new cross. */
-    @State private var introRun = 0
 
     private var accountId: String {
         if case let .signedIn(id, _, _) = model.auth.state { return id }
@@ -29,11 +28,10 @@ struct RootView: View {
                 OnboardingView().transition(.opacity)
             }
             if showIntro {
-                StartupIntro(tradition: s.tradition) {
-                    withAnimation(.timingCurve(0.4, 0, 0.2, 1, duration: 0.45)) { showIntro = false }
+                StartupIntro {
+                    withAnimation(.linear(duration: 0.25)) { showIntro = false }
                 }
-                .id(introRun)
-                .transition(.asymmetric(insertion: .opacity.animation(.linear(duration: 0.15)), removal: .opacity))
+                .transition(.opacity)
                 .zIndex(1)
             }
         }
@@ -53,8 +51,6 @@ struct RootView: View {
                 s.hourReminders = HourReminder.defaults(book.hours)
             }
             Reminders.reschedule(settings: s, content: model.content)
-            introRun += 1
-            withAnimation(.linear(duration: 0.15)) { showIntro = true }
         }
         .environment(\.agape, theme)
         .environment(\.locale, s.language.locale)
