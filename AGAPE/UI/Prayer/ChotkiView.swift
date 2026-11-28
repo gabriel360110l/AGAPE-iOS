@@ -15,8 +15,6 @@ struct ChotkiView: View {
     @AppStorage("rope.count") private var saved = ""
     @AppStorage("rope.markers") private var markers = 10
     @State private var count = PrayerCount(33)
-    @State private var speakEachKnot = false
-    @State private var speaker = Speaker()
     @State private var confirmRestart = false
     @State private var quiet = false
 
@@ -96,15 +94,6 @@ struct ChotkiView: View {
                             Text(markerPrayer).textRole(theme.type.titleSmall).italic().foregroundStyle(c.accentText).padding(.top, 8)
                                 .transition(.opacity)
                         }
-                        HStack(spacing: 10) {
-                            SpeakerPill(text: jesusPrayer)
-                            ChoicePill(text: lang == .dutch ? "Spreek bij elke knoop: \(speakEachKnot ? "Aan" : "Uit")"
-                                : "Speak per knot: \(speakEachKnot ? "On" : "Off")", selected: speakEachKnot) {
-                                speakEachKnot.toggle()
-                                if !speakEachKnot { speaker.stop() }
-                            }
-                        }
-                        .padding(.top, 14)
                     }
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
@@ -170,7 +159,6 @@ struct ChotkiView: View {
             UIApplication.shared.isIdleTimerDisabled = true
         }
         .onDisappear {
-            speaker.stop()
             UIApplication.shared.isIdleTimerDisabled = false
         }
     }
@@ -246,9 +234,6 @@ struct ChotkiView: View {
         withAnimation(.snappy) { setCount(count.next(.wrap)) }
         let marker = isMarker(knot) || count.complete
         CounterHaptics.buzz(buzzFor(marker: marker, vibration: true, quiet: quietMode, quietMarkers: model.settings.quietMarkers))
-        if speakEachKnot {
-            if isMarker(knot), !count.complete, let markerPrayer { speaker.speak("\(jesusPrayer) \(markerPrayer)", lang) } else { speaker.speak(jesusPrayer, lang) }
-        }
         if count.complete {
             model.progress.markHourPrayed(ref: "prayer:chotki", title: theme.t("rope_chotki"))
         }

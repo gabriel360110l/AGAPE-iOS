@@ -32,9 +32,11 @@ struct DaySky {
 struct Flame: View {
     var size: CGFloat = 36
     var color = Color(argb: 0xFFF2B655)
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation) { timeline in
+        // A slow candle needs no 120 frames a second: 30 keep it smooth and the phone cool. Still with Reduce Motion.
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { timeline in
             let t = timeline.date.timeIntervalSinceReferenceDate
             let sway = CGFloat(sin(t * 2 * .pi / 3.8))
             let breathe = CGFloat(0.99 + 0.07 * sin(t * 2 * .pi / 2.6))

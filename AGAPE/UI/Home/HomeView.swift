@@ -27,6 +27,9 @@ struct HomeView: View {
     @State private var showDayStatus = false
     /** The Byzantine readings from orthocal.info, for Orthodox days the bundled calendar has none for. */
     @State private var onlineReadings: [Passage] = []
+    /** The saint and the readings of the day, worked out off the main thread once per day, Church and language. */
+    @State private var saint: SaintOfDay?
+    @State private var readings: [Passage] = []
 
     private var tradition: Tradition { model.tradition }
     private var lang: AppLanguage { model.language }
@@ -81,7 +84,18 @@ struct HomeView: View {
             guard let ref = verseRef else { return }
             verseText = await model.bible.passageText(ref, lang)
         }
-        .task(id: "\(today)|\(tradition.rawValue)") {
+        .task(id: "\(today)|\(tradition.rawValue)|\(lang.tag)") {
+            let saints = model.saints, tradition = self.tradition, lang = self.lang, today = self.today
+            let (found, bundled) = await Task.detached(priority: .userInitiated) { () -> (SaintOfDay?, [Passage]) in
+                var seen = Set<String>()
+                let readings = saints.day(tradition, today).readings
+                    .compactMap { $0.ref.flatMap(Passage.parse) }
+                    .filter { seen.insert($0.description).inserted }
+                return (saints.forDate(tradition, lang, today), readings)
+            }.value
+            guard !Task.isCancelled else { return }
+            saint = found
+            readings = bundled
             // As on Android, the readings of the day come from orthocal.info (EO) or api.coptic.io (OO) when online.
             onlineReadings = []
             guard readings.isEmpty, tradition != .catholic else { return }
@@ -102,7 +116,6 @@ struct HomeView: View {
         verseText.map { "“\($0.trimmingCharacters(in: CharacterSet(charactersIn: " “”\"")))”" }
     }
 
-    private var saint: SaintOfDay? { model.saints.forDate(tradition, lang, today) }
 
     private var dayStatus: LiturgicalDayStatus { LiturgicalCalendar.dayStatus(tradition, today) }
 
@@ -335,13 +348,6 @@ struct HomeView: View {
         }
     }
 
-    /** The offline readings of the day from the bundled calendar (the Roman lectionary, and those of the saints). */
-    private var readings: [Passage] {
-        var seen = Set<String>()
-        return model.saints.day(tradition, today).readings
-            .compactMap { $0.ref.flatMap(Passage.parse) }
-            .filter { seen.insert($0.description).inserted }
-    }
 }
 
 /** One of the three main actions on Home: a mark, a title, a line saying what it opens. */

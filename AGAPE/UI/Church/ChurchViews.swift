@@ -187,7 +187,6 @@ struct ArticleView: View {
             ChurchPage {
                 Text(article.title[lang]).textRole(theme.type.displaySmall).foregroundStyle(c.ink)
                 Text(article.summary[lang]).textRole(theme.type.titleMedium).foregroundStyle(c.inkMuted)
-                HStack { SpeakerPill(text: ([article.title[lang]] + article.body[lang]).joined(separator: "\n")); Spacer() }
                 Ornament().padding(.vertical, 6)
                 ForEach(Array(article.body[lang].enumerated()), id: \.offset) { _, p in Paragraph(text: p) }
             }

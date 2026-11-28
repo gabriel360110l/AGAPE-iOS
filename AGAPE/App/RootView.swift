@@ -89,6 +89,11 @@ struct RootView: View {
         .animation(.easeInOut(duration: 0.45), value: inApp)
         // On sign-in (and on start, when already signed in), the account's copy of the progress is merged in.
         .task(id: accountId) { await model.sync.pull() }
+        // While the intro plays, the saints of today are read in the background, so Home opens without a hitch.
+        .task {
+            let saints = model.saints, tradition = s.currentTradition, lang = s.language
+            await Task.detached(priority: .utility) { _ = saints.forDate(tradition, lang, CivilDate()) }.value
+        }
         // The widgets follow the Church, language and style of the app when the App Group is set up.
         .task(id: "\(s.currentTradition.rawValue)|\(s.language.rawValue)|\(s.currentStyle.rawValue)") {
             WidgetShare.save(tradition: s.currentTradition, language: s.language, style: s.currentStyle)

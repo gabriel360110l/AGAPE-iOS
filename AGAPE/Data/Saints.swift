@@ -148,13 +148,43 @@ struct SaintOfDay: Hashable {
  */
 final class SaintsRepository {
     private let content: ContentRepository
-    private lazy var calendar = SaintCalendar(content.saintsUnified)
+    /** Days are worked out once and kept: Home, the calendar and the widgets ask for the same days again and again. */
+    private let lock = NSRecursiveLock()
+    private var loadedCalendar: SaintCalendar?
+    private var days: [String: SaintDayView] = [:]
+    private var saintsOfDay: [String: SaintOfDay?] = [:]
 
     init(content: ContentRepository) { self.content = content }
 
-    func day(_ tradition: Tradition, _ date: CivilDate) -> SaintDayView { calendar.day(tradition, date) }
+    private var calendar: SaintCalendar {
+        lock.lock(); defer { lock.unlock() }
+        if let loadedCalendar { return loadedCalendar }
+        let made = SaintCalendar(content.saintsUnified)
+        loadedCalendar = made
+        return made
+    }
+
+    func day(_ tradition: Tradition, _ date: CivilDate) -> SaintDayView {
+        lock.lock(); defer { lock.unlock() }
+        let key = "\(tradition.rawValue)|\(date)"
+        if let hit = days[key] { return hit }
+        let made = calendar.day(tradition, date)
+        if days.count > 400 { days.removeAll() }
+        days[key] = made
+        return made
+    }
 
     func forDate(_ tradition: Tradition, _ language: AppLanguage, _ date: CivilDate) -> SaintOfDay? {
+        lock.lock(); defer { lock.unlock() }
+        let key = "\(tradition.rawValue)|\(language.tag)|\(date)"
+        if let hit = saintsOfDay[key] { return hit }
+        let made = makeForDate(tradition, language, date)
+        if saintsOfDay.count > 400 { saintsOfDay.removeAll() }
+        saintsOfDay[key] = made
+        return made
+    }
+
+    private func makeForDate(_ tradition: Tradition, _ language: AppLanguage, _ date: CivilDate) -> SaintOfDay? {
         let greatFeast = LiturgicalCalendar.feasts(tradition, date).first { $0.rank == .great }
         let day = day(tradition, date)
         let names = day.commemorations.map { $0.entry.name[language] }
