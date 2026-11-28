@@ -11,6 +11,7 @@ struct ReminderSettingsView: View {
     @State private var editing: CustomReminder?
     @State private var adding = false
     @State private var rang = false
+    @State private var choosePlace = false
 
     var body: some View {
         let s = model.settings
@@ -48,9 +49,41 @@ struct ReminderSettingsView: View {
                 } header: {
                     Text(dutch ? "Vaste gebedsuren (\(book.book[lang]))" : "Canonical Prayer Hours (\(book.book[lang]))")
                 } footer: {
-                    Text(dutch ? "Schakel gebedsuren in of tik op het tijdstip om het uur aan te passen."
+                    Text(s.sunTimes && s.place != nil ? theme.t("day_hours_sun_hint")
+                         : dutch ? "Schakel gebedsuren in of tik op het tijdstip om het uur aan te passen."
                          : "Turn hours on, or tap the time to change it.")
                 }
+            }
+
+            Section {
+                Toggle(isOn: Binding(get: { s.sunTimes }, set: { on in
+                    s.sunTimes = on
+                    if on && s.place == nil { choosePlace = true }
+                    Reminders.reschedule(settings: s, content: model.content)
+                })) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(theme.t("day_sun_toggle"))
+                        Text(theme.t("day_sun_hint")).font(.footnote).foregroundStyle(c.inkMuted)
+                    }
+                }
+                if let place = s.place {
+                    Button { choosePlace = true } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(place.label).foregroundStyle(c.ink)
+                                let sun = SunTimes.of(CivilDate(), latitude: place.latitude, longitude: place.longitude)
+                                Text(theme.t("day_sun_today", clock(sun.sunrise), clock(sun.sunset)))
+                                    .font(.footnote).foregroundStyle(c.inkMuted)
+                            }
+                            Spacer()
+                            Text(theme.t("day_place_change")).foregroundStyle(c.primary)
+                        }
+                    }
+                } else if s.sunTimes {
+                    Button(theme.t("day_place_choose")) { choosePlace = true }
+                }
+            } header: {
+                Text(theme.t("day_sun"))
             }
 
             Section {
@@ -127,7 +160,13 @@ struct ReminderSettingsView: View {
         .navigationTitle(theme.t("settings_notifications"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $adding) { CustomReminderSheet(existing: nil) }
+        .sheet(isPresented: $choosePlace) { PlaceSheet() }
         .sheet(item: $editing) { CustomReminderSheet(existing: $0) }
+    }
+
+    private func clock(_ minutes: Double?) -> String {
+        guard let minutes else { return "—" }
+        return clockText(Int(minutes))
     }
 
     private func timePicker(_ title: String, minutes: Int, set: @escaping (Int) -> Void) -> some View {
@@ -184,7 +223,15 @@ private struct HourReminderRow: View {
                     }
                 }
             }
-            if let current {
+            if let current, model.settings.followsSun(hour.id) {
+                let t = model.settings.hourTime(hour.id, fixed: current.hour * 60 + current.minute)
+                HStack(spacing: 4) {
+                    Image(systemName: "sun.max").font(.footnote).foregroundStyle(theme.colors.accent)
+                    Text(clockText(t)).monospacedDigit().foregroundStyle(theme.colors.accentText)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("\(theme.t("day_follows_sun")), \(clockText(t))")
+            } else if let current {
                 DatePicker("", selection: Binding(get: { date(current) }, set: { d in
                     let parts = Calendar.current.dateComponents([.hour, .minute], from: d)
                     set(HourReminder(hourId: hour.id, hour: parts.hour ?? current.hour, minute: parts.minute ?? current.minute))
@@ -257,5 +304,68 @@ private struct CustomReminderSheet: View {
         guard await Reminders.requestPermission() else { return }
         s.prayerNotifications = true
         Reminders.reschedule(settings: s, content: model.content)
+    }
+}
+
+/** A time of day, minutes after midnight, as the phone writes times. */
+func clockText(_ minutes: Int) -> String {
+    let m = ((minutes % 1440) + 1440) % 1440
+    guard let date = Calendar.current.date(bySettingHour: m / 60, minute: m % 60, second: 0, of: Date()) else { return "" }
+    return date.formatted(date: .omitted, time: .shortened)
+}
+
+/** Where the sun times are computed for: the phone's rough location, or one of the cities (PlaceDialog on Android). */
+private struct PlaceSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.agape) private var theme
+    @Environment(\.dismiss) private var dismiss
+    @State private var failed = false
+    @State private var locating = false
+
+    var body: some View {
+        let c = theme.colors
+        NavigationStack {
+            List {
+                Button {
+                    locating = true
+                    Task {
+                        let found = await RoughLocation.find(label: theme.t("day_place_here"))
+                        locating = false
+                        if let found { pick(found) } else { failed = true }
+                    }
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "location").foregroundStyle(c.primary)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(theme.t("day_place_here")).foregroundStyle(c.primary)
+                            Text(theme.t(failed ? "day_place_failed" : "day_place_here_hint"))
+                                .font(.footnote).foregroundStyle(failed ? c.danger : c.inkMuted)
+                        }
+                        Spacer()
+                        if locating { ProgressView() }
+                    }
+                }
+                .disabled(locating)
+                Section {
+                    ForEach(Place.cities, id: \.label) { place in
+                        Button { pick(place) } label: { Text(place.label).foregroundStyle(c.ink) }
+                    }
+                }
+            }
+            .tint(c.primary)
+            .navigationTitle(theme.t("day_place_choose"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(theme.t("cancel")) { dismiss() } }
+            }
+        }
+    }
+
+    private func pick(_ place: Place) {
+        let s = model.settings
+        s.place = place
+        s.sunTimes = true
+        Reminders.reschedule(settings: s, content: model.content)
+        dismiss()
     }
 }

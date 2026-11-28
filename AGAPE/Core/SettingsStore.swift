@@ -28,6 +28,9 @@ final class SettingsStore {
     var prayerTrueBlack: Bool { didSet { defaults.set(prayerTrueBlack, forKey: "prayer_true_black") } }
     /** In quiet mode, whether the markers of the rope are still felt as a double pulse. */
     var quietMarkers: Bool { didSet { defaults.set(quietMarkers, forKey: "quiet_markers") } }
+    /** Whether the hours follow sunrise and sunset at `place` instead of their fixed clock times. */
+    var sunTimes: Bool { didSet { defaults.set(sunTimes, forKey: "sun_times") } }
+    var place: Place? { didSet { defaults.set(place?.encoded, forKey: "place") } }
     var prayerNotifications: Bool { didSet { defaults.set(prayerNotifications, forKey: "prayer_notifications") } }
     var inactivityReminders: Bool { didSet { defaults.set(inactivityReminders, forKey: "inactivity_reminders") } }
     /** The verse of the day as a notification each morning, at `verseMinutes` after midnight. */
@@ -63,6 +66,8 @@ final class SettingsStore {
         prayerIntroSeen = defaults.bool(forKey: "prayer_intro_seen")
         prayerTrueBlack = defaults.bool(forKey: "prayer_true_black")
         quietMarkers = defaults.object(forKey: "quiet_markers") as? Bool ?? true
+        sunTimes = defaults.bool(forKey: "sun_times")
+        place = Place.decode(defaults.string(forKey: "place"))
         prayerNotifications = defaults.bool(forKey: "prayer_notifications")
         inactivityReminders = defaults.bool(forKey: "inactivity_reminders")
         dailyVerse = defaults.bool(forKey: "daily_verse")
@@ -80,6 +85,14 @@ final class SettingsStore {
     }
 
     /** Onboarding is complete up to (but not including) sign-in. */
+    /** The time of an hour today (or on `date`) in minutes after midnight, following the sun when that is chosen. */
+    func hourTime(_ hourId: String, fixed: Int, on date: CivilDate = CivilDate()) -> Int {
+        SunSchedule.timeOn(hourId, fixed: fixed, place: place, sunTimes: sunTimes, tradition: currentTradition, date: date)
+    }
+
+    /** Whether this hour's time moves with the sun now. */
+    func followsSun(_ hourId: String) -> Bool { sunTimes && place != nil && SunSchedule.follows(hourId) }
+
     var readyForSignIn: Bool { welcomeSeen && termsAccepted && tradition != nil && style != nil }
 
     /** Screens after onboarding can rely on these being set. */

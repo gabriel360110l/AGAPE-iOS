@@ -53,7 +53,7 @@ Legend: ✅ done · 🟡 partly · ❌ not yet · ➖ different on iOS on purpos
 | Fade between traditions and languages, text-size slider (353a885) | 🟡 font scale exists; no slider/fade |
 | Church transitions: Holy Door (CA), double-headed eagle (EO), Staff of Moses (OO) (round 13) | ❌ |
 | Opening with the dove (round 14, not merged on Android yet) | ❌ |
-| Sun times for the hours (`SunTimes`, `SunSchedule`, location) | ❌ |
+| Sun times for the hours (`SunTimes`, `SunSchedule`, location) | ✅ with SunTimesTests; city list or rough location; reminders set three days ahead when they follow the sun |
 | Keep the screen on while praying, Core Haptics patterns, Reduce Motion | 🟡 screen on and haptics on the prayer rope; Reduce Motion in the opening |
 
 ## Order from here

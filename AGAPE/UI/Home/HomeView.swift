@@ -235,7 +235,8 @@ struct HomeView: View {
     /** The hour's time: the person's own reminder time for it, or the prayer book's. */
     private func timeLine(_ hour: PrayerHour) -> String? {
         let own = model.settings.hourReminders.compactMap(HourReminder.decode).first { $0.hourId == hour.id }
-        guard let minutes = own.map({ $0.hour * 60 + $0.minute }) ?? hour.minutes else { return nil }
+        guard let fixed = own.map({ $0.hour * 60 + $0.minute }) ?? hour.minutes else { return nil }
+        let minutes = model.settings.hourTime(hour.id, fixed: fixed, on: today)
         var parts = DateComponents()
         parts.hour = minutes / 60
         parts.minute = minutes % 60

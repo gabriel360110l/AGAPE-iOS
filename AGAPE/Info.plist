@@ -39,6 +39,9 @@
 			</dict>
 		</dict>
 	</dict>
+	<!-- Only for the sun times of the hours, at city level, when the person taps My location (IOS_PORT.md 5.12). -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>AGAPE uses your rough location only to work out sunrise and sunset for the hours of prayer. It stays on your phone.</string>
 	<!-- A black launch screen, so the opening continues from it without a flash (Intro.kt). -->
 	<key>UILaunchScreen</key>
 	<dict>
