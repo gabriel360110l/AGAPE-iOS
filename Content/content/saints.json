@@ -17754,7 +17754,8 @@
     "nl": "7e eeuw"
    },
    "traditions": [
-    "EASTERN_ORTHODOX"
+    "EASTERN_ORTHODOX",
+    "CATHOLIC"
    ],
    "feasts": [
     {
@@ -17771,6 +17772,21 @@
       "en": "Churches on the Julian (old) calendar keep it on 10 February (civil date).",
       "nl": "Kerken met de juliaanse (oude) kalender vieren dit op 10 februari (burgerlijke datum)."
      }
+    },
+    {
+     "tradition": "CATHOLIC",
+     "calendar": "gregorian",
+     "month": 8,
+     "day": 23,
+     "name": null,
+     "date": {
+      "en": "23 August",
+      "nl": "23 augustus"
+     },
+     "note": {
+      "en": "Maronite Church calendar.",
+      "nl": "Maronitische kalender."
+     }
     }
    ],
    "patronage": null,
@@ -17780,13 +17796,37 @@
    },
    "father": "isaac",
    "note": {
-    "en": "Isaac belonged to the Church of the East, outside all three traditions; the Eastern Orthodox Church honours him as a saint.",
-    "nl": "Isaak behoorde tot de Kerk van het Oosten, buiten alle drie de tradities; de oosters-orthodoxe Kerk eert hem als heilige."
+    "en": "Isaac belonged to the Church of the East, outside all three traditions. The Eastern Orthodox Church honours him as a saint (28 January). On 9 November 2024 Pope Francis announced his inclusion in the Roman Martyrology, with the consent of the Catholicos-Patriarch of the Assyrian Church of the East and the Patriarch of the Chaldean Church. The Maronite Church commemorates him on 23 August.",
+    "nl": "Isaak behoorde tot de Kerk van het Oosten, buiten alle drie de tradities. De oosters-orthodoxe Kerk eert hem als heilige (28 januari). Op 9 november 2024 kondigde paus Franciscus zijn opname in het Romeins martyrologium aan, met instemming van de katholikos-patriarch van de Assyrische Kerk van het Oosten en de patriarch van de Chaldeeuwse Kerk. De Maronitische Kerk gedenkt hem op 23 augustus."
    },
    "sources": [
     {
      "name": "OCA, Lives of the Saints",
      "url": "https://www.oca.org/saints/lives/2026/01/28/100333-saint-isaac-the-syrian-bishop-of-nineveh"
+    },
+    {
+     "name": "Fr Yuhanna Azize, Maronite Meditations",
+     "url": "https://www.fryuhanna.com/2020/08/21/st-isaac-the-syrian-23-august/"
+    },
+    {
+     "name": "Great Synaxaristes: Ὁ Ὅσιος Ἰσαὰκ ὁ Σύρος, 28 January",
+     "url": "https://www.synaxarion.gr/gr/sid/1930/sxsaintinfo.aspx"
+    },
+    {
+     "name": "Maronite Liturgical Cycle, Eparchy of St. Maron (2026): 23 August, St. Isaac of Nineveh",
+     "url": "https://www.stanthonystgeorge.com/_files/ugd/a74b73_efddb4c58cec41978b0d60725040ed0d.pdf"
+    },
+    {
+     "name": "Vatican News, 9 November 2024: inclusion in the Roman Martyrology",
+     "url": "https://www.vaticannews.va/en/pope/news/2024-11/pope-francis-assyrian-patriarch-mar-awa-iii-middle-east.html"
+    },
+    {
+     "name": "Dicastery for Promoting Christian Unity / Holy See Press Office, 9 November 2024",
+     "url": "https://press.vatican.va/content/salastampa/en/info/2024/11/09/241109a.html"
+    },
+    {
+     "name": "Address of Pope Francis to Mar Awa III, 9 November 2024",
+     "url": "https://www.vatican.va/content/francesco/en/speeches/2024/november/documents/20241109-patriarca-chiesa-assira.html"
     }
    ]
   },
