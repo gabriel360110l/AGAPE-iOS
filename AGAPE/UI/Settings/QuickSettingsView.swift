@@ -90,6 +90,15 @@ struct QuickSettingsView: View {
                     }
                 }
                 Section(theme.t("settings_more")) {
+                    Button(theme.t("settings_replay_tour")) { model.settings.tourSeen = [] }
+                    Button(theme.t("settings_replay_opening")) {
+                        // The opening plays over the app, so the sheet slides away first.
+                        dismiss()
+                        Task { @MainActor in
+                            try? await Task.sleep(for: .milliseconds(400))
+                            model.settings.openingReplay = true
+                        }
+                    }
                     Button(theme.t("legal_terms")) { openDoc = "terms" }
                     Button(theme.t("legal_privacy")) { openDoc = "privacy" }
                 }
