@@ -1,8 +1,9 @@
 import SwiftUI
 
 /**
- * Reminders in detail: each hour of the prayer book on or off at a time of your own, any number of own daily times
- * with a label, the invitation after three days away, and a button that rings the church bell (SettingsScreen.kt).
+ * My day of prayer (PrayerDayScreen.kt): each hour of the prayer book on or off at a time of your own, the hours by
+ * sunrise and sunset, own prayer moments, the church bell to test, the daily verse and streak, and the beads: the wait
+ * on each bead, vibration and the Fatima prayer. (Do Not Disturb has no iOS counterpart an app may switch on.)
  */
 struct ReminderSettingsView: View {
     @Environment(AppModel.self) private var model
@@ -24,21 +25,17 @@ struct ReminderSettingsView: View {
                 Toggle(isOn: Binding(get: { s.prayerNotifications }, set: { on in Task { await setNotifications(on) } })) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(theme.t("settings_notify_hours"))
-                        Text(theme.t("settings_notify_hours_hint")).font(.footnote).foregroundStyle(c.inkMuted)
+                        Text(theme.t("day_reminders_hint")).font(.footnote).foregroundStyle(c.inkMuted)
                     }
                 }
                 Button {
                     Task { await Reminders.sendTest(lang) }
                     rang = true
                 } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Label(dutch ? "Test kerkklok & melding" : "Test church bell & notification", systemImage: "bell.and.waves.left.and.right")
-                        Text(rang
-                             ? (dutch ? "Kerkklok luidt nu met trilling en testmelding!" : "Church bell ringing with vibration and test alert!")
-                             : (dutch ? "Laat de kerkklok klinken met trilling om uw herinnering te testen" : "Ring the church bell with vibration to test your reminder"))
-                            .font(.footnote).foregroundStyle(c.inkMuted)
-                    }
+                    Label(theme.t("day_test_bell"), systemImage: rang ? "bell.and.waves.left.and.right.fill" : "bell.and.waves.left.and.right")
                 }
+            } header: {
+                Text(theme.t("day_reminders"))
             }
 
             if let book {
@@ -47,11 +44,9 @@ struct ReminderSettingsView: View {
                         HourReminderRow(hour: hour)
                     }
                 } header: {
-                    Text(dutch ? "Vaste gebedsuren (\(book.book[lang]))" : "Canonical Prayer Hours (\(book.book[lang]))")
+                    Text("\(theme.t("day_hours")) · \(book.book[lang])")
                 } footer: {
-                    Text(s.sunTimes && s.place != nil ? theme.t("day_hours_sun_hint")
-                         : dutch ? "Schakel gebedsuren in of tik op het tijdstip om het uur aan te passen."
-                         : "Turn hours on, or tap the time to change it.")
+                    Text(theme.t(s.sunTimes && s.place != nil ? "day_hours_sun_hint" : "day_hours_hint"))
                 }
             }
 
@@ -88,14 +83,10 @@ struct ReminderSettingsView: View {
 
             Section {
                 let custom = CustomReminder.all(s)
-                if custom.isEmpty {
-                    Text(dutch ? "Nog geen eigen herinneringstijden ingesteld." : "No custom reminder times set yet.")
-                        .foregroundStyle(c.inkMuted)
-                }
                 ForEach(custom) { r in
                     Button { editing = r } label: {
                         HStack {
-                            Text(r.label.isEmpty ? (dutch ? "Dagelijks gebed" : "Daily prayer") : r.label).foregroundStyle(c.ink)
+                            Text(r.label.isEmpty ? theme.t("moment_default") : r.label).foregroundStyle(c.ink)
                             Spacer()
                             Text(r.time).monospacedDigit().foregroundStyle(c.primary)
                         }
@@ -107,13 +98,12 @@ struct ReminderSettingsView: View {
                     Reminders.reschedule(settings: s, content: model.content)
                 }
                 Button { adding = true } label: {
-                    Label(dutch ? "Eigen tijdstip toevoegen" : "Add custom time", systemImage: "plus")
+                    Label(theme.t("day_moment_add"), systemImage: "plus")
                 }
             } header: {
-                Text(dutch ? "Eigen gebedsherinneringen" : "Custom Daily Reminders")
+                Text(theme.t("day_moments"))
             } footer: {
-                Text(dutch ? "Voeg één of meerdere eigen tijdstippen per dag toe voor uw persoonlijke gebed."
-                     : "Add one or more times a day of your own for personal prayer.")
+                Text(theme.t("day_moments_hint"))
             }
 
             Section {
@@ -153,15 +143,37 @@ struct ReminderSettingsView: View {
                     }
                 }
             }
+
+            Section {
+                toggle("day_pace_toggle", "day_pace_hint", Binding(get: { s.paceWait }, set: { s.paceWait = $0 }))
+                toggle("day_vibrate_toggle", "day_vibrate_hint", Binding(get: { s.prayerVibration }, set: { s.prayerVibration = $0 }))
+                if s.prayerVibration {
+                    toggle("day_quiet_markers_toggle", "day_quiet_markers_hint", Binding(get: { s.quietMarkers }, set: { s.quietMarkers = $0 }))
+                }
+                if model.tradition == .catholic {
+                    toggle("day_fatima_toggle", "day_fatima_hint", Binding(get: { s.rosaryFatima }, set: { s.rosaryFatima = $0 }))
+                }
+            } header: {
+                Text(theme.t("day_beads"))
+            }
         }
         .tint(c.primary)
         .scrollContentBackground(.hidden)
         .background(AmbientBackground())
-        .navigationTitle(theme.t("settings_notifications"))
+        .navigationTitle(theme.t("day_title"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $adding) { CustomReminderSheet(existing: nil) }
         .sheet(isPresented: $choosePlace) { PlaceSheet() }
         .sheet(item: $editing) { CustomReminderSheet(existing: $0) }
+    }
+
+    private func toggle(_ title: String, _ hint: String, _ isOn: Binding<Bool>) -> some View {
+        Toggle(isOn: isOn) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(theme.t(title))
+                Text(theme.t(hint)).font(.footnote).foregroundStyle(theme.colors.inkMuted)
+            }
+        }
     }
 
     private func clock(_ minutes: Double?) -> String {
@@ -270,13 +282,12 @@ private struct CustomReminderSheet: View {
         let dutch = theme.language == .dutch
         NavigationStack {
             Form {
-                TextField(dutch ? "Naam van herinnering" : "Reminder label", text: $label)
+                TextField(theme.t("day_moment_name"), text: $label)
                 DatePicker(dutch ? "Tijdstip" : "Time", selection: $time, displayedComponents: .hourAndMinute)
                     .datePickerStyle(.wheel)
             }
             .tint(theme.colors.primary)
-            .navigationTitle(existing == nil ? (dutch ? "Eigen herinnering toevoegen" : "Add custom reminder")
-                             : (dutch ? "Herinnering aanpassen" : "Edit reminder"))
+            .navigationTitle(theme.t(existing == nil ? "day_moment_add" : "day_moment"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(theme.t("cancel")) { dismiss() } }
@@ -285,7 +296,7 @@ private struct CustomReminderSheet: View {
         }
         .presentationDetents([.medium, .large])
         .onAppear {
-            label = existing?.label ?? (dutch ? "Dagelijks gebedsmoment" : "Daily prayer")
+            label = existing?.label ?? ""
             let h = existing?.hour ?? 8, m = existing?.minute ?? 0
             time = Calendar.current.date(bySettingHour: h, minute: m, second: 0, of: Date()) ?? Date()
         }
@@ -297,7 +308,7 @@ private struct CustomReminderSheet: View {
         let clean = label.trimmingCharacters(in: .whitespaces)
         let reminder = CustomReminder(id: existing?.id ?? String(UUID().uuidString.prefix(8)).lowercased(),
                                       hour: parts.hour ?? 8, minute: parts.minute ?? 0,
-                                      label: clean.isEmpty ? (dutch ? "Dagelijks gebed" : "Daily prayer") : clean)
+                                      label: clean)
         let s = model.settings
         s.customReminders = s.customReminders.filter { !$0.hasPrefix(reminder.id + "|") }.union([reminder.encoded])
         dismiss()

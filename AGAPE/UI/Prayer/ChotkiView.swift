@@ -15,10 +15,11 @@ struct ChotkiView: View {
     @AppStorage("rope.count") private var saved = ""
     @AppStorage("rope.markers") private var markers = 10
     @State private var count = PrayerCount(33)
-    @State private var speakEachKnot = false
-    @State private var speaker = Speaker()
     @State private var confirmRestart = false
     @State private var quiet = false
+    /** The wait on each knot when the reader asked for it in My day of prayer (2 seconds, PrayerRopeScreen.kt). */
+    @State private var pace = PaceGate(minSeconds: 0)
+    @State private var praying = false
 
     private var tradition: Tradition { model.tradition }
     private var lang: AppLanguage { theme.language }
@@ -77,11 +78,20 @@ struct ChotkiView: View {
                     .agapeGlass(.surface, in: Circle(), interactive: true)
                     .accessibilityLabel(theme.t("rosary_previous"))
                     .disabled(knot == 0 && count.rounds == 0)
-                    PrimaryButton(title: theme.t("rope_next"), action: advance)
+                    PrimaryButton(title: theme.t(praying ? "pace_praying" : "rope_next"), action: advance)
                 }
                 .padding(.top, 16)
 
-                AgapeCard {
+                Button {
+                    withAnimation(.snappy) { model.settings.ropeCounterOnly.toggle() }
+                } label: {
+                    Text(theme.t(model.settings.ropeCounterOnly ? "rope_show_prayer" : "rope_counter_only"))
+                        .textRole(theme.type.labelLarge).foregroundStyle(c.primary).padding(.vertical, 8)
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 8)
+
+                if !model.settings.ropeCounterOnly { AgapeCard {
                     VStack(spacing: 0) {
                         Kicker(theme.t("rope_sub_jesus_prayer"))
                         Text(jesusPrayer)
@@ -96,20 +106,11 @@ struct ChotkiView: View {
                             Text(markerPrayer).textRole(theme.type.titleSmall).italic().foregroundStyle(c.accentText).padding(.top, 8)
                                 .transition(.opacity)
                         }
-                        HStack(spacing: 10) {
-                            SpeakerPill(text: jesusPrayer)
-                            ChoicePill(text: lang == .dutch ? "Spreek bij elke knoop: \(speakEachKnot ? "Aan" : "Uit")"
-                                : "Speak per knot: \(speakEachKnot ? "On" : "Off")", selected: speakEachKnot) {
-                                speakEachKnot.toggle()
-                                if !speakEachKnot { speaker.stop() }
-                            }
-                        }
-                        .padding(.top, 14)
                     }
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                 }
-                .padding(.top, 20)
+                .padding(.top, 12) }
 
                 AgapeCard {
                     Kicker(theme.t("rope_markers")).padding(.bottom, 8)
@@ -148,7 +149,7 @@ struct ChotkiView: View {
             QuietCounter(
                 headline: "\(knot)",
                 detail: theme.t("rope_of", totalKnots) + (count.rounds > 0 ? " · " + theme.t("rope_rounds", count.rounds) : ""),
-                text: isMarker(knot) ? (markerPrayer ?? jesusPrayer) : jesusPrayer,
+                text: model.settings.ropeCounterOnly ? nil : isMarker(knot) ? (markerPrayer ?? jesusPrayer) : jesusPrayer,
                 description: lang == .dutch ? "Gebedssnoer, knoop \(knot) van \(totalKnots)" : "Prayer rope, knot \(knot) of \(totalKnots)",
                 onTap: { advance(quietMode: true) },
                 onBack: { withAnimation(.snappy) { setCount(count.back()) } },
@@ -166,12 +167,23 @@ struct ChotkiView: View {
         }
         .onAppear {
             if let restored = PrayerCount.decode(saved) { count = restored }
+            pace = PaceGate(minSeconds: model.settings.paceWait ? 2 : 0)
+            pace.restart()
             // Keep the screen awake while praying (IOS_PORT.md 5.12).
             UIApplication.shared.isIdleTimerDisabled = true
         }
         .onDisappear {
-            speaker.stop()
             UIApplication.shared.isIdleTimerDisabled = false
+        }
+    }
+
+    /** A tap before the wait on the knot is over: a soft nudge, and Next says the prayer is still being prayed. */
+    private func holdOn() {
+        UIImpactFeedbackGenerator(style: .soft).impactOccurred(intensity: 0.4)
+        withAnimation(.snappy) { praying = true }
+        Task {
+            try? await Task.sleep(for: .seconds(1.2))
+            withAnimation(.snappy) { praying = false }
         }
     }
 
@@ -243,12 +255,12 @@ struct ChotkiView: View {
     private func advance() { advance(quietMode: false) }
 
     private func advance(quietMode: Bool) {
+        guard pace.open() else { holdOn(); return }
+        pace.restart()
         withAnimation(.snappy) { setCount(count.next(.wrap)) }
         let marker = isMarker(knot) || count.complete
-        CounterHaptics.buzz(buzzFor(marker: marker, vibration: true, quiet: quietMode, quietMarkers: model.settings.quietMarkers))
-        if speakEachKnot {
-            if isMarker(knot), !count.complete, let markerPrayer { speaker.speak("\(jesusPrayer) \(markerPrayer)", lang) } else { speaker.speak(jesusPrayer, lang) }
-        }
+        CounterHaptics.buzz(buzzFor(marker: marker, vibration: model.settings.prayerVibration, quiet: quietMode,
+                                    quietMarkers: model.settings.quietMarkers))
         if count.complete {
             model.progress.markHourPrayed(ref: "prayer:chotki", title: theme.t("rope_chotki"))
         }

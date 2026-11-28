@@ -2,7 +2,8 @@ import SwiftUI
 
 /**
  * Everything about a chapter that is not the text itself, opened from the reader's Info button so the Bible text
- * stays clean: the explanation, the Fathers and where else to read. A Liquid Glass sheet on iOS 26.
+ * stays clean: the explanation, the Fathers and where else to read (ChapterInfo.kt). It opens at full height, as on
+ * Android.
  */
 struct ChapterInfoSheet: View {
     @Environment(AppModel.self) private var model
@@ -29,7 +30,6 @@ struct ChapterInfoSheet: View {
     }
 
     @State private var tab: InfoTab = .explanation
-    @State private var guide: ChapterGuide?
     @State private var quotes: [FatherQuote] = []
     @State private var notes: [FatherNote] = []
     @State private var refs: [RefPreview] = []
@@ -62,7 +62,7 @@ struct ChapterInfoSheet: View {
             }
             .padding(.horizontal, 24).padding(.top, 24).padding(.bottom, 28)
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .agapeSheetBackground()
         .task(id: "\(book).\(chapter).\(lang.tag)") { await load() }
@@ -70,9 +70,8 @@ struct ChapterInfoSheet: View {
 
     private func load() async {
         let bible = model.bible
-        if commentary == nil { guide = await bible.chapterGuide(book, chapter) }
         quotes = await bible.chapterQuotes(book, chapter)
-        notes = await bible.fatherNotes(book, chapter)
+        notes = await bible.fatherNotes(book, chapter, lang)
         var previews: [RefPreview] = []
         for r in await bible.chapterCrossRefs(book, chapter, limit: 10) {
             let p = Passage(r.book, r.chapter, r.verse, endVerse: r.verseEnd)
@@ -117,18 +116,11 @@ struct ChapterInfoSheet: View {
             if let liturgy = commentary.liturgy?[model.tradition]?[lang], !liturgy.isEmpty {
                 section(theme.t("info_liturgy")) { blocks(liturgy) }
             }
-        } else if let guide {
-            Text(theme.t("info_provisional")).textRole(theme.type.labelMedium).foregroundStyle(c.inkMuted)
-                .padding(.horizontal, 12).padding(.vertical, 6)
-                .overlay(Capsule().stroke(c.line, lineWidth: 1))
-            Text(guide.title).textRole(theme.type.titleLarge).foregroundStyle(c.primary)
-            paragraph(guide.summary)
-            themes(guide.themes)
         } else if loaded {
             Text(theme.t("info_none")).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
         }
         if let b = model.content.book(book), let intro = b.intro?[lang], !intro.isEmpty {
-            section(theme.t("info_about_book", b.name[lang])) { paragraph(intro) }
+            section(theme.t("info_about_book", b.name[lang])) { blocks(intro) }
         }
     }
 
@@ -139,14 +131,11 @@ struct ChapterInfoSheet: View {
         if reading.isEmpty && notes.isEmpty && shownQuotes.isEmpty {
             if loaded { Text(theme.t("info_no_fathers")).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted) }
         } else {
-            if !reading.isEmpty { section(theme.t("info_fathers_reading")) { paragraph(reading) } }
-            if lang == .dutch && !notes.isEmpty {
-                Text(theme.t("english_only_note")).textRole(theme.type.labelSmall).foregroundStyle(c.inkFaint)
-            }
+            if !reading.isEmpty { section(theme.t("info_fathers_reading")) { blocks(reading) } }
             ForEach(notes, id: \.self) { n in
                 VStack(alignment: .leading, spacing: 4) {
                     Text("\(n.father) · \(n.work)").textRole(theme.type.titleSmall).foregroundStyle(c.primary)
-                    paragraph(n.note)
+                    blocks(n.note)
                 }
             }
             if !shownQuotes.isEmpty {
@@ -159,6 +148,7 @@ struct ChapterInfoSheet: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("\(q.father) · \(model.content.passageLabel(Passage(q.book, q.chapter, q.verse), lang))")
                                     .textRole(theme.type.titleSmall).foregroundStyle(c.primary)
+                                fatherStatus(q)
                                 Text(q.text).textRole(theme.type.bodyMedium).foregroundStyle(c.ink).lineLimit(8)
                                 if !q.source.isEmpty {
                                     Text(q.source).textRole(theme.type.labelSmall).foregroundStyle(c.inkFaint)
@@ -188,10 +178,10 @@ struct ChapterInfoSheet: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(14)
+                    .background(c.surfaceSunken.opacity(0.5), in: theme.cardShape)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressableStyle())
-                .agapeGlass(.surface, in: theme.cardShape, interactive: true)
             }
         }
     }
@@ -207,13 +197,35 @@ struct ChapterInfoSheet: View {
         Text(text).textRole(theme.type.bodyLarge).foregroundStyle(theme.colors.ink).fixedSize(horizontal: false, vertical: true)
     }
 
-    /** A long text as readable blocks, with the labels of the patterns in bold (TextBlocks). */
+    /** The tradition of a writer received by one Church, and a short status line where there is one (FatherStatus.kt). */
+    @ViewBuilder private func fatherStatus(_ q: FatherQuote) -> some View {
+        let church = Tradition(rawValue: q.tradition).map { theme.t($0.nameKey) }
+        let status = q.status(lang)
+        let line = [church, status.isEmpty ? nil : status].compactMap { $0 }.joined(separator: " · ")
+        if !line.isEmpty {
+            Text(line).textRole(theme.type.labelSmall).foregroundStyle(theme.colors.accentText).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /**
+     * A long commentary text as readable blocks: paragraphs with room between them, and the section labels of the
+     * patterns as small headings, or bold inline for lists of short items (Body in ChapterInfo.kt).
+     */
     private func blocks(_ text: String, _ kind: TextBlocks.Kind = .prose) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            ForEach(Array(TextBlocks.split(text, kind).enumerated()), id: \.offset) { _, block in
+        let parts = TextBlocks.split(text, kind)
+        let listLike = parts.count > 3 && parts.filter { $0.text.count < 260 }.count * 10 >= parts.count * 7
+        return VStack(alignment: .leading, spacing: listLike ? 8 : 14) {
+            ForEach(Array(parts.enumerated()), id: \.offset) { _, block in
                 if let label = block.label {
-                    Text("\(Text(label + ": ").bold())\(block.text)")
-                        .textRole(theme.type.bodyLarge).foregroundStyle(theme.colors.ink).fixedSize(horizontal: false, vertical: true)
+                    if listLike {
+                        Text("\(Text(label + ": ").fontWeight(.semibold))\(block.text)")
+                            .textRole(theme.type.bodyLarge).foregroundStyle(theme.colors.ink).fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(label).textRole(theme.type.titleSmall).fontWeight(.semibold).foregroundStyle(theme.colors.ink)
+                            paragraph(block.text)
+                        }
+                    }
                 } else {
                     paragraph(block.text)
                 }

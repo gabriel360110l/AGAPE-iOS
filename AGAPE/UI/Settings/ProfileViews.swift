@@ -224,7 +224,14 @@ struct SavedView: View {
         case .notes:
             if p.notes.isEmpty { empty }
             ForEach(p.notes, id: \.self) { n in
-                row(label(n.book, n.chapter, n.verse), subtitle: n.text) { open(.reader(book: n.book, chapter: n.chapter, verse: n.verse)) }
+                if n.book.hasPrefix(ProgressStore.planNotePrefix) {
+                    // A reflection written on a reading plan day.
+                    let planId = String(n.book.dropFirst(ProgressStore.planNotePrefix.count))
+                    let planTitle = model.content.plan(planId)?.title[lang] ?? planId
+                    row(theme.t("note_plan_day", planTitle, n.chapter), subtitle: n.text) { open(.planDay(plan: planId, day: n.chapter)) }
+                } else {
+                    row(label(n.book, n.chapter, n.verse), subtitle: n.text) { open(.reader(book: n.book, chapter: n.chapter, verse: n.verse)) }
+                }
             }
         case .prayers:
             let items = favoriteItems
@@ -293,6 +300,8 @@ struct SavedView: View {
 /** Answers to the common questions. */
 struct HelpView: View {
     @Environment(\.agape) private var theme
+    @State private var openDoc: String?
+    private struct LegalDoc: Identifiable { let id: String }
 
     private static let faq = ["offline", "translation", "quiz", "notifications", "church"]
 
@@ -307,12 +316,40 @@ struct HelpView: View {
                             .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
                     }
                 }
+                if let contact = Support.mail(subject: "AGAPE (iOS \(Support.version))") {
+                    Link(destination: contact) {
+                        Label(theme.t("help_contact"), systemImage: "envelope")
+                            .textRole(theme.type.labelLarge).foregroundStyle(c.primary)
+                            .padding(.vertical, 12)
+                    }
+                }
+                HStack(spacing: 20) {
+                    Button(theme.t("legal_terms")) { openDoc = "terms" }
+                    Button(theme.t("legal_privacy")) { openDoc = "privacy" }
+                }
+                .textRole(theme.type.labelMedium).tint(c.inkMuted)
             }
             .padding(16)
         }
         .background(AmbientBackground())
         .navigationTitle(theme.t("me_help"))
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: Binding(get: { openDoc.map(LegalDoc.init) }, set: { openDoc = $0?.id })) { LegalSheet(doc: $0.id) }
+    }
+}
+
+/** Where questions and feedback go: the same address as the Android app (BuildConfig.SUPPORT_EMAIL). */
+enum Support {
+    static let email = "gabriel360110l@gmail.com"
+
+    static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "" }
+
+    static func mail(subject: String) -> URL? {
+        var parts = URLComponents()
+        parts.scheme = "mailto"
+        parts.path = email
+        parts.queryItems = [URLQueryItem(name: "subject", value: subject)]
+        return parts.url
     }
 }
 

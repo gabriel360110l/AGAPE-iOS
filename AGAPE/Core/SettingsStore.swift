@@ -32,6 +32,14 @@ final class SettingsStore {
     var prayerTrueBlack: Bool { didSet { defaults.set(prayerTrueBlack, forKey: "prayer_true_black") } }
     /** In quiet mode, whether the markers of the rope are still felt as a double pulse. */
     var quietMarkers: Bool { didSet { defaults.set(quietMarkers, forKey: "quiet_markers") } }
+    /** Next opens only after a short wait on each bead (10 s on the Rosary, 2 s on a knot), so no prayer is rushed. */
+    var paceWait: Bool { didSet { defaults.set(paceWait, forKey: "pace_wait") } }
+    /** A soft tick on every bead or knot, a double pulse on every marker. */
+    var prayerVibration: Bool { didSet { defaults.set(prayerVibration, forKey: "prayer_vibration") } }
+    /** The Fatima prayer after the Glory Be of every decade of the Rosary. */
+    var rosaryFatima: Bool { didSet { defaults.set(rosaryFatima, forKey: "rosary_fatima") } }
+    /** The prayer rope as a bare counter, without the prayer text. */
+    var ropeCounterOnly: Bool { didSet { defaults.set(ropeCounterOnly, forKey: "rope_counter_only") } }
     /** Whether the hours follow sunrise and sunset at `place` instead of their fixed clock times. */
     var sunTimes: Bool { didSet { defaults.set(sunTimes, forKey: "sun_times") } }
     var place: Place? { didSet { defaults.set(place?.encoded, forKey: "place") } }
@@ -72,6 +80,10 @@ final class SettingsStore {
         prayerIntroSeen = defaults.bool(forKey: "prayer_intro_seen")
         prayerTrueBlack = defaults.bool(forKey: "prayer_true_black")
         quietMarkers = defaults.object(forKey: "quiet_markers") as? Bool ?? true
+        paceWait = defaults.bool(forKey: "pace_wait")
+        prayerVibration = defaults.object(forKey: "prayer_vibration") as? Bool ?? true
+        rosaryFatima = defaults.object(forKey: "rosary_fatima") as? Bool ?? true
+        ropeCounterOnly = defaults.bool(forKey: "rope_counter_only")
         sunTimes = defaults.bool(forKey: "sun_times")
         place = Place.decode(defaults.string(forKey: "place"))
         prayerNotifications = defaults.bool(forKey: "prayer_notifications")

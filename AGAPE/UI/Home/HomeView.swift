@@ -24,9 +24,13 @@ struct HomeView: View {
     @State private var today = CivilDate()
     @State private var verseText: String?
     @State private var showSettings = false
+    @State private var showHelp = false
     @State private var showDayStatus = false
     /** The Byzantine readings from orthocal.info, for Orthodox days the bundled calendar has none for. */
     @State private var onlineReadings: [Passage] = []
+    /** The saint and the readings of the day, worked out off the main thread once per day, Church and language. */
+    @State private var saint: SaintOfDay?
+    @State private var readings: [Passage] = []
 
     private var tradition: Tradition { model.tradition }
     private var lang: AppLanguage { model.language }
@@ -74,6 +78,14 @@ struct HomeView: View {
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .sheet(isPresented: $showSettings) { QuickSettingsView() }
+        .sheet(isPresented: $showHelp) {
+            NavigationStack {
+                HelpView().toolbar {
+                    ToolbarItem(placement: .confirmationAction) { Button(theme.t("close")) { showHelp = false } }
+                }
+            }
+            .agapeSheetBackground()
+        }
         .sheet(isPresented: $showDayStatus) {
             DayStatusSheet(status: dayStatus, tradition: tradition) { showDayStatus = false; nav.tab = .calendar }
         }
@@ -81,7 +93,18 @@ struct HomeView: View {
             guard let ref = verseRef else { return }
             verseText = await model.bible.passageText(ref, lang)
         }
-        .task(id: "\(today)|\(tradition.rawValue)") {
+        .task(id: "\(today)|\(tradition.rawValue)|\(lang.tag)") {
+            let saints = model.saints, tradition = self.tradition, lang = self.lang, today = self.today
+            let (foundSaint, bundled) = await Task.detached(priority: .userInitiated) { () -> (SaintOfDay?, [Passage]) in
+                var seen = Set<String>()
+                let readings = saints.day(tradition, today).readings
+                    .compactMap { $0.ref.flatMap(Passage.parse) }
+                    .filter { seen.insert($0.description).inserted }
+                return (saints.forDate(tradition, lang, today), readings)
+            }.value
+            guard !Task.isCancelled else { return }
+            saint = foundSaint
+            readings = bundled
             // As on Android, the readings of the day come from orthocal.info (EO) or api.coptic.io (OO) when online.
             onlineReadings = []
             guard readings.isEmpty, tradition != .catholic else { return }
@@ -102,7 +125,6 @@ struct HomeView: View {
         verseText.map { "“\($0.trimmingCharacters(in: CharacterSet(charactersIn: " “”\"")))”" }
     }
 
-    private var saint: SaintOfDay? { model.saints.forDate(tradition, lang, today) }
 
     private var dayStatus: LiturgicalDayStatus { LiturgicalCalendar.dayStatus(tradition, today) }
 
@@ -127,7 +149,7 @@ struct HomeView: View {
                 Spacer()
                 GlassGroup(spacing: 10) {
                     HStack(spacing: 10) {
-                        RoundGlassButton(systemImage: "questionmark", label: theme.t("home_help")) { showSettings = true }
+                        RoundGlassButton(systemImage: "questionmark", label: theme.t("home_help")) { showHelp = true }
                         RoundGlassButton(systemImage: "gearshape", label: theme.t("home_profile")) { showSettings = true }
                     }
                 }
@@ -335,13 +357,6 @@ struct HomeView: View {
         }
     }
 
-    /** The offline readings of the day from the bundled calendar (the Roman lectionary, and those of the saints). */
-    private var readings: [Passage] {
-        var seen = Set<String>()
-        return model.saints.day(tradition, today).readings
-            .compactMap { $0.ref.flatMap(Passage.parse) }
-            .filter { seen.insert($0.description).inserted }
-    }
 }
 
 /** One of the three main actions on Home: a mark, a title, a line saying what it opens. */
@@ -439,9 +454,28 @@ private struct DayStatusSheet: View {
     let tradition: Tradition
     let openCalendar: () -> Void
 
+    private var rule: FastRule { Fasting.rule(tradition, CivilDate()) }
+
+    /** The explanation of a day's fast, the same texts as Android's DayStatusDialog. */
+    static func fastInfoKey(_ level: FastLevel, _ tradition: Tradition) -> String {
+        switch level {
+        case .none: "fast_info_none"
+        case .fastFree: "fast_info_free"
+        case .abstinence: tradition == .catholic ? "fast_info_abstinence" : "fast_info_cheesefare"
+        case .fish, .wineOil:
+            switch tradition {
+            case .easternOrthodox: "fast_info_fast_eo"
+            case .orientalOrthodox: "fast_info_fast_oo"
+            case .catholic: "fast_info_abstinence"
+            }
+        case .strict, .total: tradition == .catholic ? "fast_info_strict_rc" : "fast_info_strict"
+        }
+    }
+
     var body: some View {
         let c = theme.colors
         let lang = theme.language
+        ScrollView {
         VStack(alignment: .leading, spacing: 10) {
             DayStatusMark(kind: status.kind, tradition: tradition, size: 28, color: c.accent)
             Text(status.title[lang]).textRole(theme.type.headlineSmall).foregroundStyle(c.primary)
@@ -449,12 +483,26 @@ private struct DayStatusSheet: View {
             Text(status.badge[lang]).textRole(theme.type.labelLarge).foregroundStyle(c.accentText)
             Text(status.description[lang]).textRole(theme.type.bodyMedium).foregroundStyle(c.ink)
                 .fixedSize(horizontal: false, vertical: true)
+            // What the fast of the day asks, and the general guideline (DayStatusDialog on Android).
+            Text(theme.t(Self.fastInfoKey(rule.level, tradition))).textRole(theme.type.bodyMedium).foregroundStyle(c.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            if rule.level == .fish {
+                Text(theme.t("fast_info_fish")).textRole(theme.type.bodyMedium).foregroundStyle(c.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Text(theme.t(tradition == .catholic ? "fast_guideline_rc" : "fast_guideline"))
+                .textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted).fixedSize(horizontal: false, vertical: true)
+            if tradition == .easternOrthodox {
+                Text(theme.t("fast_new_calendar")).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Spacer(minLength: 8)
             PrimaryButton(title: theme.t("home_open_calendar"), action: openCalendar)
         }
         .padding(24)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .presentationDetents([.medium])
+        }
+        .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
         .presentationBackground(c.background)
     }

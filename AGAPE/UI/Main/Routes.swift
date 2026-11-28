@@ -23,6 +23,10 @@ enum Route: Hashable {
     case chotki
     /** How the Church fasts: today's rule, the seasons and why. */
     case fasting
+    /** My day of prayer: the hours and their bells, the sun, own moments, the beads (PrayerDayScreen.kt). */
+    case prayerDay
+    /** Remembered in prayer: the names read at the end of every hour (IntentionsScreen.kt). */
+    case intentions
     case plans
     case plan(String)
     case planDay(plan: String, day: Int)

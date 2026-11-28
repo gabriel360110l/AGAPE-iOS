@@ -34,6 +34,13 @@ struct FatherQuote: Hashable {
     let year: Int
     let source: String
     let text: String
+    /** Set only for writers received by one tradition (e.g. Severus: ORIENTAL_ORTHODOX); empty for the undivided Fathers. */
+    var tradition: String = ""
+    /** A short status line, e.g. for Origen or a Pseudo- author; empty for most Fathers. */
+    var statusEn: String = ""
+    var statusNl: String = ""
+
+    func status(_ language: AppLanguage) -> String { language == .dutch && !statusNl.isEmpty ? statusNl : statusEn }
 }
 
 struct FatherNote: Hashable {
@@ -156,11 +163,11 @@ actor BibleRepository {
      * The legacy Father notes that are real summaries of a Father's reading. Generated filler notes are left out, and
      * the English note is shown in both languages (as on Android).
      */
-    func fatherNotes(_ book: String, _ chapter: Int) -> [FatherNote] {
-        query(
-            "SELECT father, work, date, verse_from, verse_to, note_en, source FROM father_notes WHERE book = ? AND chapter = ? " +
-            "AND note_en NOT LIKE '%fabricated%' AND note_en NOT LIKE '%named above%' AND note_en NOT LIKE '%burden is%' " +
-            "AND note_en NOT LIKE '%invented for the app%' AND note_en NOT LIKE '%names that surface%' ORDER BY sort",
+    /** The Fathers' notes on a chapter, in Dutch where the note has a Dutch text (BibleRepository.fatherNotes on Android). */
+    func fatherNotes(_ book: String, _ chapter: Int, _ language: AppLanguage) -> [FatherNote] {
+        let note = language == .dutch ? "CASE WHEN note_nl <> '' THEN note_nl ELSE note_en END" : "note_en"
+        return query(
+            "SELECT father, work, date, verse_from, verse_to, \(note), source FROM father_notes WHERE book = ? AND chapter = ? ORDER BY sort",
             [book, chapter]
         ) { s in
             FatherNote(father: Self.text(s, 0), work: Self.text(s, 1), date: Self.text(s, 2), verseFrom: Self.int(s, 3),
@@ -203,12 +210,15 @@ actor BibleRepository {
      * of the New and the Old Testament); without it the database's own key order would fill the limit with 1 Chronicles,
      * 1 Kings… before the Gospels are reached.
      */
-    func searchVerses(_ text: String, _ language: AppLanguage, order: [String] = [], limit: Int = 80) -> [Verse] {
+    func searchVerses(_ text: String, _ language: AppLanguage, order: [String] = [], limit: Int = 80, books: [String]? = nil) -> [Verse] {
+        if let books, books.isEmpty { return [] }
         let rank = order.isEmpty ? "0" : "CASE book " + order.indices.map { "WHEN ? THEN \($0)" }.joined(separator: " ") + " ELSE \(order.count) END"
+        let inBooks = books.map { " AND book IN (" + $0.map { _ in "?" }.joined(separator: ",") + ")" } ?? ""
         var args: [Any] = [translation(language), "%" + Self.escapeLike(text) + "%"]
+        args += (books ?? []).map { $0 as Any }
         args += order.map { $0 as Any }
         args.append(limit)
-        return query("SELECT book, chapter, verse, text FROM verses WHERE translation = ? AND text LIKE ? ESCAPE '\\' ORDER BY \(rank), chapter, verse LIMIT ?",
+        return query("SELECT book, chapter, verse, text FROM verses WHERE translation = ? AND text LIKE ? ESCAPE '\\'\(inBooks) ORDER BY \(rank), chapter, verse LIMIT ?",
                      args) { s in
             Verse(book: Self.text(s, 0), chapter: Self.int(s, 1), verse: Self.int(s, 2), text: Self.text(s, 3))
         }
@@ -225,10 +235,27 @@ actor BibleRepository {
         s.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "%", with: "\\%").replacingOccurrences(of: "_", with: "\\_")
     }
 
+    private struct FatherMeta { let tradition: String, noteEn: String, noteNl: String }
+    private var meta: [String: FatherMeta]?
+
+    private func fatherMeta() -> [String: FatherMeta] {
+        if let meta { return meta }
+        var out: [String: FatherMeta] = [:]
+        for (name, m) in query("SELECT name, tradition, note_en, note_nl FROM father_meta", [], { (s: OpaquePointer) -> (String, FatherMeta)? in
+            (Self.text(s, 0), FatherMeta(tradition: Self.text(s, 1), noteEn: Self.text(s, 2), noteNl: Self.text(s, 3)))
+        }) { out[name] = m }
+        meta = out
+        return out
+    }
+
     private func quotes(_ sql: String, _ args: [Any]) -> [FatherQuote] {
-        query(sql, args) { s in
-            FatherQuote(book: Self.text(s, 0), chapter: Self.int(s, 1), verse: Self.int(s, 2), verseEnd: Self.int(s, 3),
-                        father: Self.text(s, 4), year: Self.int(s, 5), source: Self.text(s, 6), text: Self.text(s, 7))
+        let info = fatherMeta()
+        return query(sql, args) { s in
+            let father = Self.text(s, 4)
+            let m = info[father]
+            return FatherQuote(book: Self.text(s, 0), chapter: Self.int(s, 1), verse: Self.int(s, 2), verseEnd: Self.int(s, 3),
+                               father: father, year: Self.int(s, 5), source: Self.text(s, 6), text: Self.text(s, 7),
+                               tradition: m?.tradition ?? "", statusEn: m?.noteEn ?? "", statusNl: m?.noteNl ?? "")
         }
     }
 }

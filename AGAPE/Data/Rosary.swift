@@ -160,6 +160,11 @@ enum Rosary {
     }()
 
     /** The first step prayed on `bead`. */
+    /** The prayers said on a step; the Fatima prayer only when the reader keeps it (My day of prayer). */
+    static func shown(_ step: RosaryStep, fatima: Bool) -> [RosaryPrayer] {
+        fatima ? step.prayers : step.prayers.filter { $0 != .fatima }
+    }
+
     static func firstStep(on bead: Int) -> Int { steps.firstIndex { $0.bead == bead } ?? 0 }
 
     static func mysteries(_ set: MysterySet) -> [Mystery] {

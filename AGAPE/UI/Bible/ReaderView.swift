@@ -23,7 +23,6 @@ struct ReaderView: View {
     @State private var showPicker = false
     @State private var showCard = false
     @State private var copied = false
-    @State private var audio = ChapterAudio()
 
     init(book: String, chapter: Int, focusVerse: Int = 0) {
         _book = State(initialValue: book)
@@ -47,10 +46,9 @@ struct ReaderView: View {
                     header.id("top")
                     if let verses {
                         let highlights = model.progress.highlightsIn(book, chapter)
-                        let spoken = audio.currentVerse?.verse
                         ForEach(verses) { v in
                             VerseRow(verse: v, selected: selection.contains(v.verse),
-                                     background: verseBackground(v.verse, highlights, spoken), mark: mark(v)) { toggle(v.verse) }
+                                     background: verseBackground(v.verse, highlights, nil), mark: mark(v)) { toggle(v.verse) }
                                 .id(v.verse)
                         }
                         endCard.padding(.top, 28)
@@ -73,18 +71,8 @@ struct ReaderView: View {
                     proxy.scrollTo("top", anchor: .top)
                 }
             }
-            .onChange(of: audio.currentVerse?.verse) { _, verse in
-                guard let verse, audio.isPlaying else { return }
-                withAnimation(.easeInOut(duration: 0.5)) { proxy.scrollTo(verse, anchor: .center) }
-            }
         }
         .background(c.background.ignoresSafeArea())
-        .safeAreaInset(edge: .top, spacing: 0) {
-            if audio.isActive {
-                ChapterAudioBar(audio: audio, title: title).padding(.vertical, 6)
-                    .transition(.move(edge: .top).combined(with: .opacity))
-            }
-        }
         .overlay(alignment: .bottom) { footer }
         .overlay(alignment: .top) {
             if copied {
@@ -96,7 +84,6 @@ struct ReaderView: View {
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
-        .animation(.snappy, value: audio.isActive)
         .animation(.snappy, value: selection.isEmpty)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
@@ -114,22 +101,12 @@ struct ReaderView: View {
                 .buttonStyle(.plain)
                 .accessibilityHint(lang == .dutch ? "Kies boek en hoofdstuk" : "Select book & chapter")
             }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    audio.togglePlayPause(verses ?? [], title: title, language: lang, startAt: sortedSelection.first)
-                } label: {
-                    Image(systemName: audio.isActive ? "speaker.wave.2.fill" : "speaker.wave.2")
-                }
-                .tint(audio.isActive ? c.primary : nil)
-                .accessibilityLabel(lang == .dutch ? "Voorlezen" : "Read aloud")
-            }
             ToolbarItem(placement: .topBarTrailing) { fontMenu }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showInfo = true } label: { Image(systemName: "info.circle") }
                     .accessibilityLabel(theme.t("reader_guide"))
             }
         }
-        .onDisappear { audio.stop() }
         .sheet(isPresented: $showInfo) {
             ChapterInfoSheet(book: book, chapter: chapter) { b, ch, v in open(b, ch, v) }
         }
@@ -148,7 +125,6 @@ struct ReaderView: View {
         detail = nil
         showInfo = false
         selection = []
-        audio.stop()
         flash = v
         book = b
         chapter = ch
@@ -244,8 +220,7 @@ struct ReaderView: View {
                     .overlay(Capsule().strokeBorder(c.line, lineWidth: 1))
                     .padding(.bottom, 8)
             }
-            Text(dutch ? "Tik op één of meerdere verzen om samen te markeren of te delen"
-                 : "Tap one or more verses to highlight or share together")
+            Text(theme.t("reader_select_hint"))
                 .textRole(theme.type.bodySmall).foregroundStyle(c.inkFaint)
         }
         .padding(.leading, 4).padding(.top, 8).padding(.bottom, 18)
@@ -262,6 +237,13 @@ struct ReaderView: View {
                 Group {
                     if isRead {
                         Text(theme.t("reader_read_done")).textRole(theme.type.labelLarge).foregroundStyle(c.primary)
+                        Button {
+                            withAnimation(.snappy) { model.progress.unmarkChapterRead(book, chapter) }
+                        } label: {
+                            Text(theme.t("reader_mark_unread")).textRole(theme.type.labelMedium).foregroundStyle(c.inkMuted)
+                                .padding(.vertical, 6)
+                        }
+                        .buttonStyle(.plain)
                     } else {
                         Button {
                             withAnimation(.snappy) { model.progress.markChapterRead(book, chapter, title: title) }

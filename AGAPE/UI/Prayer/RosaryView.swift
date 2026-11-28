@@ -19,6 +19,9 @@ struct RosaryView: View {
     /** Whole prayer texts instead of three lines; kept while stepping on, like on Android. */
     @State private var expanded = false
     @State private var quiet = false
+    /** The wait on each bead when the reader asked for it in My day of prayer (10 seconds, RosaryScreen.kt). */
+    @State private var pace = PaceGate(minSeconds: 0)
+    @State private var praying = false
 
     var body: some View {
         let c = theme.colors
@@ -67,12 +70,16 @@ struct RosaryView: View {
                 Button(theme.t("rosary_previous")) { finished = false; go(step - 1) }
                     .buttonStyle(.borderless).tint(c.inkMuted)
                     .disabled(step == 0 && !finished)
-                PrimaryButton(title: theme.t(step == steps.count - 1 ? "rosary_amen" : "rosary_next"), enabled: !finished, action: next)
+                PrimaryButton(title: theme.t(praying ? "pace_praying" : step == steps.count - 1 ? "rosary_amen" : "rosary_next"), enabled: !finished, action: next)
             }
             .padding(.horizontal, 16).padding(.vertical, 10)
             .background(.bar)
         }
         .navigationTitle(theme.t("rosary_title"))
+        .onAppear {
+            pace = PaceGate(minSeconds: model.settings.paceWait ? 10 : 0)
+            pace.restart()
+        }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .toolbar(.hidden, for: .tabBar)
@@ -87,7 +94,7 @@ struct RosaryView: View {
             let kicker = StepCard.kicker(current, theme)
             QuietCounter(
                 headline: finished ? theme.t("rosary_done_title") : kicker,
-                detail: finished ? set.title[lang] : current.prayers.map { $0.title[lang] }.joined(separator: " · "),
+                detail: finished ? set.title[lang] : Rosary.shown(current, fatima: model.settings.rosaryFatima).map { $0.title[lang] }.joined(separator: " · "),
                 text: nil,
                 description: "\(theme.t("rosary_title")), \(kicker), \(step + 1) / \(steps.count)",
                 onTap: { next(quietMode: true) },
@@ -103,12 +110,25 @@ struct RosaryView: View {
         withAnimation(.easeInOut(duration: 0.22)) { step = to }
         // A marker on every large bead: an Our Father, a new decade.
         let marker = Rosary.kind(Rosary.steps[to].bead) == .large
-        CounterHaptics.buzz(buzzFor(marker: marker, vibration: true, quiet: quietMode, quietMarkers: model.settings.quietMarkers))
+        CounterHaptics.buzz(buzzFor(marker: marker, vibration: model.settings.prayerVibration, quiet: quietMode,
+                                    quietMarkers: model.settings.quietMarkers))
     }
 
     private func next() { next(quietMode: false) }
 
+    /** A tap before the wait on the bead is over: a soft nudge, and Next says the prayer is still being prayed. */
+    private func holdOn() {
+        UIImpactFeedbackGenerator(style: .soft).impactOccurred(intensity: 0.4)
+        withAnimation(.snappy) { praying = true }
+        Task {
+            try? await Task.sleep(for: .seconds(1.2))
+            withAnimation(.snappy) { praying = false }
+        }
+    }
+
     private func next(quietMode: Bool) {
+        guard pace.open() else { holdOn(); return }
+        pace.restart()
         if step < Rosary.steps.count - 1 {
             go(step + 1, quietMode: quietMode)
         } else if !finished {
@@ -152,7 +172,7 @@ private struct StepCard: View {
                 Text(intention[lang]).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted).padding(.top, 6)
             }
             // Compact: each prayer in three lines, the whole text one tap away (RosaryScreen.kt, phase 3).
-            ForEach(Array(step.prayers.enumerated()), id: \.offset) { _, p in
+            ForEach(Array(Rosary.shown(step, fatima: model.settings.rosaryFatima).enumerated()), id: \.offset) { _, p in
                 Text(p.title[lang]).textRole(theme.type.titleMedium).foregroundStyle(c.primary).padding(.top, 14)
                 Text(p.text[lang]).textRole(theme.type.scripture).foregroundStyle(c.ink)
                     .lineLimit(expanded ? nil : 3)

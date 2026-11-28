@@ -4,13 +4,16 @@ import Foundation
 final class ContentRepository {
     private let decoder = JSONDecoder()
     private let lock = NSLock()
+    /** Guards the saints and icons, which Home reads off the main thread so the app opens without a hitch. */
+    private let saintsLock = NSRecursiveLock()
 
     private func load<T: Decodable>(_ name: String, as type: T.Type = T.self) -> T? {
         guard let data = ContentFiles.data("content/\(name)") else {
             assertionFailure("Missing content file \(name)")
             return nil
         }
-        do { return try decoder.decode(T.self, from: data) } catch {
+        // A decoder of its own, so files can be read from more than one thread.
+        do { return try JSONDecoder().decode(T.self, from: data) } catch {
             assertionFailure("Could not read \(name): \(error)")
             return nil
         }
@@ -188,9 +191,26 @@ final class ContentRepository {
 
     // MARK: Icons and saints
 
-    lazy var icons: [IconEntry] = load("icons.json") ?? []
-    private lazy var iconPatterns: [(IconEntry, [NSRegularExpression])] = icons.map { icon in
-        (icon, icon.match.compactMap { try? NSRegularExpression(pattern: $0, options: .caseInsensitive) })
+    private var loadedIcons: [IconEntry]?
+    private var loadedIconPatterns: [(IconEntry, [NSRegularExpression])]?
+    private var loadedSaints: UnifiedSaints?
+
+    var icons: [IconEntry] {
+        saintsLock.lock(); defer { saintsLock.unlock() }
+        if let loadedIcons { return loadedIcons }
+        let all: [IconEntry] = load("icons.json") ?? []
+        loadedIcons = all
+        return all
+    }
+
+    private var iconPatterns: [(IconEntry, [NSRegularExpression])] {
+        saintsLock.lock(); defer { saintsLock.unlock() }
+        if let loadedIconPatterns { return loadedIconPatterns }
+        let all = icons.map { icon in
+            (icon, icon.match.compactMap { try? NSRegularExpression(pattern: $0, options: .caseInsensitive) })
+        }
+        loadedIconPatterns = all
+        return all
     }
 
     /**
@@ -198,6 +218,7 @@ final class ContentRepository {
      * wins; the general icons of Christ and the Mother of God are tried only after that.
      */
     func iconFor(_ names: [String], _ tradition: Tradition) -> IconEntry? {
+        let iconPatterns = self.iconPatterns
         func match(fallback: Bool) -> IconEntry? {
             for name in names {
                 let range = NSRange(name.startIndex..., in: name)
@@ -211,7 +232,13 @@ final class ContentRepository {
     }
 
     /** All commemorations of the three traditions in one schema, for Home, the calendar and the saint screens. */
-    lazy var saintsUnified: UnifiedSaints = load("saints_unified.json") ?? UnifiedSaints(icons: [], commemorations: [], datedReadings: nil)
+    var saintsUnified: UnifiedSaints {
+        saintsLock.lock(); defer { saintsLock.unlock() }
+        if let loadedSaints { return loadedSaints }
+        let all = load("saints_unified.json") ?? UnifiedSaints(icons: [], commemorations: [], datedReadings: nil)
+        loadedSaints = all
+        return all
+    }
 
     // MARK: Backgrounds
 

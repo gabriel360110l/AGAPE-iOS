@@ -22,6 +22,7 @@ struct VerseSheet: View {
     @State private var fathers: [FatherNote] = []
     @State private var refs: [RefPreview] = []
     @State private var editingNote = false
+    @State private var showImage = false
     @State private var noteText = ""
 
     private var lang: AppLanguage { theme.language }
@@ -95,6 +96,7 @@ struct VerseSheet: View {
             .padding(24)
         }
         .presentationDetents([.medium, .large])
+        .sheet(isPresented: $showImage) { VerseCardSheet(verses: [verse], reference: label) }
         .presentationDragIndicator(.visible)
         .agapeSheetBackground()
         .task {
@@ -102,7 +104,7 @@ struct VerseSheet: View {
             noteText = savedNote
             quotes = await bible.fatherQuotes(verse.ref)
             let v = verse.verse
-            fathers = await bible.fatherNotes(verse.book, verse.chapter).filter { $0.verseFrom <= v && v <= $0.verseTo }
+            fathers = await bible.fatherNotes(verse.book, verse.chapter, lang).filter { $0.verseFrom <= v && v <= $0.verseTo }
             var previews: [RefPreview] = []
             for r in await bible.crossRefs(verse.ref, limit: 8) {
                 let p = Passage(r.book, r.chapter, r.verse, endVerse: r.verseEnd)
@@ -134,6 +136,10 @@ struct VerseSheet: View {
                 .agapeGlassButton()
                 ShareLink(item: "“\(verse.text)”\n— \(label)") {
                     Image(systemName: "square.and.arrow.up").accessibilityLabel(theme.t("verse_share"))
+                }
+                .agapeGlassButton()
+                Button { showImage = true } label: {
+                    Image(systemName: "photo").accessibilityLabel(theme.t("verse_image"))
                 }
                 .agapeGlassButton()
                 Button {

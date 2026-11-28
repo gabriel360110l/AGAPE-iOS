@@ -24,7 +24,6 @@ struct HourView: View {
                     if let text = hour.theme?[lang], !text.isEmpty {
                         Text(text).textRole(theme.type.bodyMedium).foregroundStyle(theme.colors.inkMuted).padding(.top, 6)
                     }
-                    SpeakerPill(text: spoken(hour, sections)).padding(.top, 10)
                     Ornament().padding(.top, 10)
                 }
                 .multilineTextAlignment(.center)
@@ -38,27 +37,6 @@ struct HourView: View {
         } else {
             ContentUnavailableView(theme.t("tab_prayer"), systemImage: "flame")
         }
-    }
-
-    /** What the speaker reads: the name, then the texts, prayers and inline psalms; rubrics and counters are left out. */
-    private func spoken(_ hour: PrayerHour, _ sections: [PrayerSection]) -> String {
-        let lang = theme.language
-        var parts = [hour.name[lang], hour.subtitle?[lang] ?? ""]
-        for section in sections {
-            switch section.kind {
-            case .text, .heading, .scripture:
-                parts.append(section.title?[lang] ?? "")
-                parts += section.body?[lang] ?? []
-            case .prayer:
-                if let prayer = section.prayerId.flatMap({ model.content.prayer($0) }) {
-                    parts.append(section.title?[lang] ?? prayer.title[lang])
-                    parts += prayer.body[lang]
-                }
-            case .rubric, .counter:
-                break
-            }
-        }
-        return parts.filter { !$0.isEmpty }.joined(separator: "\n")
     }
 
     /** True when reading in Dutch and part of this hour exists only in English. */
@@ -91,7 +69,6 @@ struct PrayerTextView: View {
                     if let subtitle = prayer.subtitle?[lang], !subtitle.isEmpty {
                         Text(subtitle).textRole(theme.type.titleMedium).foregroundStyle(c.inkMuted)
                     }
-                    SpeakerPill(text: ([prayer.title[lang]] + prayer.body[lang]).joined(separator: "\n")).padding(.top, 10)
                     Ornament().padding(.top, 10)
                 }
                 .multilineTextAlignment(.center)

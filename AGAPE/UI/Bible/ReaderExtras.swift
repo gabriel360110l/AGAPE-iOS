@@ -244,9 +244,9 @@ enum VerseCardStyle: CaseIterable, Hashable {
 
     var title: L10n {
         switch self {
-        case .midnightGold: L10n(en: "Midnight Gold", nl: "Nacht & Goud")
-        case .parchment: L10n(en: "Parchment", nl: "Perkament")
-        case .sacredOlive: L10n(en: "Sacred Olive", nl: "Olijf & Licht")
+        case .midnightGold: L10n(en: L("card_style_night", .english), nl: L("card_style_night", .dutch))
+        case .parchment: L10n(en: L("card_style_parchment", .english), nl: L("card_style_parchment", .dutch))
+        case .sacredOlive: L10n(en: L("card_style_olive", .english), nl: L("card_style_olive", .dutch))
         }
     }
 
@@ -261,8 +261,8 @@ enum VerseCardStyle: CaseIterable, Hashable {
     var bottom: Color {
         switch self {
         case .midnightGold: Color(argb: 0xFF1C2D48)
-        case .parchment: Color(argb: 0xFFE9DEC8)
-        case .sacredOlive: Color(argb: 0xFF283D33)
+        case .parchment: Color(argb: 0xFFE6D9BF)
+        case .sacredOlive: Color(argb: 0xFF2B4136)
         }
     }
 
@@ -289,12 +289,13 @@ private struct VerseCard: View {
     let style: VerseCardStyle
     let text: String
     let reference: String
+    let tradition: Tradition
 
     var body: some View {
         let long = text.count > 260
         let scripture = theme.type.scripture
         VStack(spacing: 14) {
-            Text("☩").font(.system(size: 28)).foregroundStyle(style.accent)
+            CrossMark(tradition: tradition, size: 30, color: style.accent)
             Text(text)
                 .font(scripture.family.font(size: long ? 17 : 20, weight: scripture.weight)).italic()
                 .lineSpacing(long ? 6 : 8)
@@ -316,6 +317,7 @@ private struct VerseCard: View {
 
 /** Choose one of three styles and share the selected verses as an image. */
 struct VerseCardSheet: View {
+    @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
     @Environment(\.dismiss) private var dismiss
     let verses: [Verse]
@@ -332,13 +334,12 @@ struct VerseCardSheet: View {
 
     var body: some View {
         let c = theme.colors
-        let dutch = theme.language == .dutch
         ScrollView {
             VStack(spacing: 0) {
-                Kicker(dutch ? "VERS-AFBEELDING MAKEN" : "VERSE IMAGE CARD")
+                Kicker(theme.t("verse_image_title"))
                 Text(reference).textRole(theme.type.headlineSmall).foregroundStyle(c.ink).multilineTextAlignment(.center)
                     .padding(.top, 4)
-                VerseCard(style: style, text: cardText, reference: reference).padding(.top, 16)
+                VerseCard(style: style, text: cardText, reference: reference, tradition: model.tradition).padding(.top, 16)
                     .animation(.easeInOut(duration: 0.25), value: style)
                 HStack(spacing: 8) {
                     ForEach(VerseCardStyle.allCases, id: \.self) { s in
@@ -351,7 +352,7 @@ struct VerseCardSheet: View {
                         let picture = Image(uiImage: image)
                         ShareLink(item: picture, message: Text("\(cardText)\n— \(reference)"),
                                   preview: SharePreview(reference, image: picture)) {
-                            Text(dutch ? "Deel Vers-afbeelding" : "Share Verse Image").textRole(theme.type.labelLarge)
+                            Text(theme.t("verse_image_share")).textRole(theme.type.labelLarge)
                                 .frame(maxWidth: .infinity).padding(.vertical, 6)
                         }
                         .agapeGlassButton(prominent: true)
@@ -372,7 +373,7 @@ struct VerseCardSheet: View {
     /** A 1080 pixel wide picture of the card, for messages and social media. */
     private func render() {
         let renderer = ImageRenderer(content:
-            VerseCard(style: style, text: cardText, reference: reference)
+            VerseCard(style: style, text: cardText, reference: reference, tradition: model.tradition)
                 .frame(width: 360)
                 .padding(20)
                 .background(style.bottom)

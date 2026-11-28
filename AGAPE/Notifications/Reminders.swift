@@ -153,7 +153,7 @@ enum Reminders {
             let budget = customBudget(hours: hours, verses: settings.dailyVerse, streak: settings.streakReminder, inactivity: settings.inactivityReminders)
             for reminder in CustomReminder.all(settings).prefix(budget) {
                 let note = UNMutableNotificationContent()
-                note.title = reminder.label.isEmpty ? (lang == .dutch ? "Dagelijks gebed" : "Daily Prayer") : reminder.label
+                note.title = reminder.label.isEmpty ? L("moment_default", lang) : reminder.label
                 note.body = L("notif_hour_text", lang)
                 note.sound = bell
                 note.userInfo = ["link": "agape://home"]
