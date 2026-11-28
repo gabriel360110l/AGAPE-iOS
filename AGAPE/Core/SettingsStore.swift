@@ -26,6 +26,8 @@ final class SettingsStore {
     var prayerIntroSeen: Bool { didSet { defaults.set(prayerIntroSeen, forKey: "prayer_intro_seen") } }
     /** Real black behind the prayer screens in dark mode. */
     var prayerTrueBlack: Bool { didSet { defaults.set(prayerTrueBlack, forKey: "prayer_true_black") } }
+    /** In quiet mode, whether the markers of the rope are still felt as a double pulse. */
+    var quietMarkers: Bool { didSet { defaults.set(quietMarkers, forKey: "quiet_markers") } }
     var prayerNotifications: Bool { didSet { defaults.set(prayerNotifications, forKey: "prayer_notifications") } }
     var inactivityReminders: Bool { didSet { defaults.set(inactivityReminders, forKey: "inactivity_reminders") } }
     /** The verse of the day as a notification each morning, at `verseMinutes` after midnight. */
@@ -60,6 +62,7 @@ final class SettingsStore {
             ?? (Locale.preferredLanguages.first?.hasPrefix("nl") == true ? .dutch : .english)
         prayerIntroSeen = defaults.bool(forKey: "prayer_intro_seen")
         prayerTrueBlack = defaults.bool(forKey: "prayer_true_black")
+        quietMarkers = defaults.object(forKey: "quiet_markers") as? Bool ?? true
         prayerNotifications = defaults.bool(forKey: "prayer_notifications")
         inactivityReminders = defaults.bool(forKey: "inactivity_reminders")
         dailyVerse = defaults.bool(forKey: "daily_verse")

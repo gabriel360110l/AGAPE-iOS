@@ -46,7 +46,7 @@ Legend: ✅ done · 🟡 partly · ❌ not yet · ➖ different on iOS on purpos
 | Chapter Info: short/long summary, patterns, liturgy (5d534e0, 537f260) | ✅ TextBlocks with its tests |
 | Saints section: 458 verified saints, sources (a333a15, 3f0abd0, 3e7aa17) | ✅ |
 | Local councils and 12 new Father bios, council→Father links (fa370f4) | ✅ local councils below the ecumenical ones |
-| Prayer phases 1–3: Creed per tradition, shared prayer counter, quiet mode, compact Rosary with meditations, configurable prayer rope per tradition (f950d05 … 2a0a774) | 🟡 Rosary, PrayerCount and rope done; quiet mode and the Agpeya counters next |
+| Prayer phases 1–3: Creed per tradition, shared prayer counter, quiet mode, compact Rosary with meditations, configurable prayer rope per tradition (f950d05 … 2a0a774) | 🟡 Rosary, PrayerCount, rope and its quiet mode done; quiet mode for the Rosary and the Agpeya counters next |
 | Design phase 4: tokens, WCAG AA contrast, real black for prayer, Home day header with three actions (2f5894c) | ✅ contrast (accentInk, PaletteContrastTests), real black, Home day header and three actions; spacing tokens kept as plain values |
 | New AGAPE logo and single black opening screen (6d8c557) | ✅ black launch screen, AgapeIntro, app icon from the new logo |
 | OO: the day's Coptic readings on Home and in the calendar (f00293b) | ✅ with CopticReadingsTests |

@@ -18,6 +18,7 @@ struct ChotkiView: View {
     @State private var speakEachKnot = false
     @State private var speaker = Speaker()
     @State private var confirmRestart = false
+    @State private var quiet = false
 
     private var tradition: Tradition { model.tradition }
     private var lang: AppLanguage { theme.language }
@@ -137,6 +138,26 @@ struct ChotkiView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .toolbar(.hidden, for: .tabBar)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { quiet = true } label: { Image(systemName: "moon") }
+                    .accessibilityLabel(theme.t("quiet_mode"))
+            }
+        }
+        .fullScreenCover(isPresented: $quiet) {
+            QuietCounter(
+                headline: "\(knot)",
+                detail: theme.t("rope_of", totalKnots) + (count.rounds > 0 ? " · " + theme.t("rope_rounds", count.rounds) : ""),
+                text: isMarker(knot) ? (markerPrayer ?? jesusPrayer) : jesusPrayer,
+                description: lang == .dutch ? "Gebedssnoer, knoop \(knot) van \(totalKnots)" : "Prayer rope, knot \(knot) of \(totalKnots)",
+                onTap: { advance(quietMode: true) },
+                onBack: { withAnimation(.snappy) { setCount(count.back()) } },
+                onExit: { quiet = false }
+            )
+            .environment(\.agape, theme)
+            // The rope screen underneath keeps the screen on when quiet mode closes.
+            .onDisappear { UIApplication.shared.isIdleTimerDisabled = true }
+        }
         .alert(theme.t("rope_restart_title"), isPresented: $confirmRestart) {
             Button(theme.t("rope_restart"), role: .destructive) { withAnimation(.snappy) { setCount(PrayerCount(totalKnots)) } }
             Button(lang == .dutch ? "Annuleer" : "Cancel", role: .cancel) {}
@@ -219,14 +240,12 @@ struct ChotkiView: View {
         .accessibilityAction(.default, advance)
     }
 
-    private func advance() {
+    private func advance() { advance(quietMode: false) }
+
+    private func advance(quietMode: Bool) {
         withAnimation(.snappy) { setCount(count.next(.wrap)) }
         let marker = isMarker(knot) || count.complete
-        switch buzzFor(marker: marker, vibration: true, quiet: false, quietMarkers: true) {
-        case .mark: UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
-        case .tick: UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        case .none: break
-        }
+        CounterHaptics.buzz(buzzFor(marker: marker, vibration: true, quiet: quietMode, quietMarkers: model.settings.quietMarkers))
         if speakEachKnot {
             if isMarker(knot), !count.complete, let markerPrayer { speaker.speak("\(jesusPrayer) \(markerPrayer)", lang) } else { speaker.speak(jesusPrayer, lang) }
         }
