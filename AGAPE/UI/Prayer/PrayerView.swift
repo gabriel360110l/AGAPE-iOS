@@ -34,12 +34,21 @@ struct PrayerView: View {
                             .padding(.horizontal, 16).padding(.vertical, 8)
                     }
 
-                    ChotkiCard().padding(.horizontal, 16).padding(.vertical, 6)
+                    // Both ropes for everyone, as on Android; the user's own Church's first.
+                    heading(theme.t("ropes_title"))
                     if model.tradition == .catholic {
                         RosaryCard().padding(.horizontal, 16).padding(.vertical, 6)
+                        ChotkiCard().padding(.horizontal, 16).padding(.vertical, 6)
+                    } else {
+                        ChotkiCard().padding(.horizontal, 16).padding(.vertical, 6)
+                        RosaryCard().padding(.horizontal, 16).padding(.vertical, 6)
                     }
+                    HStack(alignment: .top, spacing: 12) {
+                        ShortcutCard(icon: "clock", title: theme.t("day_title"), hint: theme.t("day_card_hint")) { nav.open(.prayerDay) }
+                        ShortcutCard(icon: "heart", title: theme.t("intentions_title"), hint: theme.t("intentions_card_hint")) { nav.open(.intentions) }
+                    }
+                    .padding(.horizontal, 16).padding(.vertical, 6)
                     FastingCard().padding(.horizontal, 16).padding(.vertical, 6)
-                    IntentionsCard().padding(.horizontal, 16).padding(.vertical, 6)
 
                     if !model.settings.prayerNotifications && model.settings.prayerIntroSeen {
                         AgapeCard {
@@ -144,6 +153,27 @@ struct PrayerView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressableStyle())
+    }
+}
+
+/** A small card beside another: an icon, a title and what is behind it (ShortcutCard in PrayerScreen.kt). */
+private struct ShortcutCard: View {
+    @Environment(\.agape) private var theme
+    let icon: String
+    let title: String
+    let hint: String
+    let action: () -> Void
+
+    var body: some View {
+        let c = theme.colors
+        AgapeCard(padding: 16, action: action) {
+            Image(systemName: icon).font(.system(size: 20, weight: .medium)).foregroundStyle(c.accent)
+            Text(title).textRole(theme.type.titleMedium).foregroundStyle(c.ink)
+                .lineLimit(2, reservesSpace: true).padding(.top, 10)
+            Text(hint).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
+                .lineLimit(4, reservesSpace: true).padding(.top, 4)
+        }
+        .frame(maxWidth: .infinity)
     }
 }
 

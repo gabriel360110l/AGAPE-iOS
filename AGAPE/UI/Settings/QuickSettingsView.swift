@@ -14,6 +14,8 @@ struct QuickSettingsView: View {
     @State private var confirmDelete = false
     @State private var confirmSignOut = false
     @State private var openDoc: String?
+    /** The Church picked in the list, waiting for the reader to confirm the change (as on Android). */
+    @State private var pendingChurch: Tradition?
 
     private var sheetScheme: ColorScheme {
         switch model.settings.themeMode {
@@ -38,13 +40,15 @@ struct QuickSettingsView: View {
                     NavigationLink { ActivityView() } label: { Label(theme.t("me_activity"), systemImage: "clock.arrow.circlepath") }
                     NavigationLink { SavedView(open: openRoute) } label: { Label(theme.t("me_saved"), systemImage: "bookmark") }
                     NavigationLink { HelpView() } label: { Label(theme.t("me_help"), systemImage: "questionmark.circle") }
+                    if let feedback = Support.mail(subject: "AGAPE feedback (iOS \(Support.version))") {
+                        Link(destination: feedback) { Label(theme.t("me_feedback"), systemImage: "envelope") }
+                    }
                 }
                 Section(theme.t("settings_church")) {
                     Picker(theme.t("settings_church"), selection: Binding(get: { settings.currentTradition }, set: { new in
                         // The church changes under its transition, once this sheet has closed (RootView).
                         guard new != settings.currentTradition else { return }
-                        model.switchingTo = new
-                        dismiss()
+                        pendingChurch = new
                     })) {
                         ForEach(Tradition.allCases) { Text(theme.t($0.nameKey)).tag($0) }
                     }
@@ -86,7 +90,7 @@ struct QuickSettingsView: View {
                     NavigationLink {
                         ReminderSettingsView()
                     } label: {
-                        Label(theme.t("settings_notify_hours"), systemImage: "bell")
+                        Label(theme.t("day_title"), systemImage: "bell")
                     }
                 }
                 Section(theme.t("settings_more")) {
@@ -125,6 +129,17 @@ struct QuickSettingsView: View {
         .preferredColorScheme(sheetScheme)
         .overlay {
             if !model.settings.tourSeen.contains(TourStop.me.rawValue) { TourOverlay(stop: .me) }
+        }
+        .alert(theme.t("settings_change_church"), isPresented: Binding(get: { pendingChurch != nil }, set: { if !$0 { pendingChurch = nil } })) {
+            Button(theme.t("settings_change_church")) {
+                guard let new = pendingChurch else { return }
+                pendingChurch = nil
+                model.switchingTo = new
+                dismiss()
+            }
+            Button(theme.t("cancel"), role: .cancel) { pendingChurch = nil }
+        } message: {
+            Text(theme.t("settings_change_church_text", theme.t(pendingChurch?.nameKey ?? "")))
         }
         .alert(theme.t("me_sign_out"), isPresented: $confirmSignOut) {
             Button(theme.t("me_sign_out"), role: .destructive) {

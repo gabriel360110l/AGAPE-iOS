@@ -24,6 +24,7 @@ struct HomeView: View {
     @State private var today = CivilDate()
     @State private var verseText: String?
     @State private var showSettings = false
+    @State private var showHelp = false
     @State private var showDayStatus = false
     /** The Byzantine readings from orthocal.info, for Orthodox days the bundled calendar has none for. */
     @State private var onlineReadings: [Passage] = []
@@ -77,6 +78,14 @@ struct HomeView: View {
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .sheet(isPresented: $showSettings) { QuickSettingsView() }
+        .sheet(isPresented: $showHelp) {
+            NavigationStack {
+                HelpView().toolbar {
+                    ToolbarItem(placement: .confirmationAction) { Button(theme.t("close")) { showHelp = false } }
+                }
+            }
+            .agapeSheetBackground()
+        }
         .sheet(isPresented: $showDayStatus) {
             DayStatusSheet(status: dayStatus, tradition: tradition) { showDayStatus = false; nav.tab = .calendar }
         }
@@ -140,7 +149,7 @@ struct HomeView: View {
                 Spacer()
                 GlassGroup(spacing: 10) {
                     HStack(spacing: 10) {
-                        RoundGlassButton(systemImage: "questionmark", label: theme.t("home_help")) { showSettings = true }
+                        RoundGlassButton(systemImage: "questionmark", label: theme.t("home_help")) { showHelp = true }
                         RoundGlassButton(systemImage: "gearshape", label: theme.t("home_profile")) { showSettings = true }
                     }
                 }

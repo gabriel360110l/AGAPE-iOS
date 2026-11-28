@@ -66,6 +66,10 @@ private struct TabStack<Root: View>: View {
                         ChotkiView().prayerBlack()
                     case .fasting:
                         FastingView()
+                    case .prayerDay:
+                        ReminderSettingsView()
+                    case .intentions:
+                        IntentionsView()
                     case let .article(id):
                         ArticleView(articleId: id)
                     case .councils:

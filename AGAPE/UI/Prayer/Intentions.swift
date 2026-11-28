@@ -1,24 +1,35 @@
 import SwiftUI
 
+/** The three lists of the diptychs: the living (and the sick), the departed, and thanksgiving (IntentionKind). */
 enum IntentionCategory: String, CaseIterable {
     case living = "LIVING"
     case departed = "DEPARTED"
-    case thanksgiving = "THANKSGIVING"
+    case thanksgiving = "THANKS"
 
-    var title: L10n {
+    /** Also reads what earlier iOS builds stored, before the kinds matched the Android names. */
+    init?(stored: String) {
+        if stored == "THANKSGIVING" { self = .thanksgiving } else { self.init(rawValue: stored) }
+    }
+
+    var titleKey: String {
         switch self {
-        case .living: L10n(en: "For the living & the sick", nl: "Voor de levenden & zieken")
-        case .departed: L10n(en: "For the departed", nl: "Voor de ontslapenen")
-        case .thanksgiving: L10n(en: "Thanksgiving & intentions", nl: "Dankzegging & intenties")
+        case .living: "intentions_living"
+        case .departed: "intentions_departed"
+        case .thanksgiving: "intentions_thanks"
         }
     }
+
+    /** What the Church says before the names, read at the end of every hour. */
+    var prayerKey: String { titleKey + "_prayer" }
 }
 
-/** A name or intention to remember while praying, stored as `id|CATEGORY|text` like the Android app. */
+/** A name or intention to remember while praying, stored as `id|KIND|text` like the Android app. */
 struct PrayerIntention: Hashable, Identifiable {
     let id: String
     let category: IntentionCategory
     let text: String
+
+    static let maxLength = 60
 
     var encoded: String { "\(id)|\(category.rawValue)|\(text.replacingOccurrences(of: "|", with: " ").trimmingCharacters(in: .whitespaces))" }
 
@@ -27,7 +38,7 @@ struct PrayerIntention: Hashable, Identifiable {
         guard parts.count == 3 else { return nil }
         let text = parts[2].trimmingCharacters(in: .whitespaces)
         guard !text.isEmpty else { return nil }
-        return PrayerIntention(id: String(parts[0]), category: IntentionCategory(rawValue: String(parts[1])) ?? .living, text: text)
+        return PrayerIntention(id: String(parts[0]), category: IntentionCategory(stored: String(parts[1])) ?? .living, text: text)
     }
 
     static func all(_ settings: SettingsStore) -> [PrayerIntention] {
@@ -35,65 +46,93 @@ struct PrayerIntention: Hashable, Identifiable {
     }
 }
 
-/** The Diptycha on the Prayer tab: the names and intentions, by category, to add to or remove from. */
-struct IntentionsCard: View {
+/**
+ * Remembered in prayer: one card for each list of the diptychs, with the words the Church says before the names, the
+ * names themselves and a field to add one (IntentionsScreen.kt). The names stay on the phone.
+ */
+struct IntentionsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
-    @State private var adding = false
 
     var body: some View {
         let c = theme.colors
-        let lang = theme.language
-        let dutch = lang == .dutch
-        let intentions = PrayerIntention.all(model.settings)
-        AgapeCard {
-            HStack(alignment: .center) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Kicker(dutch ? "Persoonlijke gebedsintenties & namen" : "Personal Prayer Intentions & Names")
-                    Text(dutch ? "Namen die u tijdens het bidden gedenkt" : "Names & intentions remembered during prayer")
-                        .textRole(theme.type.titleMedium).foregroundStyle(c.ink)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(theme.t("intentions_intro")).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+                ForEach(IntentionCategory.allCases, id: \.self) { kind in
+                    IntentionKindCard(kind: kind)
                 }
-                Spacer(minLength: 8)
-                Button { adding = true } label: {
-                    Label(dutch ? "Toevoegen" : "Add", systemImage: "plus")
-                        .textRole(theme.type.labelMedium).foregroundStyle(c.primary)
-                        .padding(.horizontal, 12).padding(.vertical, 6)
-                        .background(c.primary.opacity(0.14), in: Capsule())
-                        .overlay(Capsule().strokeBorder(c.primary.opacity(0.4), lineWidth: 1))
-                }
-                .buttonStyle(PressableStyle())
+                Text(theme.t("intentions_private")).textRole(theme.type.bodySmall).foregroundStyle(c.inkFaint)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4)
             }
-            if intentions.isEmpty {
-                Text(dutch
-                    ? "Voeg namen van dierbaren (levenden, zieken of ontslapenen) of persoonlijke intenties toe zodat ze in elk gebedsuur verschijnen."
-                    : "Add names of loved ones (living, sick, or departed) or personal intentions so they appear inside every prayer hour.")
-                    .textRole(theme.type.bodySmall).italic().foregroundStyle(c.inkMuted).padding(.top, 8)
-            } else {
-                ForEach(IntentionCategory.allCases, id: \.self) { category in
-                    let items = intentions.filter { $0.category == category }
-                    if !items.isEmpty {
-                        Text(category.title[lang]).textRole(theme.type.labelMedium).foregroundStyle(c.accentText)
-                            .padding(.top, 12).padding(.bottom, 4)
-                        FlowLayout(spacing: 8) {
-                            ForEach(items) { item in
-                                HStack(spacing: 6) {
-                                    Text(item.text).textRole(theme.type.bodySmall).foregroundStyle(c.ink)
-                                    Button { remove(item) } label: {
-                                        Image(systemName: "xmark").font(.system(size: 11, weight: .semibold)).foregroundStyle(c.inkMuted)
-                                            .frame(width: 22, height: 22).contentShape(Rectangle())
-                                    }
-                                    .buttonStyle(.plain)
-                                    .accessibilityLabel(dutch ? "Verwijderen" : "Remove")
-                                }
-                                .padding(.leading, 10).padding(.trailing, 4).padding(.vertical, 3)
-                                .background(c.surfaceSunken, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            }
-                        }
-                    }
-                }
-            }
+            .padding(.horizontal, 16).padding(.vertical, 12).padding(.bottom, 24)
+            .frame(maxWidth: 640)
+            .frame(maxWidth: .infinity)
         }
-        .sheet(isPresented: $adding) { AddIntentionSheet() }
+        .scrollDismissesKeyboard(.interactively)
+        .navigationTitle(theme.t("intentions_title"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+    }
+}
+
+/** One list: its prayer, its names with a cross to take one off, and a field to add a name. */
+private struct IntentionKindCard: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.agape) private var theme
+    let kind: IntentionCategory
+
+    @State private var text = ""
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        let c = theme.colors
+        let items = PrayerIntention.all(model.settings).filter { $0.category == kind }
+        AgapeCard {
+            Kicker(theme.t(kind.titleKey))
+            Text(theme.t(kind.prayerKey)).textRole(theme.type.bodyMedium).italic().foregroundStyle(c.inkMuted)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
+            ForEach(items) { item in
+                HStack(spacing: 8) {
+                    Text(item.text).textRole(theme.type.bodyLarge).foregroundStyle(c.ink)
+                    Spacer(minLength: 0)
+                    Button { remove(item) } label: {
+                        Image(systemName: "xmark").font(.system(size: 13, weight: .semibold)).foregroundStyle(c.inkMuted)
+                            .frame(width: 44, height: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(theme.t("delete")) \(item.text)")
+                }
+                .padding(.vertical, -6)
+            }
+            .padding(.top, 4)
+            HStack(spacing: 8) {
+                TextField(theme.t("intentions_add_hint"), text: $text)
+                    .textRole(theme.type.bodyLarge)
+                    .padding(.horizontal, 12).padding(.vertical, 10)
+                    .background(c.surfaceSunken, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .focused($focused)
+                    .submitLabel(.done)
+                    .onSubmit(add)
+                    .onChange(of: text) { _, new in
+                        if new.count > PrayerIntention.maxLength { text = String(new.prefix(PrayerIntention.maxLength)) }
+                    }
+                Button(theme.t("intentions_add"), action: add)
+                    .buttonStyle(.borderless).tint(c.primary)
+                    .disabled(text.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+            .padding(.top, 10)
+        }
+    }
+
+    private func add() {
+        let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !clean.isEmpty else { return }
+        let entry = PrayerIntention(id: String(UUID().uuidString.prefix(8)).lowercased(), category: kind, text: clean)
+        withAnimation(.snappy) { model.settings.prayerIntentions.insert(entry.encoded) }
+        text = ""
     }
 
     private func remove(_ item: PrayerIntention) {
@@ -101,86 +140,24 @@ struct IntentionsCard: View {
     }
 }
 
-/** A name or intention, under one of the three categories. */
-private struct AddIntentionSheet: View {
-    @Environment(AppModel.self) private var model
-    @Environment(\.agape) private var theme
-    @Environment(\.dismiss) private var dismiss
-    @State private var text = ""
-    @State private var category = IntentionCategory.living
-    @FocusState private var focused: Bool
-
-    var body: some View {
-        let c = theme.colors
-        let dutch = theme.language == .dutch
-        NavigationStack {
-            VStack(alignment: .leading, spacing: 14) {
-                Text(dutch
-                    ? "Kies een categorie en voer een naam of persoonlijke intentie in. Deze verschijnt tijdens het bidden van de gebedsuren."
-                    : "Choose a category and enter a name or personal intention. It will appear while praying the hours.")
-                    .textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
-                FlowLayout(spacing: 8) {
-                    ForEach(IntentionCategory.allCases, id: \.self) { cat in
-                        ChoicePill(text: cat.title[theme.language], selected: category == cat) { category = cat }
-                    }
-                }
-                TextField(dutch ? "Naam of gebedsintentie" : "Name or prayer intention", text: $text)
-                    .textRole(theme.type.bodyLarge)
-                    .padding(12)
-                    .background(c.surfaceSunken, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .focused($focused)
-                    .submitLabel(.done)
-                    .onSubmit(save)
-                Spacer()
-            }
-            .padding(20)
-            .navigationTitle(dutch ? "Naam of gebedsintentie toevoegen" : "Add Name or Prayer Intention")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(theme.t("cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(dutch ? "Toevoegen" : "Add", action: save)
-                        .disabled(text.trimmingCharacters(in: .whitespaces).isEmpty)
-                }
-            }
-        }
-        .presentationDetents([.medium])
-        .agapeSheetBackground()
-        .onAppear { focused = true }
-    }
-
-    private func save() {
-        let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !clean.isEmpty else { return }
-        let entry = PrayerIntention(id: String(UUID().uuidString.prefix(8)).lowercased(), category: category, text: clean)
-        model.settings.prayerIntentions.insert(entry.encoded)
-        dismiss()
-    }
-}
-
-/** Inside an hour, just before Amen: everyone the user asked to remember, by category. */
+/** Inside an hour, just before Amen: everyone the user asked to remember, after the words of each list. */
 struct IntentionsInHour: View {
     @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
 
     var body: some View {
         let c = theme.colors
-        let lang = theme.language
-        let dutch = lang == .dutch
         let intentions = PrayerIntention.all(model.settings)
         if !intentions.isEmpty {
             AgapeCard {
-                Kicker(dutch ? "Persoonlijke gebedsintenties & namen" : "Personal Prayer Intentions & Names")
-                Text(dutch ? "Gedenk, o Heer, uw dienaren en verhoor onze gebeden:" : "Remember, O Lord, Your servants and hear our prayers:")
-                    .textRole(theme.type.bodySmall).italic().foregroundStyle(c.inkMuted).padding(.top, 6)
-                ForEach(IntentionCategory.allCases, id: \.self) { category in
-                    let items = intentions.filter { $0.category == category }
+                Kicker(theme.t("intentions_title"))
+                ForEach(IntentionCategory.allCases, id: \.self) { kind in
+                    let items = intentions.filter { $0.category == kind }
                     if !items.isEmpty {
-                        Text(category.title[lang]).textRole(theme.type.labelLarge).foregroundStyle(c.primary)
-                            .padding(.top, 12).padding(.bottom, 2)
-                        ForEach(items) { item in
-                            Text("• \(item.text)").textRole(theme.type.scripture).foregroundStyle(c.ink).padding(.vertical, 2)
-                        }
+                        Text(theme.t(kind.prayerKey)).textRole(theme.type.bodyMedium).italic().foregroundStyle(c.inkMuted)
+                            .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+                        Text(items.map(\.text).joined(separator: ", ")).textRole(theme.type.scripture).foregroundStyle(c.ink)
+                            .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
                     }
                 }
             }
