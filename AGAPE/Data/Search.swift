@@ -29,6 +29,31 @@ enum SearchKind: CaseIterable, Hashable {
     }
 }
 
+/** Where in the Bible to look (Scope in SearchScreen.kt). */
+enum BibleScope: CaseIterable, Hashable {
+    case whole, ot, nt, gospels, psalms
+
+    var labelKey: String {
+        switch self {
+        case .whole: "search_scope_whole"
+        case .ot: "search_scope_ot"
+        case .nt: "search_scope_nt"
+        case .gospels: "search_scope_gospels"
+        case .psalms: "search_scope_psalms"
+        }
+    }
+
+    func contains(_ book: Book) -> Bool {
+        switch self {
+        case .whole: true
+        case .ot: book.testament == .OT
+        case .nt: book.testament == .NT
+        case .gospels: ["MAT", "MRK", "LUK", "JHN"].contains(book.id)
+        case .psalms: book.id == "PSA"
+        }
+    }
+}
+
 struct SearchHit: Identifiable, Hashable {
     let id = UUID()
     let kind: SearchKind
@@ -43,10 +68,20 @@ enum SearchEngine {
     // "John 3:16", "joh 3", "Genesis 1", "1 kor 13" → straight to the passage.
     private static let reference = try! NSRegularExpression(pattern: #"^(\d?\s?\p{L}[\p{L} ]*?)\s*(\d+)(?:[:.,](\d+))?$"#)
 
-    static func run(_ model: AppModel, query q: String, language lang: AppLanguage, tradition: Tradition) async -> [SearchHit] {
+    static func run(_ model: AppModel, query q: String, language lang: AppLanguage, tradition: Tradition,
+                    scope: BibleScope = .whole, wholeWord: Bool = false) async -> [SearchHit] {
         let content = model.content
         var out: [SearchHit] = []
         let canon = content.canon(tradition, lang)
+        // Whole word: the query may not run on into letters or digits on either side.
+        let pattern = "(?<![\\p{L}\\p{N}])" + NSRegularExpression.escapedPattern(for: fold(q)) + "(?![\\p{L}\\p{N}])"
+        let word: NSRegularExpression? = wholeWord ? (try? NSRegularExpression(pattern: pattern)) : nil
+        func found(_ text: String) -> Bool {
+            guard let word else { return text.matches(q) }
+            let f = fold(text)
+            return word.firstMatch(in: f, range: NSRange(f.startIndex..., in: f)) != nil
+        }
+        let books = canon.filter { scope.contains($0) }.map(\.id)
 
         if let m = reference.firstMatch(in: q, range: NSRange(q.startIndex..., in: q)) {
             func group(_ i: Int) -> String? { Range(m.range(at: i), in: q).map { String(q[$0]) } }
@@ -66,8 +101,8 @@ enum SearchEngine {
         let gospelWords = ["evangelie", "evangelien", "gospel", "evangelist"]
         let folded = q.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
         let askedForGospels = gospelWords.contains { $0.hasPrefix(folded) || folded.hasPrefix($0) } && folded.count >= 3
-        for b in canon where b.name[lang].matches(q) || b.name.en.matches(q) || (askedForGospels && gospels.contains(b.id))
-            || (BookAliases.names[b.id] ?? []).contains(where: { $0.matches(q) }) {
+        for b in canon where scope.contains(b) && (b.name[lang].matches(q) || b.name.en.matches(q) || (askedForGospels && gospels.contains(b.id))
+            || (BookAliases.names[b.id] ?? []).contains(where: { $0.matches(q) })) {
             out.append(SearchHit(kind: .bible, title: b.name[lang], subtitle: String((b.intro?[lang] ?? "").prefix(120)),
                                  target: .verse(book: b.id, chapter: 1, verse: 0)))
         }
@@ -75,7 +110,9 @@ enum SearchEngine {
             // The Gospels first, then the rest of the New Testament, then the Old.
             let nt = canon.filter { $0.testament == .NT && !gospels.contains($0.id) }.map(\.id)
             let ot = canon.filter { $0.testament == .OT }.map(\.id)
-            for v in await model.bible.searchVerses(q, lang, order: gospels + nt + ot) {
+            let candidates = await model.bible.searchVerses(q, lang, order: gospels + nt + ot, limit: wholeWord ? 1000 : 300,
+                                                            books: scope == .whole ? nil : books)
+            for v in candidates.filter({ found($0.text) }).prefix(200) {
                 out.append(SearchHit(kind: .bible, title: content.passageLabel(Passage(v.book, v.chapter, v.verse), lang), subtitle: v.text,
                                      target: .verse(book: v.book, chapter: v.chapter, verse: v.verse)))
             }
@@ -107,7 +144,7 @@ enum SearchEngine {
         }
 
         if q.count >= 3 {
-            for f in await model.bible.searchQuotes(q) {
+            for f in await model.bible.searchQuotes(q) where scope == .whole || books.contains(f.book) {
                 let ref = content.passageLabel(Passage(f.book, f.chapter, f.verse), lang)
                 out.append(SearchHit(kind: .fathers, title: "\(f.father) · \(ref)", subtitle: f.text,
                                      target: .verse(book: f.book, chapter: f.chapter, verse: f.verse)))
@@ -142,6 +179,9 @@ enum BookAliases {
         "PSA": ["Psalm", "Psalmen"],
     ]
 }
+
+/** Lower case without accents, so whole words are found whatever their spelling. */
+func fold(_ s: String) -> String { s.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).lowercased() }
 
 extension String {
     /** Case- and accent-blind containment, so "theotokos" finds "Theotókos" and "Elia" finds "Elía". */

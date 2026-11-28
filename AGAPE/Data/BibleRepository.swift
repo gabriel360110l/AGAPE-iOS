@@ -210,12 +210,15 @@ actor BibleRepository {
      * of the New and the Old Testament); without it the database's own key order would fill the limit with 1 Chronicles,
      * 1 Kings… before the Gospels are reached.
      */
-    func searchVerses(_ text: String, _ language: AppLanguage, order: [String] = [], limit: Int = 80) -> [Verse] {
+    func searchVerses(_ text: String, _ language: AppLanguage, order: [String] = [], limit: Int = 80, books: [String]? = nil) -> [Verse] {
+        if let books, books.isEmpty { return [] }
         let rank = order.isEmpty ? "0" : "CASE book " + order.indices.map { "WHEN ? THEN \($0)" }.joined(separator: " ") + " ELSE \(order.count) END"
+        let inBooks = books.map { " AND book IN (" + $0.map { _ in "?" }.joined(separator: ",") + ")" } ?? ""
         var args: [Any] = [translation(language), "%" + Self.escapeLike(text) + "%"]
+        args += (books ?? []).map { $0 as Any }
         args += order.map { $0 as Any }
         args.append(limit)
-        return query("SELECT book, chapter, verse, text FROM verses WHERE translation = ? AND text LIKE ? ESCAPE '\\' ORDER BY \(rank), chapter, verse LIMIT ?",
+        return query("SELECT book, chapter, verse, text FROM verses WHERE translation = ? AND text LIKE ? ESCAPE '\\'\(inBooks) ORDER BY \(rank), chapter, verse LIMIT ?",
                      args) { s in
             Verse(book: Self.text(s, 0), chapter: Self.int(s, 1), verse: Self.int(s, 2), text: Self.text(s, 3))
         }
