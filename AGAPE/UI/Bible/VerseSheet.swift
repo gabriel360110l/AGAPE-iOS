@@ -102,7 +102,7 @@ struct VerseSheet: View {
             noteText = savedNote
             quotes = await bible.fatherQuotes(verse.ref)
             let v = verse.verse
-            fathers = await bible.fatherNotes(verse.book, verse.chapter).filter { $0.verseFrom <= v && v <= $0.verseTo }
+            fathers = await bible.fatherNotes(verse.book, verse.chapter, lang).filter { $0.verseFrom <= v && v <= $0.verseTo }
             var previews: [RefPreview] = []
             for r in await bible.crossRefs(verse.ref, limit: 8) {
                 let p = Passage(r.book, r.chapter, r.verse, endVerse: r.verseEnd)
