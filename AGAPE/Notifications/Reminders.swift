@@ -78,6 +78,15 @@ enum Reminders {
     /** iOS keeps at most 64 pending notifications; a week of verses and three evenings stay well inside that. */
     private static let verseDays = 7
     private static let streakDays = 3
+    static let pendingLimit = 64
+
+    /**
+     * How many own reminders fit beside the hours, a week of verses, the streak evenings and the invitation, so the
+     * total never passes iOS's limit of 64 pending notifications (above it iOS silently drops the rest).
+     */
+    static func customBudget(hours: Int, verses: Bool, streak: Bool, inactivity: Bool) -> Int {
+        max(0, pendingLimit - hours - (verses ? verseDays : 0) - (streak ? streakDays : 0) - (inactivity ? 1 : 0))
+    }
     /** The Bible and the progress for the verse and streak notifications, handed over when the app starts. */
     private static var bible: BibleRepository?
     private static var progress: ProgressStore?
@@ -121,7 +130,11 @@ enum Reminders {
             }
         }
         if settings.prayerNotifications {
-            for reminder in CustomReminder.all(settings) {
+            let hours = content.prayerBook(settings.currentTradition).map { book in
+                settings.hourReminders.compactMap(HourReminder.decode).filter { r in book.hours.contains { $0.id == r.hourId } }.count
+            } ?? 0
+            let budget = customBudget(hours: hours, verses: settings.dailyVerse, streak: settings.streakReminder, inactivity: settings.inactivityReminders)
+            for reminder in CustomReminder.all(settings).prefix(budget) {
                 let note = UNMutableNotificationContent()
                 note.title = reminder.label.isEmpty ? (lang == .dutch ? "Dagelijks gebed" : "Daily Prayer") : reminder.label
                 note.body = L("notif_hour_text", lang)

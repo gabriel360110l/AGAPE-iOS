@@ -43,23 +43,23 @@ Legend: ✅ done · 🟡 partly · ❌ not yet · ➖ different on iOS on purpos
 |---|---|
 | Quizzes per book in `quizzes/`, `saints.json`, local councils (`local`), calendar articles (`GUIDE`) | ✅ loaders fixed in this round (they would have broken the Church section and the quizzes) |
 | Calendar: 15 articles below the days (80cadd2) | ✅ this round |
-| Chapter Info: short/long summary, patterns, liturgy (5d534e0, 537f260) | ❌ |
-| Saints section: 458 verified saints, sources (a333a15, 3f0abd0, 3e7aa17) | ❌ |
-| Local councils and 12 new Father bios, council→Father links (fa370f4) | 🟡 data loads; no screens yet |
-| Prayer phases 1–3: Creed per tradition, shared prayer counter, quiet mode, compact Rosary with meditations, configurable prayer rope per tradition (f950d05 … 2a0a774) | ❌ |
+| Chapter Info: short/long summary, patterns, liturgy (5d534e0, 537f260) | ✅ TextBlocks with its tests |
+| Saints section: 458 verified saints, sources (a333a15, 3f0abd0, 3e7aa17) | ✅ |
+| Local councils and 12 new Father bios, council→Father links (fa370f4) | ✅ local councils below the ecumenical ones |
+| Prayer phases 1–3: Creed per tradition, shared prayer counter, quiet mode, compact Rosary with meditations, configurable prayer rope per tradition (f950d05 … 2a0a774) | 🟡 Rosary, PrayerCount and rope done; quiet mode and the Agpeya counters next |
 | Design phase 4: tokens, WCAG AA contrast, real black for prayer, Home day header with three actions (2f5894c) | ✅ contrast (accentInk, PaletteContrastTests), real black, Home day header and three actions; spacing tokens kept as plain values |
 | New AGAPE logo and single black opening screen (6d8c557) | ✅ black launch screen, AgapeIntro, app icon from the new logo |
-| OO: the day's Coptic readings on Home and in the calendar (f00293b) | ❌ |
+| OO: the day's Coptic readings on Home and in the calendar (f00293b) | ✅ with CopticReadingsTests |
 | Fade between traditions and languages, text-size slider (353a885) | 🟡 font scale exists; no slider/fade |
 | Church transitions: Holy Door (CA), double-headed eagle (EO), Staff of Moses (OO) (round 13) | ❌ |
 | Opening with the dove (round 14, not merged on Android yet) | ❌ |
 | Sun times for the hours (`SunTimes`, `SunSchedule`, location) | ❌ |
-| Keep the screen on while praying, Core Haptics patterns, Reduce Motion | ❌ |
+| Keep the screen on while praying, Core Haptics patterns, Reduce Motion | 🟡 screen on and haptics on the prayer rope; Reduce Motion in the opening |
 
 ## Order from here
 
 1. Data and logic that changed: Info sheet summaries/patterns, Coptic readings, prayer texts per tradition, rosary meditations, rope per tradition, saints section, sun times — each with the Android tests taken over.
 2. Screens and design phase 4, new logo and opening screen.
-3. System: quiet mode without Do Not Disturb, screen on, haptics, notification budget of 64, location.
+3. System: quiet mode without Do Not Disturb, haptics, location (the 64-notification budget is in; the bell stays a WAV, which iOS plays as a notification sound).
 4. Animations: the three Church transitions and the dove, generated from the same HTML prototypes.
 5. App Store: icon, screenshots, privacy and support pages, TestFlight.
