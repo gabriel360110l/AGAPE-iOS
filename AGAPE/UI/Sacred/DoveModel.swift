@@ -219,7 +219,9 @@ enum DoveModel {
         for i in 0..<primaries {
             let s = Double(i) / Double(primaries - 1)
             let inner = -80 * deg, outer = -6 * deg
-            let ang = handDir + mix(inner + 8 * deg, outer + 8 * deg, s) * fanOpen + (1 - fanOpen) * (-62 * deg) * (1 - s * 0.3)
+            let fanned: Double = mix(inner + 8 * deg, outer + 8 * deg, s) * fanOpen
+            let closed: Double = (1 - fanOpen) * (-62 * deg) * (1 - s * 0.3)
+            let ang = handDir + fanned + closed
             let len = s < 0.75 ? mix(0.38, 0.47, s / 0.75) : mix(0.47, 0.40, (s - 0.75) / 0.25)
             pri.append(Feather(kind: .primary, pts: feather(wx + hdx * handLen * s * 0.85, wy + hdy * handLen * s * 0.85, ang, len,
                                                             mix(0.10, 0.075, s), mix(10, 4, s) * deg)))
@@ -245,13 +247,17 @@ enum DoveModel {
             mc.append(Feather(kind: .median, pts: feather(rx, ry, ang, 0.10, 0.075, 0, n: 5)))
         }
         let tx = wx + hdx * handLen, ty = wy + hdy * handLen
-        let edge = smoothClosed([
-            0, 0.07, 0.18, 0.105, wx, wy + 0.03,
-            mix(wx, tx, 0.55), mix(wy, ty, 0.55) + 0.02, tx, ty,
-            tx - 0.05, ty - 0.02, mix(wx, tx, 0.4), mix(wy, ty, 0.4) - 0.035,
-            wx - 0.03, wy - 0.03, 0.22, 0.03, 0.03, 0.01,
-        ], 4)
-        return pri.reversed() + sec.reversed() + gc.reversed() + mc.reversed() + [Feather(kind: .edge, pts: edge)]
+        var outline: [Double] = [0, 0.07, 0.18, 0.105, wx, wy + 0.03]
+        outline += [mix(wx, tx, 0.55), mix(wy, ty, 0.55) + 0.02, tx, ty]
+        outline += [tx - 0.05, ty - 0.02, mix(wx, tx, 0.4), mix(wy, ty, 0.4) - 0.035]
+        outline += [wx - 0.03, wy - 0.03, 0.22, 0.03, 0.03, 0.01]
+        let edge = smoothClosed(outline, 4)
+        var plan: [Feather] = pri.reversed()
+        plan += sec.reversed()
+        plan += gc.reversed()
+        plan += mc.reversed()
+        plan.append(Feather(kind: .edge, pts: edge))
+        return plan
     }
 
     /**
@@ -267,7 +273,9 @@ enum DoveModel {
             let c = ang + bend * s * s / 3
             let px = rx + cos(c) * len * s
             let py = ry + sin(c) * len * s
-            let wv = wid * (s < 0.4 ? 0.55 + 0.45 * sin((s / 0.4) * .pi / 2) : max(0, 1 - pow((s - 0.4) / 0.6, 2.2)).squareRoot())
+            let rising: Double = 0.55 + 0.45 * sin((s / 0.4) * .pi / 2)
+            let falling: Double = max(0, 1 - pow((s - 0.4) / 0.6, 2.2)).squareRoot()
+            let wv = wid * (s < 0.4 ? rising : falling)
             let nx = -sin(a), ny = cos(a)
             out[i * 2] = px + nx * wv * 0.5
             out[i * 2 + 1] = py + ny * wv * 0.5
