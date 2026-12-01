@@ -55,6 +55,7 @@ Legend: ✅ done · 🟡 partly · ❌ not yet · ➖ different on iOS on purpos
 | Opening with the dove (round 14, not merged on Android yet) | ✅ AgapeOpening (sky, A G A P E, mountains with crosses, rivers, the stone, the 3D feather dove), OpeningTimeline and DoveModel with OpeningTimelineTests; once, on the very first launch, in place of the intro; still with Reduce Motion |
 | Sun times for the hours (`SunTimes`, `SunSchedule`, location) | ✅ with SunTimesTests; city list or rough location; reminders set three days ahead when they follow the sun |
 | Keep the screen on while praying, Core Haptics patterns, Reduce Motion | ✅ screen on and haptics on the rope, Rosary and quiet mode; Reduce Motion in the intro, the dove and the church switch |
+| Reading plans: active plan on top, daily pace, quiz badge, Up next with progress ring and pace, weeks with book headings, canon/council line per Church, All plans on Home (round 18, 5a24e9e, 6059659) | ✅ plans.json and strings synced from `v3/round18`; PlanEngine (pace, weeks, bookStarts, bookCount, plan covers) with PlanEngineTests; paused plans shown and can be picked up again |
 
 ## Order from here
 

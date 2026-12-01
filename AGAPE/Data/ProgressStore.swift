@@ -186,6 +186,13 @@ final class ProgressStore {
         save()
     }
 
+    /** Picks a paused plan up again where it was left: it becomes the active one, its days kept. */
+    func resumePlan(_ id: String) {
+        guard snapshot.plans.contains(where: { $0.planId == id }) else { return }
+        for i in snapshot.plans.indices { snapshot.plans[i].active = snapshot.plans[i].planId == id }
+        save()
+    }
+
     func stopPlan(_ id: String) {
         snapshot.plans.removeAll { $0.planId == id }
         save()
@@ -194,7 +201,10 @@ final class ProgressStore {
     func completePlanDay(_ id: String, _ day: Int, totalDays: Int, title: String = "") {
         guard let i = snapshot.plans.firstIndex(where: { $0.planId == id }) else { return }
         snapshot.plans[i].completedDays.insert(day)
-        snapshot.plans[i].active = snapshot.plans[i].completedDays.count < totalDays
+        let open = snapshot.plans[i].completedDays.count < totalDays
+        // Reading on in a paused plan picks it up again; only one plan is the active one.
+        if open { for j in snapshot.plans.indices where j != i { snapshot.plans[j].active = false } }
+        snapshot.plans[i].active = open
         snapshot.activeDays.insert(Streaks.dayNumber(Date()))
         if !title.isEmpty { log(.planDay, "plan:\(id):\(day)", title) }
         save()
