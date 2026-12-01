@@ -61,16 +61,24 @@
  {
   "id": "bible-1y", "category": "FULL", "locked": false,
   "title": {"en": "The whole Bible in one year", "nl": "De hele Bijbel in één jaar"},
-  "description": {"en": "Every book of your Church's canon, in order, in 365 days.", "nl": "Elk boek van de canon van jouw Kerk, op volgorde, in 365 dagen."},
+  "description": {"en": "Each day a connected trio: the story and the prophets of the Old Testament, a psalm or a wisdom chapter, and the New Testament. Genesis opens with John ('In the beginning'); the tabernacle and Leviticus are read with Hebrews; the last prophets with Revelation. Every book of your Church's canon, in 365 days.", "nl": "Elke dag een samenhangend drietal: het verhaal en de profeten van het Oude Testament, een psalm of een wijsheidshoofdstuk, en het Nieuwe Testament. Genesis opent met Johannes ('In het begin'); de tabernakel en Leviticus worden gelezen met Hebreeën; de laatste profeten met de Openbaring. Elk boek van de canon van jouw Kerk, in 365 dagen."},
   "dailyPace": {"en": "About 3 to 4 chapters a day", "nl": "Ongeveer 3 à 4 hoofdstukken per dag"},
-  "generator": {"type": "CANON", "days": 365}
+  "generator": {"type": "TRACKS", "days": 365, "tracks": [
+   {"remainder": "OT"},
+   {"books": ["PSA", "PS2", "JOB", "PRO", "ECC", "SNG", "WIS", "SIR"]},
+   {"remainder": "NT", "books": ["JHN", "HEB", "MAT", "MRK", "LUK", "ACT", "ROM", "1CO", "2CO", "GAL", "EPH", "PHP", "COL", "1TH", "2TH", "1TI", "2TI", "TIT", "PHM", "JAS", "1PE", "2PE", "1JN", "2JN", "3JN", "JUD", "REV"]}
+  ]}
  },
  {
   "id": "bible-2y", "category": "FULL", "locked": false,
   "title": {"en": "The whole Bible in two years", "nl": "De hele Bijbel in twee jaar"},
-  "description": {"en": "The same journey at a gentler pace.", "nl": "Dezelfde reis in een rustiger tempo."},
-  "dailyPace": {"en": "About 2 chapters a day", "nl": "Ongeveer 2 hoofdstukken per dag"},
-  "generator": {"type": "CANON", "days": 730}
+  "description": {"en": "The same connected trio as the one-year plan — Old Testament, psalms or wisdom, and New Testament, read so they speak to one another — at a gentler pace. Every book of your Church's canon, in 730 days.", "nl": "Hetzelfde samenhangende drietal als het eenjarige plan — Oude Testament, psalmen of wijsheid, en Nieuwe Testament, zo gelezen dat ze elkaar toelichten — in een rustiger tempo. Elk boek van de canon van jouw Kerk, in 730 dagen."},
+  "dailyPace": {"en": "About 1 to 2 chapters a day", "nl": "Ongeveer 1 à 2 hoofdstukken per dag"},
+  "generator": {"type": "TRACKS", "days": 730, "tracks": [
+   {"remainder": "OT"},
+   {"books": ["PSA", "PS2", "JOB", "PRO", "ECC", "SNG", "WIS", "SIR"]},
+   {"remainder": "NT", "books": ["JHN", "HEB", "MAT", "MRK", "LUK", "ACT", "ROM", "1CO", "2CO", "GAL", "EPH", "PHP", "COL", "1TH", "2TH", "1TI", "2TI", "TIT", "PHM", "JAS", "1PE", "2PE", "1JN", "2JN", "3JN", "JUD", "REV"]}
+  ]}
  },
  {
   "id": "chronological", "category": "FULL", "locked": false,

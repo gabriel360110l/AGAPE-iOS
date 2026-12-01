@@ -43,6 +43,8 @@ enum PlanEngine {
             // Books of the canon the ordering list does not mention still belong in a whole-Bible plan.
             let listed = Set(books)
             return spread(ordered + canon.filter { !listed.contains($0.id) }, g.days ?? 1)
+        case .TRACKS:
+            return tracks(g, canon)
         }
     }
 
@@ -81,6 +83,66 @@ enum PlanEngine {
         return out
     }
 
+    /**
+     * A whole-Bible plan of parallel tracks: each track's chapters are spread over the same days,
+     * always starting on day 1 and finishing on the last day, then joined so a day reads story, prayer and
+     * New Testament side by side.
+     */
+    static func tracks(_ generator: PlanGenerator, _ canon: [CanonBook]) -> [PlanDay] {
+        let dayCount = generator.days ?? 0
+        guard dayCount > 0 else { return [] }
+        let assigned = resolveTracks(generator, canon).map { books in
+            assignToDays(books.flatMap { b in (1...max(b.chapters, 0)).map { (b.id, $0) } }, dayCount)
+        }
+        return (0..<dayCount).map { d in
+            PlanDay(number: d + 1, readings: assigned.flatMap { merge($0[d]) })
+        }
+    }
+
+    /**
+     * The books of each track, in reading order. Listed books the canon lacks (Psalm 151 for Catholics, a
+     * book the translation does not have) are skipped; leftover canon books of a track's remainder are
+     * appended in the Church's order so every chapter is read once.
+     */
+    static func resolveTracks(_ generator: PlanGenerator, _ canon: [CanonBook]) -> [[CanonBook]] {
+        let listed = Set((generator.tracks ?? []).flatMap { $0.books ?? [] })
+        return (generator.tracks ?? []).map { track in
+            let byId = Dictionary(canon.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+            let explicit = (track.books ?? []).compactMap { byId[$0] }.filter { $0.chapters > 0 }
+            let have = Set(explicit.map(\.id))
+            let remainder: [CanonBook]
+            switch track.remainder {
+            case "OT":
+                remainder = canon.filter { $0.testament == .OT && !listed.contains($0.id) && !have.contains($0.id) && $0.chapters > 0 }
+            case "NT":
+                remainder = canon.filter { $0.testament == .NT && !listed.contains($0.id) && !have.contains($0.id) && $0.chapters > 0 }
+            default:
+                remainder = []
+            }
+            return explicit + remainder
+        }
+    }
+
+    /**
+     * Places `chapters` across `dayCount` days as evenly as possible, with the first chapter on day 1 and
+     * the last on the last day, so a shorter track (the New Testament over a year) is not bunched at one end.
+     */
+    static func assignToDays(_ chapters: [(String, Int)], _ dayCount: Int) -> [[(String, Int)]] {
+        var slots = Array(repeating: [(String, Int)](), count: max(dayCount, 0))
+        let count = chapters.count
+        guard count > 0, dayCount > 0 else { return slots }
+        if count == 1 {
+            slots[0].append(chapters[0])
+            return slots
+        }
+        for i in 0..<count {
+            // floor(i * (dayCount - 1) / (count - 1) + 1/2), in integers, so Kotlin and Swift agree.
+            let day = (i * (dayCount - 1) * 2 + (count - 1)) / (2 * (count - 1))
+            slots[day].append(chapters[i])
+        }
+        return slots
+    }
+
     /** The quiz that guards a plan day, if any content exists for it. */
     static func quizKey(_ plan: PlanDefinition, _ day: PlanDay, hasQuiz: (String) -> Bool) -> String? {
         var candidates = ["plan:\(plan.id):\(day.number)"]
@@ -102,7 +164,7 @@ enum PlanEngine {
     /** Plans whose days are cut from the canon by chapter count, so their days have no titles of their own. */
     static func isGenerated(_ plan: PlanDefinition) -> Bool {
         switch plan.generator.type {
-        case .BOOKS, .TESTAMENT, .CANON, .ORDERED: true
+        case .BOOKS, .TESTAMENT, .CANON, .ORDERED, .TRACKS: true
         case .FIXED, .COUNCILS: false
         }
     }
@@ -122,15 +184,28 @@ enum PlanEngine {
      * Where a book begins in a generated plan: day number to the books that first appear on that day, in reading order.
      * The day overview shows these as headings, so a long plan reads as Genesis, Exodus ... rather than bare days.
      */
-    static func bookStarts(_ days: [PlanDay]) -> [Int: [String]] {
+    static func bookStarts(_ days: [PlanDay], spine: Set<String>? = nil) -> [Int: [String]] {
         var seen = Set<String>()
         var out: [Int: [String]] = [:]
         for day in days.sorted(by: { $0.number < $1.number }) {
             var fresh: [String] = []
-            for book in day.readings.map(\.book) where seen.insert(book).inserted { fresh.append(book) }
+            for book in day.readings.map(\.book) {
+                if let spine, !spine.contains(book) { continue }
+                if seen.insert(book).inserted { fresh.append(book) }
+            }
             if !fresh.isEmpty { out[day.number] = fresh }
         }
         return out
+    }
+
+    /**
+     * The first track of a tracks plan — the story and the prophets — used as the spine for week names and
+     * book headings, so the year reads as Genesis, Exodus … rather than a tangle of three books starting at once.
+     */
+    static func spineBooks(_ plan: PlanDefinition, _ canon: [CanonBook]) -> Set<String>? {
+        guard plan.generator.type == .TRACKS else { return nil }
+        guard let first = resolveTracks(plan.generator, canon).first else { return nil }
+        return Set(first.map(\.id))
     }
 
     /** The first reading of a section of days, to name the section after the place where it begins. */
@@ -171,6 +246,11 @@ extension ContentRepository {
         PlanEngine.days(plan,
                         canon: canon(tradition, language).map { CanonBook(id: $0.id, testament: $0.testament, chapters: $0.chapterCount(language)) },
                         councils: councils(tradition))
+    }
+
+    /** The story-track books of a tracks plan, for week names and book headings; nil for other kinds of plan. */
+    func spineBooks(_ plan: PlanDefinition, _ tradition: Tradition, _ language: AppLanguage) -> Set<String>? {
+        PlanEngine.spineBooks(plan, canon(tradition, language).map { CanonBook(id: $0.id, testament: $0.testament, chapters: $0.chapterCount(language)) })
     }
 
     /** The quiz guarding a day. Every chapter has one: written questions where they exist, otherwise generated. */

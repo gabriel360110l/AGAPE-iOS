@@ -273,13 +273,20 @@ struct PlanDefinition: Codable, Identifiable, Hashable {
 }
 
 struct PlanGenerator: Codable, Hashable {
-    enum Kind: String, Codable { case BOOKS, TESTAMENT, CANON, ORDERED, FIXED, COUNCILS }
+    enum Kind: String, Codable { case BOOKS, TESTAMENT, CANON, ORDERED, FIXED, COUNCILS, TRACKS }
 
     let type: Kind
     let books: [String]?
     let testament: Testament?
     let days: Int?
     let fixedDays: [FixedDay]?
+    var tracks: [PlanTrack]? = nil
+}
+
+/** One parallel reading track of a tracks plan: listed books, then leftover canon books of `remainder` ("OT" or "NT"). */
+struct PlanTrack: Codable, Hashable {
+    var books: [String]? = nil
+    var remainder: String? = nil
 }
 
 struct FixedDay: Codable, Hashable {

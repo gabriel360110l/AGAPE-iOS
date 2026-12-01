@@ -12,9 +12,9 @@ final class PlanEngineTests: XCTestCase {
         CanonBook(id: "JHN", testament: .NT, chapters: 21),
     ]
 
-    private func plan(_ type: PlanGenerator.Kind, books: [String]? = nil, days: Int? = nil, locked: Bool = false) -> PlanDefinition {
+    private func plan(_ type: PlanGenerator.Kind, books: [String]? = nil, days: Int? = nil, locked: Bool = false, tracks: [PlanTrack]? = nil) -> PlanDefinition {
         PlanDefinition(id: "t", category: .FULL, locked: locked, title: L10n(en: "T", nl: "T"), description: L10n(en: "", nl: ""),
-                       generator: PlanGenerator(type: type, books: books, testament: nil, days: days, fixedDays: nil))
+                       generator: PlanGenerator(type: type, books: books, testament: nil, days: days, fixedDays: nil, tracks: tracks))
     }
 
     func testEveryPlanDecodesWithABilingualDailyPace() {
@@ -98,8 +98,77 @@ final class PlanEngineTests: XCTestCase {
 
     func testOnlyChapterPlansAreGenerated() {
         XCTAssertTrue(PlanEngine.isGenerated(plan(.CANON, days: 3)))
+        XCTAssertTrue(PlanEngine.isGenerated(plan(.TRACKS, days: 3)))
         XCTAssertFalse(PlanEngine.isGenerated(plan(.COUNCILS)))
         XCTAssertFalse(PlanEngine.isGenerated(plan(.FIXED)))
+    }
+
+    private func chaptersOf(_ days: [PlanDay]) -> [(String, Int)] {
+        days.flatMap { d in d.readings.flatMap { p in (p.chapter...p.endChapter).map { (p.book, $0) } } }
+    }
+
+    func testTracksAppendUnlistedCanonBooksAndSkipMissingOnes() {
+        let mini = [
+            CanonBook(id: "GEN", testament: .OT, chapters: 2),
+            CanonBook(id: "EXO", testament: .OT, chapters: 2),
+            CanonBook(id: "PSA", testament: .OT, chapters: 3),
+            CanonBook(id: "JHN", testament: .NT, chapters: 2),
+            CanonBook(id: "REV", testament: .NT, chapters: 2),
+        ]
+        let days = PlanEngine.days(plan(.TRACKS, days: 5, tracks: [
+            PlanTrack(remainder: "OT"),
+            PlanTrack(books: ["PSA", "PS2"]),
+            PlanTrack(books: ["JHN", "HEB"], remainder: "NT"),
+        ]), canon: mini, councils: [])
+        XCTAssertEqual(days.count, 5)
+        let got = Set(chaptersOf(days).map { "\($0.0).\($0.1)" })
+        let expected = Set(["GEN.1", "GEN.2", "EXO.1", "EXO.2", "PSA.1", "PSA.2", "PSA.3", "JHN.1", "JHN.2", "REV.1", "REV.2"])
+        XCTAssertEqual(got, expected)
+        XCTAssertEqual(chaptersOf(days).count, expected.count)
+        let day1 = Set(chaptersOf([days[0]]).map { "\($0.0).\($0.1)" })
+        XCTAssertTrue(day1.contains("GEN.1"))
+        XCTAssertTrue(day1.contains("PSA.1"))
+        XCTAssertTrue(day1.contains("JHN.1"))
+        let spine = PlanEngine.spineBooks(plan(.TRACKS, days: 5, tracks: [
+            PlanTrack(remainder: "OT"),
+            PlanTrack(books: ["PSA", "PS2"]),
+            PlanTrack(books: ["JHN", "HEB"], remainder: "NT"),
+        ]), mini)
+        XCTAssertEqual(spine, Set(["GEN", "EXO"]))
+        let starts = PlanEngine.bookStarts(days, spine: spine)
+        XCTAssertEqual(starts[1], ["GEN"])
+        XCTAssertFalse(starts.values.flatMap { $0 }.contains { ["PSA", "JHN", "REV"].contains($0) })
+    }
+
+    func testWholeBibleTracksCoverEveryCanonOnce() throws {
+        for id in ["bible-1y", "bible-2y"] {
+            let plan = try XCTUnwrap(content.plan(id))
+            let expectedDays = id == "bible-1y" ? 365 : 730
+            for tradition in Tradition.allCases {
+                for language in AppLanguage.allCases {
+                    let days = content.planDays(plan, tradition, language)
+                    let where_ = "\(id) \(tradition) \(language)"
+                    XCTAssertEqual(days.count, expectedDays, where_)
+                    XCTAssertFalse(days.contains { $0.readings.isEmpty }, "\(where_) empty day")
+                    let canon = content.canon(tradition, language)
+                    let expected = Set(canon.filter { $0.chapterCount(language) > 0 }.flatMap { b in
+                        (1...b.chapterCount(language)).map { "\(b.id).\($0)" }
+                    })
+                    let got = chaptersOf(days)
+                    XCTAssertEqual(Set(got.map { "\($0.0).\($0.1)" }), expected, "\(where_) missing or extra")
+                    XCTAssertEqual(got.count, expected.count, "\(where_) duplicates")
+                    let day1 = Set(chaptersOf([days[0]]).map { "\($0.0).\($0.1)" })
+                    XCTAssertTrue(day1.contains("GEN.1"), "\(where_) day 1 GEN 1")
+                    XCTAssertTrue(day1.contains("PSA.1"), "\(where_) day 1 PSA 1")
+                    XCTAssertTrue(day1.contains("JHN.1"), "\(where_) day 1 JHN 1")
+                    let levDays = Set(days.filter { $0.readings.contains { $0.book == "LEV" } }.map(\.number))
+                    let hebDays = Set(days.filter { $0.readings.contains { $0.book == "HEB" } }.map(\.number))
+                    XCTAssertFalse(levDays.intersection(hebDays).isEmpty, "\(where_) Leviticus and Hebrews should overlap (LEV=\(levDays) HEB=\(hebDays))")
+                    let revDays = days.filter { $0.readings.contains { $0.book == "REV" } }.map(\.number)
+                    XCTAssertEqual(revDays.last, expectedDays, "\(where_) Revelation should finish on the last day (\(revDays))")
+                }
+            }
+        }
     }
 
     func testPace() {

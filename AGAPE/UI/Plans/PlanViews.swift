@@ -444,7 +444,7 @@ private struct PlanFacts: View {
     private var scope: String? {
         let tradition = model.tradition
         switch plan.generator.type {
-        case .CANON, .ORDERED:
+        case .CANON, .ORDERED, .TRACKS:
             let key = switch tradition {
             case .easternOrthodox: "plan_scope_canon_eo"
             case .orientalOrthodox: "plan_scope_canon_oo"
@@ -677,7 +677,8 @@ private struct PlanWeeks: View {
         let generated = PlanEngine.isGenerated(plan)
         // Generated plans have no day titles: each week is named after its first reading, its chip after the book.
         let firsts = generated ? weeks.map { PlanEngine.firstReading(days, $0) } : []
-        let bookStarts = generated ? PlanEngine.bookStarts(days) : [:]
+        let spine = generated ? model.content.spineBooks(plan, model.tradition, lang) : nil
+        let bookStarts = generated ? PlanEngine.bookStarts(days, spine: spine) : [:]
         let done = progress?.completedDays ?? []
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .lastTextBaseline) {
