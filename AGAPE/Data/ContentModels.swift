@@ -239,13 +239,18 @@ enum PrayerClock {
 
 // MARK: - Reading plans (plans.json), quizzes (quizzes.json) and councils (councils.json)
 
-/** OT_NT is shown as "Thematic": Old Testament texts read beside the New Testament ones that fulfil them. */
+/**
+ * Kinds of plan, in the order the catalogue shows them. TIMELESS plans fit any time; SEASONAL ones a period of the
+ * church year. OT_NT is shown as "Thematic": Old Testament texts read beside the New Testament ones that fulfil them.
+ */
 enum PlanCategory: String, Codable, CaseIterable {
-    case BEGINNER, OT_NT, FULL, COUNCILS
+    case BEGINNER, TIMELESS, SEASONAL, OT_NT, FULL, COUNCILS
 
     var nameKey: String {
         switch self {
         case .BEGINNER: "plans_beginner"
+        case .TIMELESS: "plans_timeless"
+        case .SEASONAL: "plans_seasonal"
         case .OT_NT: "plans_ot_nt"
         case .FULL: "plans_full"
         case .COUNCILS: "plans_councils"
@@ -263,6 +268,8 @@ struct PlanDefinition: Codable, Identifiable, Hashable {
     let generator: PlanGenerator
     /** How much the plan asks for a day, in a few words ("1 chapter a day"). Optional, as on Android. */
     var dailyPace: L10n? = nil
+    /** The periods of the church year the plan belongs to, as `Season` raw values ("great_lent", "ordinary" ...). */
+    var seasons: [String]? = nil
 }
 
 struct PlanGenerator: Codable, Hashable {

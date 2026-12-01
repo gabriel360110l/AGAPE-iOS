@@ -25,7 +25,7 @@ enum PlanEngine {
         switch g.type {
         case .FIXED:
             return (g.fixedDays ?? []).enumerated().map { i, d in
-                PlanDay(number: i + 1, title: d.title, readings: d.readings.compactMap { Passage.parse($0) })
+                PlanDay(number: i + 1, title: d.title, readings: d.readings.compactMap { Passage.parse($0) }.filter { inCanon($0, canon) })
             }
         case .COUNCILS:
             return councils.enumerated().map { i, c in
@@ -44,6 +44,17 @@ enum PlanEngine {
             let listed = Set(books)
             return spread(ordered + canon.filter { !listed.contains($0.id) }, g.days ?? 1)
         }
+    }
+
+    /**
+     * Whether `canon` holds `passage`: a fixed day may name a book only some Churches count (Psalm 151 is read by the
+     * Eastern and Oriental Orthodox, not by Catholics), and such a reading is left out where the canon lacks it.
+     * An empty canon (as in tests that do not care) keeps everything.
+     */
+    static func inCanon(_ passage: Passage, _ canon: [CanonBook]) -> Bool {
+        if canon.isEmpty { return true }
+        guard let book = canon.first(where: { $0.id == passage.book }) else { return false }
+        return passage.endChapter <= book.chapters
     }
 
     /** Splits the chapters of `books` over `dayCount` days as evenly as possible, merging adjacent chapters. */
@@ -179,6 +190,15 @@ extension ContentRepository {
         "bible-2y": "backgrounds/photo_st_marys_cathedral_nave_edinburgh.jpg",
         "chronological": "backgrounds/art_dome.jpg",
         "councils": "backgrounds/photo_gaspare_fossati_louis_haghe_vue_g_n_rale.jpg",
+        "psalms-30": "backgrounds/art_sanctuary.jpg",
+        "proverbs-31": "backgrounds/art_dome.jpg",
+        "nativity-fast": "backgrounds/art_candles.jpg",
+        "nativity-theophany": "backgrounds/photo_chora_church_constantinople_6.jpg",
+        "great-lent": "backgrounds/photo_st_marys_cathedral_nave_edinburgh.jpg",
+        "holy-week": "backgrounds/photo_gaspare_fossati_louis_haghe_vue_g_n_rale.jpg",
+        "pascha-50": "backgrounds/photo_russian_orthodox_iconostasis_deventer.jpg",
+        "apostles-pentecost": "backgrounds/photo_byzantine_mosaics_years_817_824_santa_pr.jpg",
+        "dormition-14": "backgrounds/photo_chora_church_constantinople_6.jpg",
     ]
 
     /** A reading plan's cover: its own picture, else one chosen by its id. Only public domain and CC0 pictures. */

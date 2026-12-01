@@ -594,13 +594,32 @@ private struct ReadingsCard: View {
 }
 
 /**
- * The active reading plan and the next day, with "All plans" above it to the whole catalogue, or an invitation to start
- * one (the plan card on Android's Home).
+ * The active reading plan and the next day, with "All plans" above it to the whole catalogue; without an active plan
+ * the plan recommended for this period of the church year, or else an invitation to start one (Android's Home).
  */
 private struct PlanCard: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigation.self) private var nav
     @Environment(\.agape) private var theme
+
+    /** "Your reading plan" with "All plans" beside it, to the whole catalogue. */
+    private var header: some View {
+        HStack(alignment: .center) {
+            Kicker(theme.t("home_plan"), color: theme.colors.inkMuted)
+            Spacer()
+            Button { nav.open(.plans) } label: {
+                HStack(spacing: 3) {
+                    Text(theme.t("plans_all"))
+                    Image(systemName: "chevron.right").font(.caption.weight(.semibold))
+                }
+                .textRole(theme.type.labelLarge)
+                .padding(.vertical, 6).padding(.leading, 8)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless).tint(theme.colors.primary)
+        }
+        .padding(.horizontal, 4)
+    }
 
     var body: some View {
         let c = theme.colors
@@ -610,21 +629,7 @@ private struct PlanCard: View {
             let total = model.content.planDays(plan, model.tradition, lang).count
             let next = PlanEngine.nextDay(total, completed: active.completedDays)
             VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .center) {
-                    Kicker(theme.t("home_plan"), color: c.inkMuted)
-                    Spacer()
-                    Button { nav.open(.plans) } label: {
-                        HStack(spacing: 3) {
-                            Text(theme.t("plans_all"))
-                            Image(systemName: "chevron.right").font(.caption.weight(.semibold))
-                        }
-                        .textRole(theme.type.labelLarge)
-                        .padding(.vertical, 6).padding(.leading, 8)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.borderless).tint(c.primary)
-                }
-                .padding(.horizontal, 4)
+                header
                 AgapeCard(action: { nav.open(.plan(plan.id)) }) {
                     HStack {
                         VStack(alignment: .leading, spacing: 0) {
@@ -637,6 +642,12 @@ private struct PlanCard: View {
                         Image(systemName: "chevron.right").foregroundStyle(c.inkFaint)
                     }
                 }
+            }
+        } else if let rec = model.content.recommendedPlan(model.tradition, CivilDate()) {
+            // Without a plan being followed, Home offers the one for this period of the church year.
+            VStack(alignment: .leading, spacing: 6) {
+                header
+                RecommendedPlanCard(rec: rec)
             }
         } else {
             AgapeCard(action: { nav.open(.plans) }) {

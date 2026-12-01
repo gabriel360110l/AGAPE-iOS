@@ -98,7 +98,7 @@ enum Fasting {
                                       summary: t("Until the feast of Peter and Paul: fish on most days, a strict fast on Wednesdays and Fridays.",
                                                  "Tot het feest van Petrus en Paulus: op de meeste dagen vis, op woensdag en vrijdag streng vasten.")))
             }
-            out.append(FastPeriod(id: "eo-dormition", name: t("Dormition Fast", "Moeder Gods-vasten"),
+            out.append(FastPeriod(id: "eo-dormition", name: t("Dormition Fast", "Vasten van de Moeder Gods"),
                                   start: CivilDate(year, 8, 1), end: CivilDate(year, 8, 14),
                                   summary: t("Two weeks before the Dormition: a strict fast, wine and oil at the weekend, fish on the Transfiguration.",
                                              "Twee weken voor het Ontslapen: streng vasten, in het weekend wijn en olie, vis op de Gedaanteverandering.")))
@@ -230,7 +230,7 @@ enum Fasting {
                 return r(.fish, t("Transfiguration · fish allowed", "Gedaanteverandering · vis toegestaan"),
                          t("The feast in the Dormition Fast allows fish, wine and oil.", "Het feest midden in de vasten staat vis, wijn en olie toe."))
             }
-            return seasonal(.easternOrthodox, weekday, t("Dormition Fast", "Moeder Gods-vasten"), fishDays: [])
+            return seasonal(.easternOrthodox, weekday, t("Dormition Fast", "Vasten van de Moeder Gods"), fishDays: [])
         }
         // The Nativity Fast: lighter until 19 December, then stricter.
         if (d.month == 11 && d.day >= 15) || (d.month == 12 && d.day <= 24) {

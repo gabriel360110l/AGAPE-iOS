@@ -18,7 +18,7 @@ final class PlanEngineTests: XCTestCase {
     }
 
     func testEveryPlanDecodesWithABilingualDailyPace() {
-        XCTAssertEqual(content.plans.count, 8)
+        XCTAssertEqual(content.plans.count, 17)
         for p in content.plans {
             let pace = p.dailyPace
             XCTAssertNotNil(pace, "\(p.id) has no dailyPace")
