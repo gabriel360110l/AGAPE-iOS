@@ -3,24 +3,28 @@
   "id": "mark", "category": "BEGINNER", "locked": true,
   "title": {"en": "Meet Jesus in Mark", "nl": "Jezus leren kennen in Marcus"},
   "description": {"en": "The shortest Gospel, one chapter a day. A short quiz after each day opens the next.", "nl": "Het kortste Evangelie, één hoofdstuk per dag. Een korte quiz na elke dag opent de volgende."},
+  "dailyPace": {"en": "1 chapter a day", "nl": "1 hoofdstuk per dag"},
   "generator": {"type": "BOOKS", "books": ["MRK"], "days": 16}
  },
  {
   "id": "gospels-acts", "category": "BEGINNER", "locked": false,
   "title": {"en": "The Gospels and Acts", "nl": "De Evangeliën en Handelingen"},
   "description": {"en": "Mark, John, Luke, Matthew, then Acts: the life of Christ and the first Church, one chapter a day.", "nl": "Marcus, Johannes, Lucas, Matteüs en dan Handelingen: het leven van Christus en de eerste Kerk, één hoofdstuk per dag."},
+  "dailyPace": {"en": "1 chapter a day", "nl": "1 hoofdstuk per dag"},
   "generator": {"type": "BOOKS", "books": ["MRK", "JHN", "LUK", "MAT", "ACT"], "days": 117}
  },
  {
   "id": "nt-90", "category": "BEGINNER", "locked": false,
   "title": {"en": "New Testament in 90 days", "nl": "Nieuwe Testament in 90 dagen"},
   "description": {"en": "A steady pace through the whole New Testament before turning to the Old.", "nl": "In rustig tempo door het hele Nieuwe Testament, voordat je het Oude opent."},
+  "dailyPace": {"en": "About 3 chapters a day", "nl": "Ongeveer 3 hoofdstukken per dag"},
   "generator": {"type": "TESTAMENT", "testament": "NT", "days": 90}
  },
  {
   "id": "redemptive", "category": "OT_NT", "locked": true,
   "title": {"en": "Promise and fulfilment", "nl": "Belofte en vervulling"},
   "description": {"en": "Old Testament passages read beside the New Testament texts that fulfil them, as the Fathers read Scripture: Christ is the key.", "nl": "Passages uit het Oude Testament naast de teksten uit het Nieuwe die ze vervullen, zoals de Vaders de Schrift lazen: Christus is de sleutel."},
+  "dailyPace": {"en": "2 or 3 short readings a day", "nl": "2 à 3 korte lezingen per dag"},
   "generator": {"type": "FIXED", "fixedDays": [
    {"title": {"en": "Creation and the Word", "nl": "Schepping en het Woord"}, "readings": ["GEN 1", "JHN 1:1-18"]},
    {"title": {"en": "The fall and the first promise", "nl": "De val en de eerste belofte"}, "readings": ["GEN 3", "ROM 5:12-21"]},
@@ -58,24 +62,28 @@
   "id": "bible-1y", "category": "FULL", "locked": false,
   "title": {"en": "The whole Bible in one year", "nl": "De hele Bijbel in één jaar"},
   "description": {"en": "Every book of your Church's canon, in order, in 365 days.", "nl": "Elk boek van de canon van jouw Kerk, op volgorde, in 365 dagen."},
+  "dailyPace": {"en": "About 3 to 4 chapters a day", "nl": "Ongeveer 3 à 4 hoofdstukken per dag"},
   "generator": {"type": "CANON", "days": 365}
  },
  {
   "id": "bible-2y", "category": "FULL", "locked": false,
   "title": {"en": "The whole Bible in two years", "nl": "De hele Bijbel in twee jaar"},
   "description": {"en": "The same journey at a gentler pace.", "nl": "Dezelfde reis in een rustiger tempo."},
+  "dailyPace": {"en": "About 2 chapters a day", "nl": "Ongeveer 2 hoofdstukken per dag"},
   "generator": {"type": "CANON", "days": 730}
  },
  {
   "id": "chronological", "category": "FULL", "locked": false,
   "title": {"en": "Chronological, one year", "nl": "Chronologisch, één jaar"},
   "description": {"en": "The books in their approximate historical order, from creation to the Revelation.", "nl": "De boeken in hun ongeveer historische volgorde, van de schepping tot de Openbaring."},
+  "dailyPace": {"en": "About 3 to 4 chapters a day", "nl": "Ongeveer 3 à 4 hoofdstukken per dag"},
   "generator": {"type": "ORDERED", "days": 365, "books": ["GEN", "JOB", "EXO", "LEV", "NUM", "DEU", "JOS", "JDG", "RUT", "1SA", "2SA", "PSA", "1CH", "1KI", "PRO", "ECC", "SNG", "2KI", "2CH", "JOL", "JON", "AMO", "HOS", "ISA", "MIC", "NAM", "ZEP", "HAB", "JER", "LAM", "BAR", "TOB", "EZK", "DAN", "S3Y", "SUS", "BEL", "OBA", "PS2", "MAN", "EZR", "1ES", "HAG", "ZEC", "EST", "ESG", "JDT", "NEH", "MAL", "SIR", "WIS", "1MA", "2MA", "3MA", "4MA", "LUK", "MAT", "MRK", "JHN", "ACT", "JAS", "GAL", "1TH", "2TH", "1CO", "2CO", "ROM", "PHP", "COL", "EPH", "PHM", "1TI", "TIT", "1PE", "HEB", "2TI", "2PE", "JUD", "1JN", "2JN", "3JN", "REV"]}
  },
  {
   "id": "councils", "category": "COUNCILS", "locked": true,
   "title": {"en": "Scripture and the Councils", "nl": "De Schrift en de Concilies"},
   "description": {"en": "One council per day: the Scriptures the Fathers defended, why the council met, its key canons and its outcome. Shows the councils your Church receives.", "nl": "Eén concilie per dag: de Schriften die de Vaders verdedigden, waarom het concilie bijeenkwam, de belangrijkste canons en de uitkomst. Toont de concilies die jouw Kerk aanvaardt."},
+  "dailyPace": {"en": "1 council a day", "nl": "1 concilie per dag"},
   "generator": {"type": "COUNCILS"}
  }
 ]

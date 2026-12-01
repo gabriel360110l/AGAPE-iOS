@@ -239,6 +239,7 @@ enum PrayerClock {
 
 // MARK: - Reading plans (plans.json), quizzes (quizzes.json) and councils (councils.json)
 
+/** OT_NT is shown as "Thematic": Old Testament texts read beside the New Testament ones that fulfil them. */
 enum PlanCategory: String, Codable, CaseIterable {
     case BEGINNER, OT_NT, FULL, COUNCILS
 
@@ -260,6 +261,8 @@ struct PlanDefinition: Codable, Identifiable, Hashable {
     let title: L10n
     let description: L10n
     let generator: PlanGenerator
+    /** How much the plan asks for a day, in a few words ("1 chapter a day"). Optional, as on Android. */
+    var dailyPace: L10n? = nil
 }
 
 struct PlanGenerator: Codable, Hashable {

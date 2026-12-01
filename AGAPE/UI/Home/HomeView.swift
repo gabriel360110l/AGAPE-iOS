@@ -593,7 +593,10 @@ private struct ReadingsCard: View {
     }
 }
 
-/** The active reading plan and the next day, or an invitation to start one (the plan card on Android's Home). */
+/**
+ * The active reading plan and the next day, with "All plans" above it to the whole catalogue, or an invitation to start
+ * one (the plan card on Android's Home).
+ */
 private struct PlanCard: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigation.self) private var nav
@@ -603,25 +606,49 @@ private struct PlanCard: View {
         let c = theme.colors
         let lang = theme.language
         let active = model.progress.activePlan
-        let plan = active.flatMap { model.content.plan($0.planId) }
-        AgapeCard(action: { nav.open(plan.map { .plan($0.id) } ?? .plans) }) {
-            HStack {
-                VStack(alignment: .leading, spacing: 0) {
+        if let active, let plan = model.content.plan(active.planId) {
+            let total = model.content.planDays(plan, model.tradition, lang).count
+            let next = PlanEngine.nextDay(total, completed: active.completedDays)
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .center) {
                     Kicker(theme.t("home_plan"), color: c.inkMuted)
-                    if let plan, let active {
-                        let total = model.content.planDays(plan, model.tradition, lang).count
-                        let next = PlanEngine.nextDay(total, completed: active.completedDays)
-                        Text(plan.title[lang]).textRole(theme.type.headlineSmall).foregroundStyle(c.ink).padding(.top, 6)
-                        Text(next.map { theme.t("plan_day_of", $0, total) } ?? theme.t("plan_finished"))
-                            .textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
-                        ProgressLine(value: Double(active.completedDays.count) / Double(max(total, 1))).padding(.top, 10)
-                    } else {
+                    Spacer()
+                    Button { nav.open(.plans) } label: {
+                        HStack(spacing: 3) {
+                            Text(theme.t("plans_all"))
+                            Image(systemName: "chevron.right").font(.caption.weight(.semibold))
+                        }
+                        .textRole(theme.type.labelLarge)
+                        .padding(.vertical, 6).padding(.leading, 8)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.borderless).tint(c.primary)
+                }
+                .padding(.horizontal, 4)
+                AgapeCard(action: { nav.open(.plan(plan.id)) }) {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(plan.title[lang]).textRole(theme.type.headlineSmall).foregroundStyle(c.ink)
+                            Text(next.map { theme.t("plan_day_of", $0, total) } ?? theme.t("plan_finished"))
+                                .textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
+                            ProgressLine(value: Double(active.completedDays.count) / Double(max(total, 1))).padding(.top, 10)
+                        }
+                        Spacer(minLength: 12)
+                        Image(systemName: "chevron.right").foregroundStyle(c.inkFaint)
+                    }
+                }
+            }
+        } else {
+            AgapeCard(action: { nav.open(.plans) }) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Kicker(theme.t("home_plan"), color: c.inkMuted)
                         Text(theme.t("home_plan_start")).textRole(theme.type.headlineSmall).foregroundStyle(c.ink).padding(.top, 6)
                         Text(theme.t("home_plan_start_hint")).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
                     }
+                    Spacer(minLength: 12)
+                    Image(systemName: "chevron.right").foregroundStyle(c.inkFaint)
                 }
-                Spacer(minLength: 12)
-                Image(systemName: "chevron.right").foregroundStyle(c.inkFaint)
             }
         }
     }

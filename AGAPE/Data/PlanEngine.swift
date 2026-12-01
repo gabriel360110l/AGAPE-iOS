@@ -87,6 +87,71 @@ enum PlanEngine {
     static func nextDay(_ totalDays: Int, completed: Set<Int>) -> Int? {
         totalDays < 1 ? nil : (1...totalDays).first { !completed.contains($0) }
     }
+
+    /** Plans whose days are cut from the canon by chapter count, so their days have no titles of their own. */
+    static func isGenerated(_ plan: PlanDefinition) -> Bool {
+        switch plan.generator.type {
+        case .BOOKS, .TESTAMENT, .CANON, .ORDERED: true
+        case .FIXED, .COUNCILS: false
+        }
+    }
+
+    /**
+     * Parts that some translations print as books of their own (the Greek additions to Esther, the additions to Daniel),
+     * though every canon counts them as part of Esther and Daniel.
+     */
+    static let additions: Set<String> = ["ESG", "S3Y", "SUS", "BEL"]
+
+    /** How many books of the canon `days` read, counting the additions to Esther and Daniel with their book. */
+    static func bookCount(_ days: [PlanDay]) -> Int {
+        Set(days.flatMap(\.readings).map(\.book).filter { !additions.contains($0) }).count
+    }
+
+    /**
+     * Where a book begins in a generated plan: day number to the books that first appear on that day, in reading order.
+     * The day overview shows these as headings, so a long plan reads as Genesis, Exodus ... rather than bare days.
+     */
+    static func bookStarts(_ days: [PlanDay]) -> [Int: [String]] {
+        var seen = Set<String>()
+        var out: [Int: [String]] = [:]
+        for day in days.sorted(by: { $0.number < $1.number }) {
+            var fresh: [String] = []
+            for book in day.readings.map(\.book) where seen.insert(book).inserted { fresh.append(book) }
+            if !fresh.isEmpty { out[day.number] = fresh }
+        }
+        return out
+    }
+
+    /** The first reading of a section of days, to name the section after the place where it begins. */
+    static func firstReading(_ days: [PlanDay], _ range: ClosedRange<Int>) -> Passage? {
+        days.first { range.contains($0.number) }?.readings.first
+    }
+
+    /** Days per section of the day overview. */
+    static let week = 7
+
+    /** The plan's days in sections of `week`, so a year-long plan is not one endless list. */
+    static func weeks(_ totalDays: Int) -> [ClosedRange<Int>] {
+        guard totalDays > 0 else { return [] }
+        return stride(from: 1, through: totalDays, by: week).map { $0...min($0 + week - 1, totalDays) }
+    }
+
+    /** Index in `weeks` of the section holding `day`. */
+    static func weekOf(_ day: Int) -> Int { (max(day, 1) - 1) / week }
+
+    /**
+     * How far the reader is from one day per calendar day since starting: positive is ahead, negative behind.
+     * The day of starting counts as day 1, so on that day one completed day is exactly on schedule.
+     * Not having read today yet is not falling behind; once the plan's last day has passed, nothing is excused.
+     */
+    static func pace(startedOn: Date, today: Date, completed: Int, totalDays: Int, calendar: Calendar = .current) -> Int {
+        let total = max(totalDays, 1)
+        let between = calendar.dateComponents([.day], from: calendar.startOfDay(for: startedOn), to: calendar.startOfDay(for: today)).day ?? 0
+        let calendarDay = max(between + 1, 1)
+        let expected = min(calendarDay, total)
+        let owed = calendarDay <= total ? expected - 1 : expected
+        return completed >= expected ? completed - expected : completed - owed
+    }
 }
 
 extension ContentRepository {
@@ -100,5 +165,30 @@ extension ContentRepository {
     /** The quiz guarding a day. Every chapter has one: written questions where they exist, otherwise generated. */
     func quizKey(_ plan: PlanDefinition, _ day: PlanDay) -> String? {
         PlanEngine.quizKey(plan, day) { $0.hasPrefix("chapter:") || quiz($0) != nil }
+    }
+}
+
+extension ContentRepository {
+    /** Each plan's cover, chosen to fit what it reads (Backgrounds.PLAN_COVERS on Android). */
+    static let planCovers: [String: String] = [
+        "mark": "backgrounds/art_candles.jpg",
+        "gospels-acts": "backgrounds/photo_chora_church_constantinople_6.jpg",
+        "nt-90": "backgrounds/photo_byzantine_mosaics_years_817_824_santa_pr.jpg",
+        "redemptive": "backgrounds/art_sanctuary.jpg",
+        "bible-1y": "backgrounds/photo_russian_orthodox_iconostasis_deventer.jpg",
+        "bible-2y": "backgrounds/photo_st_marys_cathedral_nave_edinburgh.jpg",
+        "chronological": "backgrounds/art_dome.jpg",
+        "councils": "backgrounds/photo_gaspare_fossati_louis_haghe_vue_g_n_rale.jpg",
+    ]
+
+    /** A reading plan's cover: its own picture, else one chosen by its id. Only public domain and CC0 pictures. */
+    func planCover(_ planId: String) -> BackgroundEntry? {
+        let free = backgrounds.filter { $0.licence == "CC0" || $0.licence.caseInsensitiveCompare("Public domain") == .orderedSame }
+        guard !free.isEmpty else { return nil }
+        if let own = free.first(where: { $0.file == Self.planCovers[planId] }) { return own }
+        // Java's String.hashCode, so a plan without its own picture gets the same one as on Android.
+        var hash: Int32 = 0
+        for unit in planId.utf16 { hash = hash &* 31 &+ Int32(unit) }
+        return free[floorMod(Int(hash), free.count)]
     }
 }
