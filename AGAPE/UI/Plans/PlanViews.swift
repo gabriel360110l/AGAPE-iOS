@@ -57,6 +57,11 @@ struct PlansView: View {
                         .padding(.horizontal, 16).padding(.vertical, 4)
                     }
                 }
+                // The plan for this period of the church year, under the reader's own plans or at the top when there are none.
+                if let rec = model.content.recommendedPlan(model.tradition, CivilDate()) {
+                    RecommendedPlanCard(rec: rec)
+                        .padding(.horizontal, 16).padding(.top, rows.isEmpty ? 16 : 24)
+                }
                 ForEach(PlanCategory.allCases, id: \.self) { category in
                     let list = plans.filter { $0.category == category }
                     if !list.isEmpty {
@@ -212,6 +217,69 @@ private struct ActivePlanCard: View {
                 ProgressLine(value: share).padding(.top, 8)
                 PrimaryButton(title: theme.t("plan_read_today")) { nav.open(.planDay(plan: plan.id, day: next)) }
                     .padding(.top, 16)
+            }
+            .padding(16)
+        }
+        .clipShape(theme.cardShape)
+        .agapeGlass(.surface, in: theme.cardShape)
+    }
+}
+
+/**
+ * The plan that fits this period of the church year (RecommendedPlanCard on Android): the period's name, the plan's
+ * cover, length and pace, and a button that starts it at once, or opens it when the reader has begun it already.
+ * Shown in the catalogue and on Home.
+ */
+struct RecommendedPlanCard: View {
+    @Environment(AppModel.self) private var model
+    @Environment(Navigation.self) private var nav
+    @Environment(\.agape) private var theme
+    let rec: SeasonalRecommendation
+
+    var body: some View {
+        let c = theme.colors
+        let lang = theme.language
+        let plan = rec.plan
+        let progress = model.progress.plan(plan.id)
+        let length = model.content.planDays(plan, model.tradition, lang).count
+        let facts = [theme.t("plan_length", length), plan.dailyPace?[lang]].compactMap { $0 }.joined(separator: " · ")
+        VStack(alignment: .leading, spacing: 0) {
+            Button { nav.open(.plan(plan.id)) } label: {
+                PlanCover(planId: plan.id) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack { CoverBadge(text: rec.seasonName[lang], systemImage: "calendar"); Spacer() }
+                        Spacer()
+                        Text(theme.t("plans_recommended")).textRole(theme.type.labelMedium).foregroundStyle(onCover.opacity(0.85))
+                        Text(plan.title[lang]).textRole(theme.type.titleLarge).foregroundStyle(onCover)
+                            .lineLimit(2).multilineTextAlignment(.leading)
+                    }
+                    .padding(16)
+                }
+                .frame(height: 150)
+                .frame(maxWidth: .infinity)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PressableStyle())
+            VStack(alignment: .leading, spacing: 0) {
+                Text(facts).textRole(theme.type.labelLarge).foregroundStyle(c.accentText)
+                Text(plan.description[lang]).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
+                    .lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4)
+                if progress == nil {
+                    PrimaryButton(title: theme.t("plan_start")) {
+                        model.progress.startPlan(plan.id)
+                        nav.open(.planDay(plan: plan.id, day: 1))
+                    }
+                    .padding(.top, 16)
+                } else {
+                    Button { nav.open(.plan(plan.id)) } label: {
+                        Text(theme.t("plan_open")).textRole(theme.type.labelLarge)
+                            .frame(maxWidth: .infinity).padding(.vertical, 8)
+                    }
+                    .agapeGlassButton()
+                    .controlSize(.large)
+                    .padding(.top, 16)
+                }
             }
             .padding(16)
         }
@@ -390,7 +458,14 @@ private struct PlanFacts: View {
             case .catholic: "plan_scope_councils_ca"
             }
             return theme.t(key, days.count)
-        case .BOOKS, .TESTAMENT, .FIXED: return nil
+        case .FIXED:
+            // Fixed days may name a book only some Churches count, such as Psalm 151: say what this tradition gets.
+            let named = (plan.generator.fixedDays ?? []).reduce(0) { $0 + $1.readings.count }
+            let kept = days.reduce(0) { $0 + $1.readings.count }
+            if days.contains(where: { d in d.readings.contains { $0.book == "PS2" } }) { return theme.t("plan_scope_ps151") }
+            if kept < named { return theme.t("plan_scope_left_out") }
+            return nil
+        case .BOOKS, .TESTAMENT: return nil
         }
     }
 
