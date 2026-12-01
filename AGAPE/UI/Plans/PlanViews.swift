@@ -374,14 +374,22 @@ private struct PlanFacts: View {
 
     /** Counted from the plan's own days, so the line follows the canon and the councils this Church receives. */
     private var scope: String? {
-        let suffix: String = switch model.tradition {
-        case .easternOrthodox: "eo"
-        case .orientalOrthodox: "oo"
-        case .catholic: "ca"
-        }
+        let tradition = model.tradition
         switch plan.generator.type {
-        case .CANON, .ORDERED: return theme.t("plan_scope_canon_" + suffix, PlanEngine.bookCount(days))
-        case .COUNCILS: return theme.t("plan_scope_councils_" + suffix, days.count)
+        case .CANON, .ORDERED:
+            let key = switch tradition {
+            case .easternOrthodox: "plan_scope_canon_eo"
+            case .orientalOrthodox: "plan_scope_canon_oo"
+            case .catholic: "plan_scope_canon_ca"
+            }
+            return theme.t(key, PlanEngine.bookCount(days))
+        case .COUNCILS:
+            let key = switch tradition {
+            case .easternOrthodox: "plan_scope_councils_eo"
+            case .orientalOrthodox: "plan_scope_councils_oo"
+            case .catholic: "plan_scope_councils_ca"
+            }
+            return theme.t(key, days.count)
         case .BOOKS, .TESTAMENT, .FIXED: return nil
         }
     }
