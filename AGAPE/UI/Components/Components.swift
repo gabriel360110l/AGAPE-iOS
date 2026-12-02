@@ -25,7 +25,10 @@ struct GoldRule: View {
     }
 }
 
-/** The style's decorative divider: a gold rule with a diamond, a Byzantine cross, or three soft dots. */
+/**
+ * The style's decorative divider: a gold rule with a diamond, a Byzantine cross, three soft dots, an olive sprig, a
+ * crowned rule, or a plain silver rule with a small ring.
+ */
 struct Ornament: View {
     @Environment(\.agape) private var theme
     var width: CGFloat = 120
@@ -55,6 +58,25 @@ struct Ornament: View {
                     let r: CGFloat = dx == 0 ? 2.5 : 1.8
                     ctx.fill(Path(ellipseIn: CGRect(x: mid.x + dx - r, y: mid.y - r, width: r * 2, height: r * 2)), with: gold)
                 }
+            case .oliveGold:
+                // Two leaves on a short stem between thin gold rules.
+                line(0, mid.x - 14, mid.y); line(mid.x + 14, size.width, mid.y)
+                let leafW: CGFloat = 9, leafH: CGFloat = 4.5
+                ctx.fill(Path(ellipseIn: CGRect(x: mid.x - leafW, y: mid.y - leafH - 0.5, width: leafW, height: leafH)),
+                         with: .color(theme.colors.primary))
+                ctx.fill(Path(ellipseIn: CGRect(x: mid.x, y: mid.y + 0.5, width: leafW, height: leafH)), with: gold)
+            case .royalPlum:
+                line(0, mid.x - 10, mid.y); line(mid.x + 10, size.width, mid.y)
+                let r: CGFloat = 2
+                for dx: CGFloat in [-5, 5] {
+                    ctx.fill(Path(ellipseIn: CGRect(x: mid.x + dx - r, y: mid.y - r, width: r * 2, height: r * 2)), with: gold)
+                }
+                let big = r * 1.4
+                ctx.fill(Path(ellipseIn: CGRect(x: mid.x - big, y: mid.y - big, width: big * 2, height: big * 2)),
+                         with: .color(theme.colors.primary))
+            case .cloisterSilver:
+                line(0, mid.x - 8, mid.y); line(mid.x + 8, size.width, mid.y)
+                ctx.stroke(Path(ellipseIn: CGRect(x: mid.x - 3, y: mid.y - 3, width: 6, height: 6)), with: gold, lineWidth: 1)
             }
         }
         .frame(width: width, height: 14)

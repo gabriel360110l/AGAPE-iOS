@@ -58,6 +58,12 @@ struct AgapeType {
         case .navyCream: (.cormorant, .literata, .sourceSans, 0.14)
         case .classicSacred: (.ebGaramond, .ebGaramond, .cinzel, 0.12)
         case .warmTerracotta: (.lora, .lora, .sourceSans, 0.1)
+        // Olive & Gold: Lora headings over Literata, a calm serif made for long reading on screens.
+        case .oliveGold: (.lora, .literata, .sourceSans, 0.12)
+        // Royal Plum: classic Garamond throughout, with Cinzel capitals for kickers.
+        case .royalPlum: (.ebGaramond, .ebGaramond, .cinzel, 0.14)
+        // Cloister & Silver: modern and tight, one sans for headings, reading and kickers.
+        case .cloisterSilver: (.sourceSans, .sourceSans, .sourceSans, 0.18)
         }
         self.display = display
         self.reading = reading
@@ -75,7 +81,7 @@ struct AgapeType {
         bodyLarge = body(16.5); bodyMedium = body(15); bodySmall = body(13)
         labelLarge = body(15, 600, 1.2); labelMedium = body(13, 600, 1.2); labelSmall = body(11.5, 600, 1.2)
         kicker = TextRole(family: kickerFamily, size: 11.5, weight: 600, lineHeight: 14, tracking: 11.5 * kickerSpacing, uppercase: true)
-        let readingSize = (style == .classicSacred ? 20 : 18.5) * s
+        let readingSize = (style == .classicSacred || style == .royalPlum ? 20 : 18.5) * s
         scripture = TextRole(family: reading, size: readingSize, weight: 400, lineHeight: readingSize * 1.62)
         verseNumber = TextRole(family: .sourceSans, size: readingSize * 0.58, weight: 600, lineHeight: readingSize)
     }

@@ -291,24 +291,13 @@ private struct StyleStep: View {
     let onChoose: (VisualStyle) -> Void
     @State private var selected: VisualStyle = .navyCream
 
-    private func description(_ s: VisualStyle) -> String {
-        switch s {
-        case .navyCream: theme.t("style_navy_desc")
-        case .classicSacred: theme.t("style_sacred_desc")
-        case .warmTerracotta: theme.t("style_terracotta_desc")
-        }
-    }
-
     var body: some View {
         @Bindable var settings = model.settings
         StepScaffold(stepNumber: 2, title: theme.t("style_title"), subtitle: theme.t("style_subtitle"),
                      primary: theme.t("continue_label"), onPrimary: { onChoose(selected) }) {
             VStack(alignment: .leading, spacing: 12) {
-                ForEach(VisualStyle.allCases) { s in
-                    ChoiceCard(selected: selected == s, title: theme.t(s.nameKey), text: description(s), onTap: { selected = s }) {
-                        StyleSwatches(style: s).padding(.top, 6)
-                    }
-                }
+                // Tapping a tile applies the style to the whole screen at once (previewStyle below).
+                StyleGrid(selected: selected, showDescriptions: true) { selected = $0 }
                 Text(theme.t("appearance")).textRole(theme.type.titleMedium).foregroundStyle(theme.colors.ink).padding(.top, 8)
                 Picker(theme.t("appearance"), selection: $settings.themeMode) {
                     ForEach(ThemeMode.allCases) { Text(theme.t($0.nameKey)).tag($0) }
@@ -319,30 +308,5 @@ private struct StyleStep: View {
         .onAppear { selected = current ?? .navyCream; model.previewStyle = selected }
         // The whole screen takes on the style while you choose, before it is saved.
         .onChange(of: selected) { _, new in withAnimation(.easeInOut) { model.previewStyle = new } }
-    }
-}
-
-/** Light and dark swatch strips for a style, with a sample of its heading face. */
-struct StyleSwatches: View {
-    let style: VisualStyle
-
-    var body: some View {
-        HStack(spacing: 10) {
-            ForEach([false, true], id: \.self) { dark in
-                let p = Palettes.of(style, dark: dark)
-                let type = AgapeType(style: style, scale: 1)
-                HStack(spacing: 6) {
-                    Text("Aa").font(type.display.font(size: 22, weight: 600)).foregroundStyle(p.ink)
-                    ForEach(Array([p.primary, p.accent, p.surfaceSunken].enumerated()), id: \.offset) { _, color in
-                        Circle().fill(color).frame(width: 14, height: 14).overlay(Circle().stroke(p.line))
-                    }
-                    Spacer(minLength: 0)
-                }
-                .padding(10)
-                .frame(maxWidth: .infinity)
-                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(p.background))
-                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(p.line))
-            }
-        }
     }
 }

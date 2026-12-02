@@ -30,6 +30,9 @@ enum VisualStyle: String, Codable, CaseIterable, Identifiable {
     case navyCream = "NAVY_CREAM"
     case classicSacred = "CLASSIC_SACRED"
     case warmTerracotta = "WARM_TERRACOTTA"
+    case oliveGold = "OLIVE_GOLD"
+    case royalPlum = "ROYAL_PLUM"
+    case cloisterSilver = "CLOISTER_SILVER"
 
     var id: String { rawValue }
 
@@ -38,8 +41,13 @@ enum VisualStyle: String, Codable, CaseIterable, Identifiable {
         case .navyCream: "style_navy"
         case .classicSacred: "style_sacred"
         case .warmTerracotta: "style_terracotta"
+        case .oliveGold: "style_olive"
+        case .royalPlum: "style_plum"
+        case .cloisterSilver: "style_cloister"
         }
     }
+
+    var descriptionKey: String { nameKey + "_desc" }
 }
 
 enum ThemeMode: String, Codable, CaseIterable, Identifiable {

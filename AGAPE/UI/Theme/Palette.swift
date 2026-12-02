@@ -49,7 +49,8 @@ struct AgapeColors: Equatable {
 }
 
 /**
- * The three styles, each with a light and a dark mode, with exactly the Android values. Dark modes are deep and warm
+ * Six styles, each with a light and a dark mode, with exactly the Android values: the first three from the EOC-church
+ * style references, then Olive & Gold, Royal Plum and Cloister & Silver. Dark modes are deep and warm
  * rather than grey, with gold carrying the accents. Every style meets WCAG AA in light and dark (PaletteContrastTest).
  */
 enum Palettes {
@@ -95,11 +96,56 @@ enum Palettes {
         accent: Color(argb: 0xFFD9B672), onAccent: Color(argb: 0xFF231A15), line: Color(argb: 0xFF3A2F28), danger: Color(argb: 0xFFE38F80),
         highlights: [Color(argb: 0x55B9944A), Color(argb: 0x55577A96), Color(argb: 0x55688758), Color(argb: 0x55A2594A)], isDark: true)
 
+    // Style 4 — Olive & Gold: warm ivory, deep olive green, antique gold; calm and readable.
+    static let oliveLight = AgapeColors(
+        background: Color(argb: 0xFFF8F5EA), surface: Color(argb: 0xFFFDFBF3), surfaceRaised: Color(argb: 0xFFFFFFFB),
+        surfaceSunken: Color(argb: 0xFFEFEADA), ink: Color(argb: 0xFF1E2A1A), inkMuted: Color(argb: 0xFF4F5A45),
+        inkFaint: Color(argb: 0xFF5E6555), primary: Color(argb: 0xFF3F5328), onPrimary: Color(argb: 0xFFF8F5EA),
+        accent: Color(argb: 0xFFA07F35), onAccent: Color(argb: 0xFFFFFFFB), line: Color(argb: 0xFFE3DCC6), danger: Color(argb: 0xFFA23B3B),
+        highlights: [Color(argb: 0x66E6C676), Color(argb: 0x5591B4D9), Color(argb: 0x55A9C9A0), Color(argb: 0x55E3A6A0)], isDark: false, accentInk: Color(argb: 0xFF7A6128))
+    static let oliveDark = AgapeColors(
+        background: Color(argb: 0xFF0E120C), surface: Color(argb: 0xFF151B12), surfaceRaised: Color(argb: 0xFF1C2418),
+        surfaceSunken: Color(argb: 0xFF090C07), ink: Color(argb: 0xFFEEF0E2), inkMuted: Color(argb: 0xFFB0B8A0),
+        inkFaint: Color(argb: 0xFF8C957E), primary: Color(argb: 0xFFB5C98F), onPrimary: Color(argb: 0xFF0E120C),
+        accent: Color(argb: 0xFFD4B567), onAccent: Color(argb: 0xFF0E120C), line: Color(argb: 0xFF2A3324), danger: Color(argb: 0xFFE08A84),
+        highlights: [Color(argb: 0x55B39446), Color(argb: 0x554F78A8), Color(argb: 0x55628A5C), Color(argb: 0x55A35E58)], isDark: true)
+
+    // Style 5 — Royal Plum: warm parchment, deep liturgical purple, warm gold; classic and festive.
+    static let plumLight = AgapeColors(
+        background: Color(argb: 0xFFF6EFE2), surface: Color(argb: 0xFFFBF7EE), surfaceRaised: Color(argb: 0xFFFFFCF5),
+        surfaceSunken: Color(argb: 0xFFEEE4D1), ink: Color(argb: 0xFF2A1530), inkMuted: Color(argb: 0xFF5E4A63),
+        inkFaint: Color(argb: 0xFF6B5A6C), primary: Color(argb: 0xFF4E1F5C), onPrimary: Color(argb: 0xFFFBF7EE),
+        accent: Color(argb: 0xFF9C772F), onAccent: Color(argb: 0xFFFFFCF5), line: Color(argb: 0xFFDDCDB4), danger: Color(argb: 0xFF9E2B2B),
+        highlights: [Color(argb: 0x66E2BE6A), Color(argb: 0x558FA9C9), Color(argb: 0x559DBB8E), Color(argb: 0x55D99A93)], isDark: false, accentInk: Color(argb: 0xFF7C5F26))
+    static let plumDark = AgapeColors(
+        background: Color(argb: 0xFF120B15), surface: Color(argb: 0xFF1B1220), surfaceRaised: Color(argb: 0xFF25192B),
+        surfaceSunken: Color(argb: 0xFF0B060D), ink: Color(argb: 0xFFF2E8D6), inkMuted: Color(argb: 0xFFC3B0C4),
+        inkFaint: Color(argb: 0xFF9E8AA0), primary: Color(argb: 0xFFCDAADB), onPrimary: Color(argb: 0xFF1B1220),
+        accent: Color(argb: 0xFFD2AE5E), onAccent: Color(argb: 0xFF1B1220), line: Color(argb: 0xFF382A3D), danger: Color(argb: 0xFFE28A80),
+        highlights: [Color(argb: 0x55B08A3A), Color(argb: 0x55506E92), Color(argb: 0x55607F52), Color(argb: 0x559A4B4B)], isDark: true)
+
+    // Style 6 — Cloister & Silver: alabaster by day, night slate by night, cool slate blue and soft steel silver.
+    static let cloisterLight = AgapeColors(
+        background: Color(argb: 0xFFF4F5F3), surface: Color(argb: 0xFFFAFAF8), surfaceRaised: Color(argb: 0xFFFFFFFF),
+        surfaceSunken: Color(argb: 0xFFE9EBE8), ink: Color(argb: 0xFF1C2430), inkMuted: Color(argb: 0xFF4A5361),
+        inkFaint: Color(argb: 0xFF59616D), primary: Color(argb: 0xFF34495E), onPrimary: Color(argb: 0xFFFAFAF8),
+        accent: Color(argb: 0xFF6E7F92), onAccent: Color(argb: 0xFFFFFFFF), line: Color(argb: 0xFFD9DDE0), danger: Color(argb: 0xFFA23B3B),
+        highlights: [Color(argb: 0x66E8C77A), Color(argb: 0x5591B4D9), Color(argb: 0x55A9C9A0), Color(argb: 0x55E3A6A0)], isDark: false, accentInk: Color(argb: 0xFF4F6075))
+    static let cloisterDark = AgapeColors(
+        background: Color(argb: 0xFF0F1318), surface: Color(argb: 0xFF161B22), surfaceRaised: Color(argb: 0xFF1D232C),
+        surfaceSunken: Color(argb: 0xFF0A0D11), ink: Color(argb: 0xFFE8ECF0), inkMuted: Color(argb: 0xFFA9B3BF),
+        inkFaint: Color(argb: 0xFF8792A0), primary: Color(argb: 0xFF9DB4CC), onPrimary: Color(argb: 0xFF0F1318),
+        accent: Color(argb: 0xFFB8C3CF), onAccent: Color(argb: 0xFF0F1318), line: Color(argb: 0xFF28303A), danger: Color(argb: 0xFFE08A84),
+        highlights: [Color(argb: 0x55B8963F), Color(argb: 0x554F78A8), Color(argb: 0x55628A5C), Color(argb: 0x55A35E58)], isDark: true)
+
     static func of(_ style: VisualStyle, dark: Bool) -> AgapeColors {
         switch style {
         case .navyCream: dark ? navyDark : navyLight
         case .classicSacred: dark ? sacredDark : sacredLight
         case .warmTerracotta: dark ? terracottaDark : terracottaLight
+        case .oliveGold: dark ? oliveDark : oliveLight
+        case .royalPlum: dark ? plumDark : plumLight
+        case .cloisterSilver: dark ? cloisterDark : cloisterLight
         }
     }
 }
