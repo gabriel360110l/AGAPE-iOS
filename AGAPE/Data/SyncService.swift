@@ -33,6 +33,8 @@ final class SyncService {
 
     /** On sign-in and when the app comes back: merge the account's copy, then send the result back. */
     func pull() async {
+        // The account's copy is merged into what this device has, so that is read first.
+        await progress.load()
         guard let id = userId, config != nil else { pulledFor = nil; return }
         do {
             let rows = try await request("rest/v1/\(Self.table)?user_id=eq.\(id)&select=data", method: "GET", body: nil)

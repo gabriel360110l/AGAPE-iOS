@@ -71,20 +71,53 @@ final class ContentRepository {
 
     // MARK: Prayer
 
-    private lazy var prayerBooks: [Tradition: PrayerBook] = {
-        var out: [Tradition: PrayerBook] = [:]
-        for name in ["prayers_eo.json", "prayers_oo.json", "prayers_ca.json"] {
-            if let book = self.load(name, as: PrayerBook.self) { out[book.tradition] = book }
-        }
-        return out
-    }()
+    /**
+     * The prayer books read so far, one per Church. Only the chosen Church's book is read (each is several hundred
+     * kB), off the main thread at start; a book read once stays, so switching back is instant.
+     */
+    private var prayerBooks: [Tradition: PrayerBook] = [:]
+    private let prayerLock = NSLock()
     private lazy var prayers: [Prayer] = load("prayers_extra.json") ?? []
 
-    func prayerBook(_ tradition: Tradition) -> PrayerBook? { prayerBooks[tradition] }
+    static func prayerBookFile(_ tradition: Tradition) -> String {
+        switch tradition {
+        case .easternOrthodox: "prayers_eo.json"
+        case .orientalOrthodox: "prayers_oo.json"
+        case .catholic: "prayers_ca.json"
+        }
+    }
+
+    /** The Church's prayer book; read now if it was not read yet (preloadPrayerBook avoids that on the main thread). */
+    func prayerBook(_ tradition: Tradition) -> PrayerBook? {
+        if let book = loadedPrayerBook(tradition) { return book }
+        guard let book = load(Self.prayerBookFile(tradition), as: PrayerBook.self) else { return nil }
+        prayerLock.lock(); defer { prayerLock.unlock() }
+        if let other = prayerBooks[tradition] { return other }
+        prayerBooks[tradition] = book
+        return book
+    }
+
+    /** The Church's prayer book only when it is already in memory; never reads a file. */
+    func loadedPrayerBook(_ tradition: Tradition) -> PrayerBook? {
+        prayerLock.lock(); defer { prayerLock.unlock() }
+        return prayerBooks[tradition]
+    }
+
+    /** Reads the Church's prayer book in the background, so nothing on the main thread waits for it. */
+    func preloadPrayerBook(_ tradition: Tradition) async {
+        guard loadedPrayerBook(tradition) == nil else { return }
+        await Task.detached(priority: .userInitiated) { [self] in _ = prayerBook(tradition) }.value
+    }
+
+    /** The prayer books in memory, for tests. */
+    var loadedPrayerBookTraditions: Set<Tradition> {
+        prayerLock.lock(); defer { prayerLock.unlock() }
+        return Set(prayerBooks.keys)
+    }
 
     /** An hour or an extra service of the tradition's prayer book. */
     func prayerEntry(_ tradition: Tradition, _ id: String) -> PrayerHour? {
-        guard let book = prayerBooks[tradition] else { return nil }
+        guard let book = prayerBook(tradition) else { return nil }
         return book.hours.first { $0.id == id } ?? book.extras?.first { $0.id == id }
     }
 

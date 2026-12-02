@@ -106,12 +106,49 @@ final class ProgressStore {
     /** Called after every saved change; sync uses it to push a few seconds later. */
     @ObservationIgnored var onChange: (() -> Void)?
 
-    init() {
+    /** Whether progress.json has been read; until then the store looks empty and the first frame does not wait. */
+    @ObservationIgnored private(set) var isLoaded = false
+    @ObservationIgnored private var loading: Task<Void, Never>?
+
+    /** `file` nil keeps everything in memory (tests). */
+    init(file: URL? = ProgressStore.defaultFile) {
+        self.file = file
+    }
+
+    static var defaultFile: URL? {
         let dir = try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-        file = dir?.appendingPathComponent("progress.json")
-        if let file, let data = try? Data(contentsOf: file), let s = try? JSONDecoder().decode(Snapshot.self, from: data) {
-            snapshot = s
+        return dir?.appendingPathComponent("progress.json")
+    }
+
+    private static func read(_ file: URL?) -> Snapshot? {
+        guard let file, let data = try? Data(contentsOf: file) else { return nil }
+        return try? JSONDecoder().decode(Snapshot.self, from: data)
+    }
+
+    /** Reads progress.json off the main thread (once); everything that shows progress updates when it is in. */
+    @MainActor
+    func load() async {
+        if isLoaded { return }
+        if loading == nil {
+            let file = self.file
+            loading = Task { @MainActor [weak self] in
+                let read = await Task.detached(priority: .userInitiated) { ProgressStore.read(file) }.value
+                self?.finishLoad(read)
+            }
         }
+        await loading?.value
+    }
+
+    /** A change made before the background read is in: read the file now, so the change lands on top of it. */
+    private func ensureLoaded() {
+        guard !isLoaded else { return }
+        finishLoad(Self.read(file))
+    }
+
+    private func finishLoad(_ read: Snapshot?) {
+        guard !isLoaded else { return }
+        isLoaded = true
+        if let read { snapshot = read }
     }
 
     var chaptersRead: Int { snapshot.chaptersRead.count }
@@ -136,6 +173,7 @@ final class ProgressStore {
     }
 
     func markChapterRead(_ book: String, _ chapter: Int, title: String = "") {
+        ensureLoaded()
         guard !isRead(book, chapter) else { return }
         snapshot.chaptersRead.append(ChapterRead(book: book, chapter: chapter, at: Date()))
         snapshot.activeDays.insert(Streaks.dayNumber(Date()))
@@ -145,12 +183,14 @@ final class ProgressStore {
 
     /** Takes back "read" for a chapter (Mark as unread, as on Android). */
     func unmarkChapterRead(_ book: String, _ chapter: Int) {
+        ensureLoaded()
         snapshot.chaptersRead.removeAll { $0.book == book && $0.chapter == chapter }
         save()
     }
 
     /** `ref` is `hour:<id>` or `prayer:<id>` (the favourite id); a prayer from the list counts as prayed, not as an hour. */
     func markHourPrayed(ref: String = "", title: String = "") {
+        ensureLoaded()
         snapshot.hoursPrayed += 1
         snapshot.activeDays.insert(Streaks.dayNumber(Date()))
         if !title.isEmpty { log(ref.hasPrefix("prayer:") ? .prayed : .prayedHour, ref, title) }
@@ -160,6 +200,7 @@ final class ProgressStore {
     func isFavorite(_ id: String) -> Bool { snapshot.favorites.contains(id) }
 
     func setFavorite(_ id: String, _ on: Bool) {
+        ensureLoaded()
         if on { snapshot.favorites.insert(id) } else { snapshot.favorites.remove(id) }
         save()
     }
@@ -180,6 +221,7 @@ final class ProgressStore {
 
     /** Starting a plan makes it the active one; another plan in progress keeps its days but steps aside. */
     func startPlan(_ id: String) {
+        ensureLoaded()
         for i in snapshot.plans.indices { snapshot.plans[i].active = false }
         snapshot.plans.removeAll { $0.planId == id }
         snapshot.plans.append(PlanProgress(planId: id, startedAt: Date(), completedDays: [], active: true))
@@ -188,17 +230,20 @@ final class ProgressStore {
 
     /** Picks a paused plan up again where it was left: it becomes the active one, its days kept. */
     func resumePlan(_ id: String) {
+        ensureLoaded()
         guard snapshot.plans.contains(where: { $0.planId == id }) else { return }
         for i in snapshot.plans.indices { snapshot.plans[i].active = snapshot.plans[i].planId == id }
         save()
     }
 
     func stopPlan(_ id: String) {
+        ensureLoaded()
         snapshot.plans.removeAll { $0.planId == id }
         save()
     }
 
     func completePlanDay(_ id: String, _ day: Int, totalDays: Int, title: String = "") {
+        ensureLoaded()
         guard let i = snapshot.plans.firstIndex(where: { $0.planId == id }) else { return }
         snapshot.plans[i].completedDays.insert(day)
         let open = snapshot.plans[i].completedDays.count < totalDays
@@ -213,6 +258,7 @@ final class ProgressStore {
     func quizPassed(_ key: String) -> Bool { snapshot.quizzes[key]?.passed == true }
 
     func saveQuizResult(_ key: String, score: Int, total: Int, passed: Bool, title: String = "") {
+        ensureLoaded()
         // A later, lower score never takes away a pass.
         if let old = snapshot.quizzes[key], old.passed, !passed { return }
         snapshot.quizzes[key] = QuizResult(key: key, score: score, total: total, passed: passed, at: Date())
@@ -251,6 +297,7 @@ final class ProgressStore {
 
     /** `title` is the verse's label, kept with the activity so the log reads without the Bible database. */
     func setBookmark(_ ref: VerseRef, _ on: Bool, title: String) {
+        ensureLoaded()
         snapshot.bookmarks.removeAll { $0.book == ref.book && $0.chapter == ref.chapter && $0.verse == ref.verse }
         if on {
             snapshot.bookmarks.append(Bookmark(book: ref.book, chapter: ref.chapter, verse: ref.verse, at: Date()))
@@ -261,6 +308,7 @@ final class ProgressStore {
 
     /** A colour index, or nil to clear the highlight. */
     func setHighlight(_ ref: VerseRef, _ color: Int?, title: String) {
+        ensureLoaded()
         snapshot.highlights.removeAll { $0.book == ref.book && $0.chapter == ref.chapter && $0.verse == ref.verse }
         if let color {
             snapshot.highlights.append(Highlight(book: ref.book, chapter: ref.chapter, verse: ref.verse, color: color, at: Date()))
@@ -290,6 +338,7 @@ final class ProgressStore {
 
     /** A blank note deletes the note. */
     func saveNote(_ ref: VerseRef, _ text: String, title: String) {
+        ensureLoaded()
         snapshot.notes.removeAll { $0.book == ref.book && $0.chapter == ref.chapter && $0.verse == ref.verse }
         let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if !clean.isEmpty {
@@ -313,6 +362,7 @@ final class ProgressStore {
 
     /** Removes all progress from this device (sign-out); the account keeps its copy. */
     func clear() {
+        isLoaded = true
         snapshot = Snapshot()
         // Written directly, without onChange: an empty snapshot must never be pushed over the account's copy.
         if let file, let data = try? JSONEncoder().encode(snapshot) { try? data.write(to: file, options: .atomic) }
@@ -384,6 +434,7 @@ final class ProgressStore {
 
     /** Merges the account's copy in, the same rules as Android's UserRepository.merge: nothing local is lost. */
     func merge(_ remote: Remote) {
+        ensureLoaded()
         func same(_ b: String, _ c: Int, _ v: Int) -> (String, Int, Int) -> Bool { { $0 == b && $1 == c && $2 == v } }
         for b in remote.bookmarks where !snapshot.bookmarks.contains(where: { same(b.book, b.chapter, b.verse)($0.book, $0.chapter, $0.verse) }) {
             snapshot.bookmarks.append(Bookmark(book: b.book, chapter: b.chapter, verse: b.verse, at: Self.date(b.createdAt)))
