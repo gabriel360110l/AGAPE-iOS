@@ -9,7 +9,8 @@ struct AgapeApp: App {
     @Environment(\.scenePhase) private var phase
 
     init() {
-        Fonts.register()
+        // Fonts are registered per family when a text first needs one; the rest follow in the background.
+        Fonts.registerRestInBackground()
     }
 
     var body: some Scene {

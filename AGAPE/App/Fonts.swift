@@ -1,12 +1,41 @@
 import CoreText
 import Foundation
 
-/** Registers the bundled variable fonts (the .ttf files in Fonts, copied from the Android app) for this process. */
+/**
+ * The bundled variable fonts (the .ttf files in Fonts, copied from the Android app), registered for this process one
+ * at a time when a text first asks for that family, instead of all six (about 4 MB) before the first frame. The
+ * rest are registered in the background right after launch.
+ */
 enum Fonts {
-    static func register() {
-        let urls = Bundle.main.urls(forResourcesWithExtension: "ttf", subdirectory: nil) ?? []
-        for url in urls {
-            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var registered = Set<String>()
+
+    /** The file of each family. */
+    static func file(_ font: AgapeFont) -> String {
+        switch font {
+        case .sourceSans: "source_sans"
+        case .literata: "literata"
+        case .cormorant: "cormorant_garamond"
+        case .ebGaramond: "eb_garamond"
+        case .cinzel: "cinzel"
+        case .lora: "lora"
+        }
+    }
+
+    /** Registers the family's file the first time it is asked for; cheap afterwards. Safe from any thread. */
+    static func ensure(_ font: AgapeFont) {
+        let name = file(font)
+        lock.lock(); defer { lock.unlock() }
+        guard !registered.contains(name) else { return }
+        registered.insert(name)
+        guard let url = Bundle.main.url(forResource: name, withExtension: "ttf") else { return }
+        CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+    }
+
+    /** Registers the families not asked for yet, off the main thread. */
+    static func registerRestInBackground() {
+        Task.detached(priority: .utility) {
+            for font in [AgapeFont.sourceSans, .literata, .cormorant, .ebGaramond, .cinzel, .lora] { Fonts.ensure(font) }
         }
     }
 }

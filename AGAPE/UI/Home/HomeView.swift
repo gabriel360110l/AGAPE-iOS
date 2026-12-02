@@ -31,6 +31,8 @@ struct HomeView: View {
     /** The saint and the readings of the day, worked out off the main thread once per day, Church and language. */
     @State private var saint: SaintOfDay?
     @State private var readings: [Passage] = []
+    /** The Church's prayer book, read off the main thread (it is several hundred kB), for the hour of now. */
+    @State private var prayerBook: PrayerBook?
 
     private var tradition: Tradition { model.tradition }
     private var lang: AppLanguage { model.language }
@@ -88,6 +90,11 @@ struct HomeView: View {
         }
         .sheet(isPresented: $showDayStatus) {
             DayStatusSheet(status: dayStatus, tradition: tradition) { showDayStatus = false; nav.tab = .calendar }
+        }
+        .task(id: tradition) {
+            await model.content.preloadPrayerBook(tradition)
+            guard !Task.isCancelled else { return }
+            prayerBook = model.content.loadedPrayerBook(tradition)
         }
         .task(id: "\(verseRef?.description ?? "")-\(lang.tag)") {
             guard let ref = verseRef else { return }
@@ -251,7 +258,9 @@ struct HomeView: View {
     // MARK: The three things to do
 
     private var currentHour: PrayerHour? {
-        model.content.prayerBook(tradition).flatMap { PrayerClock.current($0.hours, minutes: PrayerClock.minutesNow()) }
+        // Never reads the file here: body runs on the main thread. Until the book is in, the action waits for it.
+        (prayerBook?.tradition == tradition ? prayerBook : model.content.loadedPrayerBook(tradition))
+            .flatMap { PrayerClock.current($0.hours, minutes: PrayerClock.minutesNow()) }
     }
 
     /** The hour's time: the person's own reminder time for it, or the prayer book's. */

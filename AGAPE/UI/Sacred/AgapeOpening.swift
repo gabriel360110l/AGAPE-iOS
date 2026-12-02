@@ -9,11 +9,16 @@ import SwiftUI
 struct AgapeOpening: View {
     let still: Bool
     let onDone: () -> Void
+    @Environment(\.agape) private var theme
     @State private var clock = SacredClock()
     @State private var cache = OpeningCache()
 
     private static let stillAtMs = 6700.0
     private static let stillHoldMs = 1500.0
+    /** Played faster than the prototype's 8.6 s, so the whole opening takes about 5.7 s. */
+    static let speed = 1.5
+    /** When "Tap to skip" shows, in seconds on the clock. */
+    private static let hintFrom = 0.6, hintTo = 1.1
 
     var body: some View {
         let f = frame
@@ -21,20 +26,49 @@ struct AgapeOpening: View {
             Canvas { ctx, size in
                 OpeningDrawing.draw(ctx, f, cache.scene(for: size, title: title(size)))
             }
+            if !still {
+                VStack {
+                    Spacer()
+                    Text(L("opening_tap_skip", theme.language))
+                        .font(.system(size: 13, weight: .regular))
+                        .kerning(0.6)
+                        .foregroundStyle(Color(red: 0xF3 / 255, green: 0xD9 / 255, blue: 0x8B / 255).opacity(0.55))
+                        .padding(.bottom, 28)
+                }
+                .padding(.bottom, 24)
+                .opacity(hintAlpha)
+                .allowsHitTesting(false)
+            }
         }
         .task {
             let still = self.still
+            let speed = Self.speed
+            let cues = [SacredCue(atMs: OpeningTimeline.stoneMs / speed, firm: true), SacredCue(atMs: OpeningTimeline.doveMs / speed, firm: false)]
             await clock.run(
                 swapMs: 0,
-                cues: still ? [] : [SacredCue(atMs: OpeningTimeline.stoneMs, firm: true), SacredCue(atMs: OpeningTimeline.doveMs, firm: false)],
-                finished: still ? Self.stillFinished : OpeningTimeline.isFinished,
+                cues: still ? [] : cues,
+                finished: still ? Self.stillFinished : Self.fastFinished,
                 onSwap: {}, onDone: onDone
             )
         }
     }
 
+    /** "Tap to skip": fades in after a moment, and out on a tap or as the light fills the screen. */
+    private var hintAlpha: Double {
+        guard clock.skippedAt == nil else { return 0 }
+        let s = clock.ms / 1000
+        let fadeIn = min(max((s - Self.hintFrom) / (Self.hintTo - Self.hintFrom), 0), 1)
+        let end = OpeningTimeline.totalMs / Self.speed / 1000
+        let fadeOut = 1 - min(max((s - (end - 1.4)) / 0.5, 0), 1)
+        return fadeIn * fadeOut
+    }
+
+    private static func fastFinished(_ ms: Double, _ skippedAt: Double?) -> Bool {
+        OpeningTimeline.isFinished(ms * speed, skippedAt: skippedAt.map { $0 * speed })
+    }
+
     private var frame: OpeningFrame {
-        guard still else { return OpeningTimeline.frame(clock.ms, skippedAt: clock.skippedAt) }
+        guard still else { return OpeningTimeline.frame(clock.ms * Self.speed, skippedAt: clock.skippedAt.map { $0 * Self.speed }) }
         let fade = OpeningTimeline.skipFadeMs
         let hold = 1 - min(max((clock.ms - Self.stillHoldMs) / fade, 0), 1)
         let skip = clock.skippedAt.map { 1 - min(max((clock.ms - $0) / fade, 0), 1) } ?? 1

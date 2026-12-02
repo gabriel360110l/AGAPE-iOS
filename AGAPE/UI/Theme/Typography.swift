@@ -15,6 +15,7 @@ enum AgapeFont: String {
     case lora = "Lora-Regular"
 
     func font(size: CGFloat, weight: CGFloat) -> Font {
+        Fonts.ensure(self)
         let wghtAxis = 0x7767_6874 // 'wght'
         let descriptor = UIFontDescriptor(name: rawValue, size: size)
             .addingAttributes([UIFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String): [wghtAxis: weight]])

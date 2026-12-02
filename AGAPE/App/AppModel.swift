@@ -32,6 +32,19 @@ final class AppModel {
         sync = SyncService(auth: auth, progress: progress)
     }
 
+    /**
+     * What Home needs, read off the main thread while the opening plays: the progress, the chosen Church's prayer
+     * book (the other two are only read when switching) and today's saints. Nothing here blocks a frame.
+     */
+    func warmUp() async {
+        let tradition = settings.currentTradition, lang = settings.language
+        let saints = self.saints, content = self.content, progress = self.progress
+        async let readProgress: Void = progress.load()
+        async let readBook: Void = content.preloadPrayerBook(tradition)
+        async let readSaints: Void = Task.detached(priority: .utility) { _ = saints.forDate(tradition, lang, CivilDate()) }.value
+        _ = await (readProgress, readBook, readSaints)
+    }
+
     var tradition: Tradition { settings.currentTradition }
     var language: AppLanguage { settings.language }
 }

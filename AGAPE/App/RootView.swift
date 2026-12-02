@@ -13,8 +13,13 @@ struct RootView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /** The church whose transition is running (the eagle for the Eastern Orthodox). */
     @State private var sacredTo: Tradition?
-    /** The opening with the dove has played in this launch (it plays once, on the very first launch). */
-    @State private var openingDone = false
+    /**
+     * Whether the opening with the dove plays in this launch (once, on the very first launch, or when asked for again
+     * in Settings). Decided at start, because `openingSeen` is saved as soon as it begins.
+     */
+    @State private var playOpening: Bool?
+    /** Home's data (progress, the Church's prayer book, today's saints) has been read in the background. */
+    @State private var warmedUp = false
     /** The app's content, which fades in again after a language change (AgapeRoot's fade). */
     @State private var contentFade = 1.0
 
@@ -28,6 +33,7 @@ struct RootView: View {
         let dark = isDark
         let theme = AgapeTheme(style: model.previewStyle ?? s.currentStyle, dark: dark, fontScale: s.fontScale, language: s.language)
         let inApp = s.readyForSignIn && model.auth.state.isSignedIn
+        let opening = playOpening ?? s.showsOpening
         ZStack {
             Group {
                 if inApp {
@@ -37,19 +43,23 @@ struct RootView: View {
                 }
             }
             .opacity(contentFade)
-            if showIntro && !s.showsOpening {
-                StartupIntro {
-                    withAnimation(.linear(duration: 0.25)) { showIntro = false }
+            if showIntro && !opening {
+                StartupIntro(tradition: s.currentTradition, ready: warmedUp) {
+                    withAnimation(.easeOut(duration: reduceMotion ? 0.3 : 0.28)) { showIntro = false }
                 }
                 .transition(.opacity)
                 .zIndex(1)
             }
             // The very first launch opens with the dove rising from the tomb, in place of the short intro; it then
             // reveals the welcome screen.
-            if s.showsOpening && !openingDone {
+            if opening {
                 AgapeOpening(still: reduceMotion) {
                     showIntro = false
-                    openingDone = true
+                    playOpening = false
+                }
+                .onAppear {
+                    // Saved as it starts: an opening cut short (the app closed) does not come back on the next start.
+                    playOpening = true
                     model.settings.openingSeen = true
                     model.settings.openingReplay = false
                 }
@@ -67,7 +77,7 @@ struct RootView: View {
         // A language change in the app is a short fade, as on Android, rather than a jump.
         // Asked for again in Settings: play it once more, even when it already played in this launch.
         .onChange(of: s.openingReplay) { _, replay in
-            if replay { openingDone = false }
+            if replay { playOpening = true }
         }
         .onChange(of: s.language) {
             guard inApp, !reduceMotion else { return }
@@ -76,6 +86,8 @@ struct RootView: View {
         }
         .onChange(of: model.switchingTo) { _, new in
             guard let new else { return }
+            // The new Church's prayer book is read in the background while its transition plays.
+            Task { await model.content.preloadPrayerBook(new) }
             Task {
                 // Let the Settings sheet slide away first.
                 try? await Task.sleep(for: .milliseconds(350))
@@ -89,10 +101,10 @@ struct RootView: View {
         .animation(.easeInOut(duration: 0.45), value: inApp)
         // On sign-in (and on start, when already signed in), the account's copy of the progress is merged in.
         .task(id: accountId) { await model.sync.pull() }
-        // While the intro plays, the saints of today are read in the background, so Home opens without a hitch.
+        // While the intro plays, Home's data is read in the background, so Home opens without a hitch.
         .task {
-            let saints = model.saints, tradition = s.currentTradition, lang = s.language
-            await Task.detached(priority: .utility) { _ = saints.forDate(tradition, lang, CivilDate()) }.value
+            await model.warmUp()
+            warmedUp = true
         }
         // The widgets follow the Church, language and style of the app when the App Group is set up.
         .task(id: "\(s.currentTradition.rawValue)|\(s.language.rawValue)|\(s.currentStyle.rawValue)") {
@@ -100,13 +112,19 @@ struct RootView: View {
             WidgetCenter.shared.reloadAllTimelines()
         }
         .onChange(of: s.tradition) { old, new in
+            // The first Church picked during onboarding: its prayer book is read while the rest of onboarding runs.
+            if old == nil, let new { Task { await model.content.preloadPrayerBook(new) } }
             // Replays on a switch between churches, not when the first one is picked during onboarding.
             guard old != nil, let new, old != new else { return }
-            // The hours differ per church: reminders start over at the new prayer book's default hours.
-            if !s.hourReminders.isEmpty, let book = model.content.prayerBook(new) {
-                s.hourReminders = HourReminder.defaults(book.hours)
+            Task {
+                // Read in the background (usually already done during the transition).
+                await model.content.preloadPrayerBook(new)
+                // The hours differ per church: reminders start over at the new prayer book's default hours.
+                if !s.hourReminders.isEmpty, let book = model.content.loadedPrayerBook(new) {
+                    s.hourReminders = HourReminder.defaults(book.hours)
+                }
+                Reminders.reschedule(settings: s, content: model.content)
             }
-            Reminders.reschedule(settings: s, content: model.content)
         }
         .environment(\.agape, theme)
         .environment(\.locale, s.language.locale)

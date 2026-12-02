@@ -108,7 +108,19 @@ enum Reminders {
     }
 
     /** Replaces all scheduled AGAPE notifications with the current choices. */
-    static func reschedule(settings: SettingsStore, content: ContentRepository) {
+    static func reschedule(settings: SettingsStore, content: ContentRepository, waited: Bool = false) {
+        // At start the Church's prayer book and the progress are still being read in the background: wait for them
+        // there, then schedule, rather than reading them here on the main thread.
+        let tradition = settings.currentTradition
+        if !waited && (content.loadedPrayerBook(tradition) == nil || progress?.isLoaded == false) {
+            let progress = self.progress
+            Task { @MainActor in
+                await content.preloadPrayerBook(tradition)
+                await progress?.load()
+                Reminders.reschedule(settings: settings, content: content, waited: true)
+            }
+            return
+        }
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()
         generation += 1
