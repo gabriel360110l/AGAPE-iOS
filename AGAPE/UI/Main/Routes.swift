@@ -59,7 +59,7 @@ final class Navigation {
         }
     }
 
-    /** agape://bible/JHN/3?verse=16, agape://home, agape://prayer/vespers */
+    /** agape://bible/JHN/3?verse=16, agape://home, agape://prayer/vespers, agape://plan/bible-1y */
     func handle(_ url: URL) {
         guard url.scheme == "agape" else { return }
         let parts = url.pathComponents.filter { $0 != "/" }
@@ -71,6 +71,10 @@ final class Navigation {
         case "prayer":
             tab = .prayer
             if let id = parts.first { prayer = [.hour(id)] }
+        case "plan":
+            // agape://plan/<id>, from the daily reading-plan reminder.
+            tab = .home
+            if let id = parts.first { home = [.plan(id)] }
         case "bible":
             tab = .bible
             if parts.count >= 2, let chapter = Int(parts[1]) {

@@ -360,6 +360,11 @@ struct PlanView: View {
                         .padding(.horizontal, 20)
                     PlanStatus(plan: plan, days: days, progress: progress, next: next)
                         .padding(.horizontal, 16).padding(.top, 16)
+                    // Only the plan being followed can remind: a paused or finished plan has nothing to ask for today.
+                    if progress?.active == true, next != nil {
+                        PlanReminderCard(planId: plan.id)
+                            .padding(.horizontal, 16).padding(.top, 12)
+                    }
                     PlanWeeks(plan: plan, days: days, progress: progress, next: next, weeks: weeks, week: week) { pickedWeek = $0 }
                     if progress != nil {
                         Button(theme.t("plan_stop")) { confirmStop = true }
@@ -444,7 +449,7 @@ private struct PlanFacts: View {
     private var scope: String? {
         let tradition = model.tradition
         switch plan.generator.type {
-        case .CANON, .ORDERED:
+        case .CANON, .ORDERED, .SEQUENCE, .PAIRED:
             let key = switch tradition {
             case .easternOrthodox: "plan_scope_canon_eo"
             case .orientalOrthodox: "plan_scope_canon_oo"
@@ -508,7 +513,7 @@ private struct PlanStatus: View {
                     if !progress.active {
                         PausedNote { model.progress.resumePlan(plan.id) }
                     }
-                    NextReadingCard(plan: plan, day: day, total: days.count, progress: progress) {
+                    NextReadingCard(plan: plan, day: day, total: days.count, progress: progress, note: PlanEngine.pairingNote(days, day.number)) {
                         nav.open(.planDay(plan: plan.id, day: day.number))
                     }
                 } else {
@@ -554,6 +559,8 @@ private struct NextReadingCard: View {
     let day: PlanDay
     let total: Int
     let progress: ProgressStore.PlanProgress
+    /** Why this day's readings of a parallel plan belong together. */
+    var note: L10n? = nil
     let open: () -> Void
 
     var body: some View {
@@ -588,6 +595,13 @@ private struct NextReadingCard: View {
                     }
                 }
                 .padding(.top, 10)
+            }
+            if let note {
+                Text(note[lang]).textRole(theme.type.bodySmall).italic().foregroundStyle(c.inkMuted)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 12)
+                    .accessibilityLabel("\(theme.t("plan_pairing_why")) \(note[lang])")
             }
             PrimaryButton(title: theme.t("plan_read_day", day.number), action: open)
                 .padding(.top, 16)
@@ -900,6 +914,93 @@ private struct DayRow: View {
     }
 }
 
+/** "Why this combination?": one quiet card above the readings while a pairing of a parallel plan runs (PairingNote on Android). */
+private struct PairingNote: View {
+    @Environment(\.agape) private var theme
+    let text: String
+
+    var body: some View {
+        let c = theme.colors
+        VStack(alignment: .leading, spacing: 4) {
+            Kicker(theme.t("plan_pairing_why"))
+            Text(text).textRole(theme.type.bodyMedium).foregroundStyle(c.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 16).padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(c.accent.opacity(0.08), in: theme.cardShape)
+        .overlay(theme.cardShape.strokeBorder(c.accent.opacity(0.35), lineWidth: 0.5))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/**
+ * "Daily reminder": a switch and the time it rings (08:00 until changed). Permission to notify is asked only when the
+ * reader switches it on. The reminder opens this plan, and stops by itself when the plan is paused, finished or stopped
+ * (Reminders.syncPlanReminder). PlanReminderCard on Android.
+ */
+private struct PlanReminderCard: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.agape) private var theme
+    let planId: String
+    @State private var denied = false
+
+    var body: some View {
+        let c = theme.colors
+        let s = model.settings
+        let on = s.planReminderPlan == planId
+        let time = PlanReminder.clock(s.planReminderMinutes)
+        AgapeCard {
+            Toggle(isOn: Binding(get: { on }, set: { toggle($0) })) {
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: on ? "bell.fill" : "bell").foregroundStyle(c.accentText).frame(width: 22)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(theme.t("plan_reminder")).textRole(theme.type.titleSmall).foregroundStyle(c.ink)
+                        Text(theme.t(on ? "plan_reminder_on" : "plan_reminder_hint", time))
+                            .textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            .tint(c.primary)
+            if on {
+                DatePicker(theme.t("plan_reminder_time"), selection: Binding(get: {
+                    Calendar.current.date(bySettingHour: s.planReminderMinutes / 60, minute: s.planReminderMinutes % 60, second: 0, of: Date()) ?? Date()
+                }, set: { d in
+                    let parts = Calendar.current.dateComponents([.hour, .minute], from: d)
+                    s.planReminderMinutes = (parts.hour ?? 8) * 60 + (parts.minute ?? 0)
+                    Reminders.syncPlanReminder(settings: s, content: model.content)
+                }), displayedComponents: .hourAndMinute)
+                .textRole(theme.type.bodyMedium).foregroundStyle(c.ink)
+                .tint(c.primary)
+                .padding(.top, 8)
+            }
+            if denied && !on {
+                Text(theme.t("plan_reminder_denied")).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 6)
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: on)
+    }
+
+    private func toggle(_ enable: Bool) {
+        let s = model.settings
+        guard enable else {
+            s.planReminderPlan = nil
+            Reminders.syncPlanReminder(settings: s, content: model.content)
+            return
+        }
+        Task { @MainActor in
+            let granted = await Reminders.requestPermission()
+            denied = !granted
+            guard granted else { return }
+            s.planReminderPlan = planId
+            Reminders.syncPlanReminder(settings: s, content: model.content)
+        }
+    }
+}
+
 /** One day of a plan: its readings, then the quiz that opens the next day, or the button that completes it. */
 struct PlanDayView: View {
     @Environment(AppModel.self) private var model
@@ -929,6 +1030,10 @@ struct PlanDayView: View {
                         if let council {
                             Text("\(council.year)").textRole(theme.type.labelMedium).foregroundStyle(c.inkMuted)
                             Text(council.summary[lang]).textRole(theme.type.bodyLarge).foregroundStyle(c.ink)
+                        }
+                        // A parallel plan says, while a pairing runs, why its two parts are read together.
+                        if let note = PlanEngine.pairingNote(days, day) {
+                            PairingNote(text: note[lang])
                         }
                         AgapeCard {
                             Kicker(theme.t("plan_readings"))

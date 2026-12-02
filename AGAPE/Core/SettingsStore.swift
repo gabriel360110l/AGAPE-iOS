@@ -51,6 +51,10 @@ final class SettingsStore {
     /** An evening nudge on days without reading or prayer yet, at `streakMinutes` after midnight. */
     var streakReminder: Bool { didSet { defaults.set(streakReminder, forKey: "streak_reminder") } }
     var streakMinutes: Int { didSet { defaults.set(streakMinutes, forKey: "streak_minutes") } }
+    /** The reading plan with a daily reminder, or nil when it is off. It switches off when the plan is paused, finished or stopped. */
+    var planReminderPlan: String? { didSet { defaults.set(planReminderPlan, forKey: "plan_reminder_plan") } }
+    /** When the reading-plan reminder rings, in minutes after midnight (08:00 until changed); kept when it is switched off. */
+    var planReminderMinutes: Int { didSet { defaults.set(planReminderMinutes, forKey: "plan_reminder_minutes") } }
     /** Hour ids with a reminder, stored as `hourId@HH:mm`, as on Android. */
     var hourReminders: Set<String> { didSet { defaults.set(Array(hourReminders), forKey: "hour_reminders") } }
     /** Own daily reminders besides the hours, stored as `id|HH:mm|label`, as on Android. */
@@ -92,6 +96,8 @@ final class SettingsStore {
         verseMinutes = defaults.object(forKey: "verse_minutes") as? Int ?? 8 * 60
         streakReminder = defaults.bool(forKey: "streak_reminder")
         streakMinutes = defaults.object(forKey: "streak_minutes") as? Int ?? 20 * 60
+        planReminderPlan = defaults.string(forKey: "plan_reminder_plan").flatMap { $0.isEmpty ? nil : $0 }
+        planReminderMinutes = defaults.object(forKey: "plan_reminder_minutes") as? Int ?? PlanReminder.defaultMinutes
         hourReminders = Set(defaults.stringArray(forKey: "hour_reminders") ?? [])
         customReminders = Set(defaults.stringArray(forKey: "custom_reminders") ?? [])
         prayerIntentions = Set(defaults.stringArray(forKey: "prayer_intentions") ?? [])

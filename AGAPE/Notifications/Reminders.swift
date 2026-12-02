@@ -86,8 +86,8 @@ enum Reminders {
      * How many own reminders fit beside the hours, a week of verses, the streak evenings and the invitation, so the
      * total never passes iOS's limit of 64 pending notifications (above it iOS silently drops the rest).
      */
-    static func customBudget(hours: Int, verses: Bool, streak: Bool, inactivity: Bool) -> Int {
-        max(0, pendingLimit - hours - (verses ? verseDays : 0) - (streak ? streakDays : 0) - (inactivity ? 1 : 0))
+    static func customBudget(hours: Int, verses: Bool, streak: Bool, inactivity: Bool, plan: Bool = false) -> Int {
+        max(0, pendingLimit - hours - (verses ? verseDays : 0) - (streak ? streakDays : 0) - (inactivity ? 1 : 0) - (plan ? 1 : 0))
     }
     /** The Bible and the progress for the verse and streak notifications, handed over when the app starts. */
     private static var bible: BibleRepository?
@@ -114,6 +114,7 @@ enum Reminders {
         generation += 1
         let run = generation
         if settings.streakReminder { scheduleStreak(settings: settings) }
+        schedulePlan(settings: settings, content: content)
         if settings.dailyVerse {
             Task { await scheduleVerses(settings: settings, content: content, run: run) }
         }
@@ -150,7 +151,8 @@ enum Reminders {
                 settings.hourReminders.compactMap(HourReminder.decode).filter { r in book.hours.contains { $0.id == r.hourId } }
                     .reduce(0) { $0 + (settings.followsSun($1.hourId) ? sunDays : 1) }
             } ?? 0
-            let budget = customBudget(hours: hours, verses: settings.dailyVerse, streak: settings.streakReminder, inactivity: settings.inactivityReminders)
+            let budget = customBudget(hours: hours, verses: settings.dailyVerse, streak: settings.streakReminder,
+                                      inactivity: settings.inactivityReminders, plan: settings.planReminderPlan != nil)
             for reminder in CustomReminder.all(settings).prefix(budget) {
                 let note = UNMutableNotificationContent()
                 note.title = reminder.label.isEmpty ? L("moment_default", lang) : reminder.label
@@ -242,6 +244,38 @@ enum Reminders {
             let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
             UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: streakPrefix + day.description, content: note, trigger: trigger))
         }
+    }
+
+    /**
+     * Replaces only the daily reading-plan reminder: set again while its plan is being followed, cancelled and switched
+     * off once the plan is paused (another plan started), finished or stopped. As Notifications.syncPlanReminder on Android.
+     */
+    static func syncPlanReminder(settings: SettingsStore, content: ContentRepository) {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [PlanReminder.identifier])
+        center.removeDeliveredNotifications(withIdentifiers: [PlanReminder.identifier])
+        schedulePlan(settings: settings, content: content)
+    }
+
+    /** The daily reminder of the plan being followed, at its time, opening that plan; switched off when nothing is due. */
+    private static func schedulePlan(settings: SettingsStore, content: ContentRepository) {
+        guard let planId = settings.planReminderPlan else { return }
+        guard let progress, PlanReminder.isDue(planId, progress.plans), let plan = content.plan(planId) else {
+            // Without the progress yet (before the app has handed it over) nothing is decided.
+            if self.progress != nil { settings.planReminderPlan = nil }
+            return
+        }
+        let lang = settings.language
+        let total = content.planDays(plan, settings.currentTradition, lang).count
+        let next = PlanEngine.nextDay(total, completed: progress.plan(planId)?.completedDays ?? [])
+        let note = UNMutableNotificationContent()
+        note.title = L("notif_plan_title", lang)
+        note.body = next.map { L("notif_plan_text", lang, $0, plan.title[lang]) } ?? plan.title[lang]
+        note.sound = .default
+        note.userInfo = ["link": PlanReminder.deepLink(planId)]
+        let minutes = settings.planReminderMinutes
+        let trigger = UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: minutes / 60, minute: minutes % 60), repeats: true)
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: PlanReminder.identifier, content: note, trigger: trigger))
     }
 
     private static var bell: UNNotificationSound { UNNotificationSound(named: UNNotificationSoundName(bellFile)) }
