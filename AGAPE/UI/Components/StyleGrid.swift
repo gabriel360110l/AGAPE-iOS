@@ -1,0 +1,80 @@
+import SwiftUI
+
+/**
+ * The six styles as a two-column grid of tappable tiles (StyleGrid in Onboarding.kt). Each tile is drawn in its own
+ * style (its page colour, ink, heading face and corner) in the current light or dark mode, so it shows the look
+ * without separate swatches; the chosen one gets a thick edge in its own primary colour and a check. [onSelect]
+ * applies the style at once.
+ */
+struct StyleGrid: View {
+    @Environment(\.agape) private var theme
+    let selected: VisualStyle?
+    var showDescriptions = false
+    let onSelect: (VisualStyle) -> Void
+
+    private let columns = [GridItem(.flexible(), spacing: 8, alignment: .top), GridItem(.flexible(), spacing: 8, alignment: .top)]
+
+    var body: some View {
+        LazyVGrid(columns: columns, spacing: 8) {
+            ForEach(VisualStyle.allCases) { style in
+                StyleTile(style: style, dark: theme.colors.isDark, selected: selected == style,
+                          showDescription: showDescriptions) { onSelect(style) }
+            }
+        }
+    }
+}
+
+private struct StyleTile: View {
+    @Environment(\.agape) private var theme
+    let style: VisualStyle
+    let dark: Bool
+    let selected: Bool
+    let showDescription: Bool
+    let onTap: () -> Void
+
+    var body: some View {
+        let p = Palettes.of(style, dark: dark)
+        let type = AgapeType(style: style, scale: 1)
+        let shape = RoundedRectangle(cornerRadius: Self.radius(style), style: .continuous)
+        Button(action: onTap) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .center, spacing: 4) {
+                    Text(theme.t(style.nameKey))
+                        .font(type.display.font(size: 16.5, weight: 600))
+                        .foregroundStyle(p.ink)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    ZStack {
+                        Circle().fill(selected ? p.primary : p.background)
+                        Circle().stroke(selected ? p.primary : p.line, lineWidth: 1.5)
+                        if selected {
+                            Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(p.onPrimary)
+                        }
+                    }
+                    .frame(width: 20, height: 20)
+                }
+                if showDescription {
+                    Text(theme.t(style.descriptionKey))
+                        .font(AgapeFont.sourceSans.font(size: 13, weight: 400))
+                        .foregroundStyle(p.inkMuted)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, minHeight: 56, alignment: .topLeading)
+            .background(selected ? p.surfaceRaised : p.background, in: shape)
+            .overlay(shape.strokeBorder(selected ? p.primary : p.line, lineWidth: selected ? 2 : 1))
+            .contentShape(shape)
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityLabel(theme.t(style.nameKey))
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+    }
+
+    /** The style's own card corner (AgapeTheme.cardRadius), so each tile shows its shape too. */
+    static func radius(_ style: VisualStyle) -> CGFloat {
+        AgapeTheme(style: style, dark: false, fontScale: 1, language: .english).cardRadius
+    }
+}

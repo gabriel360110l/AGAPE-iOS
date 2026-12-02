@@ -14,12 +14,15 @@ struct AgapeTheme {
         self.language = language
     }
 
-    /** Card corners per style, as on Android: soft, classical, or round and warm. */
+    /** Card corners per style, as on Android: soft (Navy, Olive), classical (Sacred, Plum), round and warm, or tight (Cloister). */
     var cardRadius: CGFloat {
         switch style {
         case .navyCream: 24
         case .classicSacred: 14
         case .warmTerracotta: 28
+        case .oliveGold: 24
+        case .royalPlum: 14
+        case .cloisterSilver: 8
         }
     }
 
