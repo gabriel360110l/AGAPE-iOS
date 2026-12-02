@@ -9,6 +9,10 @@ final class ReminderBudgetTests: XCTestCase {
         XCTAssertEqual(Reminders.customBudget(hours: 8, verses: true, streak: true, inactivity: true), 45)
     }
 
+    func testThePlanReminderTakesOneSlot() {
+        XCTAssertEqual(Reminders.customBudget(hours: 8, verses: true, streak: true, inactivity: true, plan: true), 44)
+    }
+
     func testNothingElseOnGivesTheWholeLimit() {
         XCTAssertEqual(Reminders.customBudget(hours: 0, verses: false, streak: false, inactivity: false), Reminders.pendingLimit)
     }

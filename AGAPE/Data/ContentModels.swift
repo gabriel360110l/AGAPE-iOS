@@ -273,13 +273,30 @@ struct PlanDefinition: Codable, Identifiable, Hashable {
 }
 
 struct PlanGenerator: Codable, Hashable {
-    enum Kind: String, Codable { case BOOKS, TESTAMENT, CANON, ORDERED, FIXED, COUNCILS }
+    enum Kind: String, Codable { case BOOKS, TESTAMENT, CANON, ORDERED, FIXED, COUNCILS, SEQUENCE, PAIRED }
 
     let type: Kind
     let books: [String]?
     let testament: Testament?
     let days: Int?
     let fixedDays: [FixedDay]?
+    /**
+     * SEQUENCE: the reading order as books ("JOB") and chapter ranges ("1SA 1-17", "PSA 51"), so the Psalms, the wisdom
+     * books and the prophets can stand beside the history they belong to. Every chapter of the canon is read once.
+     */
+    var sequence: [String]? = nil
+    /** PAIRED: Old and New Testament side by side, a pairing at a time. */
+    var pairs: [PlanPair]? = nil
+}
+
+/**
+ * One pairing of a parallel plan: `first` (books or chapter ranges of the Old Testament) is read alongside `second`
+ * (of the New) over the same days. `note` says in one line why the two belong together.
+ */
+struct PlanPair: Codable, Hashable {
+    let first: [String]
+    let second: [String]
+    var note: L10n? = nil
 }
 
 struct FixedDay: Codable, Hashable {

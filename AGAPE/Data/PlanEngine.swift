@@ -13,6 +13,8 @@ struct PlanDay: Hashable, Identifiable {
     let readings: [Passage]
     /** Set on council-plan days. */
     var councilId: String? = nil
+    /** Why the readings of a parallel plan belong together: set on the first day of each pairing. */
+    var note: L10n? = nil
 
     var id: Int { number }
 }
@@ -43,7 +45,121 @@ enum PlanEngine {
             // Books of the canon the ordering list does not mention still belong in a whole-Bible plan.
             let listed = Set(books)
             return spread(ordered + canon.filter { !listed.contains($0.id) }, g.days ?? 1)
+        case .SEQUENCE:
+            return spreadChapters(sequence(g.sequence ?? [], canon), g.days ?? 1)
+        case .PAIRED:
+            return paired(g.pairs ?? [], canon, g.days ?? 1)
         }
+    }
+
+    /** A chapter of a book, as plan generation counts it. */
+    typealias Chapter = (book: String, chapter: Int)
+
+    /** A book on its own ("JOB") stands for the whole book; otherwise whole chapters ("PSA 51", "1SA 1-17"). */
+    private static let bookOnly = try! NSRegularExpression(pattern: #"^[1-4A-Z][A-Z0-9]{2}$"#)
+
+    /** The chapters `entry` names that this canon holds, in order. */
+    static func chaptersOf(_ entry: String, _ byId: [String: CanonBook]) -> [Chapter] {
+        let text = entry.trimmingCharacters(in: .whitespaces)
+        if bookOnly.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil {
+            guard let book = byId[text], book.chapters > 0 else { return [] }
+            return (1...book.chapters).map { (book.id, $0) }
+        }
+        guard let p = Passage.parse(text), p.startVerse == nil, let book = byId[p.book] else { return [] }
+        let last = min(p.endChapter, book.chapters)
+        guard p.chapter <= last else { return [] }
+        return (p.chapter...last).map { (book.id, $0) }
+    }
+
+    private static func key(_ c: Chapter) -> String { "\(c.book) \(c.chapter)" }
+
+    /**
+     * The chapters of `canon` in the order `entries` gives, each exactly once. A chapter the list does not name (a book
+     * only one Church counts, or a translation with more chapters) is not lost: it is read right after the chapter of its
+     * book that comes before it, and a book the list leaves out entirely is read at the end. As sequence() on Android.
+     */
+    static func sequence(_ entries: [String], _ canon: [CanonBook]) -> [Chapter] {
+        let byId = Dictionary(canon.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        var out: [Chapter] = []
+        var seen = Set<String>()
+        for e in entries {
+            for c in chaptersOf(e, byId) where seen.insert(key(c)).inserted { out.append(c) }
+        }
+        for book in canon where book.chapters > 0 {
+            for ch in 1...book.chapters {
+                let c: Chapter = (book.id, ch)
+                guard seen.insert(key(c)).inserted else { continue }
+                if let before = out.lastIndex(where: { $0.book == book.id && $0.chapter < ch }) {
+                    out.insert(c, at: before + 1)
+                } else if let after = out.firstIndex(where: { $0.book == book.id && $0.chapter > ch }) {
+                    out.insert(c, at: after)
+                } else {
+                    out.append(c)
+                }
+            }
+        }
+        return out
+    }
+
+    /**
+     * A parallel plan: each pairing gets days in proportion to its chapters, and within them its Old Testament part and its
+     * New Testament part are each spread evenly, so both run side by side and end together. Canon books no pairing names
+     * join the last pairing of their testament, so the whole canon is still read once. As paired() on Android.
+     */
+    static func paired(_ pairs: [PlanPair], _ canon: [CanonBook], _ dayCount: Int) -> [PlanDay] {
+        let byId = Dictionary(canon.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        var seen = Set<String>()
+        func take(_ entries: [String]) -> [Chapter] {
+            entries.flatMap { chaptersOf($0, byId) }.filter { seen.insert(key($0)).inserted }
+        }
+        var blocks: [(ot: [Chapter], nt: [Chapter], note: L10n?)] = pairs.map { (ot: take($0.first), nt: take($0.second), note: $0.note) }
+        let rest = canon.flatMap { b in (0..<max(b.chapters, 0)).map { (book: b.id, chapter: $0 + 1) } }.filter { !seen.contains(key($0)) }
+        if !rest.isEmpty {
+            if blocks.isEmpty { blocks.append((ot: [], nt: [], note: nil)) }
+            let testament = Dictionary(canon.map { ($0.id, $0.testament) }, uniquingKeysWith: { a, _ in a })
+            for c in rest {
+                let isNT = testament[c.book] == .NT
+                let own = testament[c.book]
+                let index = blocks.lastIndex { block in (isNT ? block.nt : block.ot).contains { testament[$0.book] == own } } ?? blocks.count - 1
+                if isNT { blocks[index].nt.append(c) } else { blocks[index].ot.append(c) }
+            }
+        }
+        let kept = blocks.filter { $0.ot.count + $0.nt.count > 0 }
+        let total = kept.reduce(0) { $0 + $1.ot.count + $1.nt.count }
+        guard total > 0 else { return [] }
+        let days = min(max(dayCount, kept.count), max(kept.count, total))
+        var out: [PlanDay] = []
+        var done = 0
+        var from = 0
+        for (i, block) in kept.enumerated() {
+            done += block.ot.count + block.nt.count
+            // Each pairing has at least one day and leaves at least one for every pairing after it.
+            let to = i == kept.count - 1 ? days : min(max(done * days / total, from + 1), days - (kept.count - 1 - i))
+            let length = to - from
+            for d in 0..<length {
+                let readings = merge(share(block.ot, d, length)) + merge(share(block.nt, d, length))
+                out.append(PlanDay(number: from + d + 1, readings: readings, note: d == 0 ? block.note : nil))
+            }
+            from = to
+        }
+        return out
+    }
+
+    /**
+     * Part `index` of `count` of `items`, cut as evenly as possible. Rounded up, so the first part is never empty: a short
+     * New Testament book beside a long Old Testament one still starts on the pairing's first day.
+     */
+    static func share<T>(_ items: [T], _ index: Int, _ count: Int) -> [T] {
+        func cut(_ i: Int) -> Int { (i * items.count + count - 1) / count }
+        return Array(items[cut(index)..<cut(index + 1)])
+    }
+
+    /**
+     * The "Why this combination?" line for `day`: the note of the pairing the day belongs to, so it shows where a pairing
+     * begins and on the days it runs. Nil outside parallel plans.
+     */
+    static func pairingNote(_ days: [PlanDay], _ day: Int) -> L10n? {
+        days.last { $0.number <= day && $0.note != nil }?.note
     }
 
     /**
@@ -59,7 +175,11 @@ enum PlanEngine {
 
     /** Splits the chapters of `books` over `dayCount` days as evenly as possible, merging adjacent chapters. */
     static func spread(_ books: [CanonBook], _ dayCount: Int) -> [PlanDay] {
-        let chapters = books.flatMap { b in (0..<max(b.chapters, 0)).map { (b.id, $0 + 1) } }
+        spreadChapters(books.flatMap { b in (0..<max(b.chapters, 0)).map { (book: b.id, chapter: $0 + 1) } }, dayCount)
+    }
+
+    /** Splits `chapters`, in the order given, over `dayCount` days as evenly as possible. */
+    static func spreadChapters(_ chapters: [Chapter], _ dayCount: Int) -> [PlanDay] {
         guard !chapters.isEmpty else { return [] }
         let days = min(max(dayCount, 1), chapters.count)
         return (0..<days).map { d in
@@ -69,7 +189,7 @@ enum PlanEngine {
         }
     }
 
-    private static func merge(_ chapters: [(String, Int)]) -> [Passage] {
+    private static func merge(_ chapters: [Chapter]) -> [Passage] {
         var out: [Passage] = []
         for (book, chapter) in chapters {
             if let last = out.last, last.book == book, last.endChapter == chapter - 1 {
@@ -102,7 +222,7 @@ enum PlanEngine {
     /** Plans whose days are cut from the canon by chapter count, so their days have no titles of their own. */
     static func isGenerated(_ plan: PlanDefinition) -> Bool {
         switch plan.generator.type {
-        case .BOOKS, .TESTAMENT, .CANON, .ORDERED: true
+        case .BOOKS, .TESTAMENT, .CANON, .ORDERED, .SEQUENCE, .PAIRED: true
         case .FIXED, .COUNCILS: false
         }
     }

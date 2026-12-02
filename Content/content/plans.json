@@ -61,23 +61,79 @@
  {
   "id": "bible-1y", "category": "FULL", "locked": false,
   "title": {"en": "The whole Bible in one year", "nl": "De hele Bijbel in één jaar"},
-  "description": {"en": "Every book of your Church's canon, in order, in 365 days.", "nl": "Elk boek van de canon van jouw Kerk, op volgorde, in 365 dagen."},
+  "description": {"en": "Every book of your Church's canon in 365 days: the Old Testament in order, with a New Testament book alongside that sheds light on it.", "nl": "Elk boek van de canon van jouw Kerk in 365 dagen: het Oude Testament op volgorde, met ernaast een boek uit het Nieuwe Testament dat er licht op werpt."},
   "dailyPace": {"en": "About 3 to 4 chapters a day", "nl": "Ongeveer 3 à 4 hoofdstukken per dag"},
-  "generator": {"type": "CANON", "days": 365}
+  "generator": {"type": "PAIRED", "days": 365, "pairs": [
+    {"first": ["GEN"], "second": ["JHN"],
+     "note": {"en": "Genesis and John both open with “In the beginning”: the creation of the world, and the Word through whom all things were made.", "nl": "Genesis en Johannes beginnen allebei met “In den beginne”: de schepping van de wereld, en het Woord door Wie alle dingen gemaakt zijn."}},
+    {"first": ["EXO", "LEV"], "second": ["HEB"],
+     "note": {"en": "Exodus and Leviticus describe the tabernacle and its sacrifices; Hebrews reads them as a shadow of Christ, the high priest of a greater tabernacle (Hebrews 8–10).", "nl": "Exodus en Leviticus beschrijven de tabernakel en de offers; Hebreeën leest ze als schaduw van Christus, de Hogepriester van een meerdere tabernakel (Hebreeën 8–10)."}},
+    {"first": ["NUM", "DEU", "JOS", "JDG"], "second": ["1CO", "2CO"],
+     "note": {"en": "Paul retells the journey through the wilderness for the Church in Corinth: “they drank of a spiritual rock that followed them, and the rock was Christ” (1 Corinthians 10:4).", "nl": "Paulus vertelt de tocht door de woestijn opnieuw voor de gemeente in Korinte: “zij dronken uit de geestelijke steenrots, die volgde; en de steenrots was Christus” (1 Korintiërs 10:4)."}},
+    {"first": ["RUT", "1SA", "2SA", "1KI", "2KI", "1CH", "2CH"], "second": ["MAT", "MRK", "LUK", "ACT"],
+     "note": {"en": "From the earthly kingdom of David to the Kingdom of God: the angel promises Jesus “the throne of his father David”, and “there will be no end to his Kingdom” (Luke 1:32–33).", "nl": "Van het aardse koninkrijk van David naar het Koninkrijk van God: de engel belooft Jezus “den troon van Zijn vader David”, en “Zijns Koninkrijks zal geen einde zijn” (Lucas 1:32–33)."}},
+    {"first": ["1ES", "EZR", "NEH", "TOB", "JDT", "EST", "ESG", "1MA", "2MA", "3MA", "4MA"], "second": ["1PE", "2PE"],
+     "note": {"en": "Exile, return and life among the nations; Peter writes to Christians as strangers “in the Dispersion” (1 Peter 1:1).", "nl": "Ballingschap, terugkeer en leven tussen de volken; Petrus schrijft aan christenen als “vreemdelingen, verstrooid” (1 Petrus 1:1)."}},
+    {"first": ["PSA", "PS2", "MAN"], "second": ["ROM", "GAL", "EPH", "PHP", "COL", "1TH", "2TH"],
+     "note": {"en": "Paul prays and argues from the Psalms: Romans 3 strings several of them together, and Ephesians 5:19 and Colossians 3:16 ask the Church to sing them.", "nl": "Paulus bidt en betoogt vanuit de Psalmen: Romeinen 3 rijgt er meerdere aaneen, en Efeziërs 5:19 en Kolossenzen 3:16 vragen de gemeente ze te zingen."}},
+    {"first": ["JOB", "PRO", "ECC", "SNG", "WIS", "SIR"], "second": ["JAS", "1TI", "2TI", "TIT", "PHM"],
+     "note": {"en": "Wisdom for everyday life: James speaks of “the perseverance of Job” (James 5:11) and quotes Proverbs 3:34, “God gives grace to the humble” (James 4:6).", "nl": "Wijsheid voor het dagelijks leven: Jakobus spreekt van “de verdraagzaamheid van Job” (Jakobus 5:11) en haalt Spreuken 3:34 aan: “den nederigen geeft Hij genade” (Jakobus 4:6)."}},
+    {"first": ["ISA", "JER", "LAM", "BAR", "EZK", "DAN", "S3Y", "SUS", "BEL", "HOS", "JOL", "AMO", "OBA", "JON", "MIC", "NAM", "HAB", "ZEP", "HAG", "ZEC", "MAL"], "second": ["1JN", "2JN", "3JN", "JUD", "REV"],
+     "note": {"en": "Promise and fulfilment: Isaiah hears God say “I create new heavens and a new earth” (Isaiah 65:17); John sees them: “I saw a new heaven and a new earth” (Revelation 21:1).", "nl": "Belofte en vervulling: Jesaja hoort God zeggen “Ik schep nieuwe hemelen en een nieuwe aarde” (Jesaja 65:17); Johannes ziet ze: “ik zag een nieuwen hemel en een nieuwe aarde” (Openbaring 21:1)."}}
+  ]}
  },
  {
   "id": "bible-2y", "category": "FULL", "locked": false,
   "title": {"en": "The whole Bible in two years", "nl": "De hele Bijbel in twee jaar"},
-  "description": {"en": "The same journey at a gentler pace.", "nl": "Dezelfde reis in een rustiger tempo."},
+  "description": {"en": "The same journey, Old and New Testament side by side, at a gentler pace.", "nl": "Dezelfde reis, Oude en Nieuwe Testament naast elkaar, in een rustiger tempo."},
   "dailyPace": {"en": "About 2 chapters a day", "nl": "Ongeveer 2 hoofdstukken per dag"},
-  "generator": {"type": "CANON", "days": 730}
+  "generator": {"type": "PAIRED", "days": 730, "pairs": [
+    {"first": ["GEN"], "second": ["JHN"],
+     "note": {"en": "Genesis and John both open with “In the beginning”: the creation of the world, and the Word through whom all things were made.", "nl": "Genesis en Johannes beginnen allebei met “In den beginne”: de schepping van de wereld, en het Woord door Wie alle dingen gemaakt zijn."}},
+    {"first": ["EXO", "LEV"], "second": ["HEB"],
+     "note": {"en": "Exodus and Leviticus describe the tabernacle and its sacrifices; Hebrews reads them as a shadow of Christ, the high priest of a greater tabernacle (Hebrews 8–10).", "nl": "Exodus en Leviticus beschrijven de tabernakel en de offers; Hebreeën leest ze als schaduw van Christus, de Hogepriester van een meerdere tabernakel (Hebreeën 8–10)."}},
+    {"first": ["NUM", "DEU", "JOS", "JDG"], "second": ["1CO", "2CO"],
+     "note": {"en": "Paul retells the journey through the wilderness for the Church in Corinth: “they drank of a spiritual rock that followed them, and the rock was Christ” (1 Corinthians 10:4).", "nl": "Paulus vertelt de tocht door de woestijn opnieuw voor de gemeente in Korinte: “zij dronken uit de geestelijke steenrots, die volgde; en de steenrots was Christus” (1 Korintiërs 10:4)."}},
+    {"first": ["RUT", "1SA", "2SA", "1KI", "2KI", "1CH", "2CH"], "second": ["MAT", "MRK", "LUK", "ACT"],
+     "note": {"en": "From the earthly kingdom of David to the Kingdom of God: the angel promises Jesus “the throne of his father David”, and “there will be no end to his Kingdom” (Luke 1:32–33).", "nl": "Van het aardse koninkrijk van David naar het Koninkrijk van God: de engel belooft Jezus “den troon van Zijn vader David”, en “Zijns Koninkrijks zal geen einde zijn” (Lucas 1:32–33)."}},
+    {"first": ["1ES", "EZR", "NEH", "TOB", "JDT", "EST", "ESG", "1MA", "2MA", "3MA", "4MA"], "second": ["1PE", "2PE"],
+     "note": {"en": "Exile, return and life among the nations; Peter writes to Christians as strangers “in the Dispersion” (1 Peter 1:1).", "nl": "Ballingschap, terugkeer en leven tussen de volken; Petrus schrijft aan christenen als “vreemdelingen, verstrooid” (1 Petrus 1:1)."}},
+    {"first": ["PSA", "PS2", "MAN"], "second": ["ROM", "GAL", "EPH", "PHP", "COL", "1TH", "2TH"],
+     "note": {"en": "Paul prays and argues from the Psalms: Romans 3 strings several of them together, and Ephesians 5:19 and Colossians 3:16 ask the Church to sing them.", "nl": "Paulus bidt en betoogt vanuit de Psalmen: Romeinen 3 rijgt er meerdere aaneen, en Efeziërs 5:19 en Kolossenzen 3:16 vragen de gemeente ze te zingen."}},
+    {"first": ["JOB", "PRO", "ECC", "SNG", "WIS", "SIR"], "second": ["JAS", "1TI", "2TI", "TIT", "PHM"],
+     "note": {"en": "Wisdom for everyday life: James speaks of “the perseverance of Job” (James 5:11) and quotes Proverbs 3:34, “God gives grace to the humble” (James 4:6).", "nl": "Wijsheid voor het dagelijks leven: Jakobus spreekt van “de verdraagzaamheid van Job” (Jakobus 5:11) en haalt Spreuken 3:34 aan: “den nederigen geeft Hij genade” (Jakobus 4:6)."}},
+    {"first": ["ISA", "JER", "LAM", "BAR", "EZK", "DAN", "S3Y", "SUS", "BEL", "HOS", "JOL", "AMO", "OBA", "JON", "MIC", "NAM", "HAB", "ZEP", "HAG", "ZEC", "MAL"], "second": ["1JN", "2JN", "3JN", "JUD", "REV"],
+     "note": {"en": "Promise and fulfilment: Isaiah hears God say “I create new heavens and a new earth” (Isaiah 65:17); John sees them: “I saw a new heaven and a new earth” (Revelation 21:1).", "nl": "Belofte en vervulling: Jesaja hoort God zeggen “Ik schep nieuwe hemelen en een nieuwe aarde” (Jesaja 65:17); Johannes ziet ze: “ik zag een nieuwen hemel en een nieuwe aarde” (Openbaring 21:1)."}}
+  ]}
  },
  {
   "id": "chronological", "category": "FULL", "locked": false,
   "title": {"en": "Chronological, one year", "nl": "Chronologisch, één jaar"},
-  "description": {"en": "The books in their approximate historical order, from creation to the Revelation.", "nl": "De boeken in hun ongeveer historische volgorde, van de schepping tot de Openbaring."},
+  "description": {"en": "The Bible in its approximate historical order, from creation to the Revelation. The Psalms, the wisdom books and the prophets are read where they belong: Job with the patriarchs, David's psalms beside Samuel, Solomon's books beside 1 Kings, the prophets beside Kings and Chronicles.", "nl": "De Bijbel in zijn ongeveer historische volgorde, van de schepping tot de Openbaring. De Psalmen, de wijsheidsboeken en de profeten lees je waar ze thuishoren: Job bij de aartsvaders, Davids psalmen naast Samuël, Salomo's boeken naast 1 Koningen, de profeten naast Koningen en Kronieken."},
   "dailyPace": {"en": "About 3 to 4 chapters a day", "nl": "Ongeveer 3 à 4 hoofdstukken per dag"},
-  "generator": {"type": "ORDERED", "days": 365, "books": ["GEN", "JOB", "EXO", "LEV", "NUM", "DEU", "JOS", "JDG", "RUT", "1SA", "2SA", "PSA", "1CH", "1KI", "PRO", "ECC", "SNG", "2KI", "2CH", "JOL", "JON", "AMO", "HOS", "ISA", "MIC", "NAM", "ZEP", "HAB", "JER", "LAM", "BAR", "TOB", "EZK", "DAN", "S3Y", "SUS", "BEL", "OBA", "PS2", "MAN", "EZR", "1ES", "HAG", "ZEC", "EST", "ESG", "JDT", "NEH", "MAL", "SIR", "WIS", "1MA", "2MA", "3MA", "4MA", "LUK", "MAT", "MRK", "JHN", "ACT", "JAS", "GAL", "1TH", "2TH", "1CO", "2CO", "ROM", "PHP", "COL", "EPH", "PHM", "1TI", "TIT", "1PE", "HEB", "2TI", "2PE", "JUD", "1JN", "2JN", "3JN", "REV"]}
+  "generator": {"type": "SEQUENCE", "days": 365, "sequence": [
+    "GEN 1-11", "JOB", "GEN 12-50", "EXO", "LEV", "NUM", "DEU", "PSA 90", "JOS", "JDG", "RUT", "1SA 1-17",
+    "PS2", "1SA 18-19", "PSA 59", "1SA 20-21", "PSA 56", "PSA 34", "1SA 22", "PSA 52", "PSA 57", "PSA 142",
+    "1SA 23", "PSA 54", "PSA 63", "1SA 24-31", "1CH 1-10", "2SA 1-4", "1CH 11-12", "2SA 5", "PSA 1-2", "1CH 13-14",
+    "2SA 6", "1CH 15-16", "PSA 96", "PSA 105-106", "PSA 24", "PSA 68", "PSA 4-6", "PSA 8-9", "2SA 7", "1CH 17",
+    "PSA 89", "PSA 10-17", "2SA 8", "PSA 60", "1CH 18-19", "2SA 9-11", "1CH 20", "2SA 12", "PSA 51", "PSA 32",
+    "PSA 19-23", "2SA 13-15", "PSA 3", "PSA 25-29", "2SA 16-18", "PSA 7", "PSA 31", "PSA 33", "PSA 35-41",
+    "2SA 19-22", "PSA 18", "PSA 53", "PSA 55", "PSA 58", "PSA 61-62", "PSA 64-67", "PSA 69-71", "2SA 23-24",
+    "1CH 21-22", "PSA 30", "1CH 23-25", "PSA 50", "PSA 73", "PSA 75", "PSA 77-78", "PSA 81-82", "PSA 86", "PSA 101",
+    "PSA 103-104", "PSA 108-110", "PSA 138-141", "PSA 143-145", "1CH 26-29", "1KI 1-4", "2CH 1", "PSA 72",
+    "PRO 1-24", "1KI 5-8", "2CH 2-7", "PSA 127", "PSA 132", "PSA 136", "PSA 91-95", "PSA 97-100", "SNG", "1KI 9-11",
+    "2CH 8-9", "ECC", "PRO 30-31", "1KI 12-16", "2CH 10-16", "1KI 17-22", "2CH 17-20", "PSA 83", "PSA 42-45",
+    "PSA 49", "PSA 84-85", "PSA 87-88", "2KI 1-12", "2CH 21-24", "JOL", "2KI 13-14", "JON", "2CH 25-26", "AMO",
+    "HOS", "2KI 15-16", "2CH 27-28", "ISA 1-12", "MIC", "2KI 17", "PSA 80", "TOB", "2KI 18", "2CH 29-31", "PSA 135",
+    "PRO 25-29", "ISA 13-35", "2KI 19-20", "2CH 32", "ISA 36-39", "PSA 46-48", "PSA 76", "ISA 40-66", "2KI 21",
+    "2CH 33", "MAN", "NAM", "2KI 22-23", "2CH 34-35", "PSA 111-118", "ZEP", "JER 1-20", "HAB", "2KI 24-25",
+    "2CH 36", "JER 21-52", "LAM", "PSA 74", "PSA 79", "PSA 137", "PSA 102", "BAR", "EZK", "OBA", "DAN 1-3",
+    "S3Y", "DAN 4-14", "SUS", "BEL", "EZR 1-4", "PSA 107", "HAG", "ZEC", "EZR 5-6", "PSA 120-126", "PSA 128-131",
+    "PSA 133-134", "EST", "ESG", "JDT", "EZR 7-10", "1ES", "NEH 1-8", "PSA 119", "NEH 9-12", "PSA 146-150",
+    "NEH 13", "MAL", "3MA", "SIR", "1MA", "2MA", "4MA", "WIS", "LUK", "MAT", "MRK", "JHN", "ACT 1-14", "JAS",
+    "GAL", "ACT 15-17", "1TH", "2TH", "ACT 18-19", "1CO", "ACT 20", "2CO", "ROM", "ACT 21-28", "PHP", "COL",
+    "PHM", "EPH", "1TI", "TIT", "1PE", "HEB", "2TI", "2PE", "JUD", "1JN", "2JN", "3JN", "REV"
+  ]}
  },
  {
   "id": "councils", "category": "COUNCILS", "locked": true,
