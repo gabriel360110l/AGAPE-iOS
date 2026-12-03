@@ -42,6 +42,9 @@ struct BibleView: View {
                     ContinueCard(canon: canon, read: read)
                         .padding(.horizontal, 16).padding(.vertical, 6)
 
+                    JourneyBibleCard()
+                        .padding(.horizontal, 16).padding(.vertical, 6)
+
                     AgapeCard(action: { nav.open(.plans) }, tonal: true) {
                         HStack(spacing: 14) {
                             Image(systemName: "list.bullet.rectangle.portrait")

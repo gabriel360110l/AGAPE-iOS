@@ -19,6 +19,8 @@ final class AppModel {
     let content: ContentRepository
     let bible = BibleRepository()
     let saints: SaintsRepository
+    /** The Bible Journey: stars, hearts, talents and the review box (Data/Game). */
+    let game = GameStore()
 
     init() {
         // Built as locals first, so nothing reads `self` before every stored property is set.

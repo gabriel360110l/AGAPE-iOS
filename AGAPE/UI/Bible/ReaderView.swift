@@ -255,7 +255,9 @@ struct ReaderView: View {
                 }
                 .padding(.top, 14)
                 HStack(spacing: 10) {
-                    quizChip(theme.t("chapter_quiz")) { nav.open(.quiz(key: "chapter:\(book).\(chapter)", title: title)) }
+                    // One way to the chapter's questions: its level on the Bible Journey, which keeps the Journey's lock
+                    // and records the result as the chapter quiz too (ChapterQuizRow in ChapterInfo.kt).
+                    quizChip(theme.t("journey_play_level"), icon: "map") { nav.open(.journeyLevel(id: "\(book).\(chapter)")) }
                     if chapter == chapterCount {
                         let name = model.content.bookName(book, lang)
                         quizChip(theme.t("book_end_quiz")) { nav.open(.quiz(key: "book:\(book)", title: name)) }
@@ -267,9 +269,9 @@ struct ReaderView: View {
         }
     }
 
-    private func quizChip(_ text: String, action: @escaping () -> Void) -> some View {
+    private func quizChip(_ text: String, icon: String = "questionmark.bubble", action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(text, systemImage: "questionmark.bubble")
+            Label(text, systemImage: icon)
                 .textRole(theme.type.labelLarge)
                 .foregroundStyle(theme.colors.ink)
                 .padding(.horizontal, 14).padding(.vertical, 9)

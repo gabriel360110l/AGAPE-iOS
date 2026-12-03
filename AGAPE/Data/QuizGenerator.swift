@@ -54,14 +54,22 @@ enum QuizGenerator {
     }
 
     private static func cloze(_ verse: Verse, _ pool: [Bool: [String]], _ label: (Verse) -> String, _ t: Templates,
-                              _ random: inout SeededRandom) -> QuizQuestion? {
+                              _ random: inout SeededRandom, hard: Bool = false) -> QuizQuestion? {
         let options = candidates(verse.text)
+        // Easy: a name. Hard (later Bible Journey levels): a long key word, with look-alike words of about the same
+        // length from the chapter.
         let names = options.filter(\.isName)
-        guard let pick = (names.isEmpty ? options : names).randomElement(using: &random) else { return nil }
+        let words = options.filter { !$0.isName }
+        let from = hard ? (words.isEmpty ? options : words) : (names.isEmpty ? options : names)
+        guard let pick = from.randomElement(using: &random) else { return nil }
         var seen = Set<String>()
-        let distractors = (pool[pick.isName] ?? [])
+        let same = (pool[pick.isName] ?? [])
             .filter { seen.insert($0.lowercased()).inserted && $0.caseInsensitiveCompare(pick.word) != .orderedSame }
-            .shuffled(using: &random).prefix(3)
+        let close = hard ? same.filter { abs($0.count - pick.word.count) <= 2 } : []
+        var taken = Set<String>()
+        let distractors = (close.shuffled(using: &random) + same.shuffled(using: &random))
+            .filter { taken.insert($0).inserted }
+            .prefix(3)
         guard distractors.count == 3, let range = verse.text.range(of: pick.word) else { return nil }
         let blanked = verse.text.replacingCharacters(in: range, with: "_____")
         let shown = blanked.count > 260 ? shorten(blanked) : blanked
@@ -83,27 +91,28 @@ enum QuizGenerator {
 
     /** Up to `need` fill-in-the-blank questions spread over `verses`: one verse from each slice, then topped up. */
     private static func clozes(_ verses: [Verse], _ need: Int, _ pool: [Bool: [String]], _ label: (Verse) -> String,
-                               _ t: Templates, _ random: inout SeededRandom) -> [QuizQuestion] {
+                               _ t: Templates, _ random: inout SeededRandom, hard: Bool = false) -> [QuizQuestion] {
         guard need > 0, !verses.isEmpty else { return [] }
         var used = Set<Verse>()
         var out: [QuizQuestion] = []
         let size = (verses.count + need - 1) / need
         for start in stride(from: 0, to: verses.count, by: size) {
             for v in verses[start..<min(start + size, verses.count)].shuffled(using: &random) {
-                if let q = cloze(v, pool, label, t, &random) { out.append(q); used.insert(v); break }
+                if let q = cloze(v, pool, label, t, &random, hard: hard) { out.append(q); used.insert(v); break }
             }
         }
         // Short books and chapters have fewer usable slices than questions: fill up from the verses not used yet.
         for v in verses.filter({ !used.contains($0) }).shuffled(using: &random) where out.count < need {
-            if let q = cloze(v, pool, label, t, &random) { out.append(q) }
+            if let q = cloze(v, pool, label, t, &random, hard: hard) { out.append(q) }
         }
         return Array(out.prefix(need))
     }
 
-    static func chapterQuiz(_ verses: [Verse], label: (Verse) -> String, _ t: Templates, count: Int = 5, seed: UInt64) -> [QuizQuestion] {
+    static func chapterQuiz(_ verses: [Verse], label: (Verse) -> String, _ t: Templates, count: Int = 5, seed: UInt64,
+                            hard: Bool = false) -> [QuizQuestion] {
         guard !verses.isEmpty else { return [] }
         var random = SeededRandom(seed: seed)
-        return clozes(verses, count, pool(verses), label, t, &random)
+        return clozes(verses, count, pool(verses), label, t, &random, hard: hard)
     }
 
     static func bookQuiz(_ verses: [Verse], bookName: String, label: (Verse) -> String, _ t: Templates, count: Int = 20, seed: UInt64) -> [QuizQuestion] {

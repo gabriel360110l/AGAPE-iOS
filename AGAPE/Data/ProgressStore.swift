@@ -257,6 +257,9 @@ final class ProgressStore {
 
     func quizPassed(_ key: String) -> Bool { snapshot.quizzes[key]?.passed == true }
 
+    /** The best result saved for a quiz key, if any. */
+    func quizResult(_ key: String) -> QuizResult? { snapshot.quizzes[key] }
+
     func saveQuizResult(_ key: String, score: Int, total: Int, passed: Bool, title: String = "") {
         ensureLoaded()
         // A later, lower score never takes away a pass.
