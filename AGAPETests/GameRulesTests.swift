@@ -34,7 +34,7 @@ final class GameRulesTests: XCTestCase {
         // The clock runs only until then: one tick a second, and nothing at all with full hearts.
         let start = Date(timeIntervalSince1970: 0)
         let ticks = Array(HeartSchedule(start: start, until: start.addingTimeInterval(3)).entries(from: start, mode: .normal))
-        XCTAssertEqual(ticks.count, 5)
+        XCTAssertEqual(ticks, (0...3).map { start.addingTimeInterval(TimeInterval($0)) })
         XCTAssertEqual(Array(HeartSchedule(start: start, until: nil).entries(from: start, mode: .normal)).count, 1)
     }
 
