@@ -607,9 +607,9 @@ final class GameRulesTests: XCTestCase {
             XCTAssertFalse((nl[key] as? String ?? "").isEmpty, key)
         }
         // The keys the screens ask for by name.
-        let used = ["journey_play_level", "journey_read_chapter_btn", "journey_already_read", "journey_start", "journey_reread",
+        let used = ["journey_read_chapter_btn", "journey_already_read", "journey_start", "journey_reread",
                     "journey_level_locked_title", "journey_level_locked_text", "journey_go_current", "journey_gate_locked",
-                    "journey_gate_open", "journey_gate_enter", "journey_world_locked", "journey_show_earlier", "journey_mist",
+                    "journey_gate_open", "journey_gate_enter", "journey_show_earlier", "journey_mist",
                     "journey_goal", "journey_goal_todo", "journey_goal_done", "journey_lamp_days#one", "journey_lamp_days#other",
                     "journey_review_due#one", "journey_out_practise#other", "journey_stars#other"]
             + QuestionKind.allCases.map(\.labelKey) + Figure.allCases.map(\.nameKey) + Zone.allCases.map(zoneNameKey)
@@ -617,8 +617,9 @@ final class GameRulesTests: XCTestCase {
             XCTAssertNotNil(en[key], key)
             XCTAssertNotNil(nl[key], key)
         }
-        XCTAssertEqual(L("journey_play_level", .english), "Play as a level")
-        XCTAssertEqual(L("journey_play_level", .dutch), "Speel als level")
+        // The reader's "Play as a level" button and the locked-world note are gone with Android d494015.
+        XCTAssertNil(en["journey_play_level"])
+        XCTAssertNil(en["journey_world_locked"])
         XCTAssertEqual(L("journey_read_chapter_btn", .dutch), "Lees hoofdstuk")
         XCTAssertEqual(L("journey_already_read", .dutch), "Al gelezen, start vragen")
         XCTAssertEqual(L("journey_level_locked_title", .dutch), "Dit hoofdstuk komt later")
