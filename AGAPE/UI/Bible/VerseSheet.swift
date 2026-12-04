@@ -12,6 +12,13 @@ struct VerseSheet: View {
 
     let verse: Verse
     let openReference: (String, Int, Int) -> Void
+    /** Opens what the chapter means (the chapter guide); nil when the chapter has no written commentary. */
+    var openMeaning: (() -> Void)? = nil
+
+    /** A verse without its own note gets one quiet way to the chapter's meaning, but only when there is one (VerseSheet.kt). */
+    static func showsMeaningButton(noteCount: Int, chapterHasCommentary: Bool) -> Bool {
+        noteCount == 0 && chapterHasCommentary
+    }
 
     private struct RefPreview: Hashable {
         let passage: Passage
@@ -38,14 +45,26 @@ struct VerseSheet: View {
                 highlightRow
                 if editingNote || !savedNote.isEmpty { noteEditor }
 
-                Kicker(theme.t("verse_commentary")).padding(.top, 8)
+                // A verse with its own note shows it. Without one, a single quiet way to what the chapter means,
+                // instead of a promise of commentary that is not there yet.
                 let commentary = model.content.verseNotes(verse.ref.key, model.tradition, lang)
-                if commentary.isEmpty {
-                    Text(theme.t("verse_commentary_soon")).textRole(theme.type.bodyMedium).foregroundStyle(c.inkFaint)
-                } else {
+                if !commentary.isEmpty {
+                    Kicker(theme.t("verse_commentary")).padding(.top, 8)
                     ForEach(commentary, id: \.self) { note in
                         Text(note).textRole(theme.type.bodyMedium).foregroundStyle(c.ink).fixedSize(horizontal: false, vertical: true)
                     }
+                } else if let openMeaning, Self.showsMeaningButton(noteCount: commentary.count, chapterHasCommentary: true) {
+                    // The visible text is what VoiceOver reads; no extra label needed.
+                    Button(action: openMeaning) {
+                        Label(theme.t("verse_open_meaning"), systemImage: "book")
+                            .textRole(theme.type.labelLarge).foregroundStyle(c.primary)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressableStyle())
+                    .agapeGlass(.surface, in: theme.cardShape, interactive: true)
+                    .padding(.top, 8)
                 }
 
                 if !quotes.isEmpty {

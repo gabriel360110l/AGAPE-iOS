@@ -34,7 +34,9 @@ struct TourOverlay: View {
                 .onTapGesture {}
             if shown {
                 AgapeCard {
-                    Kicker(theme.t("tour_kicker", seen.count + 1, TourStop.allCases.count))
+                    // Only known stops other than this one count, so an old stored value can never make it "5 of 4".
+                    let done = seen.filter { $0 != stop.rawValue && TourStop(rawValue: $0) != nil }.count
+                    Kicker(theme.t("tour_kicker", min(done + 1, TourStop.allCases.count), TourStop.allCases.count))
                     Text(theme.t("tour_\(stop.key)_title")).textRole(theme.type.headlineSmall).foregroundStyle(c.ink).padding(.top, 6)
                     Text(theme.t("tour_\(stop.key)_body")).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
                         .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
