@@ -84,7 +84,7 @@ struct StaffTransition: View {
         }
         .task {
             await clock.run(
-                swapMs: StaffTimeline.swapMs,
+                swapMs: StaffTimeline.swapMs, speed: StaffTimeline.speed,
                 cues: [SacredCue(atMs: StaffTimeline.serpentsRiseMs, firm: false), SacredCue(atMs: StaffTimeline.freezeMs, firm: true)],
                 finished: StaffTimeline.isFinished, onSwap: onSwap, onDone: onDone
             )

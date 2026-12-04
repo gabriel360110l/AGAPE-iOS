@@ -47,6 +47,17 @@ final class AppModel {
         _ = await (readProgress, readBook, readSaints)
     }
 
+    /**
+     * What a Church switch needs before the new Church shows, read off the main thread: its prayer book (kept per
+     * Church, so switching back is instant) and today's saints for it. (ContentRepository.warmUp on Android)
+     */
+    func prepareSwitch(to tradition: Tradition) async {
+        let lang = settings.language, saints = self.saints, content = self.content
+        async let readBook: Void = content.preloadPrayerBook(tradition)
+        async let readSaints: Void = Task.detached(priority: .userInitiated) { _ = saints.forDate(tradition, lang, CivilDate()) }.value
+        _ = await (readBook, readSaints)
+    }
+
     var tradition: Tradition { settings.currentTradition }
     var language: AppLanguage { settings.language }
 }

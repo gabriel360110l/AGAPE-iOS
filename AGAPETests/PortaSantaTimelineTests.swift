@@ -98,4 +98,12 @@ final class PortaSantaTimelineTests: XCTestCase {
         XCTAssertEqual(frame(at + T.skipFadeMs, skippedAt: at).overlayAlpha, 0, accuracy: 0.001)
         XCTAssert(T.isFinished(at + T.skipFadeMs, skippedAt: at))
     }
+
+    /** It plays in 1.5 s at most (the design's PortaSantaTimeline.totalMs, sped up); the Church swaps early under full cover. */
+    func testPlaysInOneAndAHalfSecondsAtMost() {
+        XCTAssertLessThanOrEqual(PortaSantaTimeline.realMs(PortaSantaTimeline.totalMs), 1500 + 0.01)
+        XCTAssertGreaterThan(PortaSantaTimeline.speed, 1)
+        XCTAssertLessThan(PortaSantaTimeline.realMs(PortaSantaTimeline.swapMs), 250)
+        XCTAssertLessThanOrEqual(PortaSantaTimeline.realMs(PortaSantaTimeline.skipFadeMs), 150)
+    }
 }

@@ -94,7 +94,7 @@ struct PortaSantaTransition: View {
         }
         .task {
             await clock.run(
-                swapMs: PortaSantaTimeline.swapMs,
+                swapMs: PortaSantaTimeline.swapMs, speed: PortaSantaTimeline.speed,
                 cues: [SacredCue(atMs: PortaSantaTimeline.keysSeatedMs, firm: false), SacredCue(atMs: PortaSantaTimeline.locksOpenMs, firm: true)],
                 finished: PortaSantaTimeline.isFinished, onSwap: onSwap, onDone: onDone
             )

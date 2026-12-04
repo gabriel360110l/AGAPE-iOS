@@ -86,11 +86,14 @@ struct RootView: View {
         }
         .onChange(of: model.switchingTo) { _, new in
             guard let new else { return }
-            // The new Church's prayer book is read in the background while its transition plays.
-            Task { await model.content.preloadPrayerBook(new) }
             Task {
-                // Let the Settings sheet slide away first.
+                // The new Church's content is read off the main thread while the Settings sheet slides away, and the
+                // transition (which swaps the Church after a fraction of a second) waits for it, so the new Church
+                // never opens on a half-read prayer book or a main-thread read.
+                async let ready: Void = model.prepareSwitch(to: new)
                 try? await Task.sleep(for: .milliseconds(350))
+                await ready
+                guard model.switchingTo == new else { return }
                 if !reduceMotion {
                     sacredTo = new
                 } else {
