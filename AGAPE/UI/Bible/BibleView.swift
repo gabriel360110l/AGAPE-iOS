@@ -176,7 +176,7 @@ enum BookSection: CaseIterable, Hashable {
         }
     }
 
-    static let gospels: Set<String> = ["MAT", "MRK", "LUK", "JHN"]
+    static let gospelBooks: Set<String> = ["MAT", "MRK", "LUK", "JHN"]
 
     /** The books a query or a section asks for, in canon order. */
     static func filter(_ books: [Book], query: String, section: BookSection, lang: AppLanguage) -> [Book] {
@@ -189,7 +189,7 @@ enum BookSection: CaseIterable, Hashable {
             }
         }
         switch section {
-        case .gospels: return books.filter { gospels.contains($0.id) }
+        case .gospels: return books.filter { gospelBooks.contains($0.id) }
         case .ot: return books.filter { $0.testament == .OT }
         case .nt: return books.filter { $0.testament == .NT }
         }
