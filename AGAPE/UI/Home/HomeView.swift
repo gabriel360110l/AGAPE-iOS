@@ -55,6 +55,10 @@ struct HomeView: View {
                 PlanCard()
                     .padding(.horizontal, 16).padding(.vertical, 6)
 
+                // The Bible Journey: the next level, with the lamp, hearts and talents.
+                JourneyHomeCard()
+                    .padding(.horizontal, 16).padding(.vertical, 6)
+
                 progress
 
                 if let icon = saint?.icon {

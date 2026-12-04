@@ -32,6 +32,10 @@ enum Route: Hashable {
     case planDay(plan: String, day: Int)
     /** A quiz by key (`chapter:MAT.1`, `book:MRK`, `plan:<id>:<day>`, `council:<id>`); from a plan day it completes that day. */
     case quiz(key: String, title: String, plan: String = "", day: Int = 0)
+    /** The Bible Journey: the path through the eight worlds. */
+    case journey
+    /** A Journey level ("GEN.1", "MS.0.1"), or the review of earlier mistakes when `review` is set. */
+    case journeyLevel(id: String, review: Bool = false)
 }
 
 enum AppTab: Hashable {
@@ -56,6 +60,23 @@ final class Navigation {
         case .calendar: calendar.append(route)
         case .prayer: prayer.append(route)
         case .search: search.append(route)
+        }
+    }
+
+    /**
+     * Puts `route` in place of the page on top of the current tab, so Back still goes to the page before it: the
+     * Journey's "Next level" and "Go to my stop" do not pile up levels.
+     */
+    func replaceTop(with route: Route) {
+        func swap(_ stack: inout [Route]) {
+            if stack.isEmpty { stack.append(route) } else { stack[stack.count - 1] = route }
+        }
+        switch tab {
+        case .home: swap(&home)
+        case .bible: swap(&bible)
+        case .calendar: swap(&calendar)
+        case .prayer: swap(&prayer)
+        case .search: swap(&search)
         }
     }
 
