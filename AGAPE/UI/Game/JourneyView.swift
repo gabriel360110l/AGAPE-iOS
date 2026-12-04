@@ -9,6 +9,9 @@ struct JourneyHud {
     let nextHeartMs: Int64
     let talents: Int
     let readToday: Bool
+    /** Whether a heart can be bought now, and for how many talents (nil once today's three are bought). */
+    var shop: HeartShop.Status = .full
+    var heartPrice: Int? = nil
 }
 
 /**
@@ -44,12 +47,17 @@ struct JourneyClock<Content: View>: View {
         let game = model.game.state
         let readDays = model.progress.readDays
         let start = Date()
-        let full = Hearts.fullAt(game, GameStore.millis(start)).map { Date(timeIntervalSince1970: Double($0) / 1000) }
+        // The hearts run on the game's trusted clock (TrustedClock); between two readings it moves with real time, so
+        // the countdown is the wall clock shifted by the difference measured now.
+        let offset = model.game.trustedNow() - GameStore.millis(start)
+        let full = Hearts.fullAt(game, GameStore.millis(start) + offset).map { Date(timeIntervalSince1970: Double($0 - offset) / 1000) }
         TimelineView(HeartSchedule(start: start, until: full)) { context in
-            let now = GameStore.millis(context.date)
+            let now = GameStore.millis(context.date) + offset
             let today = Streaks.dayNumber(context.date)
+            let shopDay = TrustedClock.day(now)
             content(JourneyHud(lamp: Lamp.state(game.playedDays.union(readDays), today: today), hearts: Hearts.now(game, now),
-                               nextHeartMs: Hearts.nextIn(game, now), talents: game.talents, readToday: readDays.contains(today)))
+                               nextHeartMs: Hearts.nextIn(game, now), talents: game.talents, readToday: readDays.contains(today),
+                               shop: HeartShop.status(game, now, shopDay), heartPrice: HeartShop.price(game, shopDay)))
         }
     }
 }
@@ -60,9 +68,88 @@ func formatWait(_ ms: Int64) -> String {
     return String(format: "%d:%02d", Int(s / 60), Int(s % 60))
 }
 
+/**
+ * The way to a heart with talents: a button with today's price, or one plain line saying why not (too few talents,
+ * or today's three are bought). Nothing when the hearts are full. (BuyHeart in JourneyScreen.kt)
+ */
+struct BuyHeart: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.agape) private var theme
+    let hud: JourneyHud
+    var onBought: () -> Void = {}
+
+    var body: some View {
+        let c = theme.colors
+        switch hud.shop {
+        case .full:
+            EmptyView()
+        case .canBuy:
+            PrimaryButton(title: theme.t("journey_buy_heart", hud.heartPrice ?? 0)) {
+                if model.game.buyHeart() { onBought() }
+            }
+        case .tooFewTalents:
+            Text(theme.t("journey_buy_heart_too_few", hud.heartPrice ?? 0, hud.talents))
+                .textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted).multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        case .dayLimit:
+            Text(theme.t("journey_buy_heart_limit", HeartShop.perDay))
+                .textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted).multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/** Tapping the hearts in the header: the rules, the wait for the next heart, and buying one with talents. */
+struct HeartsSheet: View {
+    @Environment(\.agape) private var theme
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        let c = theme.colors
+        NavigationStack {
+            JourneyClock { hud in
+                ScrollView {
+                    VStack(spacing: 16) {
+                        HStack(spacing: 4) {
+                            ForEach(0..<Hearts.max, id: \.self) { i in
+                                Image(systemName: i < hud.hearts ? "heart.fill" : "heart").font(.system(size: 24)).foregroundStyle(c.danger)
+                            }
+                        }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(theme.t("journey_hearts_label", hud.hearts, Hearts.max))
+                        Text(theme.t("journey_hearts_rules", Hearts.max, Int(Hearts.regenMs / 60_000)))
+                            .textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if hud.hearts < Hearts.max {
+                            Text(theme.t("journey_next_heart_in", formatWait(hud.nextHeartMs)))
+                                .textRole(theme.type.titleMedium).foregroundStyle(c.primary).monospacedDigit()
+                        }
+                        BuyHeart(hud: hud) { if hud.hearts + 1 >= Hearts.max { dismiss() } }
+                    }
+                    .multilineTextAlignment(.center)
+                    .padding(24)
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            .navigationTitle(theme.t("journey_hearts_title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(theme.t("journey_hearts_close")) { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium])
+        .agapeSheetBackground()
+    }
+}
+
 struct HudRow: View {
     @Environment(\.agape) private var theme
     let hud: JourneyHud
+    /** Off inside a card that is a button itself (Home), where the whole card opens the Journey. */
+    var opensHearts = true
+    @State private var heartsOpen = false
 
     var body: some View {
         let c = theme.colors
@@ -74,16 +161,20 @@ struct HudRow: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(theme.plural("journey_lamp_days", hud.lamp.days))
             Spacer(minLength: 8)
-            pill {
-                ForEach(0..<Hearts.max, id: \.self) { i in
-                    Image(systemName: i < hud.hearts ? "heart.fill" : "heart").font(.system(size: 15)).foregroundStyle(c.danger)
-                }
-                if hud.hearts < Hearts.max {
-                    Text(formatWait(hud.nextHeartMs)).textRole(theme.type.labelMedium).foregroundStyle(c.inkMuted).monospacedDigit()
-                }
+            if opensHearts {
+                Button { heartsOpen = true } label: { heartsPill.contentShape(Capsule()) }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(theme.t("journey_hearts_label", hud.hearts, Hearts.max))
+                    // What a tap does, as Android's onClickLabel: "Hearts and buy" / "Hartjes en kopen".
+                    .accessibilityHint(theme.t("journey_hearts_open"))
+                    .accessibilityAddTraits(.isButton)
+                    .sheet(isPresented: $heartsOpen) { HeartsSheet() }
+            } else {
+                heartsPill
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(theme.t("journey_hearts_label", hud.hearts, Hearts.max))
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(theme.t("journey_hearts_label", hud.hearts, Hearts.max))
             Spacer(minLength: 8)
             pill {
                 Image(systemName: "circle.circle.fill").font(.system(size: 15)).foregroundStyle(c.accent)
@@ -91,6 +182,17 @@ struct HudRow: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(theme.t("journey_talents_label", hud.talents))
+        }
+    }
+
+    private var heartsPill: some View {
+        pill {
+            ForEach(0..<Hearts.max, id: \.self) { i in
+                Image(systemName: i < hud.hearts ? "heart.fill" : "heart").font(.system(size: 13)).foregroundStyle(theme.colors.danger)
+            }
+            if hud.hearts < Hearts.max {
+                Text(formatWait(hud.nextHeartMs)).textRole(theme.type.labelMedium).foregroundStyle(theme.colors.inkMuted).monospacedDigit()
+            }
         }
     }
 
@@ -821,7 +923,7 @@ struct JourneyHomeCard: View {
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right").foregroundStyle(c.inkFaint)
                     }
-                    JourneyClock { hud in HudRow(hud: hud) }.padding(.top, 12)
+                    JourneyClock { hud in HudRow(hud: hud, opensHearts: false) }.padding(.top, 12)
                 }
                 .padding(16)
             }

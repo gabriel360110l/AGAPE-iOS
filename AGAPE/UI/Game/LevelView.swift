@@ -2,8 +2,8 @@ import SwiftUI
 
 /**
  * A level of the Bible Journey (one chapter or a milestone), or the review of earlier mistakes when `review` is set.
- * A wrong answer costs a heart (never in the review or the practice); without hearts the player can read the chapter
- * (hearts back at once), practise the questions just missed (one heart back), or wait for them to come back.
+ * A wrong answer costs a heart (never in the review or the practice); without hearts the player can buy one with
+ * talents, or wait for the next. Reading the chapter and practising the questions just missed stay, but give no hearts.
  *
  * A chapter level opens with a short "read first" step; a level still locked on the Journey (opened from the reader's
  * "Play as a level", say) is not played but points to the player's current stop. (LevelScreen.kt)
@@ -164,10 +164,7 @@ struct LevelView: View {
             case .out:
                 JourneyClock { hud in
                     OutOfHearts(hud: hud, chapterTitle: title, canRead: !review && chapter > 0, missed: wrongIds.count,
-                                read: {
-                                    model.game.refillHearts()
-                                    nav.open(.reader(book: book, chapter: chapter))
-                                },
+                                read: { nav.open(.reader(book: book, chapter: chapter)) },
                                 practise: {
                                     var seen = Set<String>()
                                     practiceIds = wrongIds.filter { seen.insert($0).inserted }
@@ -207,9 +204,9 @@ struct LevelView: View {
                 if practiceIndex + 1 < practiceIds.count {
                     practiceIndex += 1
                 } else {
-                    // Every missed question answered: one heart back, and the level goes on.
-                    model.game.gainHeart()
-                    phase = .play
+                    // Every missed question answered: the level goes on (practice gives no hearts; it is for learning,
+                    // and the answers were just shown).
+                    phase = !review && model.game.heartsNow() <= 0 ? .out : .play
                 }
             } else if index + 1 >= all.count {
                 complete(all)
@@ -394,7 +391,9 @@ private struct OutOfHearts: View {
                     Text(formatWait(hud.nextHeartMs)).textRole(theme.type.displaySmall).foregroundStyle(c.primary).monospacedDigit()
                     Text(theme.t("journey_out_wait")).textRole(theme.type.labelMedium).foregroundStyle(c.inkMuted)
                     Color.clear.frame(height: 4)
-                    if canRead { PrimaryButton(title: theme.t("journey_out_read", chapterTitle), action: read) }
+                    // A heart for talents, the one way to go on at once; reading and practising stay, without hearts.
+                    BuyHeart(hud: hud)
+                    if canRead { SecondaryButton(title: theme.t("journey_read_chapter", chapterTitle), action: read) }
                     if missed > 0 { SecondaryButton(title: theme.plural("journey_out_practise", missed), action: practise) }
                 }
                 SecondaryButton(title: theme.t("journey_back_to_path"), action: leave)

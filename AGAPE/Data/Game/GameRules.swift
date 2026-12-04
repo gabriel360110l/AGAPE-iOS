@@ -20,12 +20,18 @@ struct GameState: Codable, Equatable {
     var levelsTodayDay = 0
     /** Milestones passed, each a seal on the path. */
     var badges: Set<String> = []
+    /** Hearts bought with talents on `heartsBoughtDay` (a UTC day of trusted time), for the day's price and limit. */
+    var heartsBoughtToday = 0
+    var heartsBoughtDay = 0
+    /** The last trusted clock reading, so hearts cannot be won by moving the phone's clock (see `TrustedClock`). */
+    var clock: ClockMark?
 
-    init(stars: [String: Int] = [:], talents: Int = 0, hearts: Int = Hearts.max, heartsSince: Int64 = 0) {
+    init(stars: [String: Int] = [:], talents: Int = 0, hearts: Int = Hearts.max, heartsSince: Int64 = 0, clock: ClockMark? = nil) {
         self.stars = stars
         self.talents = talents
         self.hearts = hearts
         self.heartsSince = heartsSince
+        self.clock = clock
     }
 
     /** A document from an older version (or a partly written one) keeps what it has; the rest starts fresh. */
@@ -40,6 +46,9 @@ struct GameState: Codable, Equatable {
         levelsToday = try c.decodeIfPresent(Int.self, forKey: .levelsToday) ?? 0
         levelsTodayDay = try c.decodeIfPresent(Int.self, forKey: .levelsTodayDay) ?? 0
         badges = try c.decodeIfPresent(Set<String>.self, forKey: .badges) ?? []
+        heartsBoughtToday = try c.decodeIfPresent(Int.self, forKey: .heartsBoughtToday) ?? 0
+        heartsBoughtDay = try c.decodeIfPresent(Int.self, forKey: .heartsBoughtDay) ?? 0
+        clock = try c.decodeIfPresent(ClockMark.self, forKey: .clock)
     }
 
     /** Applies a finished level to the state: stars, talents, the day's oil and the daily goal. */
@@ -71,17 +80,19 @@ struct Mistake: Codable, Hashable {
 }
 
 /**
- * Three hearts, shared by all levels. A wrong answer costs one; one comes back every `regenMs` (15 minutes), and
- * reading the chapter of the level fills them at once. Hearts are never sold.
+ * Five hearts, shared by all levels. A wrong answer costs one; one comes back every `regenMs` (30 minutes), so from
+ * none to full takes two and a half hours. Reading or practising gives no hearts (both are easy to fake); a heart can
+ * be bought with talents instead (see `HeartShop`), and the first pass of a milestone fills them all. A player saved
+ * with the old three hearts gets the other two back by themselves, one per 30 minutes. (GameRules.kt)
  */
 enum Hearts {
-    static let max = 3
-    static let regenMs: Int64 = 15 * 60 * 1000
+    static let max = 5
+    static let regenMs: Int64 = 30 * 60 * 1000
 
     static func now(_ s: GameState, _ now: Int64) -> Int {
         if s.hearts >= max { return max }
         let back = Int(Swift.max(now - s.heartsSince, 0) / regenMs)
-        return Swift.min(s.hearts + back, max)
+        return Swift.max(Swift.min(s.hearts + back, max), 0)
     }
 
     /** Milliseconds until the next heart comes back, or 0 when all are there. */
@@ -107,8 +118,8 @@ enum Hearts {
         return out
     }
 
-    /** One heart back, for practising the questions just missed. */
-    static func gain(_ s: GameState, _ now: Int64) -> GameState {
+    /** One heart more (a bought one). The time already waited towards the next heart is kept. */
+    static func add(_ s: GameState, _ now: Int64) -> GameState {
         let have = Self.now(s, now)
         if have >= max { return s }
         let since = s.heartsSince + (Swift.max(now - s.heartsSince, 0) / regenMs) * regenMs
@@ -117,11 +128,40 @@ enum Hearts {
         out.heartsSince = have + 1 >= max ? now : since
         return out
     }
+}
 
-    static func refill(_ s: GameState, _ now: Int64) -> GameState {
-        var out = s
-        out.hearts = max
-        out.heartsSince = now
+/**
+ * Talents buy hearts (Matthew 25:27, the talents put to work): 20 for the first heart of the day, 30 for the second,
+ * 40 for the third, and no more until tomorrow. Talents only come from levels, so they cannot be farmed, and they
+ * never go below zero. `today` is the shop's day, `TrustedClock.day` (UTC), not the phone's date. (GameRules.kt)
+ */
+enum HeartShop {
+    static let prices = [20, 30, 40]
+    static var perDay: Int { prices.count }
+
+    enum Status: Equatable { case canBuy, full, tooFewTalents, dayLimit }
+
+    static func boughtToday(_ s: GameState, _ today: Int) -> Int { s.heartsBoughtDay == today ? s.heartsBoughtToday : 0 }
+
+    /** The price of the next heart today, or nil when today's three are bought. */
+    static func price(_ s: GameState, _ today: Int) -> Int? {
+        let n = boughtToday(s, today)
+        return prices.indices.contains(n) ? prices[n] : nil
+    }
+
+    static func status(_ s: GameState, _ now: Int64, _ today: Int) -> Status {
+        if Hearts.now(s, now) >= Hearts.max { return .full }
+        guard let price = price(s, today) else { return .dayLimit }
+        return s.talents < price ? .tooFewTalents : .canBuy
+    }
+
+    /** One heart for talents, in one step with the balance; unchanged when it cannot be bought. */
+    static func buy(_ s: GameState, _ now: Int64, _ today: Int) -> GameState {
+        guard status(s, now, today) == .canBuy, let price = price(s, today) else { return s }
+        var out = Hearts.add(s, now)
+        out.talents = Swift.max(s.talents - price, 0)
+        out.heartsBoughtToday = boughtToday(s, today) + 1
+        out.heartsBoughtDay = today
         return out
     }
 }
