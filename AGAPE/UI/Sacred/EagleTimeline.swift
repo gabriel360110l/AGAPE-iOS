@@ -33,6 +33,15 @@ struct EagleFrame {
  */
 enum EagleTimeline {
     static let totalMs = 5300.0
+    /**
+     * The choreography is designed over `totalMs` but plays in `playMs` (1.5 s), `speed` times faster, so switching
+     * Church never keeps anyone waiting long; a tap still skips it, and Reduce Motion replaces it with a fade.
+     * (PLAY_MS and SPEED in EagleTimeline.kt)
+     */
+    static let playMs = 1500.0
+    static var speed: Double { totalMs / playMs }
+    /** How long a moment of the design really takes on screen. */
+    static func realMs(_ designMs: Double) -> Double { designMs / speed }
     /** The app switches to the Eastern Orthodox tradition here, while the black overlay fully covers it. */
     static let swapMs = 700.0
     static let skipFadeMs = 360.0

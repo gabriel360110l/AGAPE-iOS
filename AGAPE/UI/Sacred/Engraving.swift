@@ -317,7 +317,8 @@ struct SacredCue {
 }
 
 /**
- * Runs a transition frame by frame: `ms` since it started, and `skippedAt` once the person tapped to skip. The swap is
+ * Runs a transition frame by frame: `ms` since it started (in the design's time: `speed` design ms pass per real ms),
+ * and `skippedAt` once the person tapped to skip. The swap is
  * called once at `swapMs` (or at once on a skip), `onDone` when `finished` says so. Cues only play while the
  * transition runs unskipped (rememberSacredClock in SacredLight.kt).
  */
@@ -329,12 +330,13 @@ final class SacredClock {
 
     func skip() { if skippedAt == nil { skippedAt = ms } }
 
-    func run(swapMs: Double, cues: [SacredCue], finished: (Double, Double?) -> Bool, onSwap: () -> Void, onDone: () -> Void) async {
+    func run(swapMs: Double, speed: Double = 1, cues: [SacredCue], finished: (Double, Double?) -> Bool, onSwap: () -> Void,
+             onDone: () -> Void) async {
         let start = Date()
         var swapped = false
         var pending = cues.sorted { $0.atMs < $1.atMs }
         while !Task.isCancelled {
-            ms = Date().timeIntervalSince(start) * 1000
+            ms = Date().timeIntervalSince(start) * 1000 * speed
             if !swapped && (ms >= swapMs || skippedAt != nil) {
                 swapped = true
                 onSwap()
