@@ -1,18 +1,26 @@
 import SwiftUI
 
 /**
- * The church calendar: a month with the feasts and the days you read or prayed, and under it the chosen day in the
- * Gregorian, Julian and Coptic calendars, its feasts, saints with their icons and lives, and its readings
- * (CalendarScreen.kt). Swipe sideways to change month.
+ * The church calendar (CalendarScreen.kt): a Week · Month choice, a compact grid with clear day numbers, a soft gold
+ * circle on feasts, a short bar on fast days and a small ring on the days you read or prayed; under it the chosen day
+ * with its date in the Church's own calendar, feasts, the saint of the day with icon and life, and the readings,
+ * folded to a short summary. What the marks mean and where the readings come from wait behind the (i). Swipe
+ * sideways to change week or month.
  */
 struct CalendarView: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigation.self) private var nav
     @Environment(\.agape) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private enum Mode: Hashable { case week, month }
 
     @State private var today = CivilDate()
     @State private var month = CivilDate().firstOfMonth
     @State private var selected = CivilDate()
+    @State private var mode: Mode = .month
+    @State private var info = false
+    @State private var learnOpen = false
 
     var body: some View {
         let c = theme.colors
@@ -20,20 +28,51 @@ struct CalendarView: View {
         let tradition = model.tradition
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                VStack(alignment: .leading, spacing: 4) {
-                    if let second = CalendarText.secondaryDate(tradition, today, lang) { Kicker(second) }
-                    Text(theme.t("calendar_title")).textRole(theme.type.displaySmall).foregroundStyle(c.ink)
+                HStack(alignment: .bottom) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        if let second = CalendarText.secondaryDate(tradition, today, lang) { Kicker(second) }
+                        Text(theme.t("calendar_title")).textRole(theme.type.displaySmall).foregroundStyle(c.ink)
+                            .accessibilityAddTraits(.isHeader)
+                    }
+                    Spacer()
+                    InfoButton { info = true }
                 }
-                .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 8)
+                .padding(.leading, 20).padding(.trailing, 8).padding(.top, 8).padding(.bottom, 8)
+
+                // Week or month, and a way back to today.
+                HStack(spacing: 12) {
+                    Picker("", selection: $mode) {
+                        Text(theme.t("calendar_view_week")).tag(Mode.week)
+                        Text(theme.t("calendar_view_month")).tag(Mode.month)
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(maxWidth: 220)
+                    Spacer()
+                    if selected != today || month != today.firstOfMonth {
+                        Button(theme.t("calendar_today")) { select(today) }
+                            .textRole(theme.type.labelLarge)
+                            .tint(c.primary)
+                            .buttonStyle(.borderless)
+                    }
+                }
+                .padding(.horizontal, 16).padding(.bottom, 10)
 
                 VStack(spacing: 0) {
-                    monthBar
-                    MonthGrid(month: month, today: today, selected: $selected)
-                        .id(month)
-                        .transition(.opacity)
-                    legend
+                    bar
+                    weekdayRow
+                    let rows = mode == .week ? [CalendarGrid.weekOf(selected)] : CalendarGrid.weeksOf(month)
+                    VStack(spacing: 2) {
+                        ForEach(rows, id: \.first) { row in
+                            HStack(spacing: 0) {
+                                ForEach(row, id: \.self) { d in cell(d) }
+                            }
+                        }
+                    }
+                    .id(mode == .week ? "w\(CalendarGrid.weekOf(selected).first!)" : "m\(month)")
+                    .transition(.opacity)
+                    .sensoryFeedback(.selection, trigger: selected)
                 }
-                .padding(12)
+                .padding(.horizontal, 8).padding(.top, 4).padding(.bottom, 10)
                 .agapeGlass(.surface, in: theme.cardShape)
                 .padding(.horizontal, 16)
                 .simultaneousGesture(
@@ -43,15 +82,20 @@ struct CalendarView: View {
                     }
                 )
 
-                DayDetails(day: selected)
-                    .padding(.horizontal, 16).padding(.top, 14)
-                DayReadings(day: selected)
-                    .padding(.horizontal, 16).padding(.top, 12)
-                learn
+                VStack(alignment: .leading, spacing: 12) {
+                    DayDetails(day: selected)
+                    DayReadings(day: selected)
+                    ThreeDatesCard(day: selected)
+                    YourDay(day: selected)
+                    learn
+                }
+                .padding(.horizontal, 16).padding(.top, 14)
             }
-            .padding(.bottom, 32)
+            // Room for the floating tab bar, so the last card (the saint of the day, the readings) is never under it.
+            .padding(.bottom, 120)
         }
         .toolbar(.hidden, for: .navigationBar)
+        .sheet(isPresented: $info) { CalendarInfoSheet(tradition: tradition) }
         .onAppear {
             // A new day since the tab was last open.
             let now = CivilDate()
@@ -59,149 +103,147 @@ struct CalendarView: View {
         }
     }
 
-    private var monthBar: some View {
-        let c = theme.colors
-        return HStack {
-            monthButton("chevron.left", theme.t("calendar_previous")) { move(-1) }
-            Spacer()
-            Button {
-                withAnimation(.snappy) { month = today.firstOfMonth; selected = today }
-            } label: {
-                Text(CalendarText.monthTitle(month, theme.language)).textRole(theme.type.headlineSmall).foregroundStyle(c.ink)
-            }
-            .buttonStyle(.plain)
-            Spacer()
-            monthButton("chevron.right", theme.t("calendar_next")) { move(1) }
-        }
-        .padding(.bottom, 6)
+    private func select(_ d: CivilDate) {
+        animate { selected = d; month = d.firstOfMonth }
     }
 
-    private func monthButton(_ systemImage: String, _ label: String, action: @escaping () -> Void) -> some View {
+    private func animate(_ change: () -> Void) {
+        if reduceMotion { change() } else { withAnimation(.snappy) { change() } }
+    }
+
+    /** Previous · this week or month · next. */
+    private var bar: some View {
+        let c = theme.colors
+        let week = mode == .week
+        return HStack {
+            arrow("chevron.left", theme.t(week ? "calendar_previous_week" : "calendar_previous")) { move(-1) }
+            Spacer()
+            Text(week ? CalendarText.weekTitle(CalendarGrid.weekOf(selected), theme.language) : CalendarText.monthTitle(month, theme.language))
+                .textRole(theme.type.titleMedium).foregroundStyle(c.ink)
+                .contentTransition(.opacity)
+            Spacer()
+            arrow("chevron.right", theme.t(week ? "calendar_next_week" : "calendar_next")) { move(1) }
+        }
+    }
+
+    private var weekdayRow: some View {
+        let c = theme.colors
+        let symbols = CalendarText.weekdaySymbols(theme.language)
+        return HStack(spacing: 0) {
+            // Indexed: the one-letter names repeat (T, T, S, S).
+            ForEach(Array(symbols.enumerated()), id: \.offset) { i, s in
+                Text(s).textRole(theme.type.labelSmall)
+                    .foregroundStyle(i == 6 ? c.accentText : c.inkFaint)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+        .padding(.vertical, 4)
+        .accessibilityHidden(true)
+    }
+
+    private func cell(_ d: CivilDate) -> some View {
+        let tradition = model.tradition
+        let feast = LiturgicalCalendar.feasts(tradition, d).contains { $0.rank != .season }
+        let fast = Fasting.rule(tradition, d).level
+        return DayCell(day: d, inMonth: mode == .week || d.month == month.month, isToday: d == today, isSelected: d == selected,
+                       feast: feast, fast: fast.isFast ? (fast >= .strict ? 2 : 1) : 0,
+                       active: model.progress.activeDays.contains(Streaks.dayNumber(d.date))) {
+            select(d)
+        }
+    }
+
+    private func arrow(_ systemImage: String, _ label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .font(.system(size: 15, weight: .semibold))
+                .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(theme.colors.ink)
                 .frame(width: 40, height: 40)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .agapeGlass(.clear, in: Circle(), interactive: true)
         .accessibilityLabel(label)
     }
 
-    /** How to pray, fasting, the church year and more, below the days (CalendarScreen.kt). */
+    private func move(_ step: Int) {
+        animate {
+            if mode == .week {
+                selected = selected.plusDays(7 * step)
+                month = selected.firstOfMonth
+            } else {
+                month = month.plusMonths(step)
+            }
+        }
+    }
+
+    /** How to pray, fasting, the church year and more, folded under the day (CalendarScreen.kt). */
     @ViewBuilder private var learn: some View {
         let c = theme.colors
         let lang = theme.language
         let articles = model.content.calendarArticles(model.tradition)
         if !articles.isEmpty {
-            VStack(alignment: .leading, spacing: 4) {
-                Kicker(theme.t("calendar_learn"))
-                Text(theme.t("calendar_learn_intro")).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
-            }
-            .padding(.horizontal, 20).padding(.top, 26).padding(.bottom, 4)
-            ForEach(articles) { a in
-                AgapeCard(action: { nav.open(.article(a.id)) }) {
-                    Text(a.title[lang]).textRole(theme.type.titleMedium).foregroundStyle(c.ink)
-                    Text(a.summary[lang]).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted).lineLimit(2).padding(.top, 2)
-                }
-                .padding(.horizontal, 16).padding(.vertical, 4)
-            }
-        }
-    }
-
-    private var legend: some View {
-        let c = theme.colors
-        return HStack(spacing: 6) {
-            Circle().fill(c.accent).frame(width: 6, height: 6)
-            Text(theme.t("calendar_legend_feast")).textRole(theme.type.labelSmall).foregroundStyle(c.inkMuted)
-            Circle().fill(c.primary.opacity(0.6)).frame(width: 6, height: 6).padding(.leading, 14)
-            Text(theme.t("calendar_legend_active")).textRole(theme.type.labelSmall).foregroundStyle(c.inkMuted)
-            Spacer()
-        }
-        .padding(.top, 8).padding(.horizontal, 4)
-    }
-
-    private func move(_ months: Int) {
-        withAnimation(.easeInOut(duration: 0.25)) { month = month.plusMonths(months) }
-    }
-}
-
-/** Monday to Sunday, the weeks of the month only; feast and activity dots under the day. */
-private struct MonthGrid: View {
-    @Environment(AppModel.self) private var model
-    @Environment(\.agape) private var theme
-    let month: CivilDate
-    let today: CivilDate
-    @Binding var selected: CivilDate
-
-    var body: some View {
-        let c = theme.colors
-        let tradition = model.tradition
-        let active = model.progress.activeDays
-        let first = month.plusDays(-(month.isoWeekday - 1))
-        let weeks = (0..<6).map { w in (0..<7).map { first.plusDays(w * 7 + $0) } }
-            .filter { week in week.contains { $0.month == month.month } }
-        VStack(spacing: 2) {
-            HStack(spacing: 0) {
-                // Indexed: the one-letter names repeat (T, T, S, S).
-                ForEach(Array(CalendarText.weekdaySymbols(theme.language).enumerated()), id: \.offset) { _, s in
-                    Text(s).textRole(theme.type.labelSmall).foregroundStyle(c.inkFaint).frame(maxWidth: .infinity)
-                }
-            }
-            .padding(.vertical, 6)
-            ForEach(weeks, id: \.first) { week in
-                HStack(spacing: 0) {
-                    ForEach(week, id: \.self) { d in
-                        let feast = LiturgicalCalendar.feasts(tradition, d).contains { $0.rank != .season }
-                        DayCell(day: d, inMonth: d.month == month.month, isToday: d == today, isSelected: d == selected,
-                                coptic: tradition == .orientalOrthodox ? LiturgicalCalendar.coptic(d).day : nil,
-                                feast: feast, active: active.contains(Streaks.dayNumber(d.date))) {
-                            withAnimation(.snappy) { selected = d }
+            CollapsibleCard(title: theme.t("calendar_learn"), summary: theme.t("calendar_learn_intro"), open: $learnOpen) {
+                ForEach(Array(articles.enumerated()), id: \.element.id) { i, a in
+                    if i > 0 { Hairline().padding(.horizontal, 18) }
+                    Button { nav.open(.article(a.id)) } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(a.title[lang]).textRole(theme.type.titleMedium).foregroundStyle(c.ink)
+                                Text(a.summary[lang]).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted).lineLimit(2)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right").foregroundStyle(c.inkFaint)
                         }
+                        .padding(.horizontal, 18).padding(.vertical, 10)
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(PressableStyle())
                 }
             }
         }
-        .sensoryFeedback(.selection, trigger: selected)
     }
 }
 
+/**
+ * One day: the civil number, clear; a feast fills the circle softly in gold, a fast day has a short bar beneath (longer
+ * on a strict fast) and a day the reader read or prayed a small ring. Today has a gold ring; the chosen day is filled.
+ * The Julian or Coptic date is not repeated in every cell: it stands in full above the chosen day's details.
+ */
 private struct DayCell: View {
     @Environment(\.agape) private var theme
     let day: CivilDate
     let inMonth: Bool
     let isToday: Bool
     let isSelected: Bool
-    let coptic: Int?
     let feast: Bool
+    /** 0 no fast, 1 a fast day, 2 a strict fast. */
+    let fast: Int
     let active: Bool
     let action: () -> Void
 
     var body: some View {
         let c = theme.colors
-        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+        let sunday = day.isoWeekday == 7
+        let number: Color = isSelected ? c.onPrimary : !inMonth ? c.inkFaint.opacity(0.45) : feast ? c.accentText : sunday ? c.primary : c.ink
         Button(action: action) {
-            VStack(spacing: 1) {
-                Text("\(day.day)").textRole(theme.type.titleMedium)
-                    .foregroundStyle(isSelected ? c.onPrimary : inMonth ? c.ink : c.inkFaint.opacity(0.5))
-                if let coptic {
-                    Text("\(coptic)").textRole(theme.type.labelSmall).foregroundStyle(isSelected ? c.onPrimary.opacity(0.8) : c.inkFaint)
-                }
+            VStack(spacing: 3) {
+                Text("\(day.day)")
+                    .font(.system(size: 16, weight: isSelected || isToday ? .semibold : .medium, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(number)
+                    .frame(width: 34, height: 34)
+                    .background(Circle().fill(isSelected ? c.primary : feast && inMonth ? c.accent.opacity(c.isDark ? 0.22 : 0.16) : .clear))
+                    .overlay(Circle().stroke(isToday && !isSelected ? c.accent : .clear, lineWidth: 1.5))
                 HStack(spacing: 3) {
-                    if feast { Circle().fill(isSelected ? c.onPrimary : c.accent).frame(width: 5, height: 5) }
-                    if active { Circle().fill(isSelected ? c.onPrimary : c.primary.opacity(0.6)).frame(width: 5, height: 5) }
+                    if fast > 0 && inMonth {
+                        Capsule().fill(c.primary.opacity(fast == 2 ? 0.95 : 0.6)).frame(width: fast == 2 ? 14 : 10, height: 3)
+                    }
+                    if active && inMonth { Circle().stroke(c.inkMuted, lineWidth: 1).frame(width: 4, height: 4) }
                 }
-                .frame(height: 5)
-                .padding(.top, 2)
+                .frame(height: 4)
             }
-            // A fixed height, so the seven cells share the full width (an aspect ratio squeezed them to the left).
             .frame(maxWidth: .infinity)
-            .frame(height: coptic == nil ? 50 : 60)
-            .background(shape.fill(isSelected ? c.primary : .clear))
-            .overlay(shape.stroke(isToday && !isSelected ? c.accent : .clear, lineWidth: 1))
-            .padding(2)
-            .contentShape(shape)
+            .padding(.vertical, 2)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .frame(maxWidth: .infinity)
@@ -210,11 +252,12 @@ private struct DayCell: View {
     }
 }
 
-/** The chosen day: its dates, feasts, the principal saint with icon and life, the others, and what you did. */
+/** The chosen day: its date (and the Church's own), feasts, the principal saint with icon and life, then the others. */
 private struct DayDetails: View {
     @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
     let day: CivilDate
+    @State private var othersOpen = false
 
     var body: some View {
         let c = theme.colors
@@ -226,60 +269,136 @@ private struct DayDetails: View {
         let feasts = LiturgicalCalendar.feasts(tradition, day).filter { f in
             principal.map { !$0.entry.name[lang].matches(f.name[lang]) } ?? true
         }
-        let done = model.progress.chaptersRead(onDay: Streaks.dayNumber(day.date))
-        AgapeCard {
-            Kicker(CalendarText.fullDate(day, lang))
-            ThreeDates(view: view).padding(.top, 8)
-
-            if !feasts.isEmpty {
-                VStack(alignment: .leading, spacing: 2) {
-                    ForEach(feasts, id: \.self) { f in
-                        Text(f.name[lang])
-                            .textRole(f.rank == .season ? theme.type.titleMedium : theme.type.headlineSmall)
-                            .foregroundStyle(f.rank == .season ? c.accent : c.primary)
-                    }
+        VStack(alignment: .leading, spacing: 12) {
+            AgapeCard {
+                Kicker(CalendarText.fullDate(day, lang))
+                // The day in the tradition's own calendar, once and in full, instead of a number in every cell.
+                if let second = CalendarText.secondaryDate(tradition, day, lang) {
+                    Text(second).textRole(theme.type.labelMedium).foregroundStyle(c.inkMuted).padding(.top, 3)
                 }
-                .padding(.top, 12)
-            }
 
-            if let principal {
-                HStack(alignment: .top, spacing: 14) {
-                    SaintIcon(icon: principal.icon, name: principal.entry.name[lang], width: 84)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(principal.entry.name[lang]).textRole(theme.type.titleLarge).foregroundStyle(c.ink)
-                        if let life = principal.entry.life?.text[lang] { LifeText(text: life, collapsedLines: 6) }
-                    }
-                }
-                .padding(.top, 12)
-                if let icon = principal.icon {
-                    Text(theme.t("icon_credit", icon.title, icon.licence))
-                        .textRole(theme.type.labelSmall).foregroundStyle(c.inkFaint).lineLimit(1).padding(.top, 8)
-                }
-            }
-
-            let others = Array(view.commemorations.dropFirst())
-            if !others.isEmpty {
-                Kicker(theme.t("saint_also"), color: c.inkMuted).padding(.top, 14)
-                ForEach(others, id: \.self) { o in
-                    HStack(alignment: .top, spacing: 12) {
-                        // A small icon only where the saint has one of their own; the general icons would repeat.
-                        if o.ownIcon { SaintIcon(icon: o.icon, name: o.entry.name[lang], width: 40) }
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(o.entry.name[lang]).textRole(theme.type.titleMedium).foregroundStyle(c.ink)
-                            if let life = o.entry.life?.text[lang] { LifeText(text: life, collapsedLines: 3) }
+                if !feasts.isEmpty {
+                    VStack(alignment: .leading, spacing: 2) {
+                        ForEach(feasts, id: \.self) { f in
+                            Text(f.name[lang])
+                                .textRole(f.rank == .season ? theme.type.titleMedium : theme.type.headlineSmall)
+                                .foregroundStyle(f.rank == .season ? c.accentText : c.primary)
                         }
                     }
                     .padding(.top, 10)
                 }
+
+                if let principal {
+                    HStack(alignment: .top, spacing: 14) {
+                        SaintIcon(icon: principal.icon, name: principal.entry.name[lang], width: 84)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(principal.entry.name[lang]).textRole(theme.type.titleLarge).foregroundStyle(c.ink)
+                            if let life = principal.entry.life?.text[lang] { LifeText(text: life, collapsedLines: 4) }
+                        }
+                    }
+                    .padding(.top, 12)
+                    if let icon = principal.icon {
+                        Text(theme.t("icon_credit", icon.title, icon.licence))
+                            .textRole(theme.type.labelSmall).foregroundStyle(c.inkFaint).lineLimit(1).padding(.top, 8)
+                    }
+                }
             }
 
-            if !done.isEmpty {
-                Kicker(theme.t("calendar_your_day"), color: c.inkMuted).padding(.top, 12)
-                ForEach(Array(Set(done.map { "\(model.content.bookName($0.book, lang)) \($0.chapter)" })).sorted().prefix(6), id: \.self) { title in
-                    Text("✓ \(title)").textRole(theme.type.bodyMedium).foregroundStyle(c.ink).padding(.top, 3)
+            // Everyone else remembered on this day, folded to their names.
+            let others = Array(view.commemorations.dropFirst())
+            if !others.isEmpty {
+                CollapsibleCard(title: theme.t("saint_also"), summary: others.map { $0.entry.name[lang] }.joined(separator: " · "), open: $othersOpen) {
+                    ForEach(Array(others.enumerated()), id: \.offset) { i, o in
+                        if i > 0 { Hairline().padding(.horizontal, 18).padding(.top, 10) }
+                        HStack(alignment: .top, spacing: 12) {
+                            // A small icon only where the saint has one of their own; the general icons would repeat.
+                            if o.ownIcon { SaintIcon(icon: o.icon, name: o.entry.name[lang], width: 40) }
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text(o.entry.name[lang]).textRole(theme.type.titleMedium).foregroundStyle(c.ink)
+                                if let life = o.entry.life?.text[lang] { LifeText(text: life, collapsedLines: 3) }
+                            }
+                        }
+                        .padding(.horizontal, 18).padding(.top, 10)
+                    }
                 }
             }
         }
+        .onChange(of: day) { _, _ in othersOpen = false }
+    }
+}
+
+/** The date in the three calendars, folded to the civil date and the Church's own. */
+private struct ThreeDatesCard: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.agape) private var theme
+    let day: CivilDate
+    @State private var open = false
+
+    var body: some View {
+        let lang = theme.language
+        let view = model.saints.day(model.tradition, day)
+        let summary = [CalendarText.longDate(day, lang), CalendarText.secondaryDate(model.tradition, day, lang)]
+            .compactMap { $0 }.joined(separator: " · ")
+        CollapsibleCard(title: theme.t("calendar_three_dates"), summary: summary, open: $open) {
+            ThreeDates(view: view).padding(.horizontal, 18)
+        }
+    }
+}
+
+/** What the reader did on this day: the chapters read. */
+private struct YourDay: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.agape) private var theme
+    let day: CivilDate
+
+    var body: some View {
+        let lang = theme.language
+        let done = model.progress.chaptersRead(onDay: Streaks.dayNumber(day.date))
+        if !done.isEmpty {
+            AgapeCard(tonal: true) {
+                Kicker(theme.t("calendar_your_day"), color: theme.colors.inkMuted)
+                ForEach(Array(Set(done.map { "\(model.content.bookName($0.book, lang)) \($0.chapter)" })).sorted().prefix(6), id: \.self) { title in
+                    Text("✓ \(title)").textRole(theme.type.bodyMedium).foregroundStyle(theme.colors.ink).padding(.top, 3)
+                }
+            }
+        }
+    }
+}
+
+/** What the marks mean, which calendar the second date is, and where the readings come from (CalendarInfoSheet). */
+private struct CalendarInfoSheet: View {
+    @Environment(\.agape) private var theme
+    let tradition: Tradition
+
+    var body: some View {
+        let c = theme.colors
+        InfoSheet(title: theme.t("calendar_info_title")) {
+            InfoSection(heading: theme.t("calendar_info_legend")) {
+                legend(theme.t("calendar_legend_feast")) { Circle().fill(c.accent.opacity(0.3)).frame(width: 14, height: 14) }
+                legend(theme.t("calendar_legend_fast")) { Capsule().fill(c.primary.opacity(0.7)).frame(width: 12, height: 3) }
+                legend(theme.t("calendar_legend_active")) { Circle().stroke(c.inkMuted, lineWidth: 1.2).frame(width: 6, height: 6) }
+                legend(theme.t("calendar_today")) { Circle().stroke(c.accent, lineWidth: 1.5).frame(width: 14, height: 14) }
+            }
+            InfoSection(theme.t("calendar_info_dates_heading"), theme.t(datesKey))
+            InfoSection(theme.t("calendar_daily_readings"), theme.t("calendar_info_readings"))
+        }
+    }
+
+    /** The Eastern Orthodox, Oriental Orthodox and Catholic calendars each have their own explanation. */
+    private var datesKey: String {
+        switch tradition {
+        case .easternOrthodox: "calendar_info_dates_eo"
+        case .orientalOrthodox: "calendar_info_dates_oo"
+        case .catholic: "calendar_info_dates_ca"
+        }
+    }
+
+    private func legend<Mark: View>(_ text: String, @ViewBuilder mark: () -> Mark) -> some View {
+        HStack(spacing: 10) {
+            mark().frame(width: 18)
+            Text(text).textRole(theme.type.bodyMedium).foregroundStyle(theme.colors.inkMuted)
+        }
+        .padding(.top, 6)
     }
 }
 
@@ -356,6 +475,7 @@ private struct DayReadings: View {
     }
 
     @State private var online: [Shown]?
+    @State private var open = false
 
     var body: some View {
         let c = theme.colors
@@ -363,12 +483,15 @@ private struct DayReadings: View {
         let tradition = model.tradition
         let bundled = model.saints.day(tradition, day).readings.map { Shown(role: $0.role, passage: $0.ref.flatMap { Passage.parse($0) }, display: $0.display) }
         let readings = bundled.isEmpty ? online ?? [] : bundled
-        AgapeCard(padding: 0) {
-            Kicker(theme.t("calendar_readings")).padding(.horizontal, 18).padding(.top, 18).padding(.bottom, 6)
+        let empty = theme.t(online == nil && tradition != .catholic ? "calendar_readings_loading" : "calendar_readings_none")
+        // Closed, the card names the readings in one line (Apostle: Romans 5:1-10 · Gospel: Matthew 6:22-33).
+        let summary = readings.isEmpty ? empty : readings.map { r in
+            theme.t(CalendarText.roleKey(r.role)) + ": " + (r.passage.map { model.content.passageLabel($0, lang) } ?? r.display)
+        }.joined(separator: " · ")
+        CollapsibleCard(title: theme.t("calendar_daily_readings"), summary: summary,
+                        open: Binding(get: { open || readings.isEmpty }, set: { open = $0 })) {
             if readings.isEmpty {
-                Text(theme.t(online == nil && tradition != .catholic ? "calendar_readings_loading" : "calendar_readings_none"))
-                    .textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
-                    .padding(.horizontal, 18).padding(.bottom, 18)
+                Text(empty).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted).padding(.horizontal, 18)
             }
             ForEach(Array(readings.enumerated()), id: \.offset) { i, r in
                 if i > 0 { Hairline().padding(.horizontal, 18) }
@@ -388,16 +511,16 @@ private struct DayReadings: View {
                         Spacer()
                         if r.passage != nil { Image(systemName: "chevron.right").foregroundStyle(c.inkFaint) }
                     }
-                    .padding(.horizontal, 18).padding(.vertical, 12)
+                    .padding(.horizontal, 18).padding(.vertical, 10)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressableStyle())
                 .disabled(r.passage == nil)
             }
-            if !readings.isEmpty { Spacer().frame(height: 6) }
         }
         .task(id: "\(day)|\(tradition.rawValue)") {
             online = nil
+            open = false
             guard bundled.isEmpty, tradition != .catholic else { online = []; return }
             // orthocal.info for the Eastern Orthodox, api.coptic.io for the Oriental Orthodox (DailyRepository.kt).
             let found = await OnlineReadings.forDay(tradition, day, books: model.content.books) ?? []
@@ -432,6 +555,15 @@ enum CalendarText {
     static func monthTitle(_ d: CivilDate, _ language: AppLanguage) -> String {
         let name = formatter(language).standaloneMonthSymbols[d.month - 1]
         return name.prefix(1).uppercased() + String(name.dropFirst()) + " \(d.year)"
+    }
+
+    /** "1 – 7 Dec 2026", or "29 Dec 2026 – 4 Jan 2027" across a year. */
+    static func weekTitle(_ week: [CivilDate], _ language: AppLanguage) -> String {
+        guard let a = week.first, let b = week.last else { return "" }
+        let dm = formatter(language, "d MMM"), dmy = formatter(language, "d MMM yyyy")
+        if a.year != b.year { return "\(dmy.string(from: a.date)) – \(dmy.string(from: b.date))" }
+        if a.month == b.month { return "\(a.day) – \(dmy.string(from: b.date))" }
+        return "\(dm.string(from: a.date)) – \(dmy.string(from: b.date))"
     }
 
     /** Monday first, one letter each. */

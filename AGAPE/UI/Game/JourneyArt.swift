@@ -618,6 +618,9 @@ private func drawGoldenGate(_ p: Pen) {
     p.circle(50, 30, 3.4, c(0xFFE85A4F)); p.circle(50, 30, 1.4, .white)
 }
 
+/** The dove with the olive leaf, flying right, in a square of `side` points at `at`. */
+func drawDoveAt(_ ctx: GraphicsContext, at: CGPoint, side: CGFloat) { drawDove(pen(ctx, at: at, side: side), 36, 62, 2.2) }
+
 private func drawDove(_ p: Pen, _ x: CGFloat, _ y: CGFloat, _ d: CGFloat) {
     p.fill(p.path { s in
         s.m(x - 12 * d, y + 2 * d); s.c(x - 6 * d, y - 6 * d, x + 8 * d, y - 6 * d, x + 12 * d, y)
@@ -637,8 +640,13 @@ private func drawDove(_ p: Pen, _ x: CGFloat, _ y: CGFloat, _ d: CGFloat) {
 
 // MARK: - Scenes: the wide landscape at the start of a zone, and the ground under the path
 
-/** The painted landscape of a zone: sky, far hills, ground and its landmarks. */
-func drawZoneScene(_ ctx: GraphicsContext, _ size: CGSize, _ zone: Zone, _ pal: ZonePalette) {
+/**
+ * The painted landscape of a zone: sky, far hills, ground and its landmarks. At time `t` (seconds; the Journey's
+ * ambient clock) trees sway and boats rock a little; `behind` draws over the ground but under the landmarks (water,
+ * flocks), `front` over everything.
+ */
+func drawZoneScene(_ ctx: GraphicsContext, _ size: CGSize, _ zone: Zone, _ pal: ZonePalette, t: Double = 0,
+                   behind: ((GraphicsContext, CGSize) -> Void)? = nil, front: ((GraphicsContext, CGSize) -> Void)? = nil) {
     let w = size.width, h = size.height
     ctx.fill(Path(CGRect(origin: .zero, size: size)),
              with: .linearGradient(Gradient(colors: [pal.skyTop, pal.skyLow]), startPoint: .zero, endPoint: CGPoint(x: 0, y: h * 0.72)))
@@ -677,12 +685,58 @@ func drawZoneScene(_ ctx: GraphicsContext, _ size: CGSize, _ zone: Zone, _ pal: 
         sea.addLine(to: CGPoint(x: w, y: h)); sea.addLine(to: CGPoint(x: 0, y: h)); sea.closeSubpath()
         ctx.fill(sea, with: .color(pal.water))
     }
+    behind?(ctx, size)
     let props = propsOf(zone)
-    let side = h * 0.66
     // Two main landmarks, one on each side, and a smaller one between.
-    drawProp(ctx, props[1], pal, at: CGPoint(x: w * 0.02, y: h - side), side: side)
-    drawProp(ctx, props[0], pal, at: CGPoint(x: w - side * 1.02, y: h - side * 1.02), side: side)
-    drawProp(ctx, props[2], pal, at: CGPoint(x: w * 0.5 - side * 0.3, y: h - side * 0.64), side: side * 0.6)
+    let phases: [Double] = [2.1, 0.4, 3.3]
+    for index in [1, 0, 2] {
+        let box = scenePropBox(size, index)
+        drawLivingProp(ctx, props[index], pal, at: box.at, side: box.side, t: t, phase: phases[index])
+    }
+    front?(ctx, size)
+}
+
+/** Where a zone scene puts landmark `index` (0 right, 1 left, 2 middle): its top-left corner and side. */
+func scenePropBox(_ size: CGSize, _ index: Int) -> (at: CGPoint, side: CGFloat) {
+    let w = size.width, h = size.height
+    let side = h * 0.66
+    switch index {
+    case 0: return (CGPoint(x: w - side * 1.02, y: h - side * 1.02), side)
+    case 1: return (CGPoint(x: w * 0.02, y: h - side), side)
+    default: return (CGPoint(x: w * 0.5 - side * 0.3, y: h - side * 0.64), side * 0.6)
+    }
+}
+
+private let swayingProps: Set<Prop> = [.fruitTree, .blossomTree, .palm, .olive, .willow, .flowers]
+private let floatingProps: Set<Prop> = [.ark, .boat, .ship]
+
+/** A landmark that lives: trees sway from their foot, boats rock and rise on the swell, the rest stands still. */
+private func drawLivingProp(_ ctx: GraphicsContext, _ prop: Prop, _ pal: ZonePalette, at: CGPoint, side: CGFloat, t: Double, phase: Double) {
+    if swayingProps.contains(prop) {
+        var c = ctx
+        turn(&c, around: CGPoint(x: at.x + side / 2, y: at.y + side * 0.92), degrees: sin(t * 0.8 + phase) * 1.8)
+        drawProp(c, prop, pal, at: at, side: side)
+    } else if floatingProps.contains(prop) {
+        var c = ctx
+        c.translateBy(x: 0, y: CGFloat(sin(t * 1.2 + phase)) * side * 0.018)
+        turn(&c, around: CGPoint(x: at.x + side / 2, y: at.y + side * 0.85), degrees: sin(t * 0.9 + phase) * 2.4)
+        if prop == .ship {
+            // The sail fills and slackens a little with the wind.
+            let foot = CGPoint(x: at.x + side / 2, y: at.y + side)
+            c.translateBy(x: foot.x, y: foot.y)
+            c.scaleBy(x: 1 + CGFloat(sin(t * 1.6 + phase)) * 0.012, y: 1)
+            c.translateBy(x: -foot.x, y: -foot.y)
+        }
+        drawProp(c, prop, pal, at: at, side: side)
+    } else {
+        drawProp(ctx, prop, pal, at: at, side: side)
+    }
+}
+
+private func turn(_ ctx: inout GraphicsContext, around p: CGPoint, degrees: Double) {
+    ctx.translateBy(x: p.x, y: p.y)
+    ctx.rotate(by: .degrees(degrees))
+    ctx.translateBy(x: -p.x, y: -p.y)
 }
 
 /** The ground of a stretch of path: the zone's earth with tufts, flowers or waves, the same on every visit. */
@@ -741,14 +795,19 @@ struct WorldGateArt: View {
     @Environment(\.agape) private var theme
     let zone: Zone
     let open: Bool
+    /** Alive with the Journey's scene clock (still with Reduce Motion); a still picture when false. */
+    var living = false
 
     var body: some View {
         let pal = zonePalette(zone, dark: theme.colors.isDark)
-        Canvas { ctx, size in
-            drawZoneScene(ctx, size, zone, pal)
-            let side = size.height * 0.96
-            drawGate(pen(ctx, at: CGPoint(x: size.width / 2 - side / 2, y: size.height - side), side: side), pal, open)
+        SceneClock(running: living) { t in
+            Canvas { ctx, size in
+                drawLivingScene(ctx, size, zone, pal, t: t)
+                let side = size.height * 0.96
+                drawGate(pen(ctx, at: CGPoint(x: size.width / 2 - side / 2, y: size.height - side), side: side), pal, open)
+            }
         }
+        .clipped()
         .accessibilityHidden(true)
     }
 }

@@ -193,6 +193,17 @@ final class GameRulesTests: XCTestCase {
         }
     }
 
+    func testLockedWorldsAreHiddenFromTheTabs() {
+        let worlds = GamePath.worlds(canon(.catholic, .english))
+        // At the start only the first world is offered as a tab.
+        XCTAssertEqual(GamePath.openWorlds(worlds, [:], shown: 0), [0])
+        // With the first world walked, its gate opens and the second world appears; the rest stays hidden.
+        let walked = Dictionary(uniqueKeysWithValues: worlds[0].levels.map { ($0.id, 1) })
+        XCTAssertEqual(GamePath.openWorlds(worlds, walked, shown: 0), [0, 1])
+        // Stars from before the gates keep a world open.
+        XCTAssertEqual(GamePath.openWorlds(worlds, [worlds[6].levels[0].id: 2], shown: 0), [0, 6])
+    }
+
     func testAWorldOpensOnlyWhenTheWorldBeforeIsFinished() {
         let worlds = GamePath.worlds(canon(.catholic, .english))
         let first = worlds[0].levels

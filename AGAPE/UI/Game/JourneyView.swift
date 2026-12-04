@@ -165,7 +165,6 @@ struct JourneyView: View {
 
     @State private var chosen: Int?
     @State private var pages = 0
-    @State private var lockedNote: Int?
     @State private var titles: [String: String] = [:]
 
     var body: some View {
@@ -178,11 +177,6 @@ struct JourneyView: View {
             JourneyClock { hud in HudRow(hud: hud) }
                 .padding(.horizontal, 16).padding(.bottom, 8)
             worldTabs(worlds, stars, shown)
-            if let i = lockedNote, worlds.indices.contains(i), i > 0 {
-                lockedBanner(worlds[i], worlds[i - 1])
-                    .padding(.horizontal, 16).padding(.top, 8)
-                    .transition(.opacity)
-            }
             if worlds.indices.contains(shown) {
                 path(worlds, worlds[shown], stars)
             }
@@ -198,41 +192,31 @@ struct JourneyView: View {
             let journey = JourneyContent(content: model.content, bible: model.bible), world = worlds[shown]
             titles = await Task.detached(priority: .userInitiated) { journey.titles(world, lang) }.value
         }
-        .task(id: lockedNote) {
-            guard lockedNote != nil else { return }
-            try? await Task.sleep(for: .seconds(5))
-            guard !Task.isCancelled else { return }
-            withAnimation { lockedNote = nil }
-        }
     }
 
     // MARK: World tabs
 
+    /** The opened worlds as tabs, each with the colour of its first landscape; the next appears when its gate opens. */
     private func worldTabs(_ worlds: [World], _ stars: [String: Int], _ shown: Int) -> some View {
         let c = theme.colors
         let lang = theme.language
+        let open = GamePath.openWorlds(worlds, stars, shown: shown)
         return ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    ForEach(worlds) { w in
+                    ForEach(open, id: \.self) { i in
+                        let w = worlds[i]
                         let selected = w.index == shown
-                        let open = GamePath.worldOpen(worlds, w.index, stars)
                         let pal = zonePalette(w.levels.first.map(Zones.of) ?? .eden, dark: c.isDark)
                         Button {
-                            withAnimation(.snappy) {
-                                if open { chosen = w.index; pages = 0; lockedNote = nil } else { lockedNote = w.index }
-                            }
+                            withAnimation(.snappy) { chosen = w.index; pages = 0 }
                         } label: {
                             HStack(spacing: 8) {
-                                if open {
-                                    Circle().fill(LinearGradient(colors: [pal.skyTop, pal.ground], startPoint: .top, endPoint: .bottom))
-                                        .overlay(Circle().stroke(Color.white.opacity(0.6), lineWidth: 1))
-                                        .frame(width: 14, height: 14)
-                                } else {
-                                    Image(systemName: "lock.fill").font(.system(size: 12)).foregroundStyle(c.inkFaint)
-                                }
+                                Circle().fill(LinearGradient(colors: [pal.skyTop, pal.ground], startPoint: .top, endPoint: .bottom))
+                                    .overlay(Circle().stroke(Color.white.opacity(0.6), lineWidth: 1))
+                                    .frame(width: 14, height: 14)
                                 Text("\(w.index + 1) · \(w.title[lang])").textRole(theme.type.labelLarge).lineLimit(1)
-                                    .foregroundStyle(selected ? c.onPrimary : open ? c.ink : c.inkMuted)
+                                    .foregroundStyle(selected ? c.onPrimary : c.ink)
                             }
                             .padding(.horizontal, 14).padding(.vertical, 8)
                             .background(selected ? c.primary : c.surface, in: Capsule())
@@ -241,8 +225,8 @@ struct JourneyView: View {
                         }
                         .buttonStyle(.plain)
                         .id(w.index)
-                        .accessibilityLabel(open ? "\(w.index + 1) · \(w.title[lang])" : theme.t("journey_world_locked_label", w.title[lang]))
-                        .accessibilityAddTraits(selected ? [.isSelected] : [])
+                        .accessibilityLabel("\(w.index + 1) · \(w.title[lang])")
+                        .accessibilityAddTraits(selected ? [.isSelected, .isButton] : .isButton)
                     }
                 }
                 .padding(.horizontal, 16)
@@ -250,27 +234,6 @@ struct JourneyView: View {
             .onAppear { proxy.scrollTo(shown, anchor: .center) }
             .onChange(of: shown) { _, new in withAnimation { proxy.scrollTo(new, anchor: .center) } }
         }
-    }
-
-    /** A locked world was tapped: say kindly what opens it. */
-    private func lockedBanner(_ world: World, _ before: World) -> some View {
-        let c = theme.colors
-        let lang = theme.language
-        return HStack(spacing: 10) {
-            Image(systemName: "lock.fill").foregroundStyle(c.accent)
-            Text(theme.t("journey_world_locked", world.title[lang], before.title[lang]))
-                .textRole(theme.type.bodyMedium).foregroundStyle(c.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Button { withAnimation { lockedNote = nil } } label: {
-                Image(systemName: "xmark").foregroundStyle(c.inkMuted).padding(6)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(theme.t("close"))
-        }
-        .padding(.horizontal, 14).padding(.vertical, 10)
-        .background(c.surfaceSunken, in: theme.cardShape)
-        .accessibilityElement(children: .combine)
     }
 
     // MARK: The path
@@ -290,7 +253,7 @@ struct JourneyView: View {
         return ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(spacing: 0) {
-                    WorldHero(world: world).id("hero")
+                    WorldHero(world: world, at: current ?? visible.last).id("hero")
                     JourneyClock { hud in
                         GoalCard(done: DailyGoal.done(model.game.state, model.game.today(), readToday: hud.readToday))
                     }
@@ -372,18 +335,22 @@ struct JourneyView: View {
 
 // MARK: - Pieces of the path
 
-/** The world's opening picture: its first landscape, with its name on a plate and its figure. */
+/**
+ * The world's living picture: the landscape where the reader now stands (Eden at Genesis 1, the ark from Genesis 6,
+ * Abraham's tents from Genesis 11, Egypt from Genesis 37), with the world's name on a plate and its figure.
+ */
 private struct WorldHero: View {
     @Environment(\.agape) private var theme
     let world: World
+    let at: Level?
 
     var body: some View {
         let c = theme.colors
         let lang = theme.language
-        if let first = world.levels.first {
+        if let first = at ?? world.levels.first {
             let zone = Zones.of(first)
             ZStack(alignment: .topLeading) {
-                ZoneScene(zone: zone)
+                LivingZoneScene(zone: zone)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(world.subtitle[lang]).textRole(theme.type.labelMedium).foregroundStyle(c.inkMuted)
                     Text(world.title[lang]).textRole(theme.type.titleLarge).foregroundStyle(c.ink)
@@ -414,7 +381,7 @@ private struct ZoneBand: View {
     var body: some View {
         let c = theme.colors
         ZStack(alignment: .top) {
-            ZoneScene(zone: zone)
+            LivingZoneScene(zone: zone)
             HStack(spacing: 8) {
                 FigureMedallion(figure: figuresOf(zone, book)[0], zone: zone, size: 36)
                 Text(theme.t(zoneNameKey(zone))).textRole(theme.type.titleSmall).foregroundStyle(c.ink)
@@ -446,7 +413,7 @@ private struct WorldGate: View {
         let zone = next.levels.first.map(Zones.of) ?? .eden
         VStack(spacing: 0) {
             ZStack(alignment: .top) {
-                WorldGateArt(zone: zone, open: open)
+                WorldGateArt(zone: zone, open: open, living: true)
                 VStack(spacing: 2) {
                     Text(next.gate[lang]).textRole(theme.type.titleMedium).foregroundStyle(c.ink)
                     Text(theme.t(open ? "journey_gate_open" : "journey_gate_locked")).textRole(theme.type.bodySmall)
@@ -654,6 +621,17 @@ private struct LevelStop: View {
                 }
                 .accessibilityHidden(true)
 
+                // The living touch of this stretch (a butterfly, a wave, a sheep), on the edge away from the bend; it
+                // has its own layer, so only this small drawing follows the clock.
+                SceneClock { t in
+                    Canvas { ctx, size in
+                        let edge = size.width / 2 - side * (size.width / 2 - 40)
+                        drawGroundLife(ctx, size, zone, pal, seed: Int(truncatingIfNeeded: QuizGenerator.seed(level.id)), t: t, edgeX: edge, fade: 1 - mist)
+                    }
+                }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+
                 Group {
                     if let figure {
                         VStack(spacing: 2) {
@@ -824,28 +802,6 @@ struct JourneyHomeCard: View {
                     JourneyClock { hud in HudRow(hud: hud) }.padding(.top, 12)
                 }
                 .padding(16)
-            }
-        }
-    }
-}
-
-/** The calm entry in the Bible tab: Tobias and a line on what the Journey is. */
-struct JourneyBibleCard: View {
-    @Environment(Navigation.self) private var nav
-    @Environment(\.agape) private var theme
-
-    var body: some View {
-        let c = theme.colors
-        AgapeCard(action: { nav.open(.journey) }, tonal: true) {
-            HStack(spacing: 14) {
-                Tobias(size: 40)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(theme.t("journey_title")).textRole(theme.type.titleMedium).foregroundStyle(c.ink)
-                    Text(theme.t("journey_bible_hint")).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right").foregroundStyle(c.inkFaint)
             }
         }
     }

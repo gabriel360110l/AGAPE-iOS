@@ -89,3 +89,94 @@ final class OpeningTimelineTests: XCTestCase {
         d.removePersistentDomain(forName: name)
     }
 }
+
+/** The daily opening on every later launch (DailyOpeningTimelineTest.kt): about two seconds, calm, skippable. */
+final class DailyOpeningTimelineTests: XCTestCase {
+    private typealias T = DailyOpeningTimeline
+    private func frame(_ ms: Double, _ leaveAt: Double? = nil, _ leaveMs: Double = T.leaveMs, still: Bool = false) -> DailyFrame {
+        T.frame(ms, leaveAt: leaveAt, leaveMs: leaveMs, still: still)
+    }
+
+    func testStartsAsTheLaunchScreenAndEndsWithCrossDoveAndGreeting() {
+        let first = frame(0)
+        XCTAssertEqual(first.splashLogo, 1, accuracy: 0.001)
+        XCTAssertEqual(first.dawn, 0, accuracy: 0.001)
+        XCTAssertEqual(first.cross, 0, accuracy: 0.001)
+        XCTAssertEqual(first.doveAlpha, 0, accuracy: 0.001)
+        let last = frame(T.playMs)
+        XCTAssertEqual(last.splashLogo, 0, accuracy: 0.001)
+        XCTAssertEqual(last.cross, 1, accuracy: 0.001)
+        XCTAssertEqual(last.ray, 1, accuracy: 0.001)
+        XCTAssertEqual(last.halo, 1, accuracy: 0.001)
+        XCTAssertEqual(last.motes, 1, accuracy: 0.001)
+        XCTAssertEqual(last.dove, 1, accuracy: 0.001)
+        XCTAssertEqual(last.greeting, 1, accuracy: 0.001)
+        XCTAssertEqual(last.overlayAlpha, 1, accuracy: 0.001)
+    }
+
+    func testLastsAboutTwoSecondsWhenHomeIsReady() {
+        XCTAssertFalse(T.mayLeave(T.playMs - 1, homeReady: true, still: false))
+        XCTAssertTrue(T.mayLeave(T.playMs, homeReady: true, still: false))
+        let total = T.playMs + T.leaveMs
+        XCTAssert((1800...2100).contains(total), "total \(total)")
+        XCTAssertTrue(T.isFinished(total, leaveAt: T.playMs, leaveMs: T.leaveMs))
+        XCTAssertEqual(frame(total, T.playMs).overlayAlpha, 0, accuracy: 0.001)
+    }
+
+    func testNeverHoldsHomeBackForLong() {
+        XCTAssertFalse(T.mayLeave(T.playMs + 100, homeReady: false, still: false))
+        XCTAssertTrue(T.mayLeave(T.playMs + T.maxWaitMs, homeReady: false, still: false))
+    }
+
+    func testStandsStillWithReduceMotion() {
+        let f = frame(0, still: true)
+        XCTAssertEqual(f.splashLogo, 0, accuracy: 0.001)
+        XCTAssertEqual(f.cross, 1, accuracy: 0.001)
+        XCTAssertEqual(f.greeting, 1, accuracy: 0.001)
+        XCTAssertEqual(f.halo, 1, accuracy: 0.001)
+        // Nothing drifts or shimmers when motion is reduced.
+        XCTAssertEqual(f.drift, 0, accuracy: 0.001)
+        XCTAssertEqual(f, frame(900, still: true))
+        XCTAssertTrue(T.mayLeave(0, homeReady: true, still: true))
+        XCTAssertEqual(frame(150, 0, T.stillFadeMs, still: true).overlayAlpha, 0.5, accuracy: 0.001)
+    }
+
+    func testATapSkipsQuickly() {
+        let at = 400.0
+        XCTAssertEqual(frame(at + T.skipMs, at, T.skipMs).overlayAlpha, 0, accuracy: 0.001)
+        XCTAssertTrue(T.isFinished(at + T.skipMs, leaveAt: at, leaveMs: T.skipMs))
+    }
+
+    func testUnfoldsInOrderGlowCrossRaysDoveGreeting() {
+        // Halfway the cross is lit and the rays are opening, but the greeting has not yet begun.
+        let mid = frame(700)
+        XCTAssertGreaterThan(mid.dawn, 0.9)
+        XCTAssertGreaterThan(mid.cross, 0.5)
+        XCTAssert(mid.ray > 0 && mid.ray < 1)
+        XCTAssert(mid.dove > 0 && mid.dove < 1)
+        XCTAssertEqual(mid.greeting, 0, accuracy: 0.001)
+        // The greeting is fully there before the animation ends, so it can be read.
+        XCTAssertEqual(frame(1500).greeting, 1, accuracy: 0.001)
+    }
+
+    func testLeavesWithASoftFade() {
+        let at = T.playMs, l = T.leaveMs
+        XCTAssertEqual(frame(at + l / 2, at).overlayAlpha, 0.5, accuracy: 0.001)
+        XCTAssertGreaterThan(frame(at + l * 0.1, at).overlayAlpha, 0.95)
+    }
+
+    func testMovesSmoothlySoNoFrameJumps() {
+        var last = frame(0)
+        var ms = 4.0
+        while ms <= T.playMs {
+            let f = frame(ms)
+            XCTAssertLessThan(abs(f.dove - last.dove), 0.03, "dove jumped at \(ms)")
+            XCTAssertLessThan(abs(f.flap - last.flap), 0.15, "wings jumped at \(ms)")
+            XCTAssertLessThan(abs(f.cross - last.cross), 0.05, "cross jumped at \(ms)")
+            XCTAssertLessThan(abs(f.ray - last.ray), 0.03, "rays jumped at \(ms)")
+            XCTAssertLessThan(abs(f.greeting - last.greeting), 0.03, "greeting jumped at \(ms)")
+            last = f
+            ms += 4
+        }
+    }
+}
