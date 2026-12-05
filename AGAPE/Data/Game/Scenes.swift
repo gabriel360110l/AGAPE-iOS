@@ -92,8 +92,7 @@ enum Scenes {
 
     /** The bundled scenes; an empty book when the file is missing or broken, so the path simply has no pictures. */
     static func loadBundled() -> SceneBook {
-        guard let url = Bundle.main.resourceURL?.appendingPathComponent("Content").appendingPathComponent(resource),
-              let data = try? Data(contentsOf: url) else { return SceneBook() }
+        guard let data = ContentFiles.data(resource) else { return SceneBook() }
         return (try? parse(data)) ?? SceneBook()
     }
 
