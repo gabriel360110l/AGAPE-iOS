@@ -49,6 +49,7 @@ targets:
       - AGAPE/Data/LiturgicalCalendar.swift
       - AGAPE/Data/Saints.swift
       - AGAPE/Data/Streaks.swift
+      - AGAPE/Data/TraditionView.swift
       - AGAPE/UI/Components/CrossMark.swift
       - AGAPE/UI/Theme/Palette.swift
     settings:

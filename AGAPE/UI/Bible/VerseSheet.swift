@@ -75,6 +75,7 @@ struct VerseSheet: View {
                     ForEach(quotes.prefix(6), id: \.self) { q in
                         VStack(alignment: .leading, spacing: 4) {
                             Text(q.year > 0 ? "\(q.father) · \(q.year)" : q.father).textRole(theme.type.titleSmall).foregroundStyle(c.primary)
+                            FatherStatus(quote: q)
                             Text(q.text).textRole(theme.type.bodyMedium).foregroundStyle(c.ink).lineLimit(10)
                             if !q.source.isEmpty { Text(q.source).textRole(theme.type.labelSmall).foregroundStyle(c.inkFaint) }
                         }
@@ -121,9 +122,13 @@ struct VerseSheet: View {
         .task {
             let bible = model.bible
             noteText = savedNote
-            quotes = await bible.fatherQuotes(verse.ref)
+            let filters = model.content.traditionFilters
+            let tradition = model.tradition
+            let chapterRef = "\(verse.book).\(verse.chapter)"
+            quotes = await bible.fatherQuotes(verse.ref).filter { TraditionView.sees(filters, $0, tradition) }
             let v = verse.verse
-            fathers = await bible.fatherNotes(verse.book, verse.chapter, lang).filter { $0.verseFrom <= v && v <= $0.verseTo }
+            fathers = await bible.fatherNotes(verse.book, verse.chapter, lang)
+                .filter { $0.verseFrom <= v && v <= $0.verseTo && TraditionView.seesNote(filters, chapterRef, $0, tradition) }
             var previews: [RefPreview] = []
             for r in await bible.crossRefs(verse.ref, limit: 8) {
                 let p = Passage(r.book, r.chapter, r.verse, endVerse: r.verseEnd)
