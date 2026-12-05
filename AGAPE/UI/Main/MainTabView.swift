@@ -58,6 +58,9 @@ private struct TabStack<Root: View>: View {
         NavigationStack(path: $path) {
             root
                 .background(AmbientBackground())
+                // A soft veil under the floating tab bar, so cards scrolling beneath it (a saint's life, the last
+                // books) fade out instead of showing through the bar's labels (MainShell.kt).
+                .overlay(alignment: .bottom) { TabBarVeil() }
                 .translucentTabBar()
                 .navigationDestination(for: Route.self) { route in
                     switch route {
@@ -107,6 +110,22 @@ private struct TabStack<Root: View>: View {
                     }
                 }
         }
+    }
+}
+
+/** The fade of the page's background colour behind the tab bar; it lets every touch through. */
+private struct TabBarVeil: View {
+    @Environment(\.agape) private var theme
+
+    var body: some View {
+        let bg = theme.colors.background
+        LinearGradient(stops: [.init(color: bg.opacity(0), location: 0), .init(color: bg.opacity(0.88), location: 0.55),
+                               .init(color: bg.opacity(0.96), location: 1)],
+                       startPoint: .top, endPoint: .bottom)
+            .frame(height: 44)
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 

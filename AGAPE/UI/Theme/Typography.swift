@@ -15,11 +15,16 @@ enum AgapeFont: String {
     case lora = "Lora-Regular"
 
     func font(size: CGFloat, weight: CGFloat) -> Font {
+        Font(uiFont(size: size, weight: weight))
+    }
+
+    /** The same face as a UIFont, for measuring text (the drop cap). */
+    func uiFont(size: CGFloat, weight: CGFloat) -> UIFont {
         Fonts.ensure(self)
         let wghtAxis = 0x7767_6874 // 'wght'
         let descriptor = UIFontDescriptor(name: rawValue, size: size)
             .addingAttributes([UIFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String): [wghtAxis: weight]])
-        return Font(UIFont(descriptor: descriptor, size: size))
+        return UIFont(descriptor: descriptor, size: size)
     }
 }
 
@@ -33,6 +38,7 @@ struct TextRole {
     var uppercase = false
 
     var font: Font { family.font(size: size, weight: weight) }
+    var uiFont: UIFont { family.uiFont(size: size, weight: weight) }
     var lineSpacing: CGFloat { max(0, lineHeight - size * 1.2) }
 
     func scaled(_ factor: CGFloat) -> TextRole {

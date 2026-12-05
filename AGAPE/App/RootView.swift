@@ -44,10 +44,8 @@ struct RootView: View {
             }
             .opacity(contentFade)
             if showIntro && !opening {
-                StartupIntro(tradition: s.currentTradition, ready: warmedUp) {
-                    withAnimation(.easeOut(duration: reduceMotion ? 0.3 : 0.28)) { showIntro = false }
-                }
-                .transition(.opacity)
+                // It fades itself away (DailyOpeningTimeline) and is then taken off.
+                StartupIntro(tradition: s.currentTradition, ready: warmedUp) { showIntro = false }
                 .zIndex(1)
             }
             // The very first launch opens with the dove rising from the tomb, in place of the short intro; it then

@@ -77,6 +77,10 @@ struct QuickSettingsView: View {
                 Section(theme.t("settings_font_size")) {
                     Slider(value: $settings.fontScale, in: 0.85...1.6, step: 0.05)
                     Text(theme.t("settings_font_preview")).textRole(theme.type.scripture)
+                    Toggle(isOn: $settings.readerIllustrations) {
+                        Text(theme.t("settings_reader_art"))
+                        Text(theme.t("settings_reader_art_hint"))
+                    }
                 }
                 Section(theme.t("settings_notifications")) {
                     NavigationLink {

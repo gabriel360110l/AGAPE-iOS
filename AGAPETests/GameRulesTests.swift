@@ -290,6 +290,17 @@ final class GameRulesTests: XCTestCase {
         }
     }
 
+    func testLockedWorldsAreHiddenFromTheTabs() {
+        let worlds = GamePath.worlds(canon(.catholic, .english))
+        // At the start only the first world is offered as a tab.
+        XCTAssertEqual(GamePath.openWorlds(worlds, [:], shown: 0), [0])
+        // With the first world walked, its gate opens and the second world appears; the rest stays hidden.
+        let walked = Dictionary(uniqueKeysWithValues: worlds[0].levels.map { ($0.id, 1) })
+        XCTAssertEqual(GamePath.openWorlds(worlds, walked, shown: 0), [0, 1])
+        // Stars from before the gates keep a world open.
+        XCTAssertEqual(GamePath.openWorlds(worlds, [worlds[6].levels[0].id: 2], shown: 0), [0, 6])
+    }
+
     func testAWorldOpensOnlyWhenTheWorldBeforeIsFinished() {
         let worlds = GamePath.worlds(canon(.catholic, .english))
         let first = worlds[0].levels
@@ -693,9 +704,9 @@ final class GameRulesTests: XCTestCase {
             XCTAssertFalse((nl[key] as? String ?? "").isEmpty, key)
         }
         // The keys the screens ask for by name.
-        let used = ["journey_play_level", "journey_read_chapter_btn", "journey_already_read", "journey_start", "journey_reread",
+        let used = ["journey_read_chapter_btn", "journey_already_read", "journey_start", "journey_reread",
                     "journey_level_locked_title", "journey_level_locked_text", "journey_go_current", "journey_gate_locked",
-                    "journey_gate_open", "journey_gate_enter", "journey_world_locked", "journey_show_earlier", "journey_mist",
+                    "journey_gate_open", "journey_gate_enter", "journey_show_earlier", "journey_mist",
                     "journey_goal", "journey_goal_todo", "journey_goal_done", "journey_lamp_days#one", "journey_lamp_days#other",
                     "journey_review_due#one", "journey_out_practise#other", "journey_stars#other"]
             + QuestionKind.allCases.map(\.labelKey) + Figure.allCases.map(\.nameKey) + Zone.allCases.map(zoneNameKey)
@@ -703,8 +714,9 @@ final class GameRulesTests: XCTestCase {
             XCTAssertNotNil(en[key], key)
             XCTAssertNotNil(nl[key], key)
         }
-        XCTAssertEqual(L("journey_play_level", .english), "Play as a level")
-        XCTAssertEqual(L("journey_play_level", .dutch), "Speel als level")
+        // The reader's "Play as a level" button and the locked-world note are gone with Android d494015.
+        XCTAssertNil(en["journey_play_level"])
+        XCTAssertNil(en["journey_world_locked"])
         XCTAssertEqual(L("journey_read_chapter_btn", .dutch), "Lees hoofdstuk")
         XCTAssertEqual(L("journey_already_read", .dutch), "Al gelezen, start vragen")
         XCTAssertEqual(L("journey_level_locked_title", .dutch), "Dit hoofdstuk komt later")

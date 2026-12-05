@@ -151,6 +151,14 @@ enum GamePath {
         return level.indexInWorld == 0 || (stars[world.levels[level.indexInWorld - 1].id] ?? 0) > 0
     }
 
+    /**
+     * The worlds shown as tabs: only those the reader has opened (and the one on screen), so a locked world is never
+     * offered; the next appears when its World Gate opens (JourneyScreen.kt).
+     */
+    static func openWorlds(_ worlds: [World], _ stars: [String: Int], shown: Int) -> [Int] {
+        worlds.indices.filter { worldOpen(worlds, $0, stars) || $0 == shown }
+    }
+
     /** The stop with this id, or nil when it is not on the reader's path. */
     static func find(_ worlds: [World], _ levelId: String) -> Level? {
         for w in worlds { if let l = w.levels.first(where: { $0.id == levelId }) { return l } }

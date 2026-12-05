@@ -2,8 +2,9 @@ import SwiftUI
 import UIKit
 
 /**
- * The Bible reader. The text stays clean: the Info button opens the chapter's explanation, how the Fathers read it and
- * where else to read. Tapping verses selects them, and a bar at the foot highlights, copies or shares them together,
+ * The Bible reader. A chapter opens with its painted scene (unless the reader prefers plain text), a gold drop cap
+ * on verse 1, and ends with "Meaning & Church Fathers": the explanation, the Fathers, the liturgy and where else to
+ * read, in folding cards under the last verse. Tapping verses selects them, and a bar at the foot highlights, copies or shares them together,
  * makes a verse card or opens the first one with its commentary and note. The chapter can be read aloud, and the
  * title opens a quick book and chapter picker. A floating glass pill at the foot turns the chapters.
  */
@@ -19,7 +20,7 @@ struct ReaderView: View {
     /** Verse numbers selected in this chapter. */
     @State private var selection: Set<Int> = []
     @State private var detail: Verse?
-    @State private var showInfo = false
+    @State private var meaning: ChapterMeaning?
     @State private var showPicker = false
     @State private var showCard = false
     @State private var copied = false
@@ -51,6 +52,7 @@ struct ReaderView: View {
                                      background: verseBackground(v.verse, highlights, nil), mark: mark(v)) { toggle(v.verse) }
                                 .id(v.verse)
                         }
+                        ChapterMeaningSection(book: book, chapter: chapter, meaning: meaning) { b, ch, v in open(b, ch, v) }
                         endCard.padding(.top, 28)
                     } else {
                         Spacer().frame(height: 200)
@@ -58,6 +60,11 @@ struct ReaderView: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 110)
+            }
+            .task(id: "meaning.\(book).\(chapter).\(lang.tag)") {
+                meaning = nil
+                let loaded = await ChapterMeaning.load(model, book: book, chapter: chapter, lang: lang)
+                if !Task.isCancelled { meaning = loaded }
             }
             .task(id: "\(book).\(chapter).\(lang.tag)") {
                 verses = await model.bible.chapter(book, chapter, lang)
@@ -102,13 +109,6 @@ struct ReaderView: View {
                 .accessibilityHint(lang == .dutch ? "Kies boek en hoofdstuk" : "Select book & chapter")
             }
             ToolbarItem(placement: .topBarTrailing) { fontMenu }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { showInfo = true } label: { Image(systemName: "info.circle") }
-                    .accessibilityLabel(theme.t("reader_guide"))
-            }
-        }
-        .sheet(isPresented: $showInfo) {
-            ChapterInfoSheet(book: book, chapter: chapter) { b, ch, v in open(b, ch, v) }
         }
         .sheet(isPresented: $showPicker) {
             BookChapterPicker(currentBook: book, currentChapter: chapter) { b, ch in open(b, ch, 0) }
@@ -135,7 +135,6 @@ struct ReaderView: View {
 
     private func open(_ b: String, _ ch: Int, _ v: Int) {
         detail = nil
-        showInfo = false
         selection = []
         flash = v
         book = b
@@ -216,14 +215,20 @@ struct ReaderView: View {
 
     // MARK: Parts
 
-    /** A title page for the chapter: large serif title, a gold rule and a quiet hint. */
+    /**
+     * A title page for the chapter: the painted scene of this stretch of Scripture (unless the reader prefers plain
+     * text), the large serif title, the tradition's cross and a quiet hint.
+     */
     private var header: some View {
         let c = theme.colors
         let count = verses?.count ?? 0
         let dutch = lang == .dutch
         return VStack(alignment: .leading, spacing: 0) {
+            if model.settings.readerIllustrations {
+                ChapterBanner(book: book, chapter: chapter).padding(.leading, -4).padding(.bottom, 16)
+            }
             Text(title).textRole(theme.type.displaySmall).foregroundStyle(c.ink).accessibilityAddTraits(.isHeader)
-            GoldRule().padding(.vertical, 10)
+            CrossDivider(width: 96).padding(.vertical, 10)
             if count > 0 {
                 let minutes = max(count / 12, 1)
                 Label(dutch ? "\(count) verzen · ~\(minutes) min" : "\(count) verses · ~\(minutes) min", systemImage: "book")
@@ -238,7 +243,7 @@ struct ReaderView: View {
         .padding(.leading, 4).padding(.top, 8).padding(.bottom, 18)
     }
 
-    /** The end of the chapter: mark it read, then the chapter quiz, and the book quiz after the last chapter. */
+    /** The end of the chapter: mark it read, and the book quiz after the last chapter. */
     private var endCard: some View {
         let c = theme.colors
         let isRead = model.progress.isRead(book, chapter)
@@ -266,16 +271,13 @@ struct ReaderView: View {
                     }
                 }
                 .padding(.top, 14)
-                HStack(spacing: 10) {
-                    // One way to the chapter's questions: its level on the Bible Journey, which keeps the Journey's lock
-                    // and records the result as the chapter quiz too (ChapterQuizRow in ChapterInfo.kt).
-                    quizChip(theme.t("journey_play_level"), icon: "map") { nav.open(.journeyLevel(id: "\(book).\(chapter)")) }
-                    if chapter == chapterCount {
-                        let name = model.content.bookName(book, lang)
-                        quizChip(theme.t("book_end_quiz")) { nav.open(.quiz(key: "book:\(book)", title: name)) }
-                    }
+                // The book quiz after a book's last chapter. The chapter's own level lives on the Bible Journey (its tab
+                // and Tobias on the book grid), so the page ends with the text and its meaning, not a game button.
+                if chapter == chapterCount {
+                    let name = model.content.bookName(book, lang)
+                    quizChip(theme.t("book_end_quiz")) { nav.open(.quiz(key: "book:\(book)", title: name)) }
+                        .padding(.top, 16)
                 }
-                .padding(.top, 16)
             }
             .frame(maxWidth: .infinity)
         }
@@ -362,8 +364,16 @@ private struct VerseRow: View {
             .foregroundStyle(selected ? c.primary : c.accentText)
         let text = Text(verse.text).font(theme.type.scripture.font).foregroundStyle(c.ink).underline(selected, color: c.accent)
         let marker = Text(mark.map { "  \($0)" } ?? "").font(theme.type.scripture.font).foregroundStyle(c.accentText)
-        Text("\(number)\(text)\(marker)")
-            .lineSpacing(theme.type.scripture.lineSpacing)
+        Group {
+            if verse.verse == 1 && !DropCapSplit.initial(verse.text).isEmpty {
+                // The chapter opens with a gold drop cap in place of the verse number.
+                DropCapText(text: verse.text, color: c.ink, capColor: c.accentText, underline: selected ? c.accent : nil,
+                            suffix: mark == nil ? nil : marker)
+            } else {
+                Text("\(number)\(text)\(marker)")
+                    .lineSpacing(theme.type.scripture.lineSpacing)
+            }
+        }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, 4).padding(.horizontal, 8)
             .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(background))
