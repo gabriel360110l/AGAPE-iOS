@@ -59,8 +59,8 @@ final class TraditionViewTests: XCTestCase {
             let parts = s.ref.split(separator: ".")
             let field = texts(chapter(String(parts[0]), Int(parts[1])!)).first { $0.0 == s.field }!.1
             XCTAssertTrue(!s.en.isEmpty || !s.nl.isEmpty, "\(s.ref) \(s.field)")
-            XCTAssertTrue(field.en.contains(s.en), "\(s.ref) en: \(s.en)")
-            XCTAssertTrue(field.nl.contains(s.nl), "\(s.ref) nl: \(s.nl)")
+            XCTAssertTrue(s.en.isEmpty || field.en.contains(s.en), "\(s.ref) en: \(s.en)")
+            XCTAssertTrue(s.nl.isEmpty || field.nl.contains(s.nl), "\(s.ref) nl: \(s.nl)")
             XCTAssertTrue(!s.reason.trimmingCharacters(in: .whitespaces).isEmpty && !s.hide.isEmpty, s.ref)
         }
     }
