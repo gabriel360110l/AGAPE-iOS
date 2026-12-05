@@ -100,6 +100,7 @@ struct QuickSettingsView: View {
                         }
                     }
                     Button(theme.t("legal_terms")) { openDoc = "terms" }
+                    Button(theme.t("legal_fonts")) { openDoc = "fonts" }
                     Button(theme.t("legal_privacy")) { openDoc = "privacy" }
                 }
                 Section {

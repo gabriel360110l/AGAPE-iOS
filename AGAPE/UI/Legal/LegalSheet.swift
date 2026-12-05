@@ -1,6 +1,6 @@
 import SwiftUI
 
-/** The Terms of Use or the Privacy Policy, from `Content/legal/<doc>_<lang>.md`. Only `#` headings and paragraphs. */
+/** The Terms of Use, the Privacy Policy or the font licences, from `Content/legal/<doc>_<lang>.md`. Only `#` headings and paragraphs. */
 struct LegalSheet: View {
     @Environment(\.agape) private var theme
     @Environment(\.dismiss) private var dismiss
@@ -11,6 +11,15 @@ struct LegalSheet: View {
         return text.components(separatedBy: "\n\n")
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
+    }
+
+    /** The title of `doc`: the Privacy Policy, the font licences or the Terms of Use. */
+    static func titleKey(_ doc: String) -> String {
+        switch doc {
+        case "privacy": "legal_privacy"
+        case "fonts": "legal_fonts"
+        default: "legal_terms"
+        }
     }
 
     var body: some View {
@@ -31,7 +40,7 @@ struct LegalSheet: View {
                 }
                 .padding(20)
             }
-            .navigationTitle(theme.t(doc == "privacy" ? "legal_privacy" : "legal_terms"))
+            .navigationTitle(theme.t(Self.titleKey(doc)))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

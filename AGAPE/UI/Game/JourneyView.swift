@@ -465,7 +465,9 @@ private struct WorldHero: View {
                 .padding(12)
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isHeader)
-                FigureMedallion(figure: figuresOf(zone, first.book)[0], zone: zone, size: 72)
+                // Tapping the figure opens its card.
+                let heroFigure = figuresOf(zone, first.book)[0]
+                OpensCard(figure: heroFigure) { FigureMedallion(figure: heroFigure, zone: zone, size: 72).contentShape(Circle()) }
                     .padding(12)
                     .frame(maxWidth: .infinity, alignment: .topTrailing)
             }
@@ -749,14 +751,17 @@ private struct LevelStop: View {
 
                 Group {
                     if let figure {
-                        VStack(spacing: 2) {
-                            FigureMedallion(figure: figure, zone: zone, size: 70)
-                            Text(theme.figureName(figure)).textRole(theme.type.labelSmall).foregroundStyle(c.ink).lineLimit(1)
-                                .padding(.horizontal, 8).padding(.vertical, 1)
-                                .background(c.surface.opacity(0.9), in: Capsule())
+                        // Tapping the figure opens its card.
+                        OpensCard(figure: figure) {
+                            VStack(spacing: 2) {
+                                FigureMedallion(figure: figure, zone: zone, size: 70)
+                                Text(theme.figureName(figure)).textRole(theme.type.labelSmall).foregroundStyle(c.ink).lineLimit(1)
+                                    .padding(.horizontal, 8).padding(.vertical, 1)
+                                    .background(c.surface.opacity(0.9), in: Capsule())
+                            }
+                            .accessibilityElement(children: .combine)
                         }
                         .offset(x: x + 146 * side, y: 10)
-                        .accessibilityElement(children: .combine)
                     }
                     if let shownScene {
                         let limit = max(w / 2 - 46, 0)
