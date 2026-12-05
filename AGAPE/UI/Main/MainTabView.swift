@@ -104,6 +104,8 @@ private struct TabStack<Root: View>: View {
                     case let .quiz(key, title, plan, day):
                         QuizView(quizKey: key, title: title, planId: plan, day: day)
                     case .journey:
+                        JourneyHome()
+                    case .journeyMap:
                         JourneyView()
                     case let .journeyLevel(id, review):
                         LevelView(levelId: id, review: review)

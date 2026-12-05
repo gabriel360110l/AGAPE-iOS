@@ -142,6 +142,13 @@ struct ReminderSettingsView: View {
                         Text(theme.t("settings_notify_inactive_hint")).font(.footnote).foregroundStyle(c.inkMuted)
                     }
                 }
+                // The Journey's invitation is opt-in, and only switched on once notifications are allowed.
+                Toggle(isOn: Binding(get: { s.journeyReminders }, set: { on in Task { await setDaily(on) { s.journeyReminders = $0 } } })) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(theme.t("settings_notify_journey"))
+                        Text(theme.t("settings_notify_journey_hint")).font(.footnote).foregroundStyle(c.inkMuted)
+                    }
+                }
             }
 
             Section {
