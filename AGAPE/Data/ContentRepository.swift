@@ -53,6 +53,26 @@ final class ContentRepository {
         return commentaries[book]?[chapter]
     }
 
+    private var filtersCache: TraditionFilters?
+
+    /** What each Church sees of the shared commentary and Fathers (see TraditionView). */
+    var traditionFilters: TraditionFilters {
+        lock.lock(); defer { lock.unlock() }
+        if let filtersCache { return filtersCache }
+        let filters = load("tradition_filters.json", as: TraditionFilters.self) ?? TraditionFilters()
+        filtersCache = filters
+        return filters
+    }
+
+    /**
+     * The chapter's commentary as `tradition` sees it: sentences resting on councils or writers that Church does not
+     * receive are left out (never rewritten). Nil when the chapter has no commentary.
+     */
+    func commentary(_ book: String, _ chapter: Int, _ tradition: Tradition) -> ChapterCommentary? {
+        guard let c = commentary(book, chapter) else { return nil }
+        return TraditionView.apply(traditionFilters, "\(book).\(chapter)", c, tradition)
+    }
+
     /** Per-verse notes: "all" for every Church, then the tradition's own (`verse_notes.json`, keys "BOOK.CHAPTER.VERSE"). */
     private lazy var verseNoteTable: [String: Any] = {
         guard let data = ContentFiles.data("content/verse_notes.json"),

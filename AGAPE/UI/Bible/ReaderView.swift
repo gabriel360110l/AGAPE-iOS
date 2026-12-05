@@ -61,9 +61,10 @@ struct ReaderView: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 110)
             }
-            .task(id: "meaning.\(book).\(chapter).\(lang.tag)") {
+            .task(id: "meaning.\(book).\(chapter).\(lang.tag).\(model.tradition.rawValue)") {
+                // Start empty on every new key, so a switch of Church never shows the previous Church's reading meanwhile.
                 meaning = nil
-                let loaded = await ChapterMeaning.load(model, book: book, chapter: chapter, lang: lang)
+                let loaded = await ChapterMeaning.load(model, book: book, chapter: chapter, lang: lang, tradition: model.tradition)
                 if !Task.isCancelled { meaning = loaded }
             }
             .task(id: "\(book).\(chapter).\(lang.tag)") {

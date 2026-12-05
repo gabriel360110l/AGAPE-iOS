@@ -20,6 +20,9 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def convert(text: str) -> str:
+    # A value wrapped in plain double quotes keeps its spaces on Android (" and "); the quotes themselves are not text.
+    if len(text) >= 2 and text.startswith('"') and text.endswith('"') and not text.endswith('\\"'):
+        text = text[1:-1]
     # Android escapes and positional specifiers -> Foundation's String(format:).
     text = text.replace("\\'", "'").replace('\\"', '"').replace("\\n", "\n").replace("\\@", "@").replace("\\?", "?")
     text = re.sub(r"%(\d+)\$s", r"%\1$@", text)
