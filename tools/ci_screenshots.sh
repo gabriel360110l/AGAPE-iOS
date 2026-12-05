@@ -39,7 +39,9 @@ PY
   }
   # The startup intro takes about two seconds; the game is opened after it, and the clouds are caught half open.
   launch_at "agape://journey" 4
-  shot "$LANG_CODE-1-clouds" 4.9
+  # How long the app takes to start differs per run, so the clouds are caught in a short burst of pictures.
+  sleep 3.6
+  for i in 1 2 3 4 5 6 7 8 9 10; do shot "$LANG_CODE-1-clouds-$i" 0.25; done
   shot "$LANG_CODE-2-front-page" 4
   launch_at "agape://journey/cards" 0
   shot "$LANG_CODE-3-my-cards" 8
