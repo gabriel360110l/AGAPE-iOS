@@ -42,6 +42,15 @@ struct MainTabView: View {
         .onAppear {
             if let link = model.pendingLink { nav.handle(link); model.pendingLink = nil }
         }
+        // A link given at launch (-agape_open_link agape://journey, optionally after -agape_open_link_delay seconds), so
+        // the CI screenshots open a screen without the system's "Open in AGAPE?" question.
+        .task {
+            let args = UserDefaults(suiteName: UserDefaults.argumentDomain)
+            guard let text = args?.string(forKey: "agape_open_link"), let url = URL(string: text) else { return }
+            let delay = args?.double(forKey: "agape_open_link_delay") ?? 0
+            if delay > 0 { try? await Task.sleep(for: .seconds(delay)) }
+            nav.handle(url)
+        }
         // A plan paused for another, finished or stopped takes its daily reminder with it.
         .onChange(of: model.progress.plans) { _, _ in
             Reminders.syncPlanReminder(settings: model.settings, content: model.content)

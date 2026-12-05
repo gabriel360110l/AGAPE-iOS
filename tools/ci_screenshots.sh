@@ -29,22 +29,23 @@ stars = {f"GEN.{c}": 3 if c % 3 else 2 for c in range(1, 23)}
 json.dump({"stars": stars, "talents": 120, "hearts": 5}, open(sys.argv[1], "w"))
 PY
   ARGS=(-welcome_seen YES -terms_accepted YES -tradition EASTERN_ORTHODOX -style NAVY_CREAM -theme_mode LIGHT
-        -language "$LANG_CODE" -opening_seen YES -prayer_intro_seen YES -agape_dev_auth_email ci@agape.invalid)
+        -language "$LANG_CODE" -opening_seen YES -prayer_intro_seen YES -agape_dev_auth_email ci@agape.invalid
+        -tour_seen "(HOME,BIBLE,PRAYER,ME)")
 
-  # A fresh start, then straight into the game: the clouds are caught half open, then the front page.
-  xcrun simctl launch "$SIM" "$BID" "${ARGS[@]}" >/dev/null
-  sleep 9
-  xcrun simctl openurl "$SIM" "agape://journey"
-  shot "$LANG_CODE-1-clouds" 0.9
-  shot "$LANG_CODE-2-front-page" 5
-  xcrun simctl openurl "$SIM" "agape://journey/cards"
-  shot "$LANG_CODE-3-my-cards" 4
-  xcrun simctl openurl "$SIM" "agape://journey/cards/x.isaac"
-  shot "$LANG_CODE-4-card-front" 4
-  xcrun simctl terminate "$SIM" "$BID" 2>/dev/null || true
-  xcrun simctl launch "$SIM" "$BID" "${ARGS[@]}" >/dev/null
-  sleep 9
-  xcrun simctl openurl "$SIM" "agape://journey/cards/x.isaac?side=back"
-  shot "$LANG_CODE-5-card-back" 6
+  # Each screen from a fresh start, opened by a launch link (simctl openurl would ask "Open in AGAPE?").
+  launch_at() {
+    xcrun simctl terminate "$SIM" "$BID" 2>/dev/null || true
+    xcrun simctl launch "$SIM" "$BID" "${ARGS[@]}" -agape_open_link "$1" -agape_open_link_delay "$2" >/dev/null
+  }
+  # The startup intro takes about two seconds; the game is opened after it, and the clouds are caught half open.
+  launch_at "agape://journey" 4
+  shot "$LANG_CODE-1-clouds" 4.9
+  shot "$LANG_CODE-2-front-page" 4
+  launch_at "agape://journey/cards" 0
+  shot "$LANG_CODE-3-my-cards" 8
+  launch_at "agape://journey/cards/x.isaac" 0
+  shot "$LANG_CODE-4-card-front" 8
+  launch_at "agape://journey/cards/x.isaac?side=back" 0
+  shot "$LANG_CODE-5-card-back" 8
 done
 ls -la "$OUT"
