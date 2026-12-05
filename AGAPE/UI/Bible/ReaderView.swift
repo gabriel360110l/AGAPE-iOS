@@ -61,7 +61,7 @@ struct ReaderView: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 110)
             }
-            .task(id: "meaning.\(book).\(chapter).\(lang.tag)") {
+            .task(id: "meaning.\(book).\(chapter).\(lang.tag).\(model.tradition.rawValue)") {
                 meaning = nil
                 let loaded = await ChapterMeaning.load(model, book: book, chapter: chapter, lang: lang)
                 if !Task.isCancelled { meaning = loaded }

@@ -41,6 +41,11 @@ struct FatherQuote: Hashable {
     var statusNl: String = ""
 
     func status(_ language: AppLanguage) -> String { language == .dutch && !statusNl.isEmpty ? statusNl : statusEn }
+
+    /** Taken from Thomas Aquinas's Catena Aurea (a 13th-century chain of quotes), not straight from the writer's own work. */
+    var viaCatena: Bool { source == Self.catenaSource }
+
+    static let catenaSource = "Catena Aurea by Aquinas"
 }
 
 struct FatherNote: Hashable {
@@ -187,21 +192,21 @@ actor BibleRepository {
         ) { s in CrossRef(book: Self.text(s, 0), chapter: Self.int(s, 1), verse: Self.int(s, 2), verseEnd: Self.int(s, 3)) }
     }
 
-    /** Father commentary anywhere in a chapter. */
+    /** Father commentary anywhere in a chapter. Quotes without a source are never offered (Android #264). */
     func chapterQuotes(_ book: String, _ chapter: Int) -> [FatherQuote] {
-        quotes("SELECT book, chapter, verse, verse_end, father, year, source, text FROM father_quotes WHERE book = ? AND chapter = ? ORDER BY verse",
+        quotes("SELECT book, chapter, verse, verse_end, father, year, source, text FROM father_quotes WHERE source != '' AND book = ? AND chapter = ? ORDER BY verse",
                [book, chapter])
     }
 
     /** Church Father commentary on a verse. */
     func fatherQuotes(_ ref: VerseRef) -> [FatherQuote] {
-        quotes("SELECT book, chapter, verse, verse_end, father, year, source, text FROM father_quotes WHERE book = ? AND chapter = ? AND verse = ?",
+        quotes("SELECT book, chapter, verse, verse_end, father, year, source, text FROM father_quotes WHERE source != '' AND book = ? AND chapter = ? AND verse = ?",
                [ref.book, ref.chapter, ref.verse])
     }
 
     /** Everything one Father wrote on Scripture, in the order of the table. */
     func quotes(by father: String, limit: Int = 200) -> [FatherQuote] {
-        quotes("SELECT book, chapter, verse, verse_end, father, year, source, text FROM father_quotes WHERE father = ? ORDER BY rowid LIMIT ?",
+        quotes("SELECT book, chapter, verse, verse_end, father, year, source, text FROM father_quotes WHERE source != '' AND father = ? ORDER BY rowid LIMIT ?",
                [father, limit])
     }
 
@@ -227,7 +232,7 @@ actor BibleRepository {
     /** Father commentary mentioning `text`, or by a Father whose name matches. */
     func searchQuotes(_ text: String, limit: Int = 30) -> [FatherQuote] {
         let like = "%" + Self.escapeLike(text) + "%"
-        return quotes("SELECT book, chapter, verse, verse_end, father, year, source, text FROM father_quotes WHERE text LIKE ? ESCAPE '\\' OR father LIKE ? ESCAPE '\\' LIMIT ?",
+        return quotes("SELECT book, chapter, verse, verse_end, father, year, source, text FROM father_quotes WHERE source != '' AND (text LIKE ? ESCAPE '\\' OR father LIKE ? ESCAPE '\\') LIMIT ?",
                       [like, like, limit])
     }
 

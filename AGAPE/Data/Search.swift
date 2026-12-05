@@ -144,7 +144,10 @@ enum SearchEngine {
         }
 
         if q.count >= 3 {
-            for f in await model.bible.searchQuotes(q) where scope == .whole || books.contains(f.book) {
+            // The tradition filter runs after the query, so fetch more and keep the first 30 this Church sees.
+            let filters = content.traditionFilters
+            let seen = await model.bible.searchQuotes(q, limit: 120).filter { TraditionView.sees(filters, $0, tradition) }
+            for f in seen.filter({ scope == .whole || books.contains($0.book) }).prefix(30) {
                 let ref = content.passageLabel(Passage(f.book, f.chapter, f.verse), lang)
                 out.append(SearchHit(kind: .fathers, title: "\(f.father) · \(ref)", subtitle: f.text,
                                      target: .verse(book: f.book, chapter: f.chapter, verse: f.verse)))

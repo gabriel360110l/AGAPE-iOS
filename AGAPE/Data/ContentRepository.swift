@@ -41,6 +41,17 @@ final class ContentRepository {
         books.filter { $0.traditions.contains(tradition) && $0.chapterCount(language) > 0 }
     }
 
+    /** What each Church sees of the shared commentary and Fathers (see `TraditionView`). */
+    lazy var traditionFilters: TraditionFilters = load("tradition_filters.json") ?? TraditionFilters()
+
+    /**
+     * The chapter's commentary as `tradition` sees it: sentences resting on councils or formulas that Church does not
+     * receive are left out (never rewritten). Nil when the chapter has no commentary.
+     */
+    func commentary(_ book: String, _ chapter: Int, _ tradition: Tradition) -> ChapterCommentary? {
+        commentary(book, chapter).map { TraditionView.apply(traditionFilters, "\(book).\(chapter)", $0, tradition) }
+    }
+
     private var commentaries: [String: [Int: ChapterCommentary]] = [:]
 
     /** Written commentary for a chapter, or nil where only the provisional guide in the Bible database exists yet. */

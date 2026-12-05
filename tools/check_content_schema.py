@@ -31,6 +31,7 @@ FILES = {
     "content/councils.json": "[Council]",
     "content/council_texts.json": "[String: CouncilTexts]",
     "content/church.json": "ChurchFile",
+    "content/tradition_filters.json": "TraditionFilters",
     "content/verse_of_day.json": "VerseOfDayFile",
     "content/icons.json": "[IconEntry]",
     "content/saints_unified.json": "UnifiedSaints",

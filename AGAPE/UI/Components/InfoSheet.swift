@@ -77,6 +77,8 @@ struct CollapsibleCard<Content: View>: View {
     let title: String
     let summary: String?
     @Binding var open: Bool
+    /** What a tap does, for VoiceOver ("show how other churches see this"); the title already names the card. */
+    var actionHint: String? = nil
     @ViewBuilder var content: Content
 
     var body: some View {
@@ -104,6 +106,7 @@ struct CollapsibleCard<Content: View>: View {
             }
             .buttonStyle(.plain)
             .accessibilityValue(theme.t(open ? "section_expanded" : "section_collapsed"))
+            .accessibilityHint(actionHint ?? "")
             if open {
                 VStack(alignment: .leading, spacing: 0) { content }
                     .frame(maxWidth: .infinity, alignment: .leading)

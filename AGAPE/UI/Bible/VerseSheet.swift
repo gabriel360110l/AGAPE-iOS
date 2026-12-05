@@ -99,12 +99,17 @@ struct VerseSheet: View {
         .sheet(isPresented: $showImage) { VerseCardSheet(verses: [verse], reference: label) }
         .presentationDragIndicator(.visible)
         .agapeSheetBackground()
-        .task {
+        .task(id: "\(verse.ref.key)|\(model.tradition.rawValue)|\(lang.tag)") {
             let bible = model.bible
             noteText = savedNote
-            quotes = await bible.fatherQuotes(verse.ref)
+            // Only what this Church receives (Android #264): its own Fathers and notes, never another Church's.
+            let filters = model.content.traditionFilters
+            let tradition = model.tradition
+            quotes = await bible.fatherQuotes(verse.ref).filter { TraditionView.sees(filters, $0, tradition) }
             let v = verse.verse
-            fathers = await bible.fatherNotes(verse.book, verse.chapter, lang).filter { $0.verseFrom <= v && v <= $0.verseTo }
+            let chapterKey = "\(verse.book).\(verse.chapter)"
+            fathers = await bible.fatherNotes(verse.book, verse.chapter, lang)
+                .filter { $0.verseFrom <= v && v <= $0.verseTo && TraditionView.seesNote(filters, chapterKey, $0, tradition) }
             var previews: [RefPreview] = []
             for r in await bible.crossRefs(verse.ref, limit: 8) {
                 let p = Passage(r.book, r.chapter, r.verse, endVerse: r.verseEnd)
