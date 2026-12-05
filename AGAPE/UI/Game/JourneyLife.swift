@@ -32,10 +32,12 @@ struct SceneClock<Content: View>: View {
 struct LivingZoneScene: View {
     @Environment(\.agape) private var theme
     let zone: Zone
+    /** False to let the picture rest on its still moment, so only the stop to play moves on the map. */
+    var running = true
 
     var body: some View {
         let pal = zonePalette(zone, dark: theme.colors.isDark)
-        SceneClock { t in
+        SceneClock(running: running) { t in
             Canvas { ctx, size in drawLivingScene(ctx, size, zone, pal, t: t) }
         }
         .clipped()

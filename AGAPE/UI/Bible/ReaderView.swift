@@ -21,6 +21,8 @@ struct ReaderView: View {
     @State private var selection: Set<Int> = []
     @State private var detail: Verse?
     @State private var meaning: ChapterMeaning?
+    /** Bumped to scroll down to the Meaning section (from a verse without its own note). */
+    @State private var meaningJump = 0
     @State private var showPicker = false
     @State private var showCard = false
     @State private var copied = false
@@ -53,6 +55,7 @@ struct ReaderView: View {
                                 .id(v.verse)
                         }
                         ChapterMeaningSection(book: book, chapter: chapter, meaning: meaning) { b, ch, v in open(b, ch, v) }
+                            .id("meaning")
                         endCard.padding(.top, 28)
                     } else {
                         Spacer().frame(height: 200)
@@ -61,6 +64,7 @@ struct ReaderView: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 110)
             }
+            .onChange(of: meaningJump) { _, _ in withAnimation { proxy.scrollTo("meaning", anchor: .top) } }
             .task(id: "meaning.\(book).\(chapter).\(lang.tag).\(model.tradition.rawValue)") {
                 // Start empty on every new key, so a switch of Church never shows the previous Church's reading meanwhile.
                 meaning = nil
@@ -118,19 +122,18 @@ struct ReaderView: View {
             VerseCardSheet(verses: selectedVerses, reference: selectionReference)
         }
         .sheet(item: $detail) { v in
-            // iOS has no Meaning section under the text; the chapter guide (Info) is where the meaning is.
             VerseSheet(verse: v, openReference: { b, ch, verse in open(b, ch, verse) },
                        openMeaning: model.content.commentary(book, chapter) == nil ? nil : openMeaning)
         }
     }
 
-    /** From a verse without its own note to what the chapter means: the verse sheet closes, the chapter guide opens. */
+    /** From a verse without its own note to what the chapter means: the verse sheet closes, the page goes to its Meaning section. */
     private func openMeaning() {
         detail = nil
         Task {
-            // Let the verse sheet slide away before the guide comes up.
+            // Let the verse sheet slide away before the page moves.
             try? await Task.sleep(for: .milliseconds(350))
-            showInfo = true
+            meaningJump += 1
         }
     }
 

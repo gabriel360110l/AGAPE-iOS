@@ -75,11 +75,11 @@ private enum Ink {
     static let skin = c(0xFFE6B48C)
     static let skinShade = c(0xFFC98F67)
     static let skinDark = c(0xFFB97F57)
-    static let line = c(0xFF3B2618)
+    static let line = GameColors.sepiaInk
     static let white = c(0xFFFFFDF7)
-    static let gold = c(0xFFE9B949)
-    static let goldLight = c(0xFFFBE39B)
-    static let goldDeep = c(0xFFA77A1E)
+    static let gold = GameColors.gold
+    static let goldLight = GameColors.goldLight
+    static let goldDeep = GameColors.goldDeep
     static let wood = c(0xFF8B5A2B)
     static let woodDark = c(0xFF5E3A1A)
     static let stone = c(0xFFE3D3B0)
@@ -87,7 +87,7 @@ private enum Ink {
     static let leaf = c(0xFF4E8F43)
     static let leafLight = c(0xFF79B45E)
     static let olive = c(0xFF7D8F4C)
-    static let shadow = c(0x33000000)
+    static let shadow = GameColors.shadow
     /** The flame of the lamps (Fixed.flame and Fixed.flameCore). */
     static let flame = c(0xFFF2B655)
     static let flameCore = c(0xFFFFF3C4)
@@ -646,7 +646,8 @@ private func drawDove(_ p: Pen, _ x: CGFloat, _ y: CGFloat, _ d: CGFloat) {
  * flocks), `front` over everything.
  */
 func drawZoneScene(_ ctx: GraphicsContext, _ size: CGSize, _ zone: Zone, _ pal: ZonePalette, t: Double = 0,
-                   behind: ((GraphicsContext, CGSize) -> Void)? = nil, front: ((GraphicsContext, CGSize) -> Void)? = nil) {
+                   behind: ((GraphicsContext, CGSize) -> Void)? = nil, front: ((GraphicsContext, CGSize) -> Void)? = nil,
+                   props: [Prop]? = nil) {
     let w = size.width, h = size.height
     ctx.fill(Path(CGRect(origin: .zero, size: size)),
              with: .linearGradient(Gradient(colors: [pal.skyTop, pal.skyLow]), startPoint: .zero, endPoint: CGPoint(x: 0, y: h * 0.72)))
@@ -686,10 +687,10 @@ func drawZoneScene(_ ctx: GraphicsContext, _ size: CGSize, _ zone: Zone, _ pal: 
         ctx.fill(sea, with: .color(pal.water))
     }
     behind?(ctx, size)
-    let props = propsOf(zone)
-    // Two main landmarks, one on each side, and a smaller one between.
+    let props = props ?? propsOf(zone)
+    // Two main landmarks, one on each side, and a smaller one between (a scene may bring fewer).
     let phases: [Double] = [2.1, 0.4, 3.3]
-    for index in [1, 0, 2] {
+    for index in [1, 0, 2] where props.indices.contains(index) {
         let box = scenePropBox(size, index)
         drawLivingProp(ctx, props[index], pal, at: box.at, side: box.side, t: t, phase: phases[index])
     }
@@ -874,39 +875,8 @@ struct PropArt: View {
 
 // MARK: - Figures: Bible people in round medallions, in the manner of an icon
 
-enum Figure: CaseIterable {
-    case treeOfLife, noah, abraham, joseph, moses, david, solomon, elijah, isaiah, peter, paul
-
-    var nameKey: String {
-        switch self {
-        case .treeOfLife: "journey_fig_tree"
-        case .noah: "journey_fig_noah"
-        case .abraham: "journey_fig_abraham"
-        case .joseph: "journey_fig_joseph"
-        case .moses: "journey_fig_moses"
-        case .david: "journey_fig_david"
-        case .solomon: "journey_fig_solomon"
-        case .elijah: "journey_fig_elijah"
-        case .isaiah: "journey_fig_isaiah"
-        case .peter: "journey_fig_peter"
-        case .paul: "journey_fig_paul"
-        }
-    }
-}
-
-/** The figures of a zone, taken in turn along the path; Genesis's Egypt chapters show Joseph, the rest of Egypt Moses. */
-func figuresOf(_ zone: Zone, _ book: String) -> [Figure] {
-    switch zone {
-    case .eden: [.treeOfLife]
-    case .flood: [.noah]
-    case .babel: [.abraham]
-    case .egypt: book == "GEN" ? [.joseph] : [.moses]
-    case .land: [.david, .solomon]
-    case .exile: [.elijah, .isaiah]
-    case .galilee: [.peter]
-    case .church: [.paul]
-    }
-}
+/** The medallion figures of a zone, taken in turn along the path (see `Figures.ofZone`). */
+func figuresOf(_ zone: Zone, _ book: String) -> [JourneyFigure] { Figures.ofZone(zone, book) }
 
 private enum Hair { case long, short, curly, bald }
 private enum Beard { case shaven, short, long, pointed }
@@ -916,11 +886,25 @@ private struct Look {
     let hair: Hair
     let hairARGB: UInt32
     let beard: Beard
-    let mantle: Color
-    let tunic: Color
+    let mantleARGB: UInt32
+    let tunicARGB: UInt32
     let sign: Sign
     var crown = false
-    var sky: (Color, Color)? = nil
+    var skyARGB: (UInt32, UInt32)? = nil
+
+    init(hair: Hair, hairARGB: UInt32, beard: Beard, mantle: UInt32, tunic: UInt32, sign: Sign, crown: Bool = false, sky: (UInt32, UInt32)? = nil) {
+        self.hair = hair; self.hairARGB = hairARGB; self.beard = beard; mantleARGB = mantle; tunicARGB = tunic
+        self.sign = sign; self.crown = crown; skyARGB = sky
+    }
+
+    // Mantles, tunics and skies are earth pigments, toned down to sit with parchment and sepia (see `iconTone`).
+    var mantle: Color { iconTone(argb: mantleARGB) }
+    var tunic: Color { iconTone(argb: tunicARGB) }
+    var sky: (Color, Color)? { skyARGB.map { (iconTone(argb: $0.0), iconTone(argb: $0.1)) } }
+    /** The toned colours as numbers, for the test that keeps them muted. */
+    var toned: [GameRGB] {
+        [mantleARGB, tunicARGB].map { iconTone(GameRGB(argb: $0)) } + (skyARGB.map { [iconTone(GameRGB(argb: $0.0)), iconTone(GameRGB(argb: $0.1))] } ?? [])
+    }
 
     var hairColor: Color { c(hairARGB) }
 
@@ -931,38 +915,52 @@ private struct Look {
     }
 }
 
-private let looks: [Figure: Look] = [
-    .noah: Look(hair: .long, hairARGB: 0xFFE9E4DA, beard: .long, mantle: c(0xFF3E6E9E), tunic: c(0xFFE3D2A8), sign: .dove),
-    .abraham: Look(hair: .long, hairARGB: 0xFFF2EEE6, beard: .long, mantle: c(0xFFB5523B), tunic: c(0xFFEBD8A8), sign: .stars,
-                   sky: (c(0xFF1F2860), c(0xFF46519A))),
-    .joseph: Look(hair: .short, hairARGB: 0xFF3B2414, beard: .shaven, mantle: c(0xFF2F7DBF), tunic: c(0xFFF3E6C4), sign: .coat),
-    .moses: Look(hair: .long, hairARGB: 0xFFD9D2C4, beard: .long, mantle: c(0xFFB33A2E), tunic: c(0xFF2F5D7C), sign: .staffTablets),
-    .david: Look(hair: .curly, hairARGB: 0xFF6B3A1C, beard: .short, mantle: c(0xFF7A3D8F), tunic: c(0xFFF0DFB4), sign: .harp, crown: true),
-    .solomon: Look(hair: .short, hairARGB: 0xFF3B2414, beard: .short, mantle: c(0xFF2F5D7C), tunic: c(0xFFF0DFB4), sign: .temple, crown: true),
-    .elijah: Look(hair: .long, hairARGB: 0xFF8C8378, beard: .long, mantle: c(0xFF8A4B2A), tunic: c(0xFFD9C49A), sign: .fire,
-                  sky: (c(0xFFE85A2A), c(0xFFFFC46B))),
-    .isaiah: Look(hair: .long, hairARGB: 0xFFCFC7BA, beard: .long, mantle: c(0xFF2E7A62), tunic: c(0xFFEADDBE), sign: .scroll),
-    .peter: Look(hair: .curly, hairARGB: 0xFFE6E1D8, beard: .short, mantle: c(0xFFE0B23E), tunic: c(0xFF2F5D9C), sign: .keys),
-    .paul: Look(hair: .bald, hairARGB: 0xFF4A2E1C, beard: .pointed, mantle: c(0xFFB33A2E), tunic: c(0xFF2F5D9C), sign: .letter),
+private let looks: [String: Look] = [
+    Figures.noah.id: Look(hair: .long, hairARGB: 0xFFE9E4DA, beard: .long, mantle: 0xFF3E6E9E, tunic: 0xFFE3D2A8, sign: .dove),
+    Figures.abraham.id: Look(hair: .long, hairARGB: 0xFFF2EEE6, beard: .long, mantle: 0xFFB5523B, tunic: 0xFFEBD8A8, sign: .stars,
+                             sky: (0xFF1F2860, 0xFF46519A)),
+    Figures.joseph.id: Look(hair: .short, hairARGB: 0xFF3B2414, beard: .shaven, mantle: 0xFF2F7DBF, tunic: 0xFFF3E6C4, sign: .coat),
+    Figures.moses.id: Look(hair: .long, hairARGB: 0xFFD9D2C4, beard: .long, mantle: 0xFFB33A2E, tunic: 0xFF2F5D7C, sign: .staffTablets),
+    Figures.david.id: Look(hair: .curly, hairARGB: 0xFF6B3A1C, beard: .short, mantle: 0xFF7A3D8F, tunic: 0xFFF0DFB4, sign: .harp, crown: true),
+    Figures.solomon.id: Look(hair: .short, hairARGB: 0xFF3B2414, beard: .short, mantle: 0xFF2F5D7C, tunic: 0xFFF0DFB4, sign: .temple, crown: true),
+    Figures.elijah.id: Look(hair: .long, hairARGB: 0xFF8C8378, beard: .long, mantle: 0xFF8A4B2A, tunic: 0xFFD9C49A, sign: .fire,
+                            sky: (0xFFE85A2A, 0xFFFFC46B)),
+    Figures.isaiah.id: Look(hair: .long, hairARGB: 0xFFCFC7BA, beard: .long, mantle: 0xFF2E7A62, tunic: 0xFFEADDBE, sign: .scroll),
+    Figures.peter.id: Look(hair: .curly, hairARGB: 0xFFE6E1D8, beard: .short, mantle: 0xFFE0B23E, tunic: 0xFF2F5D9C, sign: .keys),
+    Figures.paul.id: Look(hair: .bald, hairARGB: 0xFF4A2E1C, beard: .pointed, mantle: 0xFFB33A2E, tunic: 0xFF2F5D9C, sign: .letter),
 ]
+
+/** Joseph's coat of many colours (Genesis 37:3), in the same earth pigments. */
+private let coatARGB: [UInt32] = [0xFFE85A4F, 0xFFF4D35E, 0xFF6CC070, 0xFF4C9BE0]
+private let coatColours: [Color] = coatARGB.map { iconTone(argb: $0) }
+
+/** Every colour a medallion's figure wears or stands against, for the test that keeps them muted. */
+var medallionColours: [GameRGB] { looks.values.flatMap(\.toned) + coatARGB.map { iconTone(GameRGB(argb: $0)) } }
+
 
 /** A Bible figure in its round medallion, with a gold rim, against the zone's sky. */
 struct FigureMedallion: View {
     @Environment(\.agape) private var theme
-    let figure: Figure
+    let figure: JourneyFigure
     let zone: Zone
     var size: CGFloat = 76
+    /** Drawn as a sepia study (a story not played yet, see `SceneTone`). */
+    var sepia = false
 
     var body: some View {
         let pal = zonePalette(zone, dark: theme.colors.isDark)
-        Canvas { ctx, s in drawMedallion(pen(ctx, s), figure, pal) }
+        Canvas { ctx, s in
+            var g = ctx
+            if sepia { g.addFilter(.colorMatrix(sepiaMatrix)) }
+            drawMedallion(pen(g, s), figure, pal)
+        }
             .frame(width: size, height: size)
             .accessibilityHidden(true)
     }
 }
 
-private func drawMedallion(_ p: Pen, _ figure: Figure, _ pal: ZonePalette) {
-    let look = looks[figure]
+private func drawMedallion(_ p: Pen, _ figure: JourneyFigure, _ pal: ZonePalette) {
+    let look = looks[figure.id]
     p.oval(50, 97, 70, 6, Ink.shadow)
     let rim = Path(ellipseIn: CGRect(origin: p.o(2, 0), size: p.s(96, 96)))
     p.fill(rim, .radialGradient(Gradient(colors: [Ink.goldLight, Ink.gold, Ink.goldDeep]), center: p.o(40, 36), startRadius: 0, endRadius: 60 * p.k))
@@ -977,7 +975,7 @@ private func drawMedallion(_ p: Pen, _ figure: Figure, _ pal: ZonePalette) {
     let sky = look?.sky ?? (pal.skyTop, pal.skyLow)
     q.fill(Path(CGRect(origin: p.o(9, 7), size: p.s(82, 82))),
            .linearGradient(Gradient(colors: [sky.0, sky.1]), startPoint: p.o(0, 7), endPoint: p.o(0, 89)))
-    if figure == .treeOfLife {
+    if figure.id == Figures.treeOfLife.id {
         drawTreeOfLife(q)
     } else if let look {
         drawBust(q, look)
@@ -1030,11 +1028,10 @@ private func drawBust(_ p: Pen, _ look: Look) {
     p.fill(p.path { s in s.m(8, 100); s.c(12, 80, 26, 66, 40, 63); s.l(60, 63); s.c(74, 66, 88, 80, 92, 100); s.z() }, look.mantle)
     if look.sign == .coat {
         // Joseph's coat of many colours (Genesis 37:3).
-        let stripes: [UInt32] = [0xFFE85A4F, 0xFFF4D35E, 0xFF6CC070, 0xFF4C9BE0]
-        for (i, col) in stripes.enumerated() {
+        for (i, col) in coatColours.enumerated() {
             let d = CGFloat(i)
-            p.stroke(p.path { s in s.m(14 + d * 6, 100); s.c(20 + d * 5, 86, 30 + d * 3, 74, 42, 66) }, c(col), 3)
-            p.stroke(p.path { s in s.m(86 - d * 6, 100); s.c(80 - d * 5, 86, 70 - d * 3, 74, 58, 66) }, c(col), 3)
+            p.stroke(p.path { s in s.m(14 + d * 6, 100); s.c(20 + d * 5, 86, 30 + d * 3, 74, 42, 66) }, col, 3)
+            p.stroke(p.path { s in s.m(86 - d * 6, 100); s.c(80 - d * 5, 86, 70 - d * 3, 74, 58, 66) }, col, 3)
         }
     }
     p.fill(p.path { s in s.m(40, 63); s.l(60, 63); s.l(50, 82); s.z() }, look.tunic)
@@ -1205,9 +1202,15 @@ private enum Pilgrim {
 struct Tobias: View {
     var size: CGFloat = 74
     var sad = false
+    /** Drawn as a sepia study (a story not played yet, see `SceneTone`). */
+    var sepia = false
 
     var body: some View {
-        Canvas { ctx, s in drawTobias(pen(ctx, s), sad: sad) }
+        Canvas { ctx, s in
+            var g = ctx
+            if sepia { g.addFilter(.colorMatrix(sepiaMatrix)) }
+            drawTobias(pen(g, s), sad: sad)
+        }
             .frame(width: size, height: size * 1.16)
             .accessibilityHidden(true)
     }

@@ -47,6 +47,8 @@ final class SettingsStore {
     var place: Place? { didSet { defaults.set(place?.encoded, forKey: "place") } }
     var prayerNotifications: Bool { didSet { defaults.set(prayerNotifications, forKey: "prayer_notifications") } }
     var inactivityReminders: Bool { didSet { defaults.set(inactivityReminders, forKey: "inactivity_reminders") } }
+    /** The Bible Journey's invitation to the next stop (opt-in, at most one invitation a day, see `DailyInvitation`). */
+    var journeyReminders: Bool { didSet { defaults.set(journeyReminders, forKey: "journey_reminders") } }
     /** The verse of the day as a notification each morning, at `verseMinutes` after midnight. */
     var dailyVerse: Bool { didSet { defaults.set(dailyVerse, forKey: "daily_verse") } }
     var verseMinutes: Int { didSet { defaults.set(verseMinutes, forKey: "verse_minutes") } }
@@ -95,6 +97,7 @@ final class SettingsStore {
         place = Place.decode(defaults.string(forKey: "place"))
         prayerNotifications = defaults.bool(forKey: "prayer_notifications")
         inactivityReminders = defaults.bool(forKey: "inactivity_reminders")
+        journeyReminders = defaults.bool(forKey: "journey_reminders")
         dailyVerse = defaults.bool(forKey: "daily_verse")
         verseMinutes = defaults.object(forKey: "verse_minutes") as? Int ?? 8 * 60
         streakReminder = defaults.bool(forKey: "streak_reminder")

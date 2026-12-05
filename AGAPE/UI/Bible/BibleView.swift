@@ -245,37 +245,39 @@ private struct BookCard: View {
         Button(action: onOpen) {
             ZStack(alignment: .bottomLeading) {
                 BookArtView(book: book.id)
-                LinearGradient(stops: [
-                    .init(color: c.surface.opacity(0), location: 0.25),
-                    .init(color: c.surface.opacity(0.82), location: 0.58),
-                    .init(color: c.surface, location: 0.82),
-                ], startPoint: .top, endPoint: .bottom)
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 0) {
                     if book.deuterocanonical {
-                        Text(theme.t("bible_deutero")).textRole(theme.type.labelSmall).foregroundStyle(c.ink.opacity(0.75)).lineLimit(1)
-                            .padding(.horizontal, 6).padding(.vertical, 2)
+                        Text(theme.t("bible_deutero")).textRole(theme.type.labelSmall).foregroundStyle(c.inkMuted).lineLimit(1)
+                            .padding(.horizontal, 8).padding(.vertical, 1)
                             .background(c.surface.opacity(0.85), in: Capsule())
+                            .padding(8)
                     }
                     Spacer(minLength: 0)
-                    Text(book.name[theme.language]).textRole(theme.type.titleMedium).foregroundStyle(c.ink)
-                        .lineLimit(2).minimumScaleFactor(0.85)
-                        .padding(.trailing, journey != nil ? 30 : 0)
-                    HStack {
-                        Text(theme.plural("bible_chapters", chapters)).textRole(theme.type.labelSmall).foregroundStyle(c.inkMuted).lineLimit(1)
-                        Spacer(minLength: 0)
-                        if done { Text("✓").textRole(theme.type.labelLarge).foregroundStyle(c.accentText) }
-                    }
-                    Capsule().fill(progress > 0 ? c.line.opacity(0.6) : .clear).frame(height: 3)
-                        .overlay(alignment: .leading) {
-                            if progress > 0 {
-                                GeometryReader { g in
-                                    Capsule().fill(done ? c.accent : c.primary.opacity(0.8))
-                                        .frame(width: g.size.width * min(max(progress, 0.04), 1))
+                    // The name, chapter count and progress sit on a flat veil of the card's own colour, so they stay
+                    // crisp over any scene in light and dark mode (BookArtTests keeps them at 4.5:1).
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(book.name[theme.language]).textRole(theme.type.titleMedium).foregroundStyle(c.ink)
+                            .lineLimit(2).minimumScaleFactor(0.85)
+                            .padding(.trailing, journey != nil ? 30 : 0)
+                        HStack {
+                            Text(theme.plural("bible_chapters", chapters)).textRole(theme.type.labelSmall).foregroundStyle(c.inkMuted).lineLimit(1)
+                            Spacer(minLength: 0)
+                            if done { Text("✓").textRole(theme.type.labelLarge).foregroundStyle(c.accentText) }
+                        }
+                        Capsule().fill(progress > 0 ? c.line.opacity(0.6) : .clear).frame(height: 3)
+                            .overlay(alignment: .leading) {
+                                if progress > 0 {
+                                    GeometryReader { g in
+                                        Capsule().fill(done ? c.accent : c.primary.opacity(0.8))
+                                            .frame(width: g.size.width * min(max(progress, 0.04), 1))
+                                    }
                                 }
                             }
-                        }
+                    }
+                    .padding(EdgeInsets(top: 8, leading: 12, bottom: 12, trailing: 12))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(BookCardVeil.color(c.surface))
                 }
-                .padding(12)
             }
             .aspectRatio(1.18, contentMode: .fit)
             .clipShape(theme.cardShape)

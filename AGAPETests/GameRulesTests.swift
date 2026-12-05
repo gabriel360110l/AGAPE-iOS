@@ -630,7 +630,9 @@ final class GameRulesTests: XCTestCase {
             XCTAssertEqual(propsOf(zone).count, 4)
             XCTAssertFalse(figuresOf(zone, "GEN").isEmpty)
         }
-        XCTAssertEqual(Set(Zone.allCases.flatMap { figuresOf($0, "GEN") + figuresOf($0, "EXO") }), Set(Figure.allCases))
+        // Every medallion figure (the portraits and the tree of life) stands in some landscape; the players and the guide do not.
+        XCTAssertEqual(Set(Zone.allCases.flatMap { figuresOf($0, "GEN") + figuresOf($0, "EXO") }),
+                       Set(Figures.all.filter { $0.role == .portrait || $0.role == .symbol }))
     }
 
     func testARealLevelIsBuiltTheSameWayTwice() async {
@@ -709,7 +711,7 @@ final class GameRulesTests: XCTestCase {
                     "journey_gate_open", "journey_gate_enter", "journey_show_earlier", "journey_mist",
                     "journey_goal", "journey_goal_todo", "journey_goal_done", "journey_lamp_days#one", "journey_lamp_days#other",
                     "journey_review_due#one", "journey_out_practise#other", "journey_stars#other"]
-            + QuestionKind.allCases.map(\.labelKey) + Figure.allCases.map(\.nameKey) + Zone.allCases.map(zoneNameKey)
+            + QuestionKind.allCases.map(\.labelKey) + Figures.all.map { figureNameKey($0.id) } + Zone.allCases.map(zoneNameKey)
         for key in used {
             XCTAssertNotNil(en[key], key)
             XCTAssertNotNil(nl[key], key)

@@ -73,6 +73,9 @@ enum Reminders {
     private static let hourPrefix = "agape.hour."
     private static let customPrefix = "agape.custom."
     private static let inactiveId = "agape.inactive"
+    private static let journeyPrefix = "agape.journey."
+    /** When the invitations were last planned for, so a new plan knows whether one already went out today. */
+    private static let plannedKey = "invitations_planned"
     private static let versePrefix = "agape.verse."
     private static let streakPrefix = "agape.streak."
     /** iOS keeps at most 64 pending notifications; a week of verses and three evenings stay well inside that. */
@@ -86,12 +89,20 @@ enum Reminders {
      * How many own reminders fit beside the hours, a week of verses, the streak evenings and the invitation, so the
      * total never passes iOS's limit of 64 pending notifications (above it iOS silently drops the rest).
      */
-    static func customBudget(hours: Int, verses: Bool, streak: Bool, inactivity: Bool, plan: Bool = false) -> Int {
-        max(0, pendingLimit - hours - (verses ? verseDays : 0) - (streak ? streakDays : 0) - (inactivity ? 1 : 0) - (plan ? 1 : 0))
+    static func customBudget(hours: Int, verses: Bool, streak: Bool, inactivity: Bool, plan: Bool = false, journey: Bool = false) -> Int {
+        max(0, pendingLimit - hours - (verses ? verseDays : 0) - (streak ? streakDays : 0) - invitationSlots(inactivity: inactivity, journey: journey)
+            - (plan ? 1 : 0))
+    }
+
+    /** The invitations planned ahead: one per day of `DailyInvitation.horizonDays` with the Journey on, else the one welcome back. */
+    static func invitationSlots(inactivity: Bool, journey: Bool) -> Int {
+        journey ? DailyInvitation.horizonDays : (inactivity ? 1 : 0)
     }
     /** The Bible and the progress for the verse and streak notifications, handed over when the app starts. */
     private static var bible: BibleRepository?
     private static var progress: ProgressStore?
+    /** The game, for the Journey's invitation (its goal of the day and the next stop). */
+    private static var game: GameStore?
     /** Bumped on every reschedule, so an older run still reading verses does not add them after a newer one. */
     private static var generation = 0
     static let bellFile = "church_bell.wav"
@@ -102,9 +113,10 @@ enum Reminders {
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
     }
 
-    static func attach(bible: BibleRepository, progress: ProgressStore) {
+    static func attach(bible: BibleRepository, progress: ProgressStore, game: GameStore? = nil) {
         self.bible = bible
         self.progress = progress
+        if let game { self.game = game }
     }
 
     /** Replaces all scheduled AGAPE notifications with the current choices. */
@@ -164,7 +176,8 @@ enum Reminders {
                     .reduce(0) { $0 + (settings.followsSun($1.hourId) ? sunDays : 1) }
             } ?? 0
             let budget = customBudget(hours: hours, verses: settings.dailyVerse, streak: settings.streakReminder,
-                                      inactivity: settings.inactivityReminders, plan: settings.planReminderPlan != nil)
+                                      inactivity: settings.inactivityReminders, plan: settings.planReminderPlan != nil,
+                                      journey: settings.journeyReminders)
             for reminder in CustomReminder.all(settings).prefix(budget) {
                 let note = UNMutableNotificationContent()
                 note.title = reminder.label.isEmpty ? L("moment_default", lang) : reminder.label
@@ -175,14 +188,64 @@ enum Reminders {
                 center.add(UNNotificationRequest(identifier: customPrefix + reminder.id, content: note, trigger: trigger))
             }
         }
-        if settings.inactivityReminders {
-            let note = UNMutableNotificationContent()
-            note.title = L("notif_inactive_title", lang)
-            note.body = L("notif_inactive_text", lang)
-            note.userInfo = ["link": "agape://home"]
-            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: Double(inactiveAfterDays) * 86_400, repeats: false)
-            center.add(UNNotificationRequest(identifier: inactiveId, content: note, trigger: trigger))
+        scheduleInvitations(settings: settings, content: content)
+    }
+
+    /**
+     * The day's one gentle invitation, planned ahead (see `DailyInvitation.plan`): "come back" after a few days away,
+     * or the Bible Journey's next stop on afternoons when the day's goal is still open. Quiet from 21:00 to 09:00;
+     * one a day for both together. Called with every reschedule and again when a level is finished, so a goal
+     * reached today takes back today's Journey invitation.
+     */
+    static func scheduleInvitations(settings: SettingsStore, content: ContentRepository) {
+        let center = UNUserNotificationCenter.current()
+        let defaults = UserDefaults.standard
+        let now = Date()
+        let calendar = Calendar.current
+        let earlier = (defaults.array(forKey: plannedKey) as? [Double] ?? []).map { Date(timeIntervalSince1970: $0) }
+        // What was planned for earlier today has gone out; what was still ahead is planned again below.
+        let sentToday = earlier.filter { $0 <= now && calendar.isDate($0, inSameDayAs: now) }
+        center.removePendingNotificationRequests(withIdentifiers: [inactiveId] + (0..<DailyInvitation.horizonDays).map { journeyPrefix + "\($0)" })
+        let lang = settings.language
+        let goalDone: Bool = game.map { g in
+            let today = g.today(now)
+            return DailyGoal.done(g.state, today, readToday: progress?.readDays.contains(today) ?? false) >= DailyGoal.levels
+        } ?? false
+        let journeyOn = settings.journeyReminders && game != nil
+        let plan = DailyInvitation.plan(now: now, calendar: calendar, lastOpened: now, sentToday: !sentToday.isEmpty,
+                                        welcomeBackOn: settings.inactivityReminders, journeyOn: journeyOn, goalDoneToday: goalDone)
+        // The Journey's next stop, by name: "Genesis 4", or "Milestone".
+        let stopName: String? = game.flatMap { g in
+            GamePath.currentStop(g.worlds(content, settings.currentTradition, lang), g.state.stars).map { stop in
+                stop.milestone ? L("journey_milestone", lang) : "\(content.bookName(stop.book, lang)) \(stop.chapter)"
+            }
         }
+        var planned = sentToday
+        for (i, item) in plan.enumerated() {
+            let note = UNMutableNotificationContent()
+            let id: String
+            switch item.kind {
+            case .welcomeBack:
+                note.title = L("notif_inactive_title", lang)
+                note.body = L("notif_inactive_text", lang)
+                note.userInfo = ["link": "agape://home"]
+                id = inactiveId
+            case .journey:
+                guard let stopName else { continue }
+                note.title = L("notif_journey_title", lang)
+                note.body = L("notif_journey_text", lang, stopName)
+                note.userInfo = ["link": "agape://journey"]
+                // Android gives it a quiet channel of its own; on iOS it arrives without sound or lighting the
+                // screen, grouped on its own thread.
+                note.interruptionLevel = .passive
+                note.threadIdentifier = "journey"
+                id = journeyPrefix + "\(i)"
+            }
+            let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: item.at)
+            center.add(UNNotificationRequest(identifier: id, content: note, trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)))
+            planned.append(item.at)
+        }
+        defaults.set(planned.map(\.timeIntervalSince1970), forKey: plannedKey)
     }
 
     /** One notification per morning for the coming week, each with that day's verse written out. */

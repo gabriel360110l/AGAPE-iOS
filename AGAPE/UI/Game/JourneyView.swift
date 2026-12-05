@@ -243,14 +243,14 @@ private enum PathMetrics {
 
 /** The path's colours: sand, its shaded edge, and gold where the reader has already walked. */
 private enum PathInk {
-    static let walked = Color(argb: 0xFFF2C14E)
-    static let walkedGlow = Color(argb: 0x66FFE08A)
-    static let current = Color(argb: 0xFFE0603E)
-    static let currentDeep = Color(argb: 0xFFB2452A)
-    static let gold = Color(argb: 0xFFF2C14E)
-    static let goldDeep = Color(argb: 0xFFC98E1C)
-    static let stone = Color(argb: 0xFFE6DFD2)
-    static let stoneDeep = Color(argb: 0xFFBDB3A2)
+    static let walked = GameColors.pathWalked
+    static let walkedGlow = GameColors.pathWalkedGlow
+    static let current = GameColors.pathCurrent
+    static let currentDeep = GameColors.pathCurrentDeep
+    static let gold = GameColors.pathWalked
+    static let goldDeep = GameColors.pathGoldDeep
+    static let stone = GameColors.pathStone
+    static let stoneDeep = GameColors.pathStoneDeep
 }
 
 // MARK: - The Journey
@@ -393,7 +393,9 @@ struct JourneyView: View {
                                 prev: prev.flatMap { Zones.of($0) == zone ? $0 : nil }, next: next,
                                 walkedIn: prev.map { (stars[$0.id] ?? 0) > 0 && (levelStars > 0 || level == current) } ?? false,
                                 walkedOut: next.map { levelStars > 0 && ((stars[$0.id] ?? 0) > 0 || $0 == current) } ?? false,
-                                ahead: current.map { max(level.indexInWorld - $0.indexInWorld, 0) } ?? 0
+                                ahead: current.map { max(level.indexInWorld - $0.indexInWorld, 0) } ?? 0,
+                                scene: level.milestone ? nil : Scenes.startingAt(model.game.scenes, level.book, level.chapter),
+                                allStars: stars
                             ) {
                                 nav.open(.journeyLevel(id: level.id))
                             }
@@ -452,7 +454,7 @@ private struct WorldHero: View {
         if let first = at ?? world.levels.first {
             let zone = Zones.of(first)
             ZStack(alignment: .topLeading) {
-                LivingZoneScene(zone: zone)
+                LivingZoneScene(zone: zone, running: false)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(world.subtitle[lang]).textRole(theme.type.labelMedium).foregroundStyle(c.inkMuted)
                     Text(world.title[lang]).textRole(theme.type.titleLarge).foregroundStyle(c.ink)
@@ -483,7 +485,7 @@ private struct ZoneBand: View {
     var body: some View {
         let c = theme.colors
         ZStack(alignment: .top) {
-            LivingZoneScene(zone: zone)
+            LivingZoneScene(zone: zone, running: false)
             HStack(spacing: 8) {
                 FigureMedallion(figure: figuresOf(zone, book)[0], zone: zone, size: 36)
                 Text(theme.t(zoneNameKey(zone))).textRole(theme.type.titleSmall).foregroundStyle(c.ink)
@@ -583,24 +585,24 @@ private struct MistEnd: View {
 }
 
 /** The daily goal: one level, or a chapter read; a simple check when it is done. */
-private struct GoalCard: View {
+struct GoalCard: View {
     @Environment(\.agape) private var theme
     let done: Int
 
     var body: some View {
-        let c = theme.colors
+        let ink = theme.gameInk
         let reached = done >= DailyGoal.levels
-        AgapeCard(padding: 14) {
+        GamePanel {
             HStack(spacing: 12) {
                 OilLamp(size: 28, lit: reached)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(theme.t("journey_goal")).textRole(theme.type.titleSmall).foregroundStyle(c.ink)
-                    Text(theme.t(reached ? "journey_goal_done" : "journey_goal_todo")).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
+                    Text(theme.t("journey_goal")).gameText(GameType.body.weight(600)).foregroundStyle(ink.ink)
+                    Text(theme.t(reached ? "journey_goal_done" : "journey_goal_todo")).gameText(GameType.small).foregroundStyle(ink.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
                 if reached {
-                    Image(systemName: "checkmark").font(.system(size: 18, weight: .semibold)).foregroundStyle(c.primary)
+                    Image(systemName: "checkmark").font(.system(size: 18, weight: .semibold)).foregroundStyle(ink.rule)
                 }
             }
         }
@@ -608,24 +610,30 @@ private struct GoalCard: View {
     }
 }
 
-private struct ReviewCard: View {
+/** Mistakes due again: a panel that opens the review round. */
+struct ReviewCard: View {
     @Environment(\.agape) private var theme
     let due: Int
     let open: () -> Void
 
     var body: some View {
-        let c = theme.colors
-        AgapeCard(padding: 14, action: open) {
-            HStack(spacing: 12) {
-                Image(systemName: "arrow.counterclockwise").font(.system(size: 22)).foregroundStyle(c.accent).frame(width: 28)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(theme.t("journey_review")).textRole(theme.type.titleSmall).foregroundStyle(c.ink)
-                    Text(theme.plural("journey_review_due", due)).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
+        let ink = theme.gameInk
+        Button(action: open) {
+            GamePanel {
+                HStack(spacing: 12) {
+                    Image(systemName: "arrow.counterclockwise").font(.system(size: 22)).foregroundStyle(ink.rule).frame(width: 28)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(theme.t("journey_review")).gameText(GameType.body.weight(600)).foregroundStyle(ink.ink)
+                        Text(theme.plural("journey_review_due", due)).gameText(GameType.small).foregroundStyle(ink.muted)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").foregroundStyle(ink.muted)
                 }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right").foregroundStyle(c.inkFaint)
             }
         }
+        .buttonStyle(PressableStyle())
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 }
 
@@ -666,6 +674,9 @@ private struct LevelStop: View {
     let walkedIn: Bool
     let walkedOut: Bool
     let ahead: Int
+    /** The story that begins at this stop, shown as a picture beside the path. */
+    var scene: JourneyScene?
+    var allStars: [String: Int] = [:]
     let onTap: () -> Void
 
     var body: some View {
@@ -678,9 +689,11 @@ private struct LevelStop: View {
         let side: CGFloat = swing > 0 ? -1 : 1
         let mist = ahead <= 0 ? 0 : min(Double(ahead) / Double(GamePath.ahead + 1), 0.9)
         let figures = figuresOf(zone, level.book)
-        let figure: Figure? = !level.milestone && level.step % 6 == 3 && bookTitle == nil && !isCurrent
+        // A story's first stop shows the story as a picture beside the path; elsewhere a figure or a landmark stands there.
+        let shownScene = bookTitle == nil ? scene : nil
+        let figure: JourneyFigure? = shownScene == nil && !level.milestone && level.step % 6 == 3 && bookTitle == nil && !isCurrent
             ? figures[(level.step / 6) % figures.count] : nil
-        let showProp = figure == nil && bookTitle == nil && !isCurrent && level.indexInWorld % 2 == 1 && !level.milestone
+        let showProp = shownScene == nil && figure == nil && bookTitle == nil && !isCurrent && level.indexInWorld % 2 == 1 && !level.milestone
         let stateLabel: String = stars > 0 ? theme.plural("journey_stars", stars)
             : isCurrent ? theme.t("journey_next") : !unlocked ? theme.t("journey_locked") : ""
         GeometryReader { geo in
@@ -725,7 +738,7 @@ private struct LevelStop: View {
 
                 // The living touch of this stretch (a butterfly, a wave, a sheep), on the edge away from the bend; it
                 // has its own layer, so only this small drawing follows the clock.
-                SceneClock { t in
+                SceneClock(running: isCurrent) { t in
                     Canvas { ctx, size in
                         let edge = size.width / 2 - side * (size.width / 2 - 40)
                         drawGroundLife(ctx, size, zone, pal, seed: Int(truncatingIfNeeded: QuizGenerator.seed(level.id)), t: t, edgeX: edge, fade: 1 - mist)
@@ -738,12 +751,17 @@ private struct LevelStop: View {
                     if let figure {
                         VStack(spacing: 2) {
                             FigureMedallion(figure: figure, zone: zone, size: 70)
-                            Text(theme.t(figure.nameKey)).textRole(theme.type.labelSmall).foregroundStyle(c.ink).lineLimit(1)
+                            Text(theme.figureName(figure)).textRole(theme.type.labelSmall).foregroundStyle(c.ink).lineLimit(1)
                                 .padding(.horizontal, 8).padding(.vertical, 1)
                                 .background(c.surface.opacity(0.9), in: Capsule())
                         }
                         .offset(x: x + 146 * side, y: 10)
                         .accessibilityElement(children: .combine)
+                    }
+                    if let shownScene {
+                        let limit = max(w / 2 - 46, 0)
+                        SceneRoundel(scene: shownScene, tone: Scenes.tone(shownScene, allStars), size: 88)
+                            .offset(x: min(max(x + 152 * side, -limit), limit), y: 8)
                     }
                     // A new book starts here: its name on a sign beside the path, on the side away from the bend.
                     if let bookTitle {
@@ -783,11 +801,10 @@ private struct LevelStop: View {
             MilestoneSeal(size: size, done: stars > 0, locked: !unlocked)
         } else {
             ZStack {
-                StoneNode(done: stars > 0, current: isCurrent, unlocked: unlocked)
+                StoneNode(done: stars > 0, current: isCurrent, unlocked: unlocked, threeStars: stars >= 3)
                 Image(systemName: !unlocked ? "lock.fill" : stars > 0 ? "checkmark" : "book.fill")
                     .font(.system(size: 22, weight: .semibold))
-                    .foregroundStyle(isCurrent ? Color.white : stars > 0 ? Color(argb: 0xFF6B4A0E) : Color(argb: 0xFF8C8270))
-                    .offset(y: -2)
+                    .foregroundStyle(isCurrent ? GameColors.onPathCurrent : stars > 0 ? GameColors.pathIconDone : GameColors.pathIconIdle)
             }
             .frame(width: size, height: size)
         }
@@ -832,29 +849,39 @@ private func trail(_ ctx: GraphicsContext, _ from: CGPoint, _ to: CGPoint, _ pal
                style: StrokeStyle(lineWidth: 5, lineCap: .round, dash: [1, 16], dashPhase: 8))
 }
 
-/** A round stepping stone with depth: a darker base under a lit top. */
+/**
+ * A stop on the map as a medallion: a round face in a rim, like the roundels of a manuscript map. Not yet played it
+ * is a plain stone face in a sepia rim; played it is gold leaf in a gold rim, with pearls on the rim at three stars;
+ * the stop to play is vermilion in a gold rim. The face colours are those of `GameColors` that the contrast test
+ * holds against the icons drawn on them.
+ */
 private struct StoneNode: View {
     let done: Bool
     let current: Bool
     let unlocked: Bool
+    var threeStars = false
 
     var body: some View {
-        let top = current ? PathInk.current : done ? PathInk.gold : PathInk.stone
-        let base = current ? PathInk.currentDeep : done ? PathInk.goldDeep : PathInk.stoneDeep
+        let face = current ? PathInk.current : done ? PathInk.gold : PathInk.stone
+        let rim = current || done ? GameColors.goldDeep : unlocked ? GameColors.sepia : PathInk.stoneDeep
         Canvas { ctx, size in
-            let r = size.width / 2 - 2
-            let lift: CGFloat = 5
-            let cx = size.width / 2
-            let cy = size.height / 2 - lift / 2
-            func disc(_ x: CGFloat, _ y: CGFloat, _ radius: CGFloat) -> Path {
-                Path(ellipseIn: CGRect(x: x - radius, y: y - radius, width: 2 * radius, height: 2 * radius))
+            let r = size.width / 2 - 4
+            let c = CGPoint(x: size.width / 2, y: size.height / 2 - 1)
+            func disc(_ radius: CGFloat) -> Path {
+                Path(ellipseIn: CGRect(x: c.x - radius, y: c.y - radius, width: 2 * radius, height: 2 * radius))
             }
-            ctx.fill(Path(ellipseIn: CGRect(x: cx - r, y: cy + lift + r * 0.55, width: r * 2, height: r * 0.7)), with: .color(Color.black.opacity(0.18)))
-            ctx.fill(disc(cx, cy + lift, r), with: .color(base))
-            ctx.fill(disc(cx, cy, r), with: .radialGradient(Gradient(colors: [top.blend(.white, 0.35), top]),
-                                                            center: CGPoint(x: cx - r * 0.3, y: cy - r * 0.35), startRadius: 0, endRadius: r * 1.3))
-            ctx.stroke(disc(cx, cy, r * 0.82), with: .color(Color.white.opacity(unlocked ? 0.45 : 0.25)), lineWidth: 1.5)
-            if current { ctx.stroke(disc(cx, cy + lift / 2, r + 3), with: .color(PathInk.gold.opacity(0.6)), lineWidth: 3) }
+            // A flat, solid face, as an enamel medallion: no shadow, no gradient.
+            ctx.fill(disc(r), with: .color(face))
+            ctx.stroke(disc(r), with: .color(rim), lineWidth: GameBorders.rim)
+            ctx.stroke(disc(r - 5), with: .color(rim.opacity(unlocked ? 0.55 : 0.3)), lineWidth: GameBorders.hairline)
+            if threeStars || current {
+                let n = 16
+                for i in 0..<n {
+                    let a = CGFloat(i) * 2 * .pi / CGFloat(n)
+                    let p = CGPoint(x: c.x + r * cos(a), y: c.y + r * sin(a))
+                    ctx.fill(Path(ellipseIn: CGRect(x: p.x - 1.3, y: p.y - 1.3, width: 2.6, height: 2.6)), with: .color(GameColors.goldLight))
+                }
+            }
         }
     }
 }

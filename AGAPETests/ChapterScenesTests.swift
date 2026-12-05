@@ -58,7 +58,7 @@ final class ChapterScenesTests: XCTestCase {
     /** Every book also has its own painted card on the Bible tab, not a plain box. */
     func testEveryBookHasArtOnItsCard() {
         for book in ContentRepository().books {
-            XCTAssertNotNil(BookArt.motif(book.id), "\(book.id) has no artwork")
+            XCTAssertTrue(bookArtBooks.contains(book.id), "\(book.id) has no artwork")
         }
     }
 

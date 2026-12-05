@@ -19,7 +19,7 @@ struct AgapeApp: App {
                 .environment(model)
                 .onAppear {
                     delegate.model = model
-                    Reminders.attach(bible: model.bible, progress: model.progress)
+                    Reminders.attach(bible: model.bible, progress: model.progress, game: model.game)
                     // A notification tapped while the app was closed arrives before the model is handed over.
                     if let link = delegate.launchLink { model.pendingLink = link; delegate.launchLink = nil }
                 }
