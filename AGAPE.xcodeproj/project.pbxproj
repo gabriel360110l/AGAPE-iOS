@@ -71,6 +71,7 @@
 				Data/LiturgicalCalendar.swift,
 				Data/Saints.swift,
 				Data/Streaks.swift,
+				Data/TraditionView.swift,
 				UI/Components/CrossMark.swift,
 				UI/Theme/Palette.swift,
 			);
