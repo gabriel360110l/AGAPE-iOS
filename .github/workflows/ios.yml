@@ -62,6 +62,18 @@ jobs:
         continue-on-error: true
         timeout-minutes: 10
         run: tools/ci_screenshots.sh "${{ steps.sim.outputs.id }}" build/dd/Build/Products/Debug-iphonesimulator/AGAPE.app build/screenshots
+      # Small copies in the log as well, for readers that can fetch logs but not artifacts.
+      - name: Screenshot previews in the log
+        if: success()
+        continue-on-error: true
+        run: |
+          for f in build/screenshots/*.png; do
+            [ -f "$f" ] || continue
+            sips -s format jpeg -s formatOptions 70 -Z 900 "$f" --out /tmp/preview.jpg >/dev/null
+            echo "=== PREVIEW $(basename "$f" .png)"
+            base64 -i /tmp/preview.jpg | tr -d '\n'
+            echo
+          done
       - uses: actions/upload-artifact@v4
         if: success()
         with:
