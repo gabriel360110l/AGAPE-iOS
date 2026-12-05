@@ -62,10 +62,12 @@ struct GameButton: View {
     @Environment(\.agape) private var theme
     @Environment(\.isEnabled) private var enabled
     let text: String
+    let minHeight: CGFloat
     let action: () -> Void
 
-    init(_ text: String, action: @escaping () -> Void) {
+    init(_ text: String, minHeight: CGFloat = 52, action: @escaping () -> Void) {
         self.text = text
+        self.minHeight = minHeight
         self.action = action
     }
 
@@ -75,7 +77,7 @@ struct GameButton: View {
             Text(text).gameText(GameType.lead.weight(600)).multilineTextAlignment(.center)
                 .foregroundStyle(enabled ? ink.onButton : ink.muted)
                 .padding(.horizontal, 20).padding(.vertical, 12)
-                .frame(maxWidth: .infinity, minHeight: 52)
+                .frame(maxWidth: .infinity, minHeight: minHeight)
                 .background(enabled ? ink.button : ink.raised, in: GameBorders.plaque)
                 .overlay(GameBorders.plaque.strokeBorder(GameColors.gold.opacity(enabled ? 0.7 : 0.3), lineWidth: GameBorders.hairline))
                 .contentShape(GameBorders.plaque)

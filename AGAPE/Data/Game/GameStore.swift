@@ -23,7 +23,7 @@ final class GameStore {
         loadScenes()
     }
 
-    // MARK: Scenes and the opening
+    // MARK: Scenes
 
     /**
      * The pictured stories of the path (see `Scenes`). Read once in the background as soon as the game is made, never
@@ -37,13 +37,6 @@ final class GameStore {
             await MainActor.run { self?.scenes = book }
         }
     }
-
-    @ObservationIgnored private let openingKey = "journey_opening_day"
-
-    /** The day the cloud opening was last shown (see `JourneyOpening`); kept apart from the game state. */
-    func openingShownDay() -> Int? { UserDefaults.standard.object(forKey: openingKey) as? Int }
-
-    func markOpeningShown(_ day: Int? = nil) { UserDefaults.standard.set(day ?? today(), forKey: openingKey) }
 
     static var defaultFile: URL? {
         let dir = try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)

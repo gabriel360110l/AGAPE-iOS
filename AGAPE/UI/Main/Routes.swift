@@ -36,6 +36,8 @@ enum Route: Hashable {
     case journey
     /** The Bible Journey's map: the path through the eight worlds. */
     case journeyMap
+    /** The Journey's card collection, "My cards"; `open` names a card shown at once (agape://journey/cards/x.abel). */
+    case journeyCards(open: String = "", back: Bool = false)
     /** A Journey level ("GEN.1", "MS.0.1"), or the review of earlier mistakes when `review` is set. */
     case journeyLevel(id: String, review: Bool = false)
 }
@@ -92,6 +94,11 @@ final class Navigation {
             // agape://journey, from the Journey's invitation: its play page on Home.
             tab = .home
             home = [.journey]
+            // agape://journey/cards, or agape://journey/cards/x.abel?side=back with one card open.
+            if parts.first == "cards" {
+                let side = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "side" }?.value
+                home.append(.journeyCards(open: parts.count > 1 ? parts[1] : "", back: side == "back"))
+            }
         case "fasting":
             tab = .prayer
             prayer = [.fasting]

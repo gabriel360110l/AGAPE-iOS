@@ -107,6 +107,8 @@ private struct TabStack<Root: View>: View {
                         JourneyHome()
                     case .journeyMap:
                         JourneyView()
+                    case let .journeyCards(open, back):
+                        CardsScreen(openId: open, openBack: back)
                     case let .journeyLevel(id, review):
                         LevelView(levelId: id, review: review)
                     }

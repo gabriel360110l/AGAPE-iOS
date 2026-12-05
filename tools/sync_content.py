@@ -5,6 +5,7 @@
 
 - app/src/main/assets/*            -> Content/  (bible.db, JSON content, icons, backgrounds, legal texts)
 - app/src/main/res/font/*.ttf      -> AGAPE/Fonts/
+- res/drawable-nodpi/card_*.webp   -> Content/cards/ (the Journey's card pictures)
 - res/values{,-nl}/strings*.xml    -> Content/strings/{en,nl}.json  (Android format specifiers become iOS ones)
 
 The JSON and the database are never edited here: the Android repository stays the single source of truth.
@@ -66,6 +67,12 @@ def main():
     for wav in (main_dir / "res/raw").glob("*.wav"):
         sounds.mkdir(parents=True, exist_ok=True)
         shutil.copy2(wav, sounds / wav.name)
+
+    # The painted card pictures of the Bible Journey (the 14 figure cards and the collection's card_x_*).
+    cards = content / "cards"
+    cards.mkdir(exist_ok=True)
+    for webp in (main_dir / "res/drawable-nodpi").glob("card_*.webp"):
+        shutil.copy2(webp, cards / webp.name)
 
     fonts = ROOT / "AGAPE/Fonts"
     fonts.mkdir(parents=True, exist_ok=True)

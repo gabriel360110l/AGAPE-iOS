@@ -43,10 +43,14 @@ project file. `Content/` is a folder reference, copied into the app with its sub
 
 ```sh
 python3 tools/sync_content.py ../AGAPE-Android3
+python3 tools/sync_cards.py ../AGAPE-Android3     # the Journey's card collection, from tools/source/cards/cards.csv
+python3 tools/check_content_schema.py
 ```
 
 copies `app/src/main/assets/*` to `Content/`, the fonts to `AGAPE/Fonts/`, and converts the Android `strings.xml`
-(English and Dutch) to `Content/strings/{en,nl}.json`. Edit content in the Android repository, then sync.
+(English and Dutch) to `Content/strings/{en,nl}.json`, and the card pictures (`res/drawable-nodpi/card_*.webp`) to
+`Content/cards/`. `sync_cards.py` writes `AGAPE/Data/Game/CardCatalog.swift`, the list of all 172 cards. Edit content in
+the Android repository, then sync.
 
 ## Structure
 
