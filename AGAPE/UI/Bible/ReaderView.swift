@@ -117,7 +117,19 @@ struct ReaderView: View {
             VerseCardSheet(verses: selectedVerses, reference: selectionReference)
         }
         .sheet(item: $detail) { v in
-            VerseSheet(verse: v) { b, ch, verse in open(b, ch, verse) }
+            // iOS has no Meaning section under the text; the chapter guide (Info) is where the meaning is.
+            VerseSheet(verse: v, openReference: { b, ch, verse in open(b, ch, verse) },
+                       openMeaning: model.content.commentary(book, chapter) == nil ? nil : openMeaning)
+        }
+    }
+
+    /** From a verse without its own note to what the chapter means: the verse sheet closes, the chapter guide opens. */
+    private func openMeaning() {
+        detail = nil
+        Task {
+            // Let the verse sheet slide away before the guide comes up.
+            try? await Task.sleep(for: .milliseconds(350))
+            showInfo = true
         }
     }
 

@@ -12,25 +12,29 @@ final class GameRulesTests: XCTestCase {
 
     // MARK: Hearts, stars, talents, the lamp, the review
 
-    func testHeartsComeBackOneEveryFifteenMinutes() {
+    func testFiveHeartsOneBackEveryThirtyMinutes() {
+        XCTAssertEqual(Hearts.max, 5)
+        XCTAssertEqual(Hearts.regenMs, 30 * min)
         var s = GameState()
-        s = Hearts.lose(s, 0)
-        s = Hearts.lose(s, 5 * min)
-        s = Hearts.lose(s, 6 * min)
-        XCTAssertEqual(Hearts.now(s, 6 * min), 0)
-        XCTAssertEqual(Hearts.nextIn(s, 6 * min), 9 * min)
-        XCTAssertEqual(Hearts.now(s, 15 * min), 1)
-        XCTAssertEqual(Hearts.now(s, 30 * min), 2)
-        XCTAssertEqual(Hearts.now(s, 99 * min), 3)
-        XCTAssertEqual(Hearts.nextIn(s, 99 * min), 0)
+        for _ in 0..<5 { s = Hearts.lose(s, 0) }
+        XCTAssertEqual(Hearts.now(s, 0), 0)
+        s = Hearts.lose(s, 0) // nothing left to lose
+        XCTAssertEqual(Hearts.now(s, 0), 0)
+        XCTAssertEqual(Hearts.nextIn(s, 0), 30 * min)
+        XCTAssertEqual(Hearts.now(s, 29 * min), 0)
+        XCTAssertEqual(Hearts.now(s, 30 * min), 1)
+        XCTAssertEqual(Hearts.now(s, 120 * min), 4)
+        XCTAssertEqual(Hearts.now(s, 150 * min), 5) // empty to full in two and a half hours
+        XCTAssertEqual(Hearts.now(s, 999 * min), 5)
+        XCTAssertEqual(Hearts.nextIn(s, 999 * min), 0)
     }
 
     func testTheCountdownStopsWhenTheHeartsAreFull() {
         XCTAssertNil(Hearts.fullAt(GameState(), 0))
         let s = Hearts.lose(Hearts.lose(GameState(), 0), 0)
-        XCTAssertEqual(Hearts.fullAt(s, 0), 30 * min)
-        XCTAssertEqual(Hearts.fullAt(s, 20 * min), 30 * min)
-        XCTAssertNil(Hearts.fullAt(s, 30 * min))
+        XCTAssertEqual(Hearts.fullAt(s, 0), 60 * min)
+        XCTAssertEqual(Hearts.fullAt(s, 20 * min), 60 * min)
+        XCTAssertNil(Hearts.fullAt(s, 60 * min))
         // The clock runs only until then: one tick a second, and nothing at all with full hearts.
         let start = Date(timeIntervalSince1970: 0)
         let ticks = Array(HeartSchedule(start: start, until: start.addingTimeInterval(3)).entries(from: start, mode: .normal))
@@ -39,22 +43,115 @@ final class GameRulesTests: XCTestCase {
     }
 
     func testLosingAHeartKeepsTheTimeAlreadyWaited() {
-        var s = Hearts.lose(GameState(), 0)
-        s = Hearts.lose(s, 20 * min)
-        XCTAssertEqual(Hearts.now(s, 20 * min), 2)
-        XCTAssertEqual(Hearts.nextIn(s, 20 * min), 15 * min)
+        var s = Hearts.lose(GameState(), 0) // 4 left, waiting since 0
+        s = Hearts.lose(s, 40 * min) // one came back at 30 (full), then lost at 40
+        XCTAssertEqual(Hearts.now(s, 40 * min), 4)
+        XCTAssertEqual(Hearts.nextIn(s, 40 * min), 30 * min)
         s = Hearts.lose(Hearts.lose(GameState(), 0), 10 * min)
-        XCTAssertEqual(Hearts.now(s, 10 * min), 1)
-        XCTAssertEqual(Hearts.nextIn(s, 10 * min), 5 * min)
+        XCTAssertEqual(Hearts.now(s, 10 * min), 3)
+        XCTAssertEqual(Hearts.nextIn(s, 10 * min), 20 * min)
     }
 
-    func testPractisingGivesOneHeartBackAndReadingFillsThem() {
-        var s = Hearts.lose(Hearts.lose(Hearts.lose(GameState(), 0), 0), 10 * min)
-        s = Hearts.gain(s, 10 * min)
+    private func empty(talents: Int) -> GameState {
+        var s = GameState(talents: talents)
+        for _ in 0..<Hearts.max { s = Hearts.lose(s, 0) }
+        return s
+    }
+
+    func testAHeartCosts20Then30Then40AndThreeADay() {
+        let day = 100
+        var s = empty(talents: 200)
+        XCTAssertEqual(HeartShop.status(s, 0, day), .canBuy)
+        XCTAssertEqual(HeartShop.price(s, day), 20)
+        s = HeartShop.buy(s, 0, day)
+        XCTAssertEqual(Hearts.now(s, 0), 1); XCTAssertEqual(s.talents, 180)
+        XCTAssertEqual(HeartShop.price(s, day), 30)
+        s = HeartShop.buy(s, 0, day)
+        XCTAssertEqual(Hearts.now(s, 0), 2); XCTAssertEqual(s.talents, 150)
+        s = HeartShop.buy(s, 0, day)
+        XCTAssertEqual(Hearts.now(s, 0), 3); XCTAssertEqual(s.talents, 110)
+        XCTAssertNil(HeartShop.price(s, day))
+        XCTAssertEqual(HeartShop.status(s, 0, day), .dayLimit)
+        XCTAssertEqual(HeartShop.buy(s, 0, day), s) // nothing changes past the limit
+    }
+
+    func testTheDailyLimitResetsTheNextDay() {
+        var s = empty(talents: 500)
+        for _ in 0..<3 { s = HeartShop.buy(s, 0, 100) }
+        XCTAssertEqual(HeartShop.status(s, 0, 100), .dayLimit)
+        XCTAssertEqual(HeartShop.boughtToday(s, 101), 0)
+        XCTAssertEqual(HeartShop.price(s, 101), 20)
+        XCTAssertEqual(HeartShop.status(s, 0, 101), .canBuy)
+        s = HeartShop.buy(s, 0, 101)
+        XCTAssertEqual(s.heartsBoughtToday, 1); XCTAssertEqual(s.heartsBoughtDay, 101)
+    }
+
+    func testTalentsNeverGoNegativeAndFullHeartsCannotBeBought() {
+        let poor = empty(talents: 19)
+        XCTAssertEqual(HeartShop.status(poor, 0, 1), .tooFewTalents)
+        XCTAssertEqual(HeartShop.buy(poor, 0, 1), poor)
+        XCTAssertEqual(HeartShop.buy(empty(talents: 20), 0, 1).talents, 0)
+        let full = GameState(talents: 100)
+        XCTAssertEqual(HeartShop.status(full, 0, 1), .full)
+        XCTAssertEqual(HeartShop.buy(full, 0, 1), full)
+        // The second heart of the day costs 30: with 25 left it is refused, not overdrawn.
+        let one = HeartShop.buy(empty(talents: 45), 0, 1)
+        XCTAssertEqual(one.talents, 25)
+        XCTAssertEqual(HeartShop.status(one, 0, 1), .tooFewTalents)
+        XCTAssertEqual(HeartShop.buy(one, 0, 1), one)
+    }
+
+    func testABoughtHeartKeepsTheTimeAlreadyWaited() {
+        var s = empty(talents: 100) // waiting since 0
+        s = HeartShop.buy(s, 10 * min, 1)
         XCTAssertEqual(Hearts.now(s, 10 * min), 1)
-        XCTAssertEqual(Hearts.nextIn(s, 10 * min), 5 * min)
-        XCTAssertEqual(Hearts.now(Hearts.gain(Hearts.lose(GameState(), 0), 1), 1), 3)
-        XCTAssertEqual(Hearts.now(Hearts.refill(Hearts.lose(Hearts.lose(GameState(), 0), 0), 1), 1), 3)
+        XCTAssertEqual(Hearts.nextIn(s, 10 * min), 20 * min)
+        XCTAssertEqual(Hearts.now(s, 30 * min), 2)
+    }
+
+    func testOnlyTimeAPurchaseOrAFirstMilestoneGiveHearts() {
+        let none = empty(talents: 0)
+        // Finishing an ordinary level (reading it first, or practising, ends the same way) gives no heart.
+        XCTAssertEqual(Hearts.now(none.finishLevel("GEN.1", mistakes: 0, today: 5, now: 10), 10), 0)
+        // Neither does time that has not passed, or a purchase without talents.
+        XCTAssertEqual(Hearts.now(none, 29 * min), 0)
+        XCTAssertEqual(HeartShop.buy(none, 0, 1), none)
+        // A milestone for the first time fills them; the second time does not.
+        let ms = none.finishLevel("MS.0.1", mistakes: 0, today: 5, now: 10)
+        XCTAssertEqual(Hearts.now(ms, 10), Hearts.max)
+        let again = Hearts.lose(Hearts.lose(ms, 10), 10).finishLevel("MS.0.1", mistakes: 0, today: 6, now: 20)
+        XCTAssertEqual(Hearts.now(again, 20), Hearts.max - 2)
+        // The "read and get your hearts back" button is gone in both languages.
+        XCTAssertEqual(L("journey_out_read", .english), "journey_out_read")
+        XCTAssertEqual(L("journey_out_read", .dutch), "journey_out_read")
+    }
+
+    func testAPlayerWhoHadAFullThreeHeartsGetsFiveByThemselves() {
+        // Saved under the old rules: 3 hearts, last change long ago.
+        let old = GameState(hearts: 3, heartsSince: 0)
+        XCTAssertEqual(Hearts.now(old, 100 * min), 5)
+        // Saved just now: the two extra hearts come back one per 30 minutes.
+        XCTAssertEqual(Hearts.now(old, 29 * min), 3)
+        XCTAssertEqual(Hearts.now(old, 30 * min), 4)
+        XCTAssertEqual(Hearts.now(old, 60 * min), 5)
+    }
+
+    func testBuyingAHeartInTheStoreSavesHeartsAndTalentsTogether() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("game-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: file) }
+        let store = GameStore(file: file)
+        store.finishLevel("GEN.1", mistakes: 0, wrongIds: []) // 25 talents
+        for _ in 0..<Hearts.max { store.loseHeart() }
+        XCTAssertEqual(store.heartsNow(), 0)
+        XCTAssertTrue(store.buyHeart())
+        XCTAssertEqual(store.heartsNow(), 1)
+        XCTAssertEqual(store.state.talents, 5)
+        XCTAssertFalse(store.buyHeart()) // 30 for the second, only 5 left
+        let again = GameStore(file: file)
+        XCTAssertEqual(again.heartsNow(), 1)
+        XCTAssertEqual(again.state.talents, 5)
+        XCTAssertEqual(again.state.heartsBoughtToday, 1)
+        XCTAssertNotNil(again.state.clock)
     }
 
     func testStarsAndTalents() {
@@ -118,7 +215,7 @@ final class GameRulesTests: XCTestCase {
         let again = GameStore(file: file)
         XCTAssertEqual(again.state.stars["GEN.1"], 1)
         XCTAssertEqual(again.state.mistakes.count, 2)
-        XCTAssertEqual(again.heartsNow(), 2)
+        XCTAssertEqual(again.heartsNow(), Hearts.max - 1)
         let old = try JSONDecoder().decode(GameState.self, from: Data(#"{"stars":{"GEN.1":3},"talents":25}"#.utf8))
         XCTAssertEqual(old.stars["GEN.1"], 3); XCTAssertEqual(old.hearts, Hearts.max); XCTAssertTrue(old.badges.isEmpty)
     }

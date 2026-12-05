@@ -80,7 +80,7 @@ struct EagleTransition: View {
         }
         .task {
             await clock.run(
-                swapMs: EagleTimeline.swapMs,
+                swapMs: EagleTimeline.swapMs, speed: EagleTimeline.speed,
                 cues: [SacredCue(atMs: EagleTimeline.regaliaSetMs, firm: false), SacredCue(atMs: EagleTimeline.crownSetMs, firm: true)],
                 finished: EagleTimeline.isFinished, onSwap: onSwap, onDone: onDone
             )

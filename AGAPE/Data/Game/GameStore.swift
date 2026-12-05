@@ -13,10 +13,12 @@ final class GameStore {
     /** The path per Church and language, built once: it does not change while the app runs. */
     @ObservationIgnored private var worldCache: [String: [World]] = [:]
     @ObservationIgnored private let cacheLock = NSLock()
+    @ObservationIgnored private let clock: ClockSource
 
-    /** `file` nil keeps everything in memory (tests). */
-    init(file: URL? = GameStore.defaultFile) {
+    /** `file` nil keeps everything in memory (tests); `clock` is the phone's unless a test gives its own. */
+    init(file: URL? = GameStore.defaultFile, clock: ClockSource = DeviceClock()) {
         self.file = file
+        self.clock = clock
         state = file.flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode(GameState.self, from: $0) } ?? GameState()
     }
 
@@ -25,16 +27,30 @@ final class GameStore {
         return dir?.appendingPathComponent("game.json")
     }
 
+    /**
+     * One change to the state, saved as a single document (written whole, atomically), so hearts and talents can never
+     * be saved apart. Every change also saves the trusted clock reading it was made at, and a heart timer never starts
+     * after that "now": a saved time ahead of the trusted clock would freeze the hearts.
+     */
     private func change(_ f: (GameState) -> GameState) {
-        state = f(state)
-        guard let file, let data = try? JSONEncoder().encode(state) else { return }
+        var now = state
+        now.clock = TrustedClock.read(state.clock, clock)
+        var next = f(now)
+        if let trusted = next.clock?.trusted { next.heartsSince = min(next.heartsSince, trusted) }
+        state = next
+        guard let file, let data = try? JSONEncoder().encode(next) else { return }
         try? data.write(to: file, options: .atomic)
     }
 
     // MARK: Time
 
     static func millis(_ date: Date = Date()) -> Int64 { Int64((date.timeIntervalSince1970 * 1000).rounded()) }
+    /** The calendar day, for the lamp, the daily goal and the review (these follow the reading days, on the phone's date). */
     func today(_ date: Date = Date()) -> Int { Streaks.dayNumber(date) }
+    /** The game's clock-proof "now" (see `TrustedClock`); the hearts and their countdown run on it. */
+    func trustedNow() -> Int64 { TrustedClock.read(state.clock, clock).trusted }
+    /** The heart shop's day (UTC days of trusted time): a later date or another time zone does not reset it. */
+    func trustedDay() -> Int { TrustedClock.day(trustedNow()) }
 
     // MARK: The path
 
@@ -60,19 +76,30 @@ final class GameStore {
 
     // MARK: Hearts
 
-    func heartsNow(_ date: Date = Date()) -> Int { Hearts.now(state, Self.millis(date)) }
-    func loseHeart() { change { Hearts.lose($0, Self.millis()) } }
-    func gainHeart() { change { Hearts.gain($0, Self.millis()) } }
-    func refillHearts() { change { Hearts.refill($0, Self.millis()) } }
+    func heartsNow() -> Int { Hearts.now(state, trustedNow()) }
+    func loseHeart() { change { Hearts.lose($0, $0.clock?.trusted ?? 0) } }
+
+    /** Buys one heart with talents; hearts, talents and the day's count change in one saved step. */
+    @discardableResult
+    func buyHeart() -> Bool {
+        var bought = false
+        change { s in
+            let now = s.clock?.trusted ?? 0
+            let next = HeartShop.buy(s, now, TrustedClock.day(now))
+            bought = next != s
+            return next
+        }
+        return bought
+    }
 
     // MARK: Levels and the review
 
     func finishLevel(_ levelId: String, mistakes: Int, wrongIds: [String]) {
-        let day = today(), now = Self.millis()
+        let day = today()
         change { s in
             var list = s.mistakes
             for id in wrongIds { list = Review.wrong(list, id, day) }
-            var out = s.finishLevel(levelId, mistakes: mistakes, today: day, now: now)
+            var out = s.finishLevel(levelId, mistakes: mistakes, today: day, now: s.clock?.trusted ?? Self.millis())
             out.mistakes = list
             return out
         }

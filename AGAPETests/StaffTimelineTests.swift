@@ -60,4 +60,12 @@ final class StaffTimelineTests: XCTestCase {
         XCTAssertEqual(frame(at + StaffTimeline.skipFadeMs, skippedAt: at).overlayAlpha, 0, accuracy: 0.001)
         XCTAssert(StaffTimeline.isFinished(at + StaffTimeline.skipFadeMs, at))
     }
+
+    /** It plays in 1.5 s at most (the design's StaffTimeline.totalMs, sped up); the Church swaps early under full cover. */
+    func testPlaysInOneAndAHalfSecondsAtMost() {
+        XCTAssertLessThanOrEqual(StaffTimeline.realMs(StaffTimeline.totalMs), 1500 + 0.01)
+        XCTAssertGreaterThan(StaffTimeline.speed, 1)
+        XCTAssertLessThan(StaffTimeline.realMs(StaffTimeline.swapMs), 250)
+        XCTAssertLessThanOrEqual(StaffTimeline.realMs(StaffTimeline.skipFadeMs), 150)
+    }
 }
