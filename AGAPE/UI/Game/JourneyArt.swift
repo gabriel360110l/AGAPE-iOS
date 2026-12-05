@@ -1018,8 +1018,6 @@ private func drawBust(_ p: Pen, _ look: Look) {
         p.rect(73, 74, 6, 14, Ink.goldDeep)
     default: break
     }
-    // Halo.
-    p.circle(50, 40, 22, Ink.gold.opacity(0.9)); p.ring(50, 40, 22, Ink.goldDeep, 1); p.ring(50, 40, 19, Ink.goldLight.opacity(0.7), 0.8)
     // Long hair falls behind the shoulders.
     if look.hair == .long {
         p.fill(p.path { s in s.m(36, 40); s.c(34, 26, 66, 26, 64, 40); s.l(66, 64); s.c(58, 68, 42, 68, 34, 64); s.z() }, look.hairColor)

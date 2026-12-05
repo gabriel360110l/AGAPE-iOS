@@ -52,9 +52,9 @@ struct ResultView: View {
                     if milestone {
                         MilestoneSeal(size: 112, done: true)
                     } else if let scene {
-                        SceneRoundel(scene: scene, tone: sceneTone, size: 132)
+                        SceneRoundel(scene: scene, tone: sceneTone, size: 132, cardsOpen: true)
                     } else {
-                        Tobias(size: 96)
+                        OpensCard(figure: Figures.tobias) { Tobias(size: 96) }
                     }
                 }
                 .padding(.top, 12)

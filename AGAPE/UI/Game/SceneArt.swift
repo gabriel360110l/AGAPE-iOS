@@ -54,6 +54,8 @@ struct SceneRoundel: View {
     let scene: JourneyScene
     let tone: SceneTone
     var size: CGFloat = 88
+    /** When set, a figure that has a card opens it on a tap (Adam and Eve). */
+    var cardsOpen = false
 
     var body: some View {
         let pal = zonePalette(scene.zone, dark: theme.colors.isDark)
@@ -64,28 +66,39 @@ struct SceneRoundel: View {
         let sepia = tone == .sepia
         let inner = size * 0.84
         ZStack {
-            Canvas { ctx, s in
-                var g = ctx
-                if sepia { g.addFilter(.colorMatrix(sepiaMatrix)) }
-                drawRoundel(g, s, pal: pal, night: night, props: props)
-            }
-            .frame(width: inner, height: inner)
-            .clipShape(Circle())
-            Canvas { ctx, s in drawFrame(ctx, s) }
+            ZStack {
+                Canvas { ctx, s in
+                    var g = ctx
+                    if sepia { g.addFilter(.colorMatrix(sepiaMatrix)) }
+                    drawRoundel(g, s, pal: pal, night: night, props: props)
+                }
                 .frame(width: inner, height: inner)
+                .clipShape(Circle())
+                Canvas { ctx, s in drawFrame(ctx, s) }
+                    .frame(width: inner, height: inner)
+            }
+            .frame(width: size, height: size)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(theme.sceneDescription(scene, tone))
+            .accessibilityAddTraits(.isImage)
             if !figures.isEmpty {
-                // The figures carry no description of their own here: the scene's words already name them.
                 HStack(spacing: 2) {
-                    ForEach(figures, id: \.id) { f in FigurePicture(figure: f, width: size * 0.38, sepia: sepia) }
+                    ForEach(figures, id: \.id) { f in
+                        // The figures carry no description of their own here: the scene's words already name them. A
+                        // figure with a card can be tapped to open it (it then speaks its own name).
+                        if cardsOpen && FigureCards.of(f.id) != nil {
+                            OpensCard(figure: f) { FigurePicture(figure: f, width: size * 0.38, sepia: sepia).accessibilityHidden(true) }
+                        } else {
+                            FigurePicture(figure: f, width: size * 0.38, sepia: sepia).accessibilityHidden(true)
+                        }
+                    }
                 }
                 .offset(y: size * 0.02)
                 .frame(maxHeight: .infinity, alignment: .bottom)
             }
         }
         .frame(width: size, height: size)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(theme.sceneDescription(scene, tone))
-        .accessibilityAddTraits(.isImage)
+        .accessibilityElement(children: .contain)
     }
 
     private func drawRoundel(_ ctx: GraphicsContext, _ s: CGSize, pal: ZonePalette, night: Bool, props: [Prop]) {

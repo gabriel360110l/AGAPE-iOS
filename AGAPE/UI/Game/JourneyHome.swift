@@ -63,9 +63,9 @@ private struct JourneyPlayPage: View {
                             LivingZoneScene(zone: zone)
                             Group {
                                 if let scene {
-                                    SceneRoundel(scene: scene, tone: Scenes.tone(scene, game.stars), size: 132)
+                                    SceneRoundel(scene: scene, tone: Scenes.tone(scene, game.stars), size: 132, cardsOpen: true)
                                 } else {
-                                    Tobias(size: 96).accessibilityHidden(true)
+                                    OpensCard(figure: Figures.tobias) { Tobias(size: 96).accessibilityHidden(true) }
                                 }
                             }
                             .padding(.bottom, 16)
