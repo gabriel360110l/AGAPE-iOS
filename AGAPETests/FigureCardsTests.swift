@@ -100,6 +100,8 @@ final class FigureCardsTests: XCTestCase {
         XCTAssertLessThanOrEqual(FigureCardLayout.dialogWidth(landscape) / FigureCardLayout.aspect, landscape.height * 0.75 + 0.001)
         XCTAssertEqual(FigureCardLayout.dialogWidth(CGSize(width: 100, height: 100)), 160)
         XCTAssertEqual(FigureCardLayout.flipMs, 400)
+        XCTAssertEqual(FigureCardLayout.announceDelayMs(reduceMotion: false), 450)
+        XCTAssertEqual(FigureCardLayout.announceDelayMs(reduceMotion: true), 0)
     }
 
     /** The round portrait on the back never shows past the picture's edge. */

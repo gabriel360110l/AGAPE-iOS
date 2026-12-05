@@ -95,6 +95,9 @@ enum FigureCardLayout {
     /** How long the turn of the card takes, in milliseconds (at once with Reduce Motion). */
     static let flipMs = 400
 
+    /** When VoiceOver is told which side is showing: just after the 400 ms turn, or at once with Reduce Motion. */
+    static func announceDelayMs(reduceMotion: Bool) -> Int { reduceMotion ? 0 : 450 }
+
     /**
      * The width of the card in a pop-up on a screen of `screen` points: at most three quarters of the screen's height
      * (so also in landscape and with large text), 360 points wide at most, 16 points from the sides, never under 160.
@@ -152,8 +155,13 @@ struct FigureCard: View {
     private func turn(to side: Bool) {
         let animation: Animation? = reduceMotion ? nil : .timingCurve(0.4, 0, 0.2, 1, duration: Double(FigureCardLayout.flipMs) / 1000)
         withAnimation(animation) { flipped = side }
-        // VoiceOver lands on the other side's first words.
-        UIAccessibility.post(notification: .screenChanged, argument: nil)
+        // VoiceOver says which side is showing once the card has turned (at once with Reduce Motion).
+        let text = theme.t(side ? "card_side_back" : "card_side_front")
+        let delay = FigureCardLayout.announceDelayMs(reduceMotion: reduceMotion)
+        Task { @MainActor in
+            if delay > 0 { try? await Task.sleep(for: .milliseconds(delay)) }
+            UIAccessibility.post(notification: .announcement, argument: text)
+        }
     }
 }
 
