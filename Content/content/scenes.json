@@ -1,0 +1,623 @@
+{
+ "version": 1,
+ "scenes": [
+  {
+   "id": "gen.creation",
+   "book": "GEN",
+   "from": 1,
+   "to": 1,
+   "zone": "EDEN",
+   "props": [
+    "RIVER",
+    "FLOWERS",
+    "BLOSSOM_TREE"
+   ],
+   "figures": [],
+   "verse": {
+    "book": "GEN",
+    "chapter": 1,
+    "verse": 31
+   },
+   "title": {
+    "en": "Creation",
+    "nl": "De schepping"
+   },
+   "alt": {
+    "en": "A young world in the first light: a river, flowers and a tree in blossom under a wide sky.",
+    "nl": "Een jonge wereld in het eerste licht: een rivier, bloemen en een bloeiende boom onder een wijde hemel."
+   }
+  },
+  {
+   "id": "gen.garden",
+   "book": "GEN",
+   "from": 2,
+   "to": 2,
+   "zone": "EDEN",
+   "props": [
+    "FRUIT_TREE",
+    "RIVER",
+    "FLOWERS"
+   ],
+   "figures": [
+    "gen.adam",
+    "gen.eve"
+   ],
+   "verse": {
+    "book": "GEN",
+    "chapter": 2,
+    "verse": 15
+   },
+   "title": {
+    "en": "The garden of Eden",
+    "nl": "De hof van Eden"
+   },
+   "alt": {
+    "en": "Adam and Eve in the garden, beside a tree with fruit and the river that waters the garden.",
+    "nl": "Adam en Eva in de hof, bij een boom vol vruchten en de rivier die de hof bevochtigt."
+   }
+  },
+  {
+   "id": "gen.fall",
+   "book": "GEN",
+   "from": 3,
+   "to": 3,
+   "zone": "EDEN",
+   "props": [
+    "FRUIT_TREE",
+    "BLOSSOM_TREE"
+   ],
+   "figures": [
+    "gen.adam",
+    "gen.eve"
+   ],
+   "verse": {
+    "book": "GEN",
+    "chapter": 3,
+    "verse": 15
+   },
+   "title": {
+    "en": "The fall and the promise",
+    "nl": "De val en de belofte"
+   },
+   "alt": {
+    "en": "Adam and Eve under the tree of which they ate, in a garden still in flower.",
+    "nl": "Adam en Eva onder de boom waarvan zij aten, in een hof die nog in bloei staat."
+   }
+  },
+  {
+   "id": "gen.cain_abel",
+   "book": "GEN",
+   "from": 4,
+   "to": 4,
+   "zone": "EDEN",
+   "props": [
+    "FIRE",
+    "FLOWERS"
+   ],
+   "figures": [],
+   "verse": {
+    "book": "GEN",
+    "chapter": 4,
+    "verse": 9
+   },
+   "title": {
+    "en": "Cain and Abel",
+    "nl": "Kaïn en Abel"
+   },
+   "alt": {
+    "en": "A small fire of an offering burns in an open field outside the garden.",
+    "nl": "Een klein vuur van een offer brandt op een open veld buiten de hof."
+   }
+  },
+  {
+   "id": "gen.enoch",
+   "book": "GEN",
+   "from": 5,
+   "to": 5,
+   "zone": "EDEN",
+   "props": [
+    "BLOSSOM_TREE",
+    "FLOWERS"
+   ],
+   "figures": [],
+   "verse": {
+    "book": "GEN",
+    "chapter": 5,
+    "verse": 24
+   },
+   "title": {
+    "en": "Enoch walked with God",
+    "nl": "Henoch wandelde met God"
+   },
+   "alt": {
+    "en": "A quiet path between flowering trees, for the long line of generations after Adam.",
+    "nl": "Een stil pad tussen bloeiende bomen, voor de lange rij geslachten na Adam."
+   }
+  },
+  {
+   "id": "gen.ark",
+   "book": "GEN",
+   "from": 6,
+   "to": 7,
+   "zone": "FLOOD",
+   "props": [
+    "ARK",
+    "CLOUD",
+    "WAVES"
+   ],
+   "figures": [
+    "gen.noah"
+   ],
+   "verse": {
+    "book": "GEN",
+    "chapter": 6,
+    "verse": 14
+   },
+   "title": {
+    "en": "Noah builds the ark",
+    "nl": "Noach bouwt de ark"
+   },
+   "alt": {
+    "en": "Noah with the great wooden ark on the rising water, under heavy clouds.",
+    "nl": "Noach met de grote houten ark op het stijgende water, onder zware wolken."
+   }
+  },
+  {
+   "id": "gen.dove",
+   "book": "GEN",
+   "from": 8,
+   "to": 8,
+   "zone": "FLOOD",
+   "props": [
+    "ARK",
+    "WAVES",
+    "OLIVE"
+   ],
+   "figures": [
+    "gen.noah"
+   ],
+   "verse": {
+    "book": "GEN",
+    "chapter": 8,
+    "verse": 11
+   },
+   "title": {
+    "en": "The dove and the olive leaf",
+    "nl": "De duif en het olijfblad"
+   },
+   "alt": {
+    "en": "Noah and the ark resting on calm water, with an olive tree showing above the waves.",
+    "nl": "Noach en de ark op kalm water, met een olijfboom die boven de golven uitkomt."
+   }
+  },
+  {
+   "id": "gen.rainbow",
+   "book": "GEN",
+   "from": 9,
+   "to": 10,
+   "zone": "FLOOD",
+   "props": [
+    "RAINBOW",
+    "ARK",
+    "CLOUD"
+   ],
+   "figures": [
+    "gen.noah"
+   ],
+   "verse": {
+    "book": "GEN",
+    "chapter": 9,
+    "verse": 13
+   },
+   "title": {
+    "en": "The rainbow of the covenant",
+    "nl": "De regenboog van het verbond"
+   },
+   "alt": {
+    "en": "Noah beneath a rainbow in the clouds, with the ark on dry ground.",
+    "nl": "Noach onder een regenboog in de wolken, met de ark op het droge."
+   }
+  },
+  {
+   "id": "gen.babel",
+   "book": "GEN",
+   "from": 11,
+   "to": 11,
+   "zone": "BABEL",
+   "props": [
+    "TOWER",
+    "PALM"
+   ],
+   "figures": [],
+   "verse": {
+    "book": "GEN",
+    "chapter": 11,
+    "verse": 9
+   },
+   "title": {
+    "en": "The tower of Babel",
+    "nl": "De toren van Babel"
+   },
+   "alt": {
+    "en": "An unfinished tower of brick rises over the plain, with a palm tree at its foot.",
+    "nl": "Een onvoltooide toren van tichelsteen rijst op boven de vlakte, met een palmboom aan de voet."
+   }
+  },
+  {
+   "id": "gen.call",
+   "book": "GEN",
+   "from": 12,
+   "to": 13,
+   "zone": "BABEL",
+   "props": [
+    "TENT",
+    "PALM",
+    "HILLS"
+   ],
+   "figures": [
+    "gen.abraham"
+   ],
+   "verse": {
+    "book": "GEN",
+    "chapter": 12,
+    "verse": 1
+   },
+   "title": {
+    "en": "The call of Abram",
+    "nl": "De roeping van Abram"
+   },
+   "alt": {
+    "en": "Abram with his tent on the way, among palm trees and the hills of a new land.",
+    "nl": "Abram met zijn tent onderweg, tussen palmbomen en de heuvels van een nieuw land."
+   }
+  },
+  {
+   "id": "gen.melchizedek",
+   "book": "GEN",
+   "from": 14,
+   "to": 14,
+   "zone": "BABEL",
+   "props": [
+    "CITY_WALLS",
+    "TENT"
+   ],
+   "figures": [
+    "gen.abraham"
+   ],
+   "verse": {
+    "book": "GEN",
+    "chapter": 14,
+    "verse": 18
+   },
+   "title": {
+    "en": "Melchizedek brings bread and wine",
+    "nl": "Melchizedek brengt brood en wijn"
+   },
+   "alt": {
+    "en": "Abram before the walls of the city of Salem, with his tent close by.",
+    "nl": "Abram voor de muren van de stad Salem, met zijn tent dichtbij."
+   }
+  },
+  {
+   "id": "gen.stars",
+   "book": "GEN",
+   "from": 15,
+   "to": 17,
+   "zone": "BABEL",
+   "props": [
+    "STARS",
+    "TENT"
+   ],
+   "figures": [
+    "gen.abraham"
+   ],
+   "verse": {
+    "book": "GEN",
+    "chapter": 15,
+    "verse": 5
+   },
+   "title": {
+    "en": "Count the stars",
+    "nl": "Tel de sterren"
+   },
+   "alt": {
+    "en": "Abram outside his tent at night, under a sky full of stars.",
+    "nl": "Abram buiten zijn tent in de nacht, onder een hemel vol sterren."
+   }
+  },
+  {
+   "id": "gen.mamre",
+   "book": "GEN",
+   "from": 18,
+   "to": 18,
+   "zone": "BABEL",
+   "props": [
+    "TENT",
+    "OLIVE",
+    "PALM"
+   ],
+   "figures": [
+    "gen.abraham"
+   ],
+   "verse": {
+    "book": "GEN",
+    "chapter": 18,
+    "verse": 1
+   },
+   "title": {
+    "en": "Guests at Mamre",
+    "nl": "Gasten bij Mamre"
+   },
+   "alt": {
+    "en": "Abraham at the door of his tent in the heat of the day, in the shade of the trees.",
+    "nl": "Abraham aan de ingang van zijn tent in de hitte van de dag, in de schaduw van de bomen."
+   }
+  },
+  {
+   "id": "gen.sodom",
+   "book": "GEN",
+   "from": 19,
+   "to": 20,
+   "zone": "BABEL",
+   "props": [
+    "FIRE",
+    "HILLS"
+   ],
+   "figures": [],
+   "verse": {
+    "book": "GEN",
+    "chapter": 19,
+    "verse": 29
+   },
+   "title": {
+    "en": "Lot is rescued",
+    "nl": "Lot wordt gered"
+   },
+   "alt": {
+    "en": "Fire on the plain below, and the hills where Lot found safety.",
+    "nl": "Vuur op de vlakte beneden, en de heuvels waar Lot veilig was."
+   }
+  },
+  {
+   "id": "gen.isaac",
+   "book": "GEN",
+   "from": 21,
+   "to": 21,
+   "zone": "BABEL",
+   "props": [
+    "TENT",
+    "PALM",
+    "STARS"
+   ],
+   "figures": [
+    "gen.abraham"
+   ],
+   "verse": {
+    "book": "GEN",
+    "chapter": 21,
+    "verse": 2
+   },
+   "title": {
+    "en": "Isaac is born",
+    "nl": "Isaak wordt geboren"
+   },
+   "alt": {
+    "en": "Abraham by his tent under the evening stars, the promise kept.",
+    "nl": "Abraham bij zijn tent onder de avondsterren: de belofte is vervuld."
+   }
+  },
+  {
+   "id": "gen.moriah",
+   "book": "GEN",
+   "from": 22,
+   "to": 23,
+   "zone": "BABEL",
+   "props": [
+    "MOUNT",
+    "FIRE"
+   ],
+   "figures": [
+    "gen.abraham"
+   ],
+   "verse": {
+    "book": "GEN",
+    "chapter": 22,
+    "verse": 8
+   },
+   "title": {
+    "en": "On the mountain of Moriah",
+    "nl": "Op de berg Moria"
+   },
+   "alt": {
+    "en": "Abraham before a mountain, with the fire for the offering.",
+    "nl": "Abraham voor een berg, met het vuur voor het offer."
+   }
+  },
+  {
+   "id": "gen.rebekah",
+   "book": "GEN",
+   "from": 24,
+   "to": 27,
+   "zone": "BABEL",
+   "props": [
+    "RIVER",
+    "PALM",
+    "TENT"
+   ],
+   "figures": [],
+   "verse": {
+    "book": "GEN",
+    "chapter": 24,
+    "verse": 15
+   },
+   "title": {
+    "en": "Rebekah at the well",
+    "nl": "Rebekka bij de bron"
+   },
+   "alt": {
+    "en": "Water and palm trees in the evening, where Rebekah came out to draw water.",
+    "nl": "Water en palmbomen in de avond, waar Rebekka naar buiten kwam om water te putten."
+   }
+  },
+  {
+   "id": "gen.ladder",
+   "book": "GEN",
+   "from": 28,
+   "to": 31,
+   "zone": "BABEL",
+   "props": [
+    "STARS",
+    "HILLS"
+   ],
+   "figures": [],
+   "verse": {
+    "book": "GEN",
+    "chapter": 28,
+    "verse": 12
+   },
+   "title": {
+    "en": "Jacob's ladder",
+    "nl": "De ladder van Jakob"
+   },
+   "alt": {
+    "en": "A starry night over the hills of Bethel, where Jacob dreamed.",
+    "nl": "Een sterrennacht boven de heuvels van Bethel, waar Jakob droomde."
+   }
+  },
+  {
+   "id": "gen.israel",
+   "book": "GEN",
+   "from": 32,
+   "to": 36,
+   "zone": "BABEL",
+   "props": [
+    "RIVER",
+    "HILLS",
+    "TENT"
+   ],
+   "figures": [],
+   "verse": {
+    "book": "GEN",
+    "chapter": 32,
+    "verse": 28
+   },
+   "title": {
+    "en": "Jacob becomes Israel",
+    "nl": "Jakob wordt Israël"
+   },
+   "alt": {
+    "en": "The ford of a river at dawn, with tents waiting on the far bank.",
+    "nl": "Een doorwaadbare plaats in de rivier bij het eerste licht, met tenten op de andere oever."
+   }
+  },
+  {
+   "id": "gen.dreams",
+   "book": "GEN",
+   "from": 37,
+   "to": 38,
+   "zone": "EGYPT",
+   "props": [
+    "STARS",
+    "PALM"
+   ],
+   "figures": [
+    "gen.joseph"
+   ],
+   "verse": {
+    "book": "GEN",
+    "chapter": 37,
+    "verse": 9
+   },
+   "title": {
+    "en": "Joseph's dreams",
+    "nl": "De dromen van Jozef"
+   },
+   "alt": {
+    "en": "Joseph in his coat of many colours, under the stars of his dream.",
+    "nl": "Jozef in zijn veelkleurige mantel, onder de sterren van zijn droom."
+   }
+  },
+  {
+   "id": "gen.ruler",
+   "book": "GEN",
+   "from": 39,
+   "to": 41,
+   "zone": "EGYPT",
+   "props": [
+    "PYRAMIDS",
+    "PALM"
+   ],
+   "figures": [
+    "gen.joseph"
+   ],
+   "verse": {
+    "book": "GEN",
+    "chapter": 41,
+    "verse": 41
+   },
+   "title": {
+    "en": "Joseph over all Egypt",
+    "nl": "Jozef over heel Egypte"
+   },
+   "alt": {
+    "en": "Joseph before the pyramids of Egypt, now set over the whole land.",
+    "nl": "Jozef voor de piramiden van Egypte, nu aangesteld over het hele land."
+   }
+  },
+  {
+   "id": "gen.brothers",
+   "book": "GEN",
+   "from": 42,
+   "to": 45,
+   "zone": "EGYPT",
+   "props": [
+    "PYRAMIDS",
+    "TENT"
+   ],
+   "figures": [
+    "gen.joseph"
+   ],
+   "verse": {
+    "book": "GEN",
+    "chapter": 45,
+    "verse": 4
+   },
+   "title": {
+    "en": "I am Joseph, your brother",
+    "nl": "Ik ben Jozef, uw broeder"
+   },
+   "alt": {
+    "en": "Joseph in Egypt, where his brothers came down from their tents to buy grain.",
+    "nl": "Jozef in Egypte, waar zijn broers uit hun tenten heen kwamen om koren te kopen."
+   }
+  },
+  {
+   "id": "gen.for_good",
+   "book": "GEN",
+   "from": 46,
+   "to": 50,
+   "zone": "EGYPT",
+   "props": [
+    "PALM",
+    "PYRAMIDS",
+    "RIVER"
+   ],
+   "figures": [
+    "gen.joseph"
+   ],
+   "verse": {
+    "book": "GEN",
+    "chapter": 50,
+    "verse": 20
+   },
+   "title": {
+    "en": "Meant for good",
+    "nl": "Ten goede gedacht"
+   },
+   "alt": {
+    "en": "Joseph by the river of Egypt among palm trees, where his family found a home.",
+    "nl": "Jozef bij de rivier van Egypte tussen palmbomen, waar zijn familie een thuis vond."
+   }
+  }
+ ]
+}

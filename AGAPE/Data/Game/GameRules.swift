@@ -25,8 +25,15 @@ struct GameState: Codable, Equatable {
     var heartsBoughtDay = 0
     /** The last trusted clock reading, so hearts cannot be won by moving the phone's clock (see `TrustedClock`). */
     var clock: ClockMark?
+    /**
+     * Ids of figures unlocked beyond the starters (see `Figures.playable`). Older saves have no such field and read as
+     * empty; an old enum name stored here is still understood.
+     */
+    var figures: Set<String> = []
 
-    init(stars: [String: Int] = [:], talents: Int = 0, hearts: Int = Hearts.max, heartsSince: Int64 = 0, clock: ClockMark? = nil) {
+    init(stars: [String: Int] = [:], talents: Int = 0, hearts: Int = Hearts.max, heartsSince: Int64 = 0, clock: ClockMark? = nil,
+         figures: Set<String> = []) {
+        self.figures = figures
         self.stars = stars
         self.talents = talents
         self.hearts = hearts
@@ -49,6 +56,30 @@ struct GameState: Codable, Equatable {
         heartsBoughtToday = try c.decodeIfPresent(Int.self, forKey: .heartsBoughtToday) ?? 0
         heartsBoughtDay = try c.decodeIfPresent(Int.self, forKey: .heartsBoughtDay) ?? 0
         clock = try c.decodeIfPresent(ClockMark.self, forKey: .clock)
+        figures = try c.decodeIfPresent(Set<String>.self, forKey: .figures) ?? []
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case stars, talents, hearts, heartsSince, playedDays, mistakes, levelsToday, levelsTodayDay, badges
+        case heartsBoughtToday, heartsBoughtDay, clock, figures
+    }
+
+    /** As Android saves it: the figures only once one is unlocked, so an old save gains nothing by being written again. */
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(stars, forKey: .stars)
+        try c.encode(talents, forKey: .talents)
+        try c.encode(hearts, forKey: .hearts)
+        try c.encode(heartsSince, forKey: .heartsSince)
+        try c.encode(playedDays, forKey: .playedDays)
+        try c.encode(mistakes, forKey: .mistakes)
+        try c.encode(levelsToday, forKey: .levelsToday)
+        try c.encode(levelsTodayDay, forKey: .levelsTodayDay)
+        try c.encode(badges, forKey: .badges)
+        try c.encode(heartsBoughtToday, forKey: .heartsBoughtToday)
+        try c.encode(heartsBoughtDay, forKey: .heartsBoughtDay)
+        try c.encodeIfPresent(clock, forKey: .clock)
+        if !figures.isEmpty { try c.encode(figures, forKey: .figures) }
     }
 
     /** Applies a finished level to the state: stars, talents, the day's oil and the daily goal. */

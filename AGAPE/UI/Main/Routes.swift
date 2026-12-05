@@ -32,8 +32,10 @@ enum Route: Hashable {
     case planDay(plan: String, day: Int)
     /** A quiz by key (`chapter:MAT.1`, `book:MRK`, `plan:<id>:<day>`, `council:<id>`); from a plan day it completes that day. */
     case quiz(key: String, title: String, plan: String = "", day: Int = 0)
-    /** The Bible Journey: the path through the eight worlds. */
+    /** The Bible Journey's play page: the scene where the reader stands, the next stop and the stop of the day. Deep link: agape://journey */
     case journey
+    /** The Bible Journey's map: the path through the eight worlds. */
+    case journeyMap
     /** A Journey level ("GEN.1", "MS.0.1"), or the review of earlier mistakes when `review` is set. */
     case journeyLevel(id: String, review: Bool = false)
 }
@@ -80,12 +82,16 @@ final class Navigation {
         }
     }
 
-    /** agape://bible/JHN/3?verse=16, agape://home, agape://prayer/vespers, agape://plan/bible-1y */
+    /** agape://bible/JHN/3?verse=16, agape://home, agape://journey, agape://prayer/vespers, agape://plan/bible-1y */
     func handle(_ url: URL) {
         guard url.scheme == "agape" else { return }
         let parts = url.pathComponents.filter { $0 != "/" }
         switch url.host {
         case "home": tab = .home
+        case "journey":
+            // agape://journey, from the Journey's invitation: its play page on Home.
+            tab = .home
+            home = [.journey]
         case "fasting":
             tab = .prayer
             prayer = [.fasting]

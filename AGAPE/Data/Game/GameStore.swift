@@ -20,7 +20,30 @@ final class GameStore {
         self.file = file
         self.clock = clock
         state = file.flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode(GameState.self, from: $0) } ?? GameState()
+        loadScenes()
     }
+
+    // MARK: Scenes and the opening
+
+    /**
+     * The pictured stories of the path (see `Scenes`). Read once in the background as soon as the game is made, never
+     * on the main thread; until then, and when the file is broken, there are simply no pictures.
+     */
+    private(set) var scenes = SceneBook()
+
+    private func loadScenes() {
+        Task.detached(priority: .utility) { [weak self] in
+            let book = Scenes.loadBundled()
+            await MainActor.run { self?.scenes = book }
+        }
+    }
+
+    @ObservationIgnored private let openingKey = "journey_opening_day"
+
+    /** The day the cloud opening was last shown (see `JourneyOpening`); kept apart from the game state. */
+    func openingShownDay() -> Int? { UserDefaults.standard.object(forKey: openingKey) as? Int }
+
+    func markOpeningShown(_ day: Int? = nil) { UserDefaults.standard.set(day ?? today(), forKey: openingKey) }
 
     static var defaultFile: URL? {
         let dir = try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
