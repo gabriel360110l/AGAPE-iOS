@@ -262,7 +262,13 @@ private struct CloudOpening: View {
         .accessibilityAction { finish() }
         .task {
             start = Date()
-            try? await Task.sleep(for: .milliseconds(JourneyOpening.durationMs(reducedMotion: reduced)))
+            // A task cancelled because the page was rebuilt (as a navigation push can do) is not the end of the
+            // opening: only a sleep that ran its course, or a tap, ends it.
+            do {
+                try await Task.sleep(for: .milliseconds(JourneyOpening.durationMs(reducedMotion: reduced)))
+            } catch {
+                return
+            }
             finish()
         }
     }
