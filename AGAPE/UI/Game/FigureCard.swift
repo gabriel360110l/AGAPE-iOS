@@ -58,10 +58,13 @@ enum FigureCards {
     static func of(_ figureId: String) -> FigureCardContent? { Figures.isNeverPlayable(figureId) ? nil : index[figureId] }
 
     /** The decoded picture of a card, kept after the first look. */
-    static func picture(_ card: FigureCardContent) -> UIImage? {
-        if let hit = cache.object(forKey: card.art as NSString) { return hit }
-        guard let data = ContentFiles.data("cards/\(card.art).webp"), let image = UIImage(data: data) else { return nil }
-        cache.setObject(image, forKey: card.art as NSString)
+    static func picture(_ card: FigureCardContent) -> UIImage? { picture(art: card.art) }
+
+    /** The decoded picture Content/cards/`art`.webp, kept after the first look. */
+    static func picture(art: String) -> UIImage? {
+        if let hit = cache.object(forKey: art as NSString) { return hit }
+        guard let data = ContentFiles.data("cards/\(art).webp"), let image = UIImage(data: data) else { return nil }
+        cache.setObject(image, forKey: art as NSString)
         return image
     }
 
@@ -111,9 +114,13 @@ enum FigureCardLayout {
      * never past the picture's edge. `tall` is the picture's height over its width.
      */
     static func portraitShift(_ card: FigureCardContent, tall: CGFloat) -> CGSize {
-        let z = card.portraitZoom
-        let tx = min(max((0.5 - card.faceX) * z, 0.5 - 0.5 * z), 0.5 * z - 0.5)
-        let ty = min(max((0.5 - card.faceY * tall) * z, 0.5 - (tall - 0.5) * z), 0.5 * z - 0.5)
+        portraitShift(faceX: card.faceX, faceY: card.faceY, zoom: card.portraitZoom, tall: tall)
+    }
+
+    /** The same shift for a face at (`faceX`, `faceY`) and a zoom of `zoom`, as for the collection's cards. */
+    static func portraitShift(faceX: CGFloat, faceY: CGFloat, zoom z: CGFloat, tall: CGFloat) -> CGSize {
+        let tx = min(max((0.5 - faceX) * z, 0.5 - 0.5 * z), 0.5 * z - 0.5)
+        let ty = min(max((0.5 - faceY * tall) * z, 0.5 - (tall - 0.5) * z), 0.5 * z - 0.5)
         return CGSize(width: tx, height: ty)
     }
 }
@@ -143,7 +150,7 @@ struct FigureCard: View {
             GeometryReader { geo in
                 let u = geo.size.width / 750
                 CardFlipper(angle: isFlipped ? 180 : 0,
-                            front: CardFront(card: card, name: name, u: u, flip: { turn(to: true) }),
+                            front: CardFront(art: card.art, subtitle: theme.t(card.subtitle), name: name, u: u, flip: { turn(to: true) }),
                             back: CardBack(card: card, figure: figure, name: name, u: u, flip: { turn(to: false) }))
             }
             .aspectRatio(FigureCardLayout.aspect, contentMode: .fit)
@@ -196,7 +203,8 @@ private func fs(_ u: CGFloat, _ factor: CGFloat, _ dynamicType: DynamicTypeSize)
 private struct CardFront: View {
     @Environment(\.agape) private var theme
     @Environment(\.dynamicTypeSize) private var dynamicType
-    let card: FigureCardContent
+    let art: String
+    let subtitle: String
     let name: String
     let u: CGFloat
     let flip: () -> Void
@@ -205,7 +213,7 @@ private struct CardFront: View {
         ZStack(alignment: .topLeading) {
             CarvedFrame()
             // The picture, in a window inside the frame; its feet stand above the ribbon.
-            CardPicture(card: card, width: 670 * u, height: 820 * u, biasY: 0.6)
+            CardPicture(art: art, width: 670 * u, height: 820 * u, biasY: 0.6)
                 .clipShape(RoundedRectangle(cornerRadius: 32 * u))
                 .overlay(RoundedRectangle(cornerRadius: 32 * u).strokeBorder(CardGold.edge, lineWidth: 5 * u))
                 .overlay(RoundedRectangle(cornerRadius: 28 * u).strokeBorder(CardGold.light, lineWidth: 2 * u).padding(5 * u))
@@ -218,7 +226,7 @@ private struct CardFront: View {
                 Spacer(minLength: 0)
                 NameRibbon(name: name, u: u, size: fs(u, 50, dynamicType))
                     .frame(height: 64 * u)
-                Text(theme.t(card.subtitle))
+                Text(subtitle)
                     .font(.system(size: fs(u, 27, dynamicType), weight: .bold))
                     .foregroundStyle(CardGold.sub)
                     .multilineTextAlignment(.center)
@@ -260,7 +268,7 @@ private struct CardBack: View {
             Corners(keepTopRight: false)
             ScrollView {
                 VStack(spacing: 0) {
-                    Portrait(card: card, size: 196 * u, ring: 5 * u)
+                    Portrait(art: card.art, faceX: card.faceX, faceY: card.faceY, zoom: card.portraitZoom, size: 196 * u, ring: 5 * u)
                     NameRibbon(name: name, u: u, size: fs(u, 54, dynamicType))
                         .frame(height: 70 * u)
                         .padding(.top, 6 * u)
@@ -322,7 +330,7 @@ private struct CardBack: View {
 
 /** The picture filling a `width` by `height` window, cropped, its vertical place set by `biasY` (-1 top, 1 bottom). */
 private struct CardPicture: View {
-    let card: FigureCardContent
+    let art: String
     let width: CGFloat
     let height: CGFloat
     let biasY: CGFloat
@@ -330,7 +338,7 @@ private struct CardPicture: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             CardGold.panel
-            if let image = FigureCards.picture(card), image.size.width > 0, image.size.height > 0 {
+            if let image = FigureCards.picture(art: art), image.size.width > 0, image.size.height > 0 {
                 let scale = max(width / image.size.width, height / image.size.height)
                 let w = image.size.width * scale, h = image.size.height * scale
                 Image(uiImage: image).resizable().interpolation(.high)
@@ -345,7 +353,10 @@ private struct CardPicture: View {
 
 /** A round crop of the picture on the back: the face and shoulders, in two gold rings. */
 private struct Portrait: View {
-    let card: FigureCardContent
+    let art: String
+    let faceX: CGFloat
+    let faceY: CGFloat
+    let zoom: CGFloat
     let size: CGFloat
     let ring: CGFloat
 
@@ -354,15 +365,15 @@ private struct Portrait: View {
         ZStack {
             Circle().fill(CardGold.edge)
             Circle().fill(CardGold.light).padding(ring)
-            if let image = FigureCards.picture(card), image.size.width > 0 {
+            if let image = FigureCards.picture(art: art), image.size.width > 0 {
                 let tall = image.size.height / image.size.width
-                let shift = FigureCardLayout.portraitShift(card, tall: tall)
+                let shift = FigureCardLayout.portraitShift(faceX: faceX, faceY: faceY, zoom: zoom, tall: tall)
                 // Cropped to the width and set at the top, then zoomed in about the middle and moved to the face.
                 ZStack(alignment: .top) {
                     Image(uiImage: image).resizable().interpolation(.high).frame(width: inner, height: inner * tall)
                 }
                 .frame(width: inner, height: inner, alignment: .top)
-                .scaleEffect(card.portraitZoom)
+                .scaleEffect(zoom)
                 .offset(x: shift.width * inner, y: shift.height * inner)
                 .frame(width: inner, height: inner)
                 .clipShape(Circle())
@@ -673,6 +684,149 @@ struct OpensCard<Content: View>: View {
                 .accessibilityLabel(theme.figureName(figure))
                 .accessibilityHint(theme.t("card_open", theme.figureName(figure)))
                 .figureCard($shown)
+        }
+    }
+}
+
+// MARK: - The collection's cards (CollectionCard in FigureCard.kt)
+
+extension AgapeTheme {
+    /** The name on a card of the collection: its figure's name for the first fourteen, otherwise its own. */
+    func cardName(_ card: CardEntry) -> String {
+        card.figureId.map { t(figureNameKey($0)) } ?? t(card.nameKey)
+    }
+}
+
+/**
+ * A card of the collection (see `CardCollection`). The fourteen first cards are shown as `FigureCard`; every other
+ * card has the same carved frame and ribbon, and on its back the round portrait, its role, its short story and where
+ * it is found in the Bible.
+ */
+struct CollectionCard: View {
+    @Environment(\.agape) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let card: CardEntry
+    var startFlipped = false
+    @State private var flipped: Bool? = nil
+
+    var body: some View {
+        if let id = card.figureId {
+            if let figure = Figures.byId(id) { FigureCard(figure: figure, startFlipped: startFlipped) }
+        } else {
+            let isFlipped = flipped ?? startFlipped
+            let name = theme.cardName(card)
+            GeometryReader { geo in
+                let u = geo.size.width / 750
+                CardFlipper(angle: isFlipped ? 180 : 0,
+                            front: CardFront(art: card.art, subtitle: theme.t(card.subtitleKey), name: name, u: u, flip: { turn(to: true) }),
+                            back: CollectionCardBack(card: card, name: name, u: u, flip: { turn(to: false) }))
+            }
+            .aspectRatio(FigureCardLayout.aspect, contentMode: .fit)
+            .accessibilityElement(children: .contain)
+            .accessibilityValue(theme.t(isFlipped ? "card_side_back" : "card_side_front"))
+        }
+    }
+
+    private func turn(to side: Bool) {
+        let animation: Animation? = reduceMotion ? nil : .timingCurve(0.4, 0, 0.2, 1, duration: Double(FigureCardLayout.flipMs) / 1000)
+        withAnimation(animation) { flipped = side }
+        let text = theme.t(side ? "card_side_back" : "card_side_front")
+        let delay = FigureCardLayout.announceDelayMs(reduceMotion: reduceMotion)
+        Task { @MainActor in
+            if delay > 0 { try? await Task.sleep(for: .milliseconds(delay)) }
+            UIAccessibility.post(notification: .announcement, argument: text)
+        }
+    }
+}
+
+private struct CollectionCardBack: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.agape) private var theme
+    @Environment(\.dynamicTypeSize) private var dynamicType
+    let card: CardEntry
+    let name: String
+    let u: CGFloat
+    let flip: () -> Void
+
+    var body: some View {
+        let text = fs(u, 29, dynamicType)
+        ZStack(alignment: .topLeading) {
+            CarvedFrame()
+            RoundedRectangle(cornerRadius: 30 * u).fill(CardGold.parchment)
+                .overlay(RoundedRectangle(cornerRadius: 30 * u).strokeBorder(CardGold.panelEdge, lineWidth: 3 * u))
+                .padding(42 * u)
+                .accessibilityHidden(true)
+            Corners(keepTopRight: false)
+            ScrollView {
+                VStack(spacing: 0) {
+                    Portrait(art: card.art, faceX: CGFloat(card.faceX), faceY: CGFloat(card.faceY), zoom: CGFloat(card.zoom),
+                             size: 196 * u, ring: 5 * u)
+                    NameRibbon(name: name, u: u, size: fs(u, 54, dynamicType))
+                        .frame(height: 70 * u)
+                        .padding(.top, 6 * u)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(theme.t(card.playable ? "card_role_playable" : "card_role_collect"))
+                        .font(.system(size: fs(u, 22, dynamicType), weight: .bold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 16 * u).padding(.vertical, 2 * u)
+                        .background(CardGold.shade, in: Capsule())
+                        .padding(.top, 6 * u)
+                    VStack(alignment: .leading, spacing: 0) {
+                        CardSection(title: theme.t("card_story"), text: theme.t(card.aboutKey), u: u, textSize: text)
+                        Rectangle().fill(CardGold.panelEdge).frame(height: 2 * u).padding(.vertical, 10 * u)
+                            .accessibilityHidden(true)
+                        FactRow(label: theme.t("card_label_from"), textSize: text) {
+                            Text(reference).font(.system(size: text, weight: .semibold)).foregroundStyle(CardGold.ink)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 76 * u).padding(.vertical, 8 * u)
+                }
+                .padding(.top, 52 * u).padding(.bottom, 70 * u)
+            }
+            .scrollIndicators(.hidden)
+            GoldButton(u: u, label: theme.t("card_flip_back", name), action: flip) { ctx, r, c in flipBackGlyph(ctx, r, c) }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+        }
+    }
+
+    /** "Genesis 4:4": the book's name in the reader's language and the place in it, in that language's numbering. */
+    private var reference: String {
+        let lang = theme.language
+        let ref = CardCollection.reference(card, dutch: lang == .dutch)
+        return "\(model.content.bookName(ref.book, lang)) \(ref.chapter):\(ref.verse)"
+    }
+}
+
+/** A card of the collection in a pop-up over the screen, closed by tapping beside it (or the VoiceOver escape gesture). */
+private struct CollectionCardPopup: View {
+    let card: CardEntry
+    var startFlipped = false
+    let dismiss: () -> Void
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack {
+                Color.black.opacity(0.55).ignoresSafeArea()
+                    .contentShape(Rectangle())
+                    .onTapGesture(perform: dismiss)
+                    .accessibilityHidden(true)
+                CollectionCard(card: card, startFlipped: startFlipped)
+                    .frame(width: FigureCardLayout.dialogWidth(geo.size))
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+        }
+        .accessibilityAction(.escape, dismiss)
+        .accessibilityAddTraits(.isModal)
+    }
+}
+
+extension View {
+    /** Shows `card` of the collection over the screen while it is set. */
+    func collectionCard(_ card: Binding<CardEntry?>, startFlipped: Bool = false) -> some View {
+        fullScreenCover(item: card) { item in
+            CollectionCardPopup(card: item, startFlipped: startFlipped) { card.wrappedValue = nil }
+                .presentationBackground(.clear)
         }
     }
 }

@@ -1,30 +1,25 @@
 import SwiftUI
 
 /**
- * The Bible Journey's own page to play from (JourneyHome.kt): the reader's next stop with its story, one button to
- * play it, the daily goal, the stop of the day and the review, and the way to the map. Once a day it opens with
- * clouds parting over the landscape (see `JourneyOpening`); a tap skips them, and with Reduce Motion they are not
- * shown at all.
+ * The Bible Journey's own page to play from (JourneyHome.kt): a calm title page over the landscape where the reader
+ * stands, one big button to go on, hearts and talents kept small, the cards at the top right, and below it the daily
+ * goal, the stop of the day and the review. Every time the game is opened, clouds part over it first (see
+ * `JourneyOpening`); a tap skips them, and with Reduce Motion it only fades in.
  */
 struct JourneyHome: View {
-    @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /** Decided once when the page opens, so coming back from a level does not play it again. */
-    @State private var opening: Bool?
+    /**
+     * Once each time the game is opened: kept while the page is in the navigation stack, so coming back from a level
+     * or the cards does not play it again.
+     */
+    @State private var opening = true
 
     var body: some View {
         ZStack {
-            JourneyPlayPage()
-            if opening == true {
-                CloudOpening {
-                    model.game.markOpeningShown()
-                    opening = false
-                }
-                .transition(.opacity)
+            JourneyPlayPage(covered: opening)
+            if opening {
+                CloudOpening(reduced: reduceMotion) { opening = false }
             }
-        }
-        .onAppear {
-            if opening == nil { opening = JourneyOpening.due(model.game.openingShownDay(), model.game.today(), reducedMotion: reduceMotion) }
         }
     }
 }
@@ -33,6 +28,8 @@ private struct JourneyPlayPage: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigation.self) private var nav
     @Environment(\.agape) private var theme
+    /** True while the opening lies over the page: the bar with the way back and the cards waits until it is gone. */
+    let covered: Bool
     @State private var titles: [String: String] = [:]
 
     var body: some View {
@@ -42,65 +39,74 @@ private struct JourneyPlayPage: View {
         let worlds = model.game.worlds(model.content, model.tradition, lang)
         let index = GamePath.startWorld(worlds, game.stars)
         let journey = JourneyContent(content: model.content, bible: model.bible)
-        VStack(spacing: 0) {
-            JourneyClock { hud in HudRow(hud: hud) }
-                .padding(.horizontal, 16).padding(.bottom, 8)
-            if worlds.indices.contains(index) {
-                let world = worlds[index]
-                let next = GamePath.current(world, game.stars)
-                let at = next ?? world.levels.last
-                let zone = at.map(Zones.of) ?? .eden
-                let scene = at.flatMap { $0.milestone ? nil : Scenes.of(model.game.scenes, $0.book, $0.chapter) }
-                let stopName = next.map { journey.title($0, lang) }
-                let title = at.flatMap { $0.milestone ? nil : titles[$0.id] }
-                let due = Review.due(game.mistakes, model.game.today(), max: Int.max).count
-                // The stop of the day hangs on the trusted clock's day, so a clock or time zone set by hand cannot change it.
-                let daily = DailyStop.pick(worlds, game.stars, day: model.game.trustedDay())
-                ScrollView {
-                    VStack(spacing: 16) {
-                        // The landscape where the reader stands, with the story's roundel (or Tobias) in front of it.
+        GeometryReader { outer in
+            let top = outer.safeAreaInsets.top
+            ScrollView {
+                if worlds.indices.contains(index) {
+                    let world = worlds[index]
+                    let next = GamePath.current(world, game.stars)
+                    let at = next ?? world.levels.last
+                    let zone = at.map(Zones.of) ?? .eden
+                    let scene = at.flatMap { $0.milestone ? nil : Scenes.of(model.game.scenes, $0.book, $0.chapter) }
+                    let stopName = next.map { journey.title($0, lang) }
+                    let title = at.flatMap { $0.milestone ? nil : titles[$0.id] }
+                    let due = Review.due(game.mistakes, model.game.today(), max: Int.max).count
+                    // The stop of the day hangs on the trusted clock's day, so a clock or time zone set by hand cannot change it.
+                    let daily = DailyStop.pick(worlds, game.stars, day: model.game.trustedDay())
+                    VStack(spacing: 0) {
+                        // The landscape where the reader stands, edge to edge under the bar, with the story's roundel
+                        // (or Tobias) in front of it.
                         ZStack(alignment: .bottom) {
                             LivingZoneScene(zone: zone)
                             Group {
                                 if let scene {
-                                    SceneRoundel(scene: scene, tone: Scenes.tone(scene, game.stars), size: 132, cardsOpen: true)
+                                    SceneRoundel(scene: scene, tone: Scenes.tone(scene, game.stars), size: 120, cardsOpen: true)
                                 } else {
                                     OpensCard(figure: Figures.tobias) { Tobias(size: 96).accessibilityHidden(true) }
                                 }
                             }
                             .padding(.bottom, 16)
                         }
-                        .frame(maxWidth: .infinity).frame(height: 220)
-                        .clipShape(GameBorders.panel)
-                        .overlay(GameBorders.panel.strokeBorder(ink.rule, lineWidth: GameBorders.hairline))
-                        .padding(.horizontal, 16)
+                        .frame(maxWidth: .infinity).frame(height: 300 + top)
+                        .clipped()
+                        // A thin gold band where the picture meets the page, as on the cards.
+                        Rectangle().fill(GameColors.gold).frame(height: 3).accessibilityHidden(true)
 
                         VStack(spacing: 4) {
-                            GameCaption(world.title[lang], color: ink.rubric)
-                            Text(next == nil ? theme.t("journey_world_done") : stopName ?? "")
-                                .gameText(GameType.display.sized(GameType.sizeTitle)).foregroundStyle(ink.ink)
-                                .multilineTextAlignment(.center)
-                            if let title {
-                                Text(title).gameText(GameType.lead).foregroundStyle(ink.muted).multilineTextAlignment(.center)
+                            VStack(spacing: 4) {
+                                GameCaption(world.title[lang], color: ink.rubric)
+                                Text(theme.t("journey_title"))
+                                    .gameText(GameType.display.sized(34)).foregroundStyle(ink.ink)
+                                    .multilineTextAlignment(.center)
                             }
-                            // A short gold rule under the title, as on a title page.
-                            Rectangle().fill(ink.rule).frame(width: 40, height: GameBorders.hairline).padding(.top, 4)
+                            .accessibilityElement(children: .combine)
+                            .accessibilityAddTraits(.isHeader)
+                            Rectangle().fill(GameColors.gold).frame(width: 56, height: 2).padding(.vertical, 4)
                                 .accessibilityHidden(true)
+                            Text(next == nil ? theme.t("journey_world_done") : [stopName, title].compactMap { $0 }.joined(separator: " · "))
+                                .gameText(GameType.lead).foregroundStyle(ink.muted)
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         .frame(maxWidth: .infinity)
-                        .padding(.horizontal, 24)
-                        .accessibilityElement(children: .combine)
-                        .accessibilityAddTraits(.isHeader)
+                        .padding(.horizontal, 24).padding(.top, 24)
 
                         VStack(spacing: 8) {
                             if let next {
-                                GameButton(theme.t("journey_play_stop", stopName ?? "")) { nav.open(.journeyLevel(id: next.id)) }
+                                let label = game.stars.isEmpty ? theme.t("journey_begin") : theme.t("journey_go_on", stopName ?? "")
+                                GameButton(label, minHeight: 64) { nav.open(.journeyLevel(id: next.id)) }
                             }
                             GameOutlineButton(theme.t("journey_open_map")) { nav.open(.journeyMap) }
                         }
-                        .padding(.horizontal, 24)
+                        .padding(.horizontal, 24).padding(.top, 16)
 
-                        VStack(spacing: 8) {
+                        // Hearts and talents, small and quiet under the buttons; a tap on the hearts still opens their sheet.
+                        JourneyClock { hud in HudRow(hud: hud) }
+                            .scaleEffect(0.9)
+                            .opacity(0.9)
+                            .padding(.horizontal, 24).padding(.top, 12).padding(.bottom, 8)
+
+                        VStack(spacing: 16) {
                             JourneyClock { hud in
                                 GoalCard(done: DailyGoal.done(game, model.game.today(), readToday: hud.readToday))
                             }
@@ -116,19 +122,58 @@ private struct JourneyPlayPage: View {
                         .padding(.horizontal, 16)
                     }
                     .padding(.bottom, 32)
-                }
-                .task(id: "\(world.index)|\(lang.tag)|\(model.tradition.rawValue)") {
-                    let journey = JourneyContent(content: model.content, bible: model.bible)
-                    titles = await Task.detached(priority: .userInitiated) { journey.titles(world, lang) }.value
+                    .task(id: "\(world.index)|\(lang.tag)|\(model.tradition.rawValue)") {
+                        let journey = JourneyContent(content: model.content, bible: model.bible)
+                        titles = await Task.detached(priority: .userInitiated) { journey.titles(world, lang) }.value
+                    }
                 }
             }
+            .ignoresSafeArea(edges: .top)
         }
-        .padding(.top, 4)
         .background(ink.ground.ignoresSafeArea())
-        .navigationTitle(theme.t("journey_title"))
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
+        .toolbarBackground(.hidden, for: .navigationBar)
+        .toolbar(covered ? .hidden : .visible, for: .navigationBar)
         .toolbar(.hidden, for: .tabBar)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                CardsButton { nav.open(.journeyCards()) }
+            }
+        }
+    }
+}
+
+/** The way to "My cards" at the top right: a small stack of gold-edged cards and the words. */
+private struct CardsButton: View {
+    @Environment(\.agape) private var theme
+    let open: () -> Void
+
+    var body: some View {
+        Button(action: open) {
+            HStack(spacing: 8) {
+                Canvas { ctx, size in
+                    let w = size.width * 0.62, h = size.height * 0.8
+                    for (i, col) in [GameColors.goldDeep, GameColors.crimson].enumerated() {
+                        let x = CGFloat(i) * size.width * 0.3
+                        let y = CGFloat(1 - i) * size.height * 0.16
+                        ctx.fill(Path(roundedRect: CGRect(x: x, y: y, width: w, height: h), cornerRadius: 3), with: .color(GameColors.goldLight))
+                        ctx.fill(Path(roundedRect: CGRect(x: x + 2, y: y + 2, width: w - 4, height: h - 4), cornerRadius: 2), with: .color(col))
+                    }
+                }
+                .frame(width: 22, height: 24)
+                .accessibilityHidden(true)
+                Text(theme.t("cards_title")).gameText(GameType.body.weight(600)).foregroundStyle(GameColors.sepiaInk)
+                    .lineLimit(1)
+            }
+            .padding(.horizontal, 14).padding(.vertical, 4)
+            .frame(minHeight: 44)
+            .background(GameColors.parchment.opacity(0.94), in: Capsule())
+            .overlay(Capsule().strokeBorder(GameColors.gold, lineWidth: 1))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(theme.t("cards_title"))
     }
 }
 
@@ -174,43 +219,37 @@ private struct DailyStopCard: View {
     }
 }
 
+/** The warm sky behind the clouds, the colour of the cards' painted evenings. */
+private let openingSky = GameRGB(argb: 0xFFF2CF8E)
+private let openingSun = Color(argb: 0xFFFFF1C4)
+
 /**
- * Clouds over the journey's sky part to both sides; a plain parchment ground, no gradient and no text in the
- * drawing. At most `JourneyOpening.durationMs`; a tap anywhere ends it.
+ * Clouds over a warm sky part to both sides as the sun comes through; no gradient and no text in the drawing. At most
+ * `JourneyOpening.durationMs`; a tap anywhere ends it. With Reduce Motion only a parchment veil fades away.
  */
 private struct CloudOpening: View {
     @Environment(\.agape) private var theme
+    let reduced: Bool
     let onDone: () -> Void
     @State private var start = Date()
     @State private var done = false
 
     var body: some View {
         TimelineView(.animation) { timeline in
-            let ms = Int(timeline.date.timeIntervalSince(start) * 1000)
-            let parted = JourneyOpening.parted(ms)
-            ZStack(alignment: .bottom) {
-                // The clouds are opaque and slide apart; only at the very end does the whole layer fade, so nothing
-                // looks smudged where two clouds overlap.
-                Canvas { ctx, size in
-                    let w = size.width, h = size.height
-                    ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(GameColors.parchment.opacity(1 - parted)))
-                    let drift = w * 0.8 * parted
-                    let rows = 7
-                    for i in 0..<rows {
-                        let y = h * (CGFloat(i) + 0.5) / CGFloat(rows)
-                        let r = w * (0.2 + 0.05 * CGFloat((i * 37) % 3))
-                        for at in [CGPoint(x: w * 0.22 - drift, y: y), CGPoint(x: w * 0.78 + drift, y: y + h * 0.04)] {
-                            // A shaded underside first, then the lit cloud a little higher: a painted cloud, not a blot.
-                            cloud(ctx, CGPoint(x: at.x, y: at.y + r * 0.12), r, GameColors.parchmentShade)
-                            cloud(ctx, at, r, i % 2 == 0 ? GameColors.parchment
-                                  : GameRGB(argb: GameColors.ARGB.parchment).lerp(GameRGB(argb: GameColors.ARGB.goldLight), 0.35).color)
-                        }
-                    }
+            let ms = Self.heldAt ?? Int(timeline.date.timeIntervalSince(start) * 1000)
+            if reduced {
+                GameColors.parchment.opacity(1 - JourneyOpening.faded(ms))
+            } else {
+                let parted = JourneyOpening.parted(ms)
+                ZStack(alignment: .bottom) {
+                    // The sky stays solid and the clouds are opaque; only at the very end does the whole layer fade,
+                    // so nothing looks smudged where two clouds overlap.
+                    Canvas { ctx, size in draw(ctx, size, parted) }
+                        .opacity(1 - fade(parted))
+                    Text(theme.t("journey_opening_skip")).gameText(GameType.caption).foregroundStyle(GameColors.sepia)
+                        .opacity(1 - fade(parted))
+                        .padding(.bottom, 32)
                 }
-                .opacity(1 - fade(parted))
-                Text(theme.t("journey_opening_skip")).gameText(GameType.caption).foregroundStyle(GameColors.sepia)
-                    .opacity(1 - parted)
-                    .padding(.bottom, 32)
             }
         }
         .ignoresSafeArea()
@@ -223,10 +262,54 @@ private struct CloudOpening: View {
         .accessibilityAction { finish() }
         .task {
             start = Date()
-            try? await Task.sleep(for: .milliseconds(JourneyOpening.durationMs))
+            // Held still for the CI screenshots (one picture takes longer there than the whole opening).
+            if Self.heldAt != nil { return }
+            // A task cancelled because the page was rebuilt (as a navigation push can do) is not the end of the
+            // opening: only a sleep that ran its course, or a tap, ends it.
+            do {
+                try await Task.sleep(for: .milliseconds(JourneyOpening.durationMs(reducedMotion: reduced)))
+            } catch {
+                return
+            }
             finish()
         }
     }
+
+    private func draw(_ ctx: GraphicsContext, _ size: CGSize, _ parted: Double) {
+        let w = size.width, h = size.height
+        ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(openingSky.color))
+        // The sun behind the clouds, in three solid rings, growing a little as they open.
+        let sun = CGPoint(x: w / 2, y: h * 0.42)
+        let r0 = w * (0.16 + 0.06 * parted)
+        let sunLeft = max(1 - parted * 1.8, 0)
+        let rings: [(CGFloat, Double)] = [(1.9, 0.35), (1.4, 0.55), (1.0, 1.0)]
+        for (k, alpha) in rings {
+            let r = r0 * k
+            ctx.fill(Path(ellipseIn: CGRect(x: sun.x - r, y: sun.y - r, width: 2 * r, height: 2 * r)),
+                     with: .color(openingSun.opacity(alpha * sunLeft)))
+        }
+        let drift = w * 0.85 * parted
+        let shade = GameRGB(argb: GameColors.ARGB.parchmentShade).lerp(openingSky, 0.35).color
+        let lit = GameRGB(argb: GameColors.ARGB.parchment).lerp(GameRGB(argb: GameColors.ARGB.goldLight), 0.45).color
+        let rows = 7
+        for i in 0..<rows {
+            let y = h * (CGFloat(i) + 0.5) / CGFloat(rows)
+            let r = w * (0.2 + 0.05 * CGFloat((i * 37) % 3))
+            // Each row slides at its own pace, the lower rows a little slower, so the opening has depth.
+            let d = drift * (1 - 0.06 * CGFloat(i))
+            for at in [CGPoint(x: w * 0.22 - d, y: y), CGPoint(x: w * 0.78 + d, y: y + h * 0.04)] {
+                // A shaded underside first, then the lit cloud a little higher: a painted cloud, not a blot.
+                cloud(ctx, CGPoint(x: at.x, y: at.y + r * 0.14), r, shade)
+                cloud(ctx, at, r, i % 2 == 0 ? GameColors.parchment : lit)
+            }
+        }
+    }
+
+    /** A moment to hold the opening at, given at launch as -agape_hold_opening_ms (CI screenshots only). */
+    private static let heldAt: Int? = {
+        let ms = UserDefaults(suiteName: UserDefaults.argumentDomain)?.integer(forKey: "agape_hold_opening_ms") ?? 0
+        return ms > 0 ? ms : nil
+    }()
 
     private func finish() {
         guard !done else { return }

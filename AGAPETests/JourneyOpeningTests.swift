@@ -3,16 +3,17 @@ import XCTest
 
 /** The cloud opening of the Journey (JourneyOpeningTest.kt). */
 final class JourneyOpeningTests: XCTestCase {
-    func testItPlaysAtMostOnceADayAndNeverWithReduceMotion() {
-        XCTAssertTrue(JourneyOpening.due(nil, 100, reducedMotion: false))
-        XCTAssertTrue(JourneyOpening.due(99, 100, reducedMotion: false))
-        XCTAssertFalse(JourneyOpening.due(100, 100, reducedMotion: false))
-        XCTAssertFalse(JourneyOpening.due(nil, 100, reducedMotion: true))
-        XCTAssertFalse(JourneyOpening.due(99, 100, reducedMotion: true))
+    func testWithReduceMotionItIsOnlyAShortFade() {
+        XCTAssertEqual(JourneyOpening.durationMs, JourneyOpening.durationMs(reducedMotion: false))
+        XCTAssertLessThanOrEqual(JourneyOpening.durationMs(reducedMotion: true), 400)
+        XCTAssertFalse(JourneyOpening.finished(JourneyOpening.fadeMs - 1, reducedMotion: true))
+        XCTAssertTrue(JourneyOpening.finished(JourneyOpening.fadeMs, reducedMotion: true))
+        XCTAssertEqual(JourneyOpening.faded(0), 0)
+        XCTAssertEqual(JourneyOpening.faded(JourneyOpening.fadeMs), 1)
     }
 
     func testItLastsNoMoreThanOnePointEightSeconds() {
-        XCTAssertLessThanOrEqual(JourneyOpening.durationMs, 1_800)
+        XCTAssertTrue((1_500...1_800).contains(JourneyOpening.durationMs))
         XCTAssertFalse(JourneyOpening.finished(JourneyOpening.durationMs - 1))
         XCTAssertTrue(JourneyOpening.finished(JourneyOpening.durationMs))
     }
