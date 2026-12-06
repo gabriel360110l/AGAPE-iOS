@@ -236,7 +236,7 @@ private struct CloudOpening: View {
 
     var body: some View {
         TimelineView(.animation) { timeline in
-            let ms = Int(timeline.date.timeIntervalSince(start) * 1000)
+            let ms = Self.heldAt ?? Int(timeline.date.timeIntervalSince(start) * 1000)
             if reduced {
                 GameColors.parchment.opacity(1 - JourneyOpening.faded(ms))
             } else {
@@ -262,6 +262,8 @@ private struct CloudOpening: View {
         .accessibilityAction { finish() }
         .task {
             start = Date()
+            // Held still for the CI screenshots (one picture takes longer there than the whole opening).
+            if Self.heldAt != nil { return }
             // A task cancelled because the page was rebuilt (as a navigation push can do) is not the end of the
             // opening: only a sleep that ran its course, or a tap, ends it.
             do {
@@ -302,6 +304,12 @@ private struct CloudOpening: View {
             }
         }
     }
+
+    /** A moment to hold the opening at, given at launch as -agape_hold_opening_ms (CI screenshots only). */
+    private static let heldAt: Int? = {
+        let ms = UserDefaults(suiteName: UserDefaults.argumentDomain)?.integer(forKey: "agape_hold_opening_ms") ?? 0
+        return ms > 0 ? ms : nil
+    }()
 
     private func finish() {
         guard !done else { return }
