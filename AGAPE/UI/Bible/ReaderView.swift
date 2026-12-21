@@ -35,7 +35,7 @@ struct ReaderView: View {
 
     private var lang: AppLanguage { model.language }
     private var title: String { "\(model.content.bookName(book, lang)) \(chapter)" }
-    private var chapterCount: Int { model.content.book(book)?.chapterCount(lang) ?? chapter }
+    private var chapterCount: Int { model.content.book(book)?.chapterCount(lang, model.tradition) ?? chapter }
     private var bookName: String { model.content.bookName(book, lang) }
     private var sortedSelection: [Int] { selection.sorted() }
     private var selectedVerses: [Verse] { (verses ?? []).filter { selection.contains($0.verse) } }
@@ -275,8 +275,7 @@ struct ReaderView: View {
                     }
                 }
                 .padding(.top, 14)
-                // The book quiz after a book's last chapter. The chapter's own level lives on the Bible Journey (its tab
-                // and Tobias on the book grid), so the page ends with the text and its meaning, not a game button.
+                // The book quiz after a book's last chapter.
                 if chapter == chapterCount {
                     let name = model.content.bookName(book, lang)
                     quizChip(theme.t("book_end_quiz")) { nav.open(.quiz(key: "book:\(book)", title: name)) }

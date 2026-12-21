@@ -18,21 +18,4 @@ enum BookGrid {
         if index < 0 || index >= count - 1 || columns <= 0 { return .none }
         return index % columns == columns - 1 ? .wrap : .right
     }
-
-    /** Where Tobias stands on the grid: the book and chapter of the reader's Journey stop. */
-    struct Mark: Equatable {
-        let book: String
-        let chapter: Int
-        let milestone: Bool
-    }
-
-    /** A milestone has no chapter of its own, so Tobias waits at the last chapter it looks back on. */
-    static func mark(_ stop: Level?) -> Mark? {
-        guard let stop else { return nil }
-        if !stop.milestone { return stop.book.isEmpty ? nil : Mark(book: stop.book, chapter: stop.chapter, milestone: false) }
-        guard let last = stop.covers.last else { return nil }
-        let parts = last.split(separator: ".")
-        guard parts.count == 2, let chapter = Int(parts[1]) else { return nil }
-        return Mark(book: String(parts[0]), chapter: chapter, milestone: true)
-    }
 }

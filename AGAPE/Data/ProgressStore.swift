@@ -148,7 +148,49 @@ final class ProgressStore {
     private func finishLoad(_ read: Snapshot?) {
         guard !isLoaded else { return }
         isLoaded = true
-        if let read { snapshot = read }
+        if let read {
+            snapshot = read
+            // Psalm 151 is now Psalms 151: what was kept under the old book moves over, once.
+            if Self.movePsalm151(&snapshot) { save() }
+        }
+    }
+
+    /** Moves everything under the old Psalm 151 book (PS2) to Psalms 151. Returns whether anything changed. */
+    private static func movePsalm151(_ s: inout Snapshot) -> Bool {
+        let old = Psalm151.oldBook
+        let touched = s.chaptersRead.contains { $0.book == old } || s.bookmarks.contains { $0.book == old }
+            || s.highlights.contains { $0.book == old } || s.notes.contains { $0.book == old }
+            || s.activity.contains { Psalm151.ref($0.ref) != $0.ref } || s.quizzes.keys.contains { Psalm151.ref($0) != $0 }
+        guard touched else { return false }
+        func moved<T>(_ items: [T], book: (T) -> String, chapter: (T) -> Int, verse: (T) -> Int,
+                      make: (T, String, Int) -> T) -> [T] {
+            var seen = Set<String>()
+            var out: [T] = []
+            for item in items {
+                let b = Psalm151.book(book(item)), c = Psalm151.chapter(book(item), chapter(item))
+                // A verse kept both under the old and the new name stays once.
+                guard seen.insert("\(b).\(c).\(verse(item))").inserted else { continue }
+                out.append(make(item, b, c))
+            }
+            return out
+        }
+        s.chaptersRead = moved(s.chaptersRead, book: \.book, chapter: \.chapter, verse: { _ in 0 }) { r, b, c in ChapterRead(book: b, chapter: c, at: r.at) }
+        s.bookmarks = moved(s.bookmarks, book: \.book, chapter: \.chapter, verse: \.verse) { r, b, c in Bookmark(book: b, chapter: c, verse: r.verse, at: r.at) }
+        s.highlights = moved(s.highlights, book: \.book, chapter: \.chapter, verse: \.verse) { r, b, c in
+            Highlight(book: b, chapter: c, verse: r.verse, color: r.color, at: r.at)
+        }
+        s.notes = moved(s.notes, book: \.book, chapter: \.chapter, verse: \.verse) { r, b, c in
+            Note(book: b, chapter: c, verse: r.verse, text: r.text, at: r.at)
+        }
+        s.activity = s.activity.map { a in Activity(type: a.type, ref: Psalm151.ref(a.ref), day: a.day, title: a.title, at: a.at) }
+        var quizzes: [String: QuizResult] = [:]
+        for (key, q) in s.quizzes {
+            let k = Psalm151.ref(key)
+            if let have = quizzes[k], have.passed { continue }
+            quizzes[k] = QuizResult(key: k, score: q.score, total: q.total, passed: q.passed, at: q.at)
+        }
+        s.quizzes = quizzes
+        return true
     }
 
     var chaptersRead: Int { snapshot.chaptersRead.count }
@@ -438,6 +480,8 @@ final class ProgressStore {
     /** Merges the account's copy in, the same rules as Android's UserRepository.merge: nothing local is lost. */
     func merge(_ remote: Remote) {
         ensureLoaded()
+        // A copy saved before Psalm 151 became Psalms 151 still names the old book.
+        let remote = Psalm151.migrate(remote)
         func same(_ b: String, _ c: Int, _ v: Int) -> (String, Int, Int) -> Bool { { $0 == b && $1 == c && $2 == v } }
         for b in remote.bookmarks where !snapshot.bookmarks.contains(where: { same(b.book, b.chapter, b.verse)($0.book, $0.chapter, $0.verse) }) {
             snapshot.bookmarks.append(Bookmark(book: b.book, chapter: b.chapter, verse: b.verse, at: Self.date(b.createdAt)))
@@ -488,5 +532,21 @@ final class ProgressStore {
         }
         snapshot.favorites.formUnion(remote.favorites.map(\.id))
         save()
+    }
+}
+
+extension Psalm151 {
+    /** The account's copy with everything under the old book moved to Psalms 151. */
+    static func migrate(_ r: ProgressStore.Remote) -> ProgressStore.Remote {
+        var out = r
+        out.bookmarks = r.bookmarks.map { .init(book: book($0.book), chapter: chapter($0.book, $0.chapter), verse: $0.verse, createdAt: $0.createdAt) }
+        out.highlights = r.highlights.map {
+            .init(book: book($0.book), chapter: chapter($0.book, $0.chapter), verse: $0.verse, color: $0.color, createdAt: $0.createdAt)
+        }
+        out.notes = r.notes.map { .init(book: book($0.book), chapter: chapter($0.book, $0.chapter), verse: $0.verse, text: $0.text, updatedAt: $0.updatedAt) }
+        out.chaptersRead = r.chaptersRead.map { .init(book: book($0.book), chapter: chapter($0.book, $0.chapter), readAt: $0.readAt) }
+        out.activity = r.activity.map { .init(type: $0.type, ref: ref($0.ref), epochDay: $0.epochDay, title: $0.title, at: $0.at) }
+        out.quizResults = r.quizResults.map { .init(key: ref($0.key), score: $0.score, total: $0.total, passed: $0.passed, at: $0.at) }
+        return out
     }
 }

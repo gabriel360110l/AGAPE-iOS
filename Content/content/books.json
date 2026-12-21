@@ -566,35 +566,16 @@
    "nl": "De Psalmen zijn de adem van de Kerk: vespers, metten, de uren. David spreekt, en Christus spreekt in David. De vaders lezen elken psalm tweeërlei: de stem van de mens tot God, en de stem van den Zoon tot den Vader. Hier leert gij bidden."
   },
   "chapters": {
-   "en": 150,
-   "nl": 150
-  }
- },
- {
-  "id": "PS2",
-  "order": 25,
-  "testament": "OT",
-  "deuterocanonical": true,
-  "traditions": [
-   "EASTERN_ORTHODOX",
-   "ORIENTAL_ORTHODOX"
-  ],
-  "name": {
-   "en": "Psalm 151",
-   "nl": "Psalm 151"
+   "en": 151,
+   "nl": 151
   },
-  "intro": {
-   "en": "David, the youngest, the giant, the anointing.",
-   "nl": "De psalm buiten de honderdvijftig, in de Septuaginta bewaard. Klein was ik onder mijn broeders. De Kerk zingt den herder dien God tot koning zalfde — icoon van den Messias."
-  },
-  "chapters": {
-   "en": 1,
-   "nl": 1
+  "chaptersByTradition": {
+   "CATHOLIC": 150
   }
  },
  {
   "id": "MAN",
-  "order": 26,
+  "order": 25,
   "testament": "OT",
   "deuterocanonical": true,
   "traditions": [
@@ -615,7 +596,7 @@
  },
  {
   "id": "JOB",
-  "order": 27,
+  "order": 26,
   "testament": "OT",
   "deuterocanonical": false,
   "traditions": [
@@ -638,7 +619,7 @@
  },
  {
   "id": "PRO",
-  "order": 28,
+  "order": 27,
   "testament": "OT",
   "deuterocanonical": false,
   "traditions": [
@@ -661,7 +642,7 @@
  },
  {
   "id": "ECC",
-  "order": 29,
+  "order": 28,
   "testament": "OT",
   "deuterocanonical": false,
   "traditions": [
@@ -684,7 +665,7 @@
  },
  {
   "id": "SNG",
-  "order": 30,
+  "order": 29,
   "testament": "OT",
   "deuterocanonical": false,
   "traditions": [
@@ -707,7 +688,7 @@
  },
  {
   "id": "WIS",
-  "order": 31,
+  "order": 30,
   "testament": "OT",
   "deuterocanonical": true,
   "traditions": [
@@ -730,7 +711,7 @@
  },
  {
   "id": "SIR",
-  "order": 32,
+  "order": 31,
   "testament": "OT",
   "deuterocanonical": true,
   "traditions": [
@@ -753,7 +734,7 @@
  },
  {
   "id": "ISA",
-  "order": 33,
+  "order": 32,
   "testament": "OT",
   "deuterocanonical": false,
   "traditions": [
@@ -776,7 +757,7 @@
  },
  {
   "id": "JER",
-  "order": 34,
+  "order": 33,
   "testament": "OT",
   "deuterocanonical": false,
   "traditions": [
@@ -799,7 +780,7 @@
  },
  {
   "id": "LAM",
-  "order": 35,
+  "order": 34,
   "testament": "OT",
   "deuterocanonical": false,
   "traditions": [
@@ -822,7 +803,7 @@
  },
  {
   "id": "BAR",
-  "order": 36,
+  "order": 35,
   "testament": "OT",
   "deuterocanonical": true,
   "traditions": [
@@ -845,7 +826,7 @@
  },
  {
   "id": "EZK",
-  "order": 37,
+  "order": 36,
   "testament": "OT",
   "deuterocanonical": false,
   "traditions": [
@@ -868,7 +849,7 @@
  },
  {
   "id": "DAN",
-  "order": 38,
+  "order": 37,
   "testament": "OT",
   "deuterocanonical": false,
   "traditions": [
@@ -891,7 +872,7 @@
  },
  {
   "id": "S3Y",
-  "order": 39,
+  "order": 38,
   "testament": "OT",
   "deuterocanonical": true,
   "traditions": [
@@ -914,7 +895,7 @@
  },
  {
   "id": "SUS",
-  "order": 40,
+  "order": 39,
   "testament": "OT",
   "deuterocanonical": true,
   "traditions": [
@@ -937,7 +918,7 @@
  },
  {
   "id": "BEL",
-  "order": 41,
+  "order": 40,
   "testament": "OT",
   "deuterocanonical": true,
   "traditions": [
@@ -960,7 +941,7 @@
  },
  {
   "id": "HOS",
-  "order": 42,
+  "order": 41,
   "testament": "OT",
   "deuterocanonical": false,
   "traditions": [
@@ -983,7 +964,7 @@
  },
  {
   "id": "JOL",
-  "order": 43,
+  "order": 42,
   "testament": "OT",
   "deuterocanonical": false,
   "traditions": [
@@ -1006,7 +987,7 @@
  },
  {
   "id": "AMO",
-  "order": 44,
+  "order": 43,
   "testament": "OT",
   "deuterocanonical": false,
   "traditions": [
@@ -1029,7 +1010,7 @@
  },
  {
   "id": "OBA",
-  "order": 45,
+  "order": 44,
   "testament": "OT",
   "deuterocanonical": false,
   "traditions": [
@@ -1052,7 +1033,7 @@
  },
  {
   "id": "JON",
-  "order": 46,
+  "order": 45,
   "testament": "OT",
   "deuterocanonical": false,
   "traditions": [
@@ -1075,7 +1056,7 @@
  },
  {
   "id": "MIC",
-  "order": 47,
+  "order": 46,
   "testament": "OT",
   "deuterocanonical": false,
   "traditions": [
@@ -1098,7 +1079,7 @@
  },
  {
   "id": "NAM",
-  "order": 48,
+  "order": 47,
   "testament": "OT",
   "deuterocanonical": false,
   "traditions": [
@@ -1121,7 +1102,7 @@
  },
  {
   "id": "HAB",
-  "order": 49,
+  "order": 48,
   "testament": "OT",
   "deuterocanonical": false,
   "traditions": [
@@ -1144,7 +1125,7 @@
  },
  {
   "id": "ZEP",
-  "order": 50,
+  "order": 49,
   "testament": "OT",
   "deuterocanonical": false,
   "traditions": [
@@ -1167,7 +1148,7 @@
  },
  {
   "id": "HAG",
-  "order": 51,
+  "order": 50,
   "testament": "OT",
   "deuterocanonical": false,
   "traditions": [
@@ -1190,7 +1171,7 @@
  },
  {
   "id": "ZEC",
-  "order": 52,
+  "order": 51,
   "testament": "OT",
   "deuterocanonical": false,
   "traditions": [
@@ -1213,7 +1194,7 @@
  },
  {
   "id": "MAL",
-  "order": 53,
+  "order": 52,
   "testament": "OT",
   "deuterocanonical": false,
   "traditions": [
@@ -1236,7 +1217,7 @@
  },
  {
   "id": "4MA",
-  "order": 54,
+  "order": 53,
   "testament": "OT",
   "deuterocanonical": true,
   "traditions": [
@@ -1254,7 +1235,7 @@
  },
  {
   "id": "MAT",
-  "order": 55,
+  "order": 54,
   "testament": "NT",
   "deuterocanonical": false,
   "traditions": [
@@ -1277,7 +1258,7 @@
  },
  {
   "id": "MRK",
-  "order": 56,
+  "order": 55,
   "testament": "NT",
   "deuterocanonical": false,
   "traditions": [
@@ -1300,7 +1281,7 @@
  },
  {
   "id": "LUK",
-  "order": 57,
+  "order": 56,
   "testament": "NT",
   "deuterocanonical": false,
   "traditions": [
@@ -1323,7 +1304,7 @@
  },
  {
   "id": "JHN",
-  "order": 58,
+  "order": 57,
   "testament": "NT",
   "deuterocanonical": false,
   "traditions": [
@@ -1346,7 +1327,7 @@
  },
  {
   "id": "ACT",
-  "order": 59,
+  "order": 58,
   "testament": "NT",
   "deuterocanonical": false,
   "traditions": [
@@ -1369,7 +1350,7 @@
  },
  {
   "id": "ROM",
-  "order": 60,
+  "order": 59,
   "testament": "NT",
   "deuterocanonical": false,
   "traditions": [
@@ -1392,7 +1373,7 @@
  },
  {
   "id": "1CO",
-  "order": 61,
+  "order": 60,
   "testament": "NT",
   "deuterocanonical": false,
   "traditions": [
@@ -1415,7 +1396,7 @@
  },
  {
   "id": "2CO",
-  "order": 62,
+  "order": 61,
   "testament": "NT",
   "deuterocanonical": false,
   "traditions": [
@@ -1438,7 +1419,7 @@
  },
  {
   "id": "GAL",
-  "order": 63,
+  "order": 62,
   "testament": "NT",
   "deuterocanonical": false,
   "traditions": [
@@ -1461,7 +1442,7 @@
  },
  {
   "id": "EPH",
-  "order": 64,
+  "order": 63,
   "testament": "NT",
   "deuterocanonical": false,
   "traditions": [
@@ -1484,7 +1465,7 @@
  },
  {
   "id": "PHP",
-  "order": 65,
+  "order": 64,
   "testament": "NT",
   "deuterocanonical": false,
   "traditions": [
@@ -1507,7 +1488,7 @@
  },
  {
   "id": "COL",
-  "order": 66,
+  "order": 65,
   "testament": "NT",
   "deuterocanonical": false,
   "traditions": [
@@ -1530,7 +1511,7 @@
  },
  {
   "id": "1TH",
-  "order": 67,
+  "order": 66,
   "testament": "NT",
   "deuterocanonical": false,
   "traditions": [
@@ -1553,7 +1534,7 @@
  },
  {
   "id": "2TH",
-  "order": 68,
+  "order": 67,
   "testament": "NT",
   "deuterocanonical": false,
   "traditions": [
@@ -1576,7 +1557,7 @@
  },
  {
   "id": "1TI",
-  "order": 69,
+  "order": 68,
   "testament": "NT",
   "deuterocanonical": false,
   "traditions": [
@@ -1599,7 +1580,7 @@
  },
  {
   "id": "2TI",
-  "order": 70,
+  "order": 69,
   "testament": "NT",
   "deuterocanonical": false,
   "traditions": [
@@ -1622,7 +1603,7 @@
  },
  {
   "id": "TIT",
-  "order": 71,
+  "order": 70,
   "testament": "NT",
   "deuterocanonical": false,
   "traditions": [
@@ -1645,7 +1626,7 @@
  },
  {
   "id": "PHM",
-  "order": 72,
+  "order": 71,
   "testament": "NT",
   "deuterocanonical": false,
   "traditions": [
@@ -1668,7 +1649,7 @@
  },
  {
   "id": "HEB",
-  "order": 73,
+  "order": 72,
   "testament": "NT",
   "deuterocanonical": false,
   "traditions": [
@@ -1691,7 +1672,7 @@
  },
  {
   "id": "JAS",
-  "order": 74,
+  "order": 73,
   "testament": "NT",
   "deuterocanonical": false,
   "traditions": [
@@ -1714,7 +1695,7 @@
  },
  {
   "id": "1PE",
-  "order": 75,
+  "order": 74,
   "testament": "NT",
   "deuterocanonical": false,
   "traditions": [
@@ -1737,7 +1718,7 @@
  },
  {
   "id": "2PE",
-  "order": 76,
+  "order": 75,
   "testament": "NT",
   "deuterocanonical": false,
   "traditions": [
@@ -1760,7 +1741,7 @@
  },
  {
   "id": "1JN",
-  "order": 77,
+  "order": 76,
   "testament": "NT",
   "deuterocanonical": false,
   "traditions": [
@@ -1783,7 +1764,7 @@
  },
  {
   "id": "2JN",
-  "order": 78,
+  "order": 77,
   "testament": "NT",
   "deuterocanonical": false,
   "traditions": [
@@ -1806,7 +1787,7 @@
  },
  {
   "id": "3JN",
-  "order": 79,
+  "order": 78,
   "testament": "NT",
   "deuterocanonical": false,
   "traditions": [
@@ -1829,7 +1810,7 @@
  },
  {
   "id": "JUD",
-  "order": 80,
+  "order": 79,
   "testament": "NT",
   "deuterocanonical": false,
   "traditions": [
@@ -1852,7 +1833,7 @@
  },
  {
   "id": "REV",
-  "order": 81,
+  "order": 80,
   "testament": "NT",
   "deuterocanonical": false,
   "traditions": [

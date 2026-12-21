@@ -38,7 +38,7 @@ final class ContentRepository {
 
     /** Books of the tradition's canon that exist in the translation used for the language. */
     func canon(_ tradition: Tradition, _ language: AppLanguage) -> [Book] {
-        books.filter { $0.traditions.contains(tradition) && $0.chapterCount(language) > 0 }
+        books.filter { $0.traditions.contains(tradition) && $0.chapterCount(language) > 0 }.map { $0.forTradition(tradition) }
     }
 
     private var commentaries: [String: [Int: ChapterCommentary]] = [:]

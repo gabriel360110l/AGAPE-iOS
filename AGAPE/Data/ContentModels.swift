@@ -12,9 +12,29 @@ struct Book: Codable, Identifiable, Hashable {
     let name: L10n
     let intro: L10n?
     /** Chapter count per language code ("en" = WEB, "nl" = Statenvertaling); 0 when the translation lacks the book. */
-    let chapters: [String: Int]
+    var chapters: [String: Int]
+    /**
+     * A Church whose canon stops earlier in this book, by tradition id: the Psalms have 151 chapters for the Eastern
+     * and Oriental Orthodox (Psalm 151 is read as the last psalm) and 150 for Catholics.
+     */
+    var chaptersByTradition: [String: Int]? = nil
 
     func chapterCount(_ language: AppLanguage) -> Int { chapters[language.tag] ?? 0 }
+
+    /** The chapters `tradition` reads of this book in the translation of `language`. */
+    func chapterCount(_ language: AppLanguage, _ tradition: Tradition) -> Int {
+        let all = chapterCount(language)
+        guard let last = chaptersByTradition?[tradition.rawValue] else { return all }
+        return min(last, all)
+    }
+
+    /** This book as `tradition`'s canon holds it: the chapter counts end where that Church's canon ends. */
+    func forTradition(_ tradition: Tradition) -> Book {
+        guard let last = chaptersByTradition?[tradition.rawValue] else { return self }
+        var copy = self
+        copy.chapters = chapters.mapValues { min($0, last) }
+        return copy
+    }
 }
 
 /** Hand-written commentary on one chapter, in both languages (`content/commentary/<BOOK>.json`). */

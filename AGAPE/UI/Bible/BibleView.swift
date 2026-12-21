@@ -2,7 +2,7 @@ import SwiftUI
 
 /**
  * The Bible tab (BibleScreen.kt): the books of the chosen Church's canon as a grid of painted cards in reading order,
- * joined by a dashed path, with Tobias on the book of the reader's Bible Journey stop. A card opens a chapter picker.
+ * joined by a dashed path. A card opens a chapter picker.
  * Church: the councils, the Fathers, the heads of the churches and articles on the tradition and its history.
  * The title, the Books · Church choice and the testaments stay pinned under the status bar.
  */
@@ -37,7 +37,7 @@ struct BibleView: View {
         .background(c.background)
         .toolbar(.hidden, for: .navigationBar)
         .sheet(item: $picked) { book in
-            ChapterPickerSheet(book: book, read: model.progress.readByBook[book.id] ?? [], journeyChapter: journeyMark?.book == book.id ? journeyMark?.chapter : nil) { ch in
+            ChapterPickerSheet(book: book, read: model.progress.readByBook[book.id] ?? []) { ch in
                 picked = nil
                 nav.open(.reader(book: book.id, chapter: ch))
             }
@@ -107,22 +107,12 @@ struct BibleView: View {
 
     // MARK: The grid
 
-    private var journeyStop: Level? {
-        let worlds = model.game.worlds(model.content, model.tradition, model.language)
-        return GamePath.currentStop(worlds, model.game.state.stars)
-    }
-
-    private var journeyMark: BookGrid.Mark? { BookGrid.mark(journeyStop) }
-
     private var books: some View {
         let lang = theme.language
         let canon = model.content.canon(model.tradition, model.language)
         let read = model.progress.readByBook
         let shown = BookSection.filter(canon, query: query, section: section, lang: lang)
         let joined = query.trimmingCharacters(in: .whitespaces).isEmpty
-        let stop = journeyStop
-        let mark = BookGrid.mark(stop)
-        let here = mark.flatMap { m in shown.firstIndex { $0.id == m.book } } ?? -1
         return GeometryReader { geo in
             let width = min(geo.size.width, 720)
             let columns = BookGrid.columns(width: width)
@@ -137,19 +127,13 @@ struct BibleView: View {
                                 progress: BookGrid.progress(read[book.id] ?? [], chapters: chapters),
                                 link: joined ? BookGrid.link(i, count: shown.count, columns: columns) : .none,
                                 columns: columns,
-                                walked: here >= 0 && i < here,
-                                journey: mark?.book == book.id ? mark : nil,
-                                onOpen: { picked = book },
-                                onJourney: { if let stop { nav.open(.journeyLevel(id: stop.id)) } else { nav.open(.journey) } }
+                                onOpen: { picked = book }
                             )
                         }
                     } header: {
                         HStack(spacing: BookCard.gap) {
                             Shortcut(title: theme.t("plans_title"), action: { nav.open(.plans) }) {
                                 Text("✠").font(.system(size: 20)).foregroundStyle(theme.colors.accentText)
-                            }
-                            Shortcut(title: theme.t("journey_title"), action: { nav.open(.journey) }) {
-                                Tobias(size: 26)
                             }
                         }
                         .padding(.bottom, 4)
@@ -196,7 +180,7 @@ enum BookSection: CaseIterable, Hashable {
     }
 }
 
-/** A small card above the books for reading plans and the Journey: a name and a sign, the explanation is behind i. */
+/** A small card above the books for reading plans: a name and a sign, the explanation is behind i. */
 private struct Shortcut<Sign: View>: View {
     @Environment(\.agape) private var theme
     let title: String
@@ -222,8 +206,7 @@ private struct Shortcut<Sign: View>: View {
 
 /**
  * One book on the grid: its painting, its name, a quiet chapter count and, once begun, a thin bar of how much is read.
- * A dashed line leads on to the next book in reading order (gold where the Journey has already passed); Tobias sits on
- * the book of the reader's Journey stop with the chapter below him.
+ * A dashed line leads on to the next book in reading order.
  */
 private struct BookCard: View {
     static let gap: CGFloat = 12
@@ -234,10 +217,7 @@ private struct BookCard: View {
     let progress: Double
     let link: BookGrid.Link
     let columns: Int
-    let walked: Bool
-    let journey: BookGrid.Mark?
     let onOpen: () -> Void
-    let onJourney: () -> Void
 
     var body: some View {
         let c = theme.colors
@@ -258,7 +238,6 @@ private struct BookCard: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(book.name[theme.language]).textRole(theme.type.titleMedium).foregroundStyle(c.ink)
                             .lineLimit(2).minimumScaleFactor(0.85)
-                            .padding(.trailing, journey != nil ? 30 : 0)
                         HStack {
                             Text(theme.plural("bible_chapters", chapters)).textRole(theme.type.labelSmall).foregroundStyle(c.inkMuted).lineLimit(1)
                             Spacer(minLength: 0)
@@ -281,17 +260,14 @@ private struct BookCard: View {
             }
             .aspectRatio(1.18, contentMode: .fit)
             .clipShape(theme.cardShape)
-            .overlay(theme.cardShape.strokeBorder(journey != nil ? c.accent : c.line, lineWidth: journey != nil ? 1.5 : 0.8))
+            .overlay(theme.cardShape.strokeBorder(c.line, lineWidth: 0.8))
             .contentShape(theme.cardShape)
         }
         .buttonStyle(PressableStyle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityText(done))
         .accessibilityHint(theme.t("bible_pick_chapter"))
-        .background(alignment: .topLeading) { PathLink(link: link, columns: columns, walked: walked) }
-        .overlay(alignment: .topTrailing) {
-            if let journey { JourneyMarker(mark: journey, action: onJourney).offset(x: 4, y: -14) }
-        }
+        .background(alignment: .topLeading) { PathLink(link: link, columns: columns) }
     }
 
     private func accessibilityText(_ done: Bool) -> String {
@@ -308,10 +284,9 @@ private struct PathLink: View {
     @Environment(\.agape) private var theme
     let link: BookGrid.Link
     let columns: Int
-    let walked: Bool
 
     var body: some View {
-        let color = walked ? theme.colors.accent.opacity(0.7) : theme.colors.line
+        let color = theme.colors.line
         GeometryReader { g in
             let w = g.size.width, h = g.size.height, gap = BookCard.gap
             Path { p in
@@ -334,49 +309,11 @@ private struct PathLink: View {
     }
 }
 
-/** Tobias standing on the card's corner, gently bobbing (still with Reduce Motion), with the chapter below him. */
-private struct JourneyMarker: View {
-    @Environment(AppModel.self) private var model
-    @Environment(\.agape) private var theme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    let mark: BookGrid.Mark
-    let action: () -> Void
-    @State private var up = false
-
-    var body: some View {
-        let c = theme.colors
-        let name = model.content.book(mark.book)?.name[theme.language] ?? mark.book
-        Button(action: action) {
-            VStack(spacing: 0) {
-                Tobias(size: 30).offset(y: up && !reduceMotion ? -3 : 0)
-                Text(mark.milestone ? "★" : theme.t("bible_journey_badge", mark.chapter))
-                    .textRole(theme.type.labelSmall).foregroundStyle(c.onAccent)
-                    .padding(.horizontal, 8).padding(.vertical, 1)
-                    .background(c.accent, in: Capsule())
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(theme.t("bible_journey_here", name, mark.chapter))
-        .accessibilityHint(theme.t("bible_journey_continue"))
-        .accessibilityAddTraits(.isButton)
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true)) { up = true }
-        }
-        .onChange(of: reduceMotion) { _, still in
-            if still { var t = Transaction(); t.disablesAnimations = true; withTransaction(t) { up = false } }
-        }
-    }
-}
-
-/** The chapters of one book as a grid of numbers: read chapters tinted, the Journey's chapter ringed in gold. */
+/** The chapters of one book as a grid of numbers: read chapters tinted. */
 private struct ChapterPickerSheet: View {
     @Environment(\.agape) private var theme
     let book: Book
     let read: Set<Int>
-    let journeyChapter: Int?
     let onPick: (Int) -> Void
 
     var body: some View {
@@ -397,14 +334,13 @@ private struct ChapterPickerSheet: View {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 52), spacing: 8)], spacing: 8) {
                     ForEach(1...max(chapters, 1), id: \.self) { ch in
                         let isRead = read.contains(ch)
-                        let isJourney = ch == journeyChapter
                         let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
                         Button { onPick(ch) } label: {
                             Text("\(ch)").textRole(theme.type.labelLarge)
                                 .foregroundStyle(isRead ? c.primary : c.ink)
                                 .frame(maxWidth: .infinity).aspectRatio(1, contentMode: .fit)
                                 .background(isRead ? c.primary.opacity(0.14) : c.surfaceSunken.opacity(0.5), in: shape)
-                                .overlay(shape.strokeBorder(isJourney ? c.accent : c.line, lineWidth: isJourney ? 2 : 0.8))
+                                .overlay(shape.strokeBorder(c.line, lineWidth: 0.8))
                                 .contentShape(shape)
                         }
                         .buttonStyle(PressableStyle())
@@ -421,14 +357,13 @@ private struct ChapterPickerSheet: View {
     }
 }
 
-/** What used to stand on the page itself: plans, the Journey and its path, and the translations used. */
+/** What used to stand on the page itself: plans and the translations used. */
 private struct BibleInfoSheet: View {
     @Environment(\.agape) private var theme
 
     var body: some View {
         InfoSheet(title: theme.t("bible_info_title")) {
             InfoSection(theme.t("bible_info_grid_heading"), theme.t("bible_info_grid"))
-            InfoSection(theme.t("journey_title"), theme.t("bible_info_journey"))
             InfoSection(theme.t("plans_title"), theme.t("bible_plans_hint"))
             InfoSection(theme.t("bible_info_sources"), theme.t("bible_translation_note"))
         }

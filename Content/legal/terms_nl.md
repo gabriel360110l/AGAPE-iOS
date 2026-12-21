@@ -1,6 +1,6 @@
 # Gebruiksvoorwaarden
 
-Concept, laatst bijgewerkt op 23 oktober 2026. Deze voorwaarden zijn nog niet door een jurist nagekeken. Delen tussen [vierkante haken] moeten vóór publicatie nog worden ingevuld.
+Concept, laatst bijgewerkt op 21 december 2026. Deze voorwaarden zijn nog niet door een jurist nagekeken. Delen tussen [vierkante haken] moeten vóór publicatie nog worden ingevuld.
 
 ## 1. Over AGAPE
 
@@ -8,7 +8,7 @@ AGAPE is een Bijbel- en gebedsapp voor Oosters-Orthodoxe, Oriëntaals-Orthodoxe 
 
 ## 2. Je account
 
-Een account is optioneel: de app werkt ook zonder, en je hebt alleen een account nodig om je reeksen, leesplannen, quizzen en opgeslagen items gelijk te houden tussen je toestellen. Maak je er een aan, geef dan een juist e-mailadres op, houd je wachtwoord geheim en deel je account niet. Je bent verantwoordelijk voor wat er in je account gebeurt. Je kunt het altijd verwijderen via Ik → Instellingen → Account verwijderen; je gesynchroniseerde voortgang wordt dan ook verwijderd.
+Een account is optioneel: de app werkt ook zonder, en je hebt alleen een account nodig om je reeksen, leesplannen, quizzen en opgeslagen items gelijk te houden tussen je toestellen. Maak je er een aan, geef dan een juist e-mailadres op, houd je wachtwoord geheim en deel je account niet. Je bent verantwoordelijk voor wat er in je account gebeurt. Je kunt het altijd verwijderen via het tandwiel op Home → Instellingen → Account verwijderen; je gesynchroniseerde voortgang wordt dan ook verwijderd.
 
 ## 3. Inhoud
 
@@ -22,9 +22,9 @@ De inhoud is bedoeld voor persoonlijk gebed en studie. We doen ons best de leer 
 
 Gebruik de app voor persoonlijke, niet-commerciële doeleinden. Misbruik de app of onze servers niet, probeer geen toegang te krijgen tot accounts of gegevens van anderen, en kopieer onze eigen inhoud niet voor commerciële doeleinden zonder onze toestemming. Je mag Bijbelverzen en korte passages met anderen delen; vermeld bij onze eigen teksten graag AGAPE als bron.
 
-## 6. Donaties
+## 6. Vrijwillige steun
 
-AGAPE is gratis en heeft geen advertenties of betaalde functies. Een donatie is vrijwillig, geeft geen toegang tot extra functies, en wordt afgehandeld door de betaaldienst die je kiest, onder diens eigen voorwaarden.
+AGAPE is gratis en heeft geen advertenties of betaalde functies. Eventuele steun is volledig vrijwillig, geeft geen toegang tot extra functies of inhoud, en wordt afgehandeld door de betaaldienst die je kiest, onder diens eigen voorwaarden.
 
 ## 7. Beschikbaarheid en aansprakelijkheid
 

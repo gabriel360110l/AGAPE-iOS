@@ -467,7 +467,7 @@ private struct PlanFacts: View {
             // Fixed days may name a book only some Churches count, such as Psalm 151: say what this tradition gets.
             let named = (plan.generator.fixedDays ?? []).reduce(0) { $0 + $1.readings.count }
             let kept = days.reduce(0) { $0 + $1.readings.count }
-            if days.contains(where: { d in d.readings.contains { $0.book == "PS2" } }) { return theme.t("plan_scope_ps151") }
+            if days.contains(where: { d in d.readings.contains { $0.book == "PSA" && $0.endChapter >= 151 } }) { return theme.t("plan_scope_ps151") }
             if kept < named { return theme.t("plan_scope_left_out") }
             return nil
         case .BOOKS, .TESTAMENT: return nil

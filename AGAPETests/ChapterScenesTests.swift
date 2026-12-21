@@ -55,10 +55,13 @@ final class ChapterScenesTests: XCTestCase {
         }
     }
 
-    /** Every book also has its own painted card on the Bible tab, not a plain box. */
-    func testEveryBookHasArtOnItsCard() {
+    /** Every book has its own painting on its card, and every chapter scene its banner (BookArtTest.kt). */
+    func testEveryBookAndBannerHasBundledArt() {
         for book in ContentRepository().books {
-            XCTAssertTrue(bookArtBooks.contains(book.id), "\(book.id) has no artwork")
+            XCTAssertTrue(BibleArt.exists(BibleArt.path(book: book.id)), "\(book.id) has no painting")
+        }
+        for scene in ChapterScene.allCases {
+            XCTAssertTrue(BibleArt.exists(BibleArt.path(scene: scene)), "\(scene.artName) has no banner")
         }
     }
 
@@ -69,29 +72,5 @@ final class ChapterScenesTests: XCTestCase {
         XCTAssertEqual(DropCapSplit.initial(""), "")
         XCTAssertEqual(DropCapSplit.initial("12 words"), "")
         XCTAssertEqual(DropCapSplit.rest("In the beginning"), "n the beginning")
-    }
-
-    // MARK: Living Journey scenes
-
-    func testSceneCycleWrapsAndEaseIsSmooth() {
-        XCTAssertEqual(sceneCycle(0, 24), 0, accuracy: 1e-9)
-        XCTAssertEqual(sceneCycle(30, 24), 0.25, accuracy: 1e-9)
-        XCTAssertEqual(sceneCycle(-6, 24), 0.75, accuracy: 1e-9)
-        XCTAssertEqual(sceneEase(0.2, 0.3, 0.5), 0)
-        XCTAssertEqual(sceneEase(0.9, 0.3, 0.5), 1)
-        XCTAssertEqual(sceneEase(0.4, 0.3, 0.5), 0.5, accuracy: 1e-9)
-    }
-
-    func testTheFloodRainbowComesAfterTheRainAndGoesAgain() {
-        XCTAssertEqual(floodBow(0), 0, accuracy: 1e-9)
-        XCTAssertEqual(floodBow(24 * 0.7), 1, accuracy: 1e-9)
-        XCTAssertEqual(floodBow(24 * 0.97), 0, accuracy: 1e-9)
-    }
-
-    func testStillScenesShowTheQuietMoment() {
-        // With Reduce Motion the scenes stand at the same moment every time.
-        XCTAssertEqual(sceneStillT, 7.5)
-        XCTAssertGreaterThanOrEqual(sceneTime(Date()), sceneStillT)
-        XCTAssertLessThan(sceneTime(Date()), sceneStillT + 3600)
     }
 }

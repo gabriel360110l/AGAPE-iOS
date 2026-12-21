@@ -137,10 +137,11 @@ final class SeasonsTests: XCTestCase {
         for language in [AppLanguage.english, .dutch] {
             for t in [Tradition.easternOrthodox, .orientalOrthodox] {
                 let last = try XCTUnwrap(content.planDays(plan, t, language).last)
-                XCTAssertEqual(last.readings.last?.book, "PS2", "\(t) \(language)")
+                XCTAssertEqual(last.readings.last?.book, "PSA", "\(t) \(language)")
+                XCTAssertEqual(last.readings.last?.endChapter, 151, "\(t) \(language)")
             }
             let days = content.planDays(plan, .catholic, language)
-            XCTAssertFalse(days.contains { $0.readings.contains { $0.book == "PS2" } })
+            XCTAssertFalse(days.contains { $0.readings.contains { $0.endChapter > 150 && $0.book == "PSA" } })
             XCTAssertEqual(days.last?.readings.last?.endChapter, 150)
             XCTAssertEqual(days.count, 30)
         }
@@ -169,12 +170,12 @@ final class SeasonsTests: XCTestCase {
 
     func testInCanonLeavesOutBooksOutsideTheCanon() {
         let catholic = [CanonBook(id: "PSA", testament: .OT, chapters: 150)]
-        let orthodox = catholic + [CanonBook(id: "PS2", testament: .OT, chapters: 1)]
+        let orthodox = [CanonBook(id: "PSA", testament: .OT, chapters: 151)]
         let plan = PlanDefinition(id: "t", category: .TIMELESS, locked: false, title: L10n(en: "T", nl: "T"), description: L10n(en: "", nl: ""),
                                   generator: PlanGenerator(type: .FIXED, books: nil, testament: nil, days: nil,
-                                                           fixedDays: [FixedDay(title: L10n(en: "x", nl: "x"), readings: ["PSA 146-150", "PS2 1"])]))
+                                                           fixedDays: [FixedDay(title: L10n(en: "x", nl: "x"), readings: ["PSA 146-150", "PSA 151"])]))
         XCTAssertEqual(PlanEngine.days(plan, canon: catholic, councils: []).first?.readings.map(\.book), ["PSA"])
-        XCTAssertEqual(PlanEngine.days(plan, canon: orthodox, councils: []).first?.readings.map(\.book), ["PSA", "PS2"])
+        XCTAssertEqual(PlanEngine.days(plan, canon: orthodox, councils: []).first?.readings.map(\.book), ["PSA", "PSA"])
         XCTAssertFalse(PlanEngine.inCanon(Passage.parse("PSA 151")!, catholic))
     }
 
