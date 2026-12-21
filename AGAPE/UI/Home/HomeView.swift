@@ -23,6 +23,8 @@ struct HomeView: View {
 
     @State private var today = CivilDate()
     @State private var verseText: String?
+    /** Today's verse on today's picture, ready to share as an image. */
+    @State private var versePicture: UIImage?
     @State private var showSettings = false
     @State private var showHelp = false
     @State private var showDayStatus = false
@@ -45,8 +47,6 @@ struct HomeView: View {
                 hero
                 mainActions
                     .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 6)
-                verseCard
-                    .padding(.horizontal, 16).padding(.vertical, 6)
                 ReadingsCard(readings: readings.isEmpty ? onlineReadings : readings) { p in
                     nav.open(.reader(book: p.book, chapter: p.chapter, verse: p.startVerse ?? 0))
                 }
@@ -99,6 +99,13 @@ struct HomeView: View {
         .task(id: "\(verseRef?.description ?? "")-\(lang.tag)") {
             guard let ref = verseRef else { return }
             verseText = await model.bible.passageText(ref, lang)
+        }
+        .task(id: "picture|\(quoted ?? "")|\(today)|\(lang.tag)") {
+            guard let quoted else { return }
+            let background = model.content.background(for: today.date, tradition: tradition)
+            let photo: UIImage? = if let file = background?.file { await BundledImages.shared.load(file) } else { nil }
+            guard !Task.isCancelled else { return }
+            versePicture = VersePicture.render(photo: photo, quoted: quoted, label: verseLabel, credit: VersePicture.credit(background, lang))
         }
         .task(id: "\(today)|\(tradition.rawValue)|\(lang.tag)") {
             let saints = model.saints, tradition = self.tradition, lang = self.lang, today = self.today
@@ -228,6 +235,21 @@ struct HomeView: View {
             Text(dateLine).textRole(theme.type.headlineSmall).foregroundStyle(onBackdrop)
                 .accessibilityAddTraits(.isHeader).padding(.top, 4)
             Rectangle().fill(paleGold).frame(width: 32, height: 2).padding(.top, 12)
+            // The text of the day first, the saint of the day right under it: one block, read together.
+            VerseOfDayPanel(
+                quoted: quoted,
+                label: verseLabel,
+                liked: verseRef.map { model.verseLikes.contains($0.description) } ?? false,
+                picture: versePicture,
+                actions: VerseActions(
+                    onRead: { if let r = verseRef { nav.open(.reader(book: r.book, chapter: r.chapter, verse: r.startVerse ?? 0)) } },
+                    onLike: { if let r = verseRef { model.verseLikes.toggle(r.description) } },
+                    onMakePicture: { nav.open(.verseDay(date: today.description, pick: false)) },
+                    onOwnPhoto: { nav.open(.verseDay(date: today.description, pick: true)) },
+                    onAllDays: { nav.open(.verseArchive) }
+                )
+            )
+            .padding(.top, 20)
             if let saint {
                 Button { nav.tab = .calendar } label: {
                     HStack(spacing: 12) {
@@ -312,43 +334,6 @@ struct HomeView: View {
             }
         }
         .clipShape(theme.cardShape)
-    }
-
-    // MARK: Verse of the day
-
-    private var verseCard: some View {
-        let c = theme.colors
-        return AgapeCard {
-            VStack(alignment: .leading, spacing: 0) {
-                Kicker(theme.t("home_verse_of_day"))
-                Text(quoted ?? "…").textRole(theme.type.scripture).foregroundStyle(c.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 8)
-                    .animation(.easeInOut, value: quoted)
-                Text(verseLabel).textRole(theme.type.titleSmall.weight(600)).foregroundStyle(c.inkMuted).padding(.top, 8)
-                HStack(spacing: 8) {
-                    Button {
-                        if let r = verseRef { nav.open(.reader(book: r.book, chapter: r.chapter, verse: r.startVerse ?? 0)) }
-                    } label: {
-                        Text(theme.t("home_read")).textRole(theme.type.labelLarge).foregroundStyle(c.onPrimary)
-                            .padding(.horizontal, 24).padding(.vertical, 12)
-                            .background(c.primary, in: Capsule())
-                    }
-                    .buttonStyle(PressableStyle())
-                    if let quoted {
-                        ShareLink(item: "\(quoted)\n— \(verseLabel)", subject: Text(theme.t("home_share_via"))) {
-                            Text(theme.t("home_share")).textRole(theme.type.labelLarge).foregroundStyle(c.ink)
-                                .padding(.horizontal, 24).padding(.vertical, 12)
-                                .background(c.surface, in: Capsule())
-                                .overlay(Capsule().strokeBorder(c.line, lineWidth: 1))
-                        }
-                        .buttonStyle(PressableStyle())
-                    }
-                }
-                .padding(.top, 16)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
     }
 
     private var progress: some View {

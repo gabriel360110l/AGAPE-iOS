@@ -110,6 +110,11 @@ struct BackgroundEntry: Codable, Hashable {
     let artist: String?
     let licence: String
     let source: String?
+    /**
+     * Shown on Home and offered for verse pictures. False for pictures kept only as plan covers: the painted ones and
+     * the busy mosaics and prints, on which the verse of the day did not read well (Backgrounds.kt).
+     */
+    var home: Bool? = nil
 }
 
 // MARK: - The uniform saints dataset (schema agape-saints/1, see tools/schema in the Android repository)

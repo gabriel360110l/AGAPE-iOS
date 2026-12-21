@@ -300,14 +300,15 @@ final class ContentRepository {
 
     /** One background per day, the same all day, cycling through all of them. */
     /** One background per day from the church's own places, so switching tradition changes the backdrop at once. */
+    /** The pictures for Home and for verse pictures; all of them if none is marked (an old manifest). */
+    var homeBackgrounds: [BackgroundEntry] {
+        let home = backgrounds.filter { $0.home ?? true }
+        return home.isEmpty ? backgrounds : home
+    }
+
+    /** One background per day, the same all day, cycling through the Home pictures (Backgrounds.forDate). */
     func background(for date: Date, tradition: Tradition) -> BackgroundEntry? {
-        let words: [String] = switch tradition {
-        case .easternOrthodox: ["iconostasis", "chora", "fossati", "dome"]
-        case .orientalOrthodox: ["sanctuary", "candles"]
-        case .catholic: ["cathedral", "santa_pr"]
-        }
-        let own = backgrounds.filter { b in words.contains { b.file.contains($0) } }
-        let pool = own.isEmpty ? backgrounds : own
+        let pool = homeBackgrounds
         return pool.isEmpty ? nil : pool[floorMod(Streaks.dayNumber(date), pool.count)]
     }
 }

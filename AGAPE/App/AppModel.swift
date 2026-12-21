@@ -19,6 +19,8 @@ final class AppModel {
     let content: ContentRepository
     let bible = BibleRepository()
     let saints: SaintsRepository
+    /** The verses of the day kept with a heart, on this phone only. */
+    let verseLikes = VerseLikes()
 
     init() {
         // Built as locals first, so nothing reads `self` before every stored property is set.

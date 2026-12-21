@@ -103,6 +103,10 @@ private struct TabStack<Root: View>: View {
                         PlanDayView(planId: plan, day: day)
                     case let .quiz(key, title, plan, day):
                         QuizView(quizKey: key, title: title, planId: plan, day: day)
+                    case let .verseDay(date, pick):
+                        VerseDayView(date: date, pick: pick)
+                    case .verseArchive:
+                        VerseArchiveView()
                     }
                 }
         }
