@@ -343,7 +343,7 @@ enum Fasting {
      */
     static func copticTheophany(_ year: Int) -> CivilDate {
         (18...21).map { CivilDate(year, 1, $0) }.first { c in
-            let coptic = ChurchCalendar.coptic(c)
+            let coptic = LiturgicalCalendar.coptic(c)
             return coptic.month == 5 && coptic.day == 11
         } ?? CivilDate(year, 1, 19)
     }
