@@ -67,6 +67,10 @@ struct QuickSettingsView: View {
                         Text(theme.t("settings_true_black"))
                         Text(theme.t("settings_true_black_hint"))
                     }
+                    Toggle(isOn: Binding(get: { settings.liquidGlass }, set: { on in withAnimation(.easeInOut) { settings.liquidGlass = on } })) {
+                        Text(theme.t("settings_liquid_glass"))
+                        Text(theme.t("settings_liquid_glass_hint"))
+                    }
                 }
                 Section(theme.t("settings_language")) {
                     Picker(theme.t("settings_language"), selection: $settings.language) {

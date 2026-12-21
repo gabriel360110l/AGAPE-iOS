@@ -31,7 +31,7 @@ struct RootView: View {
     var body: some View {
         let s = model.settings
         let dark = isDark
-        let theme = AgapeTheme(style: model.previewStyle ?? s.currentStyle, dark: dark, fontScale: s.fontScale, language: s.language)
+        let theme = AgapeTheme(style: model.previewStyle ?? s.currentStyle, dark: dark, fontScale: s.fontScale, language: s.language, glass: s.liquidGlass)
         let inApp = s.readyForSignIn && model.auth.state.isSignedIn
         let opening = playOpening ?? s.showsOpening
         ZStack {

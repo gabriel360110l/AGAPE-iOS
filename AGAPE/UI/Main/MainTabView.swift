@@ -129,15 +129,10 @@ private extension View {
     /**
      * Before iOS 26: the tab bar is a thin frosted strip that stays see-through all the time, so the page keeps running
      * beneath it (as the see-through bar on Android). iOS 26 has its own Liquid Glass bar, which is left as it is.
+     * With Liquid Glass switched off in Settings the bar is a solid strip of the page's own surface.
      */
-    @ViewBuilder
     func translucentTabBar() -> some View {
-        if #available(iOS 26.0, *) {
-            self
-        } else {
-            toolbarBackground(.ultraThinMaterial, for: .tabBar)
-                .toolbarBackground(.visible, for: .tabBar)
-        }
+        modifier(TabBarSurface())
     }
 
     /** iOS 26: the glass tab bar folds down to a small pill while scrolling, giving the page the room. */
@@ -147,6 +142,24 @@ private extension View {
             tabBarMinimizeBehavior(.onScrollDown)
         } else {
             self
+        }
+    }
+}
+
+private struct TabBarSurface: ViewModifier {
+    @Environment(\.agape) private var theme
+
+    func body(content: Content) -> some View {
+        if !theme.glass {
+            content
+                .toolbarBackground(theme.colors.surface, for: .tabBar)
+                .toolbarBackground(.visible, for: .tabBar)
+        } else if #available(iOS 26.0, *) {
+            content
+        } else {
+            content
+                .toolbarBackground(.ultraThinMaterial, for: .tabBar)
+                .toolbarBackground(.visible, for: .tabBar)
         }
     }
 }

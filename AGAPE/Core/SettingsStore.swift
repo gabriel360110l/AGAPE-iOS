@@ -32,6 +32,8 @@ final class SettingsStore {
     var prayerTrueBlack: Bool { didSet { defaults.set(prayerTrueBlack, forKey: "prayer_true_black") } }
     /** The painted banner above each Bible chapter; readers who prefer plain text switch it off. */
     var readerIllustrations: Bool { didSet { defaults.set(readerIllustrations, forKey: "reader_illustrations") } }
+    /** Liquid Glass on buttons, cards, sheets and bars (iOS only); off gives calm solid surfaces, as on Android. On by default. */
+    var liquidGlass: Bool { didSet { defaults.set(liquidGlass, forKey: "liquid_glass") } }
     /** In quiet mode, whether the markers of the rope are still felt as a double pulse. */
     var quietMarkers: Bool { didSet { defaults.set(quietMarkers, forKey: "quiet_markers") } }
     /** Next opens only after a short wait on each bead (10 s on the Rosary, 2 s on a knot), so no prayer is rushed. */
@@ -86,6 +88,7 @@ final class SettingsStore {
         prayerIntroSeen = defaults.bool(forKey: "prayer_intro_seen")
         prayerTrueBlack = defaults.bool(forKey: "prayer_true_black")
         readerIllustrations = defaults.object(forKey: "reader_illustrations") as? Bool ?? true
+        liquidGlass = defaults.object(forKey: "liquid_glass") as? Bool ?? true
         quietMarkers = defaults.object(forKey: "quiet_markers") as? Bool ?? true
         paceWait = defaults.bool(forKey: "pace_wait")
         prayerVibration = defaults.object(forKey: "prayer_vibration") as? Bool ?? true

@@ -6,8 +6,11 @@ struct AgapeTheme {
     var colors: AgapeColors
     let type: AgapeType
     let language: AppLanguage
+    /** Whether glass surfaces are drawn as Liquid Glass (the switch in Settings) or as calm solid surfaces. */
+    var glass: Bool = true
 
-    init(style: VisualStyle, dark: Bool, fontScale: CGFloat, language: AppLanguage) {
+    init(style: VisualStyle, dark: Bool, fontScale: CGFloat, language: AppLanguage, glass: Bool = true) {
+        self.glass = glass
         self.style = style
         self.colors = Palettes.of(style, dark: dark)
         self.type = AgapeType(style: style, scale: fontScale)
