@@ -2,11 +2,12 @@ import SwiftUI
 import UIKit
 
 /**
- * The Bible reader. A chapter opens with its painted scene (unless the reader prefers plain text), a gold drop cap
- * on verse 1, and ends with "Meaning & Church Fathers": the explanation, the Fathers, the liturgy and where else to
- * read, in folding cards under the last verse. Tapping verses selects them, and a bar at the foot highlights, copies or shares them together,
- * makes a verse card or opens the first one with its commentary and note. The chapter can be read aloud, and the
- * title opens a quick book and chapter picker. A floating glass pill at the foot turns the chapters.
+ * The Bible reader. A chapter opens with its painted scene (unless the reader prefers plain text) and a gold drop cap
+ * on verse 1. Tapping verses selects them, and a bar at the foot highlights, copies or shares them together, makes a
+ * verse card or opens the first one with its commentary and note. The title opens a quick book and chapter picker.
+ * The foot (ReaderBars.kt): a round button for "Meaning & Church Fathers" beside the chapter pill. Both fold while
+ * reading on and open again on scrolling back a little; at the end of the chapter the pill turns into "Mark as read",
+ * ready only after real reading (see `ReadGate`).
  */
 struct ReaderView: View {
     @Environment(AppModel.self) private var model
@@ -26,6 +27,21 @@ struct ReaderView: View {
     @State private var showPicker = false
     @State private var showCard = false
     @State private var copied = false
+    @State private var showMeaning = false
+
+    // The foot folds while reading on (ScrollFold) and opens at the top, at the end, or on scrolling back.
+    @State private var folded = false
+    @State private var fold = ScrollFold()
+    @State private var lastOffset: CGFloat = 0
+    @State private var atTop = true
+    /** The last verse has come into view (the marker under it is on screen). */
+    @State private var atEnd = false
+    // "Mark as read" waits for real reading: time on the chapter while the app is in front and a stay at its end.
+    @State private var readMs = 0
+    @State private var endMs = 0
+    @State private var gate: Double = 0
+    @State private var justMarked = false
+    @Environment(\.scenePhase) private var scenePhase
 
     init(book: String, chapter: Int, focusVerse: Int = 0) {
         _book = State(initialValue: book)
@@ -54,8 +70,9 @@ struct ReaderView: View {
                                      background: verseBackground(v.verse, highlights, nil), mark: mark(v)) { toggle(v.verse) }
                                 .id(v.verse)
                         }
-                        ChapterMeaningSection(book: book, chapter: chapter, meaning: meaning) { b, ch, v in open(b, ch, v) }
-                            .id("meaning")
+                        // Just under the last verse: once on screen, the chapter is read to its end.
+                        Color.clear.frame(height: 1)
+                            .onScrollVisibilityChange(threshold: 0.01) { visible in atEnd = visible }
                         endCard.padding(.top, 28)
                     } else {
                         Spacer().frame(height: 200)
@@ -64,7 +81,10 @@ struct ReaderView: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 110)
             }
-            .onChange(of: meaningJump) { _, _ in withAnimation { proxy.scrollTo("meaning", anchor: .top) } }
+            .onScrollGeometryChange(for: CGFloat.self) { geo in geo.contentOffset.y + geo.contentInsets.top } action: { _, y in
+                onScroll(y)
+            }
+            .onChange(of: meaningJump) { _, _ in showMeaning = true }
             .task(id: "meaning.\(book).\(chapter).\(lang.tag).\(model.tradition.rawValue)") {
                 // Start empty on every new key, so a switch of Church never shows the previous Church's reading meanwhile.
                 meaning = nil
@@ -72,6 +92,7 @@ struct ReaderView: View {
                 if !Task.isCancelled { meaning = loaded }
             }
             .task(id: "\(book).\(chapter).\(lang.tag)") {
+                readMs = 0; endMs = 0; gate = 0; justMarked = false; folded = false; atEnd = false
                 verses = await model.bible.chapter(book, chapter, lang)
                 model.settings.lastPosition = ReadingPosition(book: book, chapter: chapter, verse: max(flash, 1))
                 if flash > 0 {
@@ -86,6 +107,8 @@ struct ReaderView: View {
         }
         .background(c.background.ignoresSafeArea())
         .overlay(alignment: .bottom) { footer }
+        .task(id: "gate.\(book).\(chapter).\(scenePhase == .active)") { await runGate() }
+        .onChange(of: atEnd) { _, end in if end { folded = false } }
         .overlay(alignment: .top) {
             if copied {
                 Text(lang == .dutch ? "Verzen gekopieerd" : "Verses copied")
@@ -121,19 +144,64 @@ struct ReaderView: View {
         .sheet(isPresented: $showCard) {
             VerseCardSheet(verses: selectedVerses, reference: selectionReference)
         }
+        .sheet(isPresented: $showMeaning) {
+            ChapterMeaningSheet(title: title, book: book, chapter: chapter, meaning: meaning) { b, ch, v in open(b, ch, v) }
+        }
         .sheet(item: $detail) { v in
             VerseSheet(verse: v, openReference: { b, ch, verse in open(b, ch, verse) },
                        openMeaning: model.content.commentary(book, chapter) == nil ? nil : openMeaning)
         }
     }
 
-    /** From a verse without its own note to what the chapter means: the verse sheet closes, the page goes to its Meaning section. */
+    /** From a verse without its own note to what the chapter means: the verse sheet closes, the Meaning page opens. */
     private func openMeaning() {
         detail = nil
         Task {
             // Let the verse sheet slide away before the page moves.
             try? await Task.sleep(for: .milliseconds(350))
             meaningJump += 1
+        }
+    }
+
+    // MARK: Folding and the read gate
+
+    private func onScroll(_ y: CGFloat) {
+        let dy = y - lastOffset
+        lastOffset = y
+        atTop = y < 40
+        if atTop || atEnd {
+            if folded { folded = false }
+            return
+        }
+        if let f = fold.onScroll(dy), f != folded { folded = f }
+    }
+
+    /** Counts the time on the chapter while the app is in front, and the stay at its end, every tenth of a second. */
+    private func runGate() async {
+        guard scenePhase == .active else { return }
+        var last = Date()
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(100))
+            guard verses != nil else { last = Date(); continue }
+            let now = Date()
+            let dt = min(max(Int(now.timeIntervalSince(last) * 1000), 0), 500)
+            last = now
+            readMs += dt
+            let read = model.progress.isRead(book, chapter)
+            endMs = atEnd && !read ? endMs + dt : 0
+            let words = ReadGate.words((verses ?? []).map(\.text))
+            gate = endMs > 0 ? ReadGate.progress(readMs: readMs, endMs: endMs, words: words) : 0
+        }
+    }
+
+    private func markRead() {
+        guard gate >= 1, !model.progress.isRead(book, chapter) else { return }
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        withAnimation(.snappy) { model.progress.markChapterRead(book, chapter, title: title) }
+        justMarked = true
+        Task {
+            try? await Task.sleep(for: .milliseconds(1400))
+            justMarked = false
         }
     }
 
@@ -195,8 +263,23 @@ struct ReaderView: View {
     /** The selection bar while verses are selected, otherwise the chapter pill. */
     @ViewBuilder private var footer: some View {
         if selection.isEmpty {
-            chapterPill.padding(.bottom, 14)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+            let isRead = model.progress.isRead(book, chapter)
+            ReaderBottomBar(
+                title: title,
+                folded: folded,
+                mode: pillMode(atEnd: atEnd, isRead: isRead, gateOpen: gate >= 1, justMarked: justMarked),
+                gate: gate,
+                isRead: isRead,
+                showMeaning: model.content.commentary(book, chapter) != nil,
+                openMeaning: { showMeaning = true },
+                previous: chapter > 1 ? { open(book, chapter - 1, 0) } : nil,
+                next: chapter < chapterCount ? { open(book, chapter + 1, 0) } : nil,
+                pick: { showPicker = true },
+                markRead: markRead,
+                onExpand: { folded = false }
+            )
+            .padding(.bottom, 14)
+            .transition(.move(edge: .bottom).combined(with: .opacity))
         } else {
             let highlights = model.progress.highlightsIn(book, chapter)
             let shared = sharedColor(highlights)
@@ -247,7 +330,10 @@ struct ReaderView: View {
         .padding(.leading, 4).padding(.top, 8).padding(.bottom, 18)
     }
 
-    /** The end of the chapter: mark it read, and the book quiz after the last chapter. */
+    /**
+     * The end of the chapter, in one quiet card. Marking it read is done in the pill below, which turns into "Mark as
+     * read" here; the card says when it is read (with a way back) and offers the book quiz after a book's last chapter.
+     */
     private var endCard: some View {
         let c = theme.colors
         let isRead = model.progress.isRead(book, chapter)
@@ -255,8 +341,8 @@ struct ReaderView: View {
             VStack(spacing: 0) {
                 Ornament(width: 60)
                 Text(theme.t("reader_end_of", title)).textRole(theme.type.titleLarge).foregroundStyle(c.ink).padding(.top, 8)
-                Group {
-                    if isRead {
+                if isRead {
+                    VStack(spacing: 0) {
                         Text(theme.t("reader_read_done")).textRole(theme.type.labelLarge).foregroundStyle(c.primary)
                         Button {
                             withAnimation(.snappy) { model.progress.unmarkChapterRead(book, chapter) }
@@ -265,16 +351,9 @@ struct ReaderView: View {
                                 .padding(.vertical, 6)
                         }
                         .buttonStyle(.plain)
-                    } else {
-                        Button {
-                            withAnimation(.snappy) { model.progress.markChapterRead(book, chapter, title: title) }
-                        } label: {
-                            Text(theme.t("reader_mark_read")).textRole(theme.type.labelLarge).padding(.horizontal, 10).padding(.vertical, 4)
-                        }
-                        .agapeGlassButton(prominent: true)
                     }
+                    .padding(.top, 14)
                 }
-                .padding(.top, 14)
                 // The book quiz after a book's last chapter.
                 if chapter == chapterCount {
                     let name = model.content.bookName(book, lang)
@@ -318,34 +397,6 @@ struct ReaderView: View {
             Image(systemName: "textformat.size")
         }
         .accessibilityLabel(theme.t("settings_font_size"))
-    }
-
-    /** A floating glass pill at the foot of the chapter: previous chapter, where you are, next chapter. */
-    private var chapterPill: some View {
-        let c = theme.colors
-        let hasPrevious = chapter > 1
-        let hasNext = chapter < chapterCount
-        return HStack(spacing: 0) {
-            Button { if hasPrevious { open(book, chapter - 1, 0) } } label: {
-                Image(systemName: "chevron.left").frame(width: 44, height: 44).contentShape(Rectangle())
-            }
-            .disabled(!hasPrevious)
-            .accessibilityLabel(theme.t("reader_previous_chapter"))
-            Button { showPicker = true } label: {
-                Text(title).textRole(theme.type.labelLarge).foregroundStyle(c.ink).padding(.horizontal, 6)
-                    .frame(height: 44).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            Button { if hasNext { open(book, chapter + 1, 0) } } label: {
-                Image(systemName: "chevron.right").frame(width: 44, height: 44).contentShape(Rectangle())
-            }
-            .disabled(!hasNext)
-            .accessibilityLabel(theme.t("reader_next_chapter"))
-        }
-        .foregroundStyle(c.ink)
-        .padding(.horizontal, 4)
-        .agapeGlass(.clear, in: Capsule(), interactive: true)
-        .shadow(color: .black.opacity(c.isDark ? 0.3 : 0.12), radius: 14, y: 6)
     }
 }
 
