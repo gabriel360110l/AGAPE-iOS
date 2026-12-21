@@ -25,6 +25,28 @@ final class FastingTests: XCTestCase {
         XCTAssertEqual(level(.orientalOrthodox, 2025, 1, 6), .strict, "the Paramoun of the Nativity")
     }
 
+    /** Fasting.kt after the source check of December 2026 (copticTheophanyFollows11Tobi and the two after it). */
+    func testCopticTheophanyFollows11Tobi() {
+        XCTAssertEqual(Fasting.copticTheophany(2025), CivilDate(2025, 1, 19))
+        XCTAssertEqual(Fasting.copticTheophany(2028), CivilDate(2028, 1, 20))
+        XCTAssertEqual(level(.orientalOrthodox, 2028, 1, 19), .strict, "the Paramoun of Theophany, 2028")
+        XCTAssertEqual(level(.orientalOrthodox, 2028, 1, 20), .fastFree, "Theophany, 2028")
+        // 2025: the eve (18 January) is a Saturday, so Friday the 17th is the strict day.
+        XCTAssertEqual(level(.orientalOrthodox, 2025, 1, 17), .strict)
+        XCTAssertEqual(level(.orientalOrthodox, 2025, 1, 18), .wineOil)
+    }
+
+    func testCopticParamounOnAWeekend() {
+        // 6 January 2024 is a Saturday: Friday the 5th is strict, the Saturday is a plain fast day.
+        XCTAssertEqual(level(.orientalOrthodox, 2024, 1, 5), .strict)
+        XCTAssertEqual(level(.orientalOrthodox, 2024, 1, 6), .wineOil)
+    }
+
+    func testCopticJoyousSaturdayIsStrict() {
+        // Pascha 2025 is 20 April.
+        XCTAssertEqual(level(.orientalOrthodox, 2025, 4, 19), .total)
+    }
+
     func testCatholicDays() {
         // Easter 2025 is 20 April, so Ash Wednesday is 5 March.
         XCTAssertEqual(level(.catholic, 2025, 3, 5), .abstinence, "Ash Wednesday")
