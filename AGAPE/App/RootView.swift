@@ -138,6 +138,7 @@ struct RootView: View {
             }
         }
         .environment(\.agape, theme)
+        .environment(\.openingDone, !showIntro && !opening)
         .environment(\.locale, s.language.locale)
         .tint(theme.colors.primary)
         .preferredColorScheme(s.themeMode == .system ? nil : (dark ? .dark : .light))

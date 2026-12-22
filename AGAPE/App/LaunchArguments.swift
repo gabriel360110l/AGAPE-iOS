@@ -12,6 +12,8 @@ enum LaunchArguments {
     static let holdChurchMs: Double? = number("agape_hold_church_ms")
     /** `-agape_open_link agape://bible/GEN/1` */
     static let openLink: URL? = text("agape_open_link").flatMap(URL.init(string:))
+    /** `-agape_open_link_delay 5`: the link is opened after that many seconds, as if tapped once the opening is gone. */
+    static let openLinkDelay: Double = number("agape_open_link_delay") ?? 0
     /** `-agape_reader_folded YES`: the reader's bars start folded. */
     static let readerFolded: Bool = text("agape_reader_folded") == "YES"
     /** `-agape_short_hour YES`: an hour of the Agpeya opens in its short version; `ASK` shows the notice first. */

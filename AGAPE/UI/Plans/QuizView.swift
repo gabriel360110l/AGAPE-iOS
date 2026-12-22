@@ -42,7 +42,7 @@ struct QuizView: View {
         .navigationTitle(theme.t("quiz_title", title))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
-        .toolbar(.hidden, for: .tabBar)
+        .hidesTabBar()
         .sensoryFeedback(.selection, trigger: chosen)
         .task(id: "\(quizKey)|\(theme.language.rawValue)") { questions = await load() }
     }

@@ -131,7 +131,7 @@ struct ReaderView: View {
         .animation(.snappy, value: selection.isEmpty)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.hidden, for: .tabBar)
+        .hidesTabBar()
         .toolbar {
             ToolbarItem(placement: .principal) {
                 // Folded it is only the chapter's name, small; a tap then opens the bars.

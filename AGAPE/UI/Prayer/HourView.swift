@@ -182,7 +182,7 @@ private struct PrayerPage<Header: View, Content: View>: View {
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
-        .toolbar(.hidden, for: .tabBar)
+        .hidesTabBar()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { model.progress.setFavorite(favoriteId, !favorite) } label: {

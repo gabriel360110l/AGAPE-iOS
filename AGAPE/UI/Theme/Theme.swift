@@ -71,6 +71,18 @@ extension View {
     func prayerBlack() -> some View { modifier(PrayerBlack()) }
 }
 
+private struct OpeningDoneKey: EnvironmentKey {
+    static let defaultValue = true
+}
+
+extension EnvironmentValues {
+    /** Whether the opening has left the screen (RootView). */
+    var openingDone: Bool {
+        get { self[OpeningDoneKey.self] }
+        set { self[OpeningDoneKey.self] = newValue }
+    }
+}
+
 private struct AgapeThemeKey: EnvironmentKey {
     static let defaultValue = AgapeTheme.preview
 }

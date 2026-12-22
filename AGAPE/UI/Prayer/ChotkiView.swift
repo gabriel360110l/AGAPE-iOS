@@ -139,7 +139,7 @@ struct ChotkiView: View {
         .navigationTitle(theme.t("rope_chotki"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
-        .toolbar(.hidden, for: .tabBar)
+        .hidesTabBar()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { quiet = true } label: { Image(systemName: "moon") }

@@ -50,6 +50,7 @@ shot door-sliding 9 -tradition CATHOLIC -agape_hold_church CATHOLIC -agape_hold_
 shot door-turned 9 -tradition CATHOLIC -agape_hold_church CATHOLIC -agape_hold_church_ms 3200
 shot home 9 -tradition EASTERN_ORTHODOX
 shot reader-open 9 -tradition EASTERN_ORTHODOX -agape_open_link agape://bible/GEN/1
+shot reader-tapped 11 -tradition EASTERN_ORTHODOX -agape_open_link agape://bible/GEN/1 -agape_open_link_delay 5
 shot reader-folded 9 -tradition EASTERN_ORTHODOX -agape_open_link "agape://bible/GEN/1?verse=12" -agape_reader_folded YES
 shot reader-open-solid 9 -tradition EASTERN_ORTHODOX -agape_open_link agape://bible/GEN/1 -liquid_glass "<false/>"
 shot reader-folded-dark 9 -tradition EASTERN_ORTHODOX -theme_mode DARK -agape_open_link "agape://bible/GEN/1?verse=12" -agape_reader_folded YES

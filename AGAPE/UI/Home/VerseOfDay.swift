@@ -353,7 +353,7 @@ struct VerseDayView: View {
         }
         .navigationTitle(day == today ? theme.t("home_verse_of_day") : dateTitle)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.hidden, for: .tabBar)
+        .hidesTabBar()
         .toolbar {
             if let key = refText {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -532,7 +532,7 @@ struct VerseArchiveView: View {
         .background(c.background.ignoresSafeArea())
         .navigationTitle(theme.t("verse_archive_title"))
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.hidden, for: .tabBar)
+        .hidesTabBar()
         .task(id: "\(model.tradition.rawValue)") {
             let content = model.content, tradition = model.tradition
             let today = CivilDate()

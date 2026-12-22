@@ -41,7 +41,12 @@ struct MainTabView: View {
         }
         .onAppear {
             if let link = model.pendingLink { nav.handle(link); model.pendingLink = nil }
-            if let link = LaunchArguments.openLink { nav.handle(link) }
+            if let link = LaunchArguments.openLink {
+                Task {
+                    try? await Task.sleep(for: .seconds(LaunchArguments.openLinkDelay))
+                    nav.handle(link)
+                }
+            }
         }
         // A plan paused for another, finished or stopped takes its daily reminder with it.
         .onChange(of: model.progress.plans) { _, _ in
@@ -114,10 +119,24 @@ private struct TabStack<Root: View>: View {
     }
 }
 
+extension View {
+    /** A page without the tab bar: a chapter, a prayer, an article. */
+    func hidesTabBar() -> some View { modifier(HiddenTabBar()) }
+}
+
+/**
+ * Hidden only once the opening is gone. A page opened under the opening (from a reminder or a link) that hides the tab
+ * bar at once gets it back when the opening leaves, and it would then stay over the page.
+ */
+private struct HiddenTabBar: ViewModifier {
+    @Environment(\.openingDone) private var openingDone
+    func body(content: Content) -> some View { content.toolbar(openingDone ? .hidden : .automatic, for: .tabBar) }
+}
+
 private extension View {
-    /** A page to pray from: the page's own colour (real black when asked for), and no tab bar to distract. */
+    /** A page to pray from: the page's own colour, or real black when asked for. */
     func prayerPage() -> some View {
-        modifier(PrayerGround()).prayerBlack().toolbar(.hidden, for: .tabBar)
+        modifier(PrayerGround()).prayerBlack()
     }
 }
 
