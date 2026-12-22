@@ -69,9 +69,9 @@ private struct TabStack<Root: View>: View {
                         ReaderView(book: book, chapter: chapter, focusVerse: verse)
                     case let .hour(id):
                         // The Catholic prayer book's Rosary opens bead by bead instead of as plain text.
-                        Group { if id == RosaryView.id { RosaryView() } else { HourView(hourId: id) } }.prayerBlack()
+                        Group { if id == RosaryView.id { RosaryView() } else { HourView(hourId: id) } }.prayerPage()
                     case .chotki:
-                        ChotkiView().prayerBlack()
+                        ChotkiView().prayerPage()
                     case .fasting:
                         FastingView()
                     case .prayerDay:
@@ -95,7 +95,7 @@ private struct TabStack<Root: View>: View {
                     case let .saint(id):
                         SaintView(saintId: id)
                     case let .prayerText(id):
-                        PrayerTextView(prayerId: id).prayerBlack()
+                        PrayerTextView(prayerId: id).prayerPage()
                     case .plans:
                         PlansView()
                     case let .plan(id):
@@ -112,6 +112,18 @@ private struct TabStack<Root: View>: View {
                 }
         }
     }
+}
+
+private extension View {
+    /** A page to pray from: the page's own colour (real black when asked for), and no tab bar to distract. */
+    func prayerPage() -> some View {
+        modifier(PrayerGround()).prayerBlack().toolbar(.hidden, for: .tabBar)
+    }
+}
+
+private struct PrayerGround: ViewModifier {
+    @Environment(\.agape) private var theme
+    func body(content: Content) -> some View { content.background(theme.colors.background.ignoresSafeArea()) }
 }
 
 /** The fade of the page's background colour behind the tab bar; it lets every touch through. */

@@ -104,7 +104,9 @@ struct PrimaryButton: View {
     var body: some View {
         Button(action: action) {
             ZStack {
-                Text(title).textRole(theme.type.labelLarge).opacity(busy ? 0 : 1)
+                // The style's own ink on its primary colour: white would be lost on the gold of the dark styles.
+                Text(title).textRole(theme.type.labelLarge)
+                    .foregroundStyle(enabled ? theme.colors.onPrimary : theme.colors.inkMuted).opacity(busy ? 0 : 1)
                 if busy { ProgressView().tint(theme.colors.onPrimary) }
             }
             .frame(maxWidth: .infinity)

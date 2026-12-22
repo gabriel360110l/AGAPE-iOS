@@ -108,6 +108,8 @@ private struct GlassButton: ViewModifier {
             }
         } else if #available(iOS 26.0, *) {
             if prominent { content.buttonStyle(.glassProminent) } else { content.buttonStyle(.glass) }
+        } else if prominent {
+            content.buttonStyle(.borderedProminent).tint(theme.colors.primary)
         } else {
             content.buttonStyle(.bordered)
         }

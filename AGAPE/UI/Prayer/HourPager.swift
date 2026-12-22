@@ -78,7 +78,27 @@ struct HourPager: View {
         }
     }
 
+    /** `scrollPosition` alone does not honour its first value here, so the reader itself brings the hour of now up. */
     private var cards: some View {
+        ScrollViewReader { proxy in
+            pager
+                .onAppear { show(page, proxy) }
+                // Once more after the first layout, when the cards have their width.
+                .task {
+                    try? await Task.sleep(for: .milliseconds(60))
+                    show(page, proxy)
+                }
+        }
+    }
+
+    private func show(_ id: String?, _ proxy: ScrollViewProxy) {
+        guard let id else { return }
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) { proxy.scrollTo(id, anchor: .center) }
+    }
+
+    private var pager: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 12) {
                 ForEach(hours) { hour in

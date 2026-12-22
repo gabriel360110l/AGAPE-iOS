@@ -29,7 +29,8 @@ shot() {
 }
 
 for church in EASTERN_ORTHODOX ORIENTAL_ORTHODOX CATHOLIC; do
-  shot "opening-$church" 6 -tradition $church -agape_hold_opening_ms 1500
+  # The first start after the install is slow.
+  shot "opening-$church" 12 -tradition $church -agape_hold_opening_ms 1500
 done
 shot opening-first 6 -opening_seen "<false/>" -welcome_seen "<false/>" -agape_hold_opening_ms 1800
 EO=(-tradition EASTERN_ORTHODOX)
