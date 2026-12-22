@@ -63,9 +63,10 @@ final class PlanEngineTests: XCTestCase {
     func testCanonAndCouncilLinesFollowTheChurch() throws {
         let bible = try XCTUnwrap(content.plan("bible-1y"))
         let councils = try XCTUnwrap(content.plan("councils"))
+        // Psalm 151 is a chapter of Psalms now (Android #295), not a book of its own.
         XCTAssertEqual(PlanEngine.bookCount(content.planDays(bible, .catholic, .english)), 73)
-        XCTAssertEqual(PlanEngine.bookCount(content.planDays(bible, .orientalOrthodox, .english)), 74)
-        XCTAssertEqual(PlanEngine.bookCount(content.planDays(bible, .easternOrthodox, .english)), 78)
+        XCTAssertEqual(PlanEngine.bookCount(content.planDays(bible, .orientalOrthodox, .english)), 73)
+        XCTAssertEqual(PlanEngine.bookCount(content.planDays(bible, .easternOrthodox, .english)), 77)
         XCTAssertEqual(content.planDays(councils, .easternOrthodox, .english).count, 7)
         XCTAssertEqual(content.planDays(councils, .orientalOrthodox, .english).count, 3)
         XCTAssertEqual(content.planDays(councils, .catholic, .english).count, 21)
