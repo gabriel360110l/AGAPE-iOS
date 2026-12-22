@@ -1,7 +1,7 @@
 import XCTest
 @testable import AGAPE
 
-/** A quick start: one prayer book per Church, progress read off the main thread, the greeting of the moment. */
+/** A quick start: one prayer book per Church, progress read off the main thread. */
 final class StartupTests: XCTestCase {
     func testOnlyTheChosenChurchsPrayerBookIsRead() async {
         let content = ContentRepository()
@@ -61,35 +61,5 @@ final class StartupTests: XCTestCase {
         await early.load()
         XCTAssertTrue(early.isRead("JHN", 3))
         XCTAssertTrue(early.isRead("GEN", 1))
-    }
-
-    func testTheGreetingFollowsTheMomentOfTheDay() {
-        XCTAssertEqual(DayMoment.of(hour: 4), .evening)
-        XCTAssertEqual(DayMoment.of(hour: 5), .morning)
-        XCTAssertEqual(DayMoment.of(hour: 11), .morning)
-        XCTAssertEqual(DayMoment.of(hour: 12), .afternoon)
-        XCTAssertEqual(DayMoment.of(hour: 17), .afternoon)
-        XCTAssertEqual(DayMoment.of(hour: 18), .evening)
-        XCTAssertEqual(DayMoment.of(hour: 23), .evening)
-    }
-
-    func testTheGreetingIsInBothLanguages() {
-        let expected: [(DayMoment, String, String)] = [
-            (.morning, "Good morning · Peace be with you", "Goedemorgen · Vrede zij met u"),
-            (.afternoon, "Peace be with you", "Vrede zij met u"),
-            (.evening, "Good evening · Light in the darkness", "Goedenavond · Licht in de duisternis"),
-        ]
-        for (moment, en, nl) in expected {
-            XCTAssertEqual(L(moment.greetingKey, .english), en)
-            XCTAssertEqual(L(moment.greetingKey, .dutch), nl)
-        }
-        XCTAssertEqual(L("opening_tap_skip", .english), "Tap to skip")
-        XCTAssertEqual(L("opening_tap_skip", .dutch), "Tik om over te slaan")
-    }
-
-    func testTheFirstOpeningLastsAboutSixSeconds() {
-        let seconds = OpeningTimeline.totalMs / AgapeOpening.speed / 1000
-        XCTAssertGreaterThanOrEqual(seconds, 5)
-        XCTAssertLessThanOrEqual(seconds, 6)
     }
 }

@@ -41,6 +41,7 @@ struct MainTabView: View {
         }
         .onAppear {
             if let link = model.pendingLink { nav.handle(link); model.pendingLink = nil }
+            if let link = LaunchArguments.openLink { nav.handle(link) }
         }
         // A plan paused for another, finished or stopped takes its daily reminder with it.
         .onChange(of: model.progress.plans) { _, _ in

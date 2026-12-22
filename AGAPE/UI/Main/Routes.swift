@@ -63,20 +63,14 @@ final class Navigation {
         }
     }
 
-    /**
-     * Puts `route` in place of the page on top of the current tab, so Back still goes to the page before it: the
-     * Journey's "Next level" and "Go to my stop" do not pile up levels.
-     */
-    func replaceTop(with route: Route) {
-        func swap(_ stack: inout [Route]) {
-            if stack.isEmpty { stack.append(route) } else { stack[stack.count - 1] = route }
-        }
+    /** Back to the current tab's own page. */
+    func popToRoot() {
         switch tab {
-        case .home: swap(&home)
-        case .bible: swap(&bible)
-        case .calendar: swap(&calendar)
-        case .prayer: swap(&prayer)
-        case .search: swap(&search)
+        case .home: home = []
+        case .bible: bible = []
+        case .calendar: calendar = []
+        case .prayer: prayer = []
+        case .search: search = []
         }
     }
 

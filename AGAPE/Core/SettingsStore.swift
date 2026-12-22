@@ -23,10 +23,12 @@ final class SettingsStore {
     var themeMode: ThemeMode { didSet { defaults.set(themeMode.rawValue, forKey: "theme_mode") } }
     var language: AppLanguage { didSet { defaults.set(language.rawValue, forKey: "language") } }
     var fontScale: Double { didSet { defaults.set(fontScale, forKey: "font_scale") } }
-    /** The opening animation (the dove rising from the tomb) has played: it plays once, on the very first launch. */
+    /** The opening has played on the very first launch. */
     var openingSeen: Bool { didSet { defaults.set(openingSeen, forKey: "opening_seen") } }
     /** The reader asked in Settings to see the opening once more (SettingsRepository.openingReplay). */
     var openingReplay: Bool { didSet { defaults.set(openingReplay, forKey: "opening_replay") } }
+    /** The Julian day the long opening last played, so a Sunday or feast has it once (SettingsRepository.lastLongOpening). */
+    var lastLongOpening: Int? { didSet { defaults.set(lastLongOpening, forKey: "last_long_opening") } }
     var prayerIntroSeen: Bool { didSet { defaults.set(prayerIntroSeen, forKey: "prayer_intro_seen") } }
     /** Real black behind the prayer screens in dark mode. */
     var prayerTrueBlack: Bool { didSet { defaults.set(prayerTrueBlack, forKey: "prayer_true_black") } }
@@ -78,6 +80,7 @@ final class SettingsStore {
         welcomeSeen = defaults.bool(forKey: "welcome_seen")
         openingSeen = defaults.bool(forKey: "opening_seen")
         openingReplay = defaults.bool(forKey: "opening_replay")
+        lastLongOpening = defaults.object(forKey: "last_long_opening") as? Int
         termsAccepted = defaults.bool(forKey: "terms_accepted")
         tradition = defaults.string(forKey: "tradition").flatMap(Tradition.init(rawValue:))
         style = defaults.string(forKey: "style").flatMap(VisualStyle.init(rawValue:))

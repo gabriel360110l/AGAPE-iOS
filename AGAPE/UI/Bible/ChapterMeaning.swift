@@ -69,8 +69,6 @@ struct ChapterMeaningSection: View {
                 CrossDivider()
                 Text(theme.t("meaning_title")).textRole(theme.type.headlineSmall).foregroundStyle(c.ink)
                     .multilineTextAlignment(.center).accessibilityAddTraits(.isHeader).padding(.top, 12)
-                Text(theme.t("meaning_subtitle")).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
-                    .multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity)
             .padding(.top, 28).padding(.bottom, 4)

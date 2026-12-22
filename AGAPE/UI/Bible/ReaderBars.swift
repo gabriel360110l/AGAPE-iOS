@@ -50,6 +50,9 @@ struct ScrollFold {
         if run < -threshold { return false }
         return nil
     }
+
+    /** A tap opens the bars for good: the scroll before it no longer counts. */
+    mutating func reset() { run = 0 }
 }
 
 /** What the middle of the chapter pill shows. */
@@ -62,95 +65,216 @@ func pillMode(atEnd: Bool, isRead: Bool, gateOpen: Bool, justMarked: Bool) -> Pi
 }
 
 /**
- * The reader's foot (ReaderBottomBar in ReaderBars.kt): a round button on the left for "Meaning & Church Fathers" and
- * the chapter pill on the right (previous chapter, the chapter's name, next chapter). At the end of the chapter the
- * name gives way to "Mark as read", which fills while the reader stays and is only ready once the gate reaches 1.
- * Folded, the round button tucks away and the pill narrows to the chapter's name. With Liquid Glass on, the pill and
- * the button are glass; with it off they are flat, one solid colour and a hairline, as on Android.
+ * Where the reader's bars stand at each moment of the fold (BarGeometry in Bars.kt), as plain sums so they can be
+ * tested. The tabs' row:
+ *
+ *     open:     [ Home  Bible  Prayer  Calendar  Search ]   with the chapter pill above it
+ *     folded:   (Bible)        [ Genesis 1 ]       (Search)
  */
-struct ReaderBottomBar: View {
+enum BarGeometry {
+    /** Height of the tabs' glass, open or folded. */
+    static let tabBar: CGFloat = 64
+    /** Height of the chapter pill, open and folded. */
+    static let pillFull: CGFloat = 56
+    static let pillFolded: CGFloat = 44
+    /** Least room between the folded pill and a bubble, and between the open pill and the tabs. */
+    static let gap: CGFloat = 12
+    static let side: CGFloat = 16
+    static let pillMaxFolded: CGFloat = 280
+    /** The labels have faded here and the pill starts to come down. */
+    static let dropFrom: CGFloat = 0.5
+    /** The glass has drawn back to its bubble here, before the pill reaches its row. */
+    static let clearAt: CGFloat = 0.7
+
+    private static func clamp(_ v: CGFloat) -> CGFloat { min(max(v, 0), 1) }
+    private static func lerp(_ a: CGFloat, _ b: CGFloat, _ t: CGFloat) -> CGFloat { a + (b - a) * t }
+    private static func narrowing(_ fold: CGFloat) -> CGFloat { clamp(fold / clearAt) }
+
+    /** Width of the tabs' glass in a row of `row`. */
+    static func glassWidth(_ fold: CGFloat, row: CGFloat) -> CGFloat { lerp(row, tabBar, narrowing(fold)) }
+
+    /** The chapter pill, centred; `bottom` is the room under it, down to the foot of the tabs' row. */
+    struct Pill: Equatable { var width, height, bottom: CGFloat }
+
+    static func pill(_ fold: CGFloat, row: CGFloat) -> Pill {
+        let t = clamp(fold)
+        let between = row - (tabBar + gap) * 2
+        let width = lerp(row, min(between, pillMaxFolded), narrowing(t))
+        let height = lerp(pillFull, pillFolded, narrowing(t))
+        let drop = clamp((t - dropFrom) / (1 - dropFrom))
+        // Squared: a slow start, so the pill is still above the row while the glass draws back.
+        let centre = lerp(tabBar + gap + pillFull / 2, tabBar / 2, drop * drop)
+        return Pill(width: width, height: height, bottom: centre - height / 2)
+    }
+
+    /** Room the open bars take above the foot of the tabs' row. */
+    static let openHeight = tabBar + gap + pillFull
+}
+
+/**
+ * The reader's foot (ReaderBottomBar in ReaderBars.kt, with the tab bar of FloatingBottomBar.kt): the app's five tabs
+ * and above them the chapter pill (previous chapter, the chapter's name, next chapter). At the end of the chapter the
+ * name gives way to "Mark as read", which fills while the reader stays and is only ready once the gate reaches 1.
+ *
+ * Reading on folds everything with one animation, `fold` (0 open, 1 folded): the tabs draw back into two bubbles, the
+ * current tab and Search, and the pill comes down between them. The system's own tab bar folds by its own rules and
+ * cannot be told to open, so the reader hides it and draws these. With Liquid Glass on they are glass; with it off
+ * they are flat, one solid colour and a hairline.
+ */
+struct ReaderBottomBar: View, Animatable {
     @Environment(\.agape) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    static let height: CGFloat = 56
-    static let foldedHeight: CGFloat = 44
-
+    var fold: CGFloat
     let title: String
-    let folded: Bool
     let mode: PillMode
     let gate: Double
     let isRead: Bool
-    let showMeaning: Bool
-    let openMeaning: () -> Void
+    let current: AppTab
     let previous: (() -> Void)?
     let next: (() -> Void)?
     let pick: () -> Void
     let markRead: () -> Void
     let onExpand: () -> Void
+    let onSelect: (AppTab) -> Void
 
-    /** The flat colours of the bar with glass off: dark ink on light pages, a raised surface on dark ones. */
+    var animatableData: CGFloat {
+        get { fold }
+        set { fold = newValue }
+    }
+
+    /** The spring may shoot past its end; the bars may not. */
+    private var t: CGFloat { min(max(fold, 0), 1) }
+
+    /** The flat colours of the bars with glass off: dark ink on light pages, a raised surface on dark ones. */
     private var bar: Color { theme.colors.isDark ? theme.colors.surfaceRaised : theme.colors.ink }
     private var on: Color {
         if theme.glass { return theme.colors.ink }
         return theme.colors.isDark ? theme.colors.ink : theme.colors.background
     }
+    /** The colour of the chosen tab, legible on glass over the page as well as on the flat bar. */
+    private var chosen: Color { theme.glass ? theme.colors.accentText : theme.colors.accent }
 
     var body: some View {
-        HStack(spacing: folded ? 0 : 12) {
-            if showMeaning && !folded {
-                meaningButton.transition(.scale.combined(with: .opacity))
+        GeometryReader { geo in
+            let row = max(geo.size.width - BarGeometry.side * 2, 0)
+            let place = BarGeometry.pill(t, row: row)
+            // Phones with a home indicator: the row may stand a little lower than the safe area, as the system's bar does.
+            let lower: CGFloat = geo.safeAreaInsets.bottom > 20 ? 12 : -8
+            GlassGroup(spacing: 6) {
+                ZStack(alignment: .bottom) {
+                    tabs(row: row)
+                    pill.frame(width: place.width, height: place.height)
+                        .background(surface)
+                        .padding(.bottom, max(place.bottom, 0))
+                }
+                .frame(width: row, height: BarGeometry.openHeight, alignment: .bottom)
             }
-            pill.frame(maxWidth: folded ? 220 : .infinity)
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .bottom)
+            .offset(y: lower)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, 16)
-        .animation(reduceMotion ? nil : .spring(response: 0.38, dampingFraction: 0.85), value: folded)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.32), value: mode)
     }
 
-    private var meaningButton: some View {
-        Button(action: openMeaning) {
-            Image(systemName: "book.pages")
-                .font(.system(size: 22, weight: .regular))
-                .foregroundStyle(theme.colors.accentText)
-                .frame(width: Self.height, height: Self.height)
-                .background(surface(Circle()))
-                .contentShape(Circle())
-        }
-        .buttonStyle(PressableStyle())
-        .accessibilityLabel(theme.t("meaning_title"))
-        .accessibilityHint(theme.t("meaning_open"))
-    }
-
-    @ViewBuilder private func surface<S: Shape>(_ shape: S) -> some View {
+    @ViewBuilder private var surface: some View {
         if theme.glass {
-            Color.clear.agapeGlass(.clear, in: shape, interactive: true)
+            Color.clear.agapeGlass(.clear, in: Capsule(), interactive: true)
         } else {
-            shape.fill(bar).overlay(shape.stroke(on.opacity(0.12), lineWidth: 0.8))
+            Capsule().fill(bar).overlay(Capsule().stroke(on.opacity(0.12), lineWidth: 0.8))
         }
     }
 
-    private var pill: some View {
-        ZStack {
-            if folded {
-                Button(action: onExpand) {
-                    Text(title).textRole(theme.type.labelLarge).foregroundStyle(on).lineLimit(1)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(Capsule())
+    // MARK: Tabs
+
+    private static let places: [(tab: AppTab, key: String, icon: String)] = [
+        (.home, "tab_home", "house"), (.bible, "tab_bible", "book"), (.prayer, "tab_prayer", "flame"),
+        (.calendar, "calendar_title", "calendar"), (.search, "tab_search", "magnifyingglass"),
+    ]
+
+    private func tabs(row: CGFloat) -> some View {
+        let size = BarGeometry.tabBar
+        return ZStack {
+            if t > 0.01 && current != .search {
+                Button { onSelect(.search) } label: {
+                    Image(systemName: "magnifyingglass").font(.system(size: 22, weight: .medium)).foregroundStyle(on)
+                        .frame(width: size, height: size).contentShape(Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint(theme.t("reader_bars_show"))
-            } else {
-                HStack(spacing: 0) {
-                    arrow("chevron.left", theme.t("reader_previous_chapter"), previous)
-                    middle.frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 4)
-                    arrow("chevron.right", theme.t("reader_next_chapter"), next)
-                }
-                .padding(.horizontal, 2)
+                .background(surface)
+                .accessibilityLabel(theme.t("tab_search"))
+                .scaleEffect(0.6 + 0.4 * t)
+                .opacity(t)
+                .frame(maxWidth: .infinity, alignment: .trailing)
             }
+            ZStack {
+                if t < 0.5 {
+                    HStack(spacing: 0) {
+                        ForEach(Self.places, id: \.key) { tab in tabButton(tab.tab, tab.key, tab.icon) }
+                    }
+                    .padding(4)
+                    .opacity(1 - 2 * t)
+                } else {
+                    bubble.opacity(2 * t - 1)
+                }
+            }
+            .frame(width: BarGeometry.glassWidth(t, row: row), height: size)
+            .background(surface)
+            .clipShape(Capsule())
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(height: folded ? Self.foldedHeight : Self.height)
-        .background(surface(Capsule()))
-        .shadow(color: theme.glass ? .black.opacity(theme.colors.isDark ? 0.3 : 0.12) : .clear, radius: 14, y: 6)
+        .frame(width: row, height: size)
+    }
+
+    private func tabButton(_ tab: AppTab, _ key: String, _ icon: String) -> some View {
+        let selected = tab == current
+        return Button { onSelect(tab) } label: {
+            VStack(spacing: 3) {
+                Image(systemName: icon).symbolVariant(selected ? .fill : .none).font(.system(size: 19, weight: .medium)).frame(height: 23)
+                Text(theme.t(key)).font(.system(size: 10, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .foregroundStyle(selected ? chosen : on.opacity(0.78))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Capsule().fill(selected ? theme.colors.accent.opacity(theme.glass ? 0.18 : 0.30) : .clear))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(theme.t(key))
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    /** Folded: the current tab in its bubble; a tap opens all bars again. */
+    private var bubble: some View {
+        let tab = Self.places.first { $0.tab == current } ?? Self.places[1]
+        return Button(action: onExpand) {
+            Image(systemName: tab.icon).symbolVariant(.fill).font(.system(size: 21, weight: .medium)).foregroundStyle(chosen)
+                .frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(theme.t(tab.key))
+        .accessibilityHint(theme.t("tab_bar_open"))
+    }
+
+    // MARK: The chapter pill
+
+    @ViewBuilder private var pill: some View {
+        if t < 0.5 {
+            HStack(spacing: 0) {
+                arrow("chevron.left", theme.t("reader_previous_chapter"), previous)
+                middle.frame(maxWidth: .infinity, maxHeight: .infinity).padding(.vertical, 4)
+                arrow("chevron.right", theme.t("reader_next_chapter"), next)
+            }
+            .padding(.horizontal, 4)
+            .opacity(1 - 2 * t)
+        } else {
+            Button(action: onExpand) {
+                Text(title).textRole(theme.type.labelLarge).foregroundStyle(on).lineLimit(1).minimumScaleFactor(0.8)
+                    .padding(.horizontal, 12)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(theme.t("reader_bars_show"))
+            .opacity(2 * t - 1)
+        }
     }
 
     private func arrow(_ symbol: String, _ label: String, _ action: (() -> Void)?) -> some View {
@@ -219,7 +343,7 @@ struct ReaderBottomBar: View {
 }
 
 /**
- * "Meaning & Church Fathers" on a page of its own, opened from the round button at the reader's foot or from a verse
+ * "Meaning & Church Fathers" on a page of its own, opened from the "i" in the reader's top bar or from a verse
  * (ChapterMeaningScreen.kt): the explanation, the Fathers, the liturgy and where else to read.
  */
 struct ChapterMeaningSheet: View {

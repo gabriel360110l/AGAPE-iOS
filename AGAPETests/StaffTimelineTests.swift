@@ -61,11 +61,11 @@ final class StaffTimelineTests: XCTestCase {
         XCTAssert(StaffTimeline.isFinished(at + StaffTimeline.skipFadeMs, at))
     }
 
-    /** It plays in 1.5 s at most (the design's StaffTimeline.totalMs, sped up); the Church swaps early under full cover. */
-    func testPlaysInOneAndAHalfSecondsAtMost() {
-        XCTAssertLessThanOrEqual(StaffTimeline.realMs(StaffTimeline.totalMs), 1500 + 0.01)
+    /** It plays at a calm pace (the design's StaffTimeline.totalMs, sped up a little); the Church swaps early under full cover. */
+    func testPlaysAtACalmPace() {
+        XCTAssert((3000.0...3400.0).contains(StaffTimeline.realMs(StaffTimeline.totalMs)))
         XCTAssertGreaterThan(StaffTimeline.speed, 1)
-        XCTAssertLessThan(StaffTimeline.realMs(StaffTimeline.swapMs), 250)
-        XCTAssertLessThanOrEqual(StaffTimeline.realMs(StaffTimeline.skipFadeMs), 150)
+        XCTAssertLessThan(StaffTimeline.realMs(StaffTimeline.swapMs), 500)
+        XCTAssertLessThanOrEqual(StaffTimeline.realMs(StaffTimeline.skipFadeMs), 250)
     }
 }

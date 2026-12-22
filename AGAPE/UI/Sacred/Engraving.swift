@@ -337,6 +337,7 @@ final class SacredClock {
         var pending = cues.sorted { $0.atMs < $1.atMs }
         while !Task.isCancelled {
             ms = Date().timeIntervalSince(start) * 1000 * speed
+            if let held = LaunchArguments.holdChurchMs { ms = min(ms, held) }
             if !swapped && (ms >= swapMs || skippedAt != nil) {
                 swapped = true
                 onSwap()

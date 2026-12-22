@@ -1,8 +1,11 @@
 import Foundation
 
-/** Where one key is: offset from the centre (pt), its rotation on screen, its turn around its own shaft, size, alpha. */
+/**
+ * Where one key's collar is: offset from the door's centre (pt), its tilt while flying, its quarter turn in the lock
+ * around the keyhole (degrees), size, alpha, and how far the blade is in the door (0 outside, 1 all the way in).
+ */
 struct KeyPose: Equatable {
-    var x, y, rotation, turn, scale, alpha: Double
+    var x, y, rotation, turn, scale, alpha, insert: Double
 }
 
 struct PortaSantaFrame {
@@ -40,11 +43,11 @@ struct PortaSantaFrame {
 enum PortaSantaTimeline {
     static let totalMs = 6090.0
     /**
-     * The choreography is designed over `totalMs` but plays in `playMs` (1.5 s), `speed` times faster, so switching
-     * Church never keeps anyone waiting long; a tap still skips it, and Reduce Motion replaces it with a fade.
+     * The choreography is designed over `totalMs` but plays in `playMs` (3.5 s), `speed` times faster: calm and
+     * unhurried. A tap skips it, and Reduce Motion replaces it with a fade.
      * (PLAY_MS and SPEED in PortaSantaTimeline.kt)
      */
-    static let playMs = 1500.0
+    static let playMs = 3500.0
     static var speed: Double { totalMs / playMs }
     /** How long a moment of the design really takes on screen. */
     static func realMs(_ designMs: Double) -> Double { designMs / speed }
@@ -62,12 +65,14 @@ enum PortaSantaTimeline {
     static let doorSwing = 108.0
     /** Keyholes sit this far left and right of the door's centre line. */
     static let keyholeX = 26.0
+    /** The round opening of the keyhole above the door's centre line (26 pt down a 64 pt plate). */
+    static let keyholeY = -6.0
     /** Number of light motes rising behind the doors. */
     static let motes = 10
 
-    /** GSAP's back.out(1.25): runs a touch past the end and settles back, like a lock's detent. */
+    /** Runs a touch past the end and settles back, like a lock's detent. */
     static func backOut(_ f: Double) -> Double {
-        let s = 1.25, g = f - 1
+        let s = 1.05, g = f - 1
         return 1 + (s + 1) * g * g * g + s * g * g
     }
 
@@ -88,7 +93,7 @@ enum PortaSantaTimeline {
         let backdrop = seg(t, 1350, 1950, Ease.outQuad)
         let panels = seg(t, 1350, 2100, Ease.outQuad)
         let fly = seg(t, 1400, 2180, Ease.inOutCubic)
-        // 3 · Keys slide in, then turn over around their own shaft with a small detent.
+        // 3 · Keys slide in, then make a quarter turn in the locks with a small detent.
         let insert = seg(t, 2180, keysSeatedMs, Ease.inOutQuad)
         let turn = seg(t, keysSeatedMs, locksOpenMs, backOut)
         // Unlock: full golden ignition, the lock rings spread and the locks flare.
@@ -107,22 +112,26 @@ enum PortaSantaTimeline {
         let doors = seg(t, doorsStartMs, doorsEndMs, Ease.inOutQuad)
         let out = seg(t, doorsStartMs, 4040, Ease.inQuad)
 
-        let approach = -keyholeX - 88, seated = -keyholeX - 38, gone = -keyholeX - 96
-        var x = lerp(0, approach, fly)
-        x = lerp(x, seated, insert)
-        x = lerp(x, gone, out)
+        // Everything is placed by the key's collar. Crossed (fly 0): both keys through the papal cord, gold 40° over
+        // silver -40°. Arrived (fly 1): upright right under each keyhole. Seated (insert 1): the collar in the middle of
+        // the keyhole, the blade inside the door.
+        var x = lerp(-16.8, -keyholeX, fly)
+        x = lerp(x, -keyholeX, insert)
         // A slight lift on the way, so the keys swoop rather than slide.
-        let y = lerp(16, 0, fly) - 22 * sin(.pi * fly)
-        var scale = lerp(0.88, 0.56, fly)
-        scale = lerp(scale, 0.46, insert)
-        let silver = KeyPose(x: x, y: y, rotation: lerp(-42, 90, fly), turn: 180 * turn, scale: scale, alpha: 1 - out)
-        let goldKey = KeyPose(x: -x, y: y, rotation: -silver.rotation, turn: -silver.turn, scale: scale, alpha: 1 - out)
+        var y = lerp(28.1, 71.5, fly) - 10 * sin(.pi * fly)
+        y = lerp(y, keyholeY, insert)
+        var scale = lerp(0.86, 0.42, fly)
+        scale = lerp(scale, 0.40, insert)
+        let tilt = lerp(40, 0, fly)
+        // Gold opens the left lock and silver the right one; both bows swing outwards.
+        let goldKey = KeyPose(x: x, y: y, rotation: tilt, turn: 90 * turn, scale: scale, alpha: 1 - out, insert: insert)
+        let silver = KeyPose(x: -x, y: y, rotation: -tilt, turn: -90 * turn, scale: scale, alpha: 1 - out, insert: insert)
 
         // 5 · Warm golden bloom over the whole screen, then everything fades to reveal the app.
         let flash = seg(t, 4340, 5040, Ease.inOutQuad)
         let core = seg(t, 4340, 5190, Ease.outQuad)
         let veil = seg(t, 4790, 5240, Ease.inOutQuad)
-        let fadeOut = seg(t, fadeOutMs, totalMs, Ease.outQuad)
+        let fadeOut = seg(t, fadeOutMs, totalMs, Ease.inOutCubic)
         let skipFade = skippedAt.map { seg(ms, $0, $0 + skipFadeMs, Ease.outQuad) } ?? 0
 
         return PortaSantaFrame(

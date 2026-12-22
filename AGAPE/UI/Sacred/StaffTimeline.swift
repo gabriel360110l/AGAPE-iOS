@@ -22,11 +22,11 @@ struct StaffFrame {
 enum StaffTimeline {
     static let totalMs = 5400.0
     /**
-     * The choreography is designed over `totalMs` but plays in `playMs` (1.5 s), `speed` times faster, so switching
-     * Church never keeps anyone waiting long; a tap still skips it, and Reduce Motion replaces it with a fade.
+     * The choreography is designed over `totalMs` but plays in `playMs` (3.2 s), `speed` times faster: calm and
+     * unhurried. A tap skips it, and Reduce Motion replaces it with a fade.
      * (PLAY_MS and SPEED in StaffTimeline.kt)
      */
-    static let playMs = 1500.0
+    static let playMs = 3200.0
     static var speed: Double { totalMs / playMs }
     /** How long a moment of the design really takes on screen. */
     static func realMs(_ designMs: Double) -> Double { designMs / speed }
@@ -72,7 +72,7 @@ enum StaffTimeline {
         let flash = seg(t, 3800, 4500, Ease.inOutQuad)
         let core = seg(t, 3800, 4600, Ease.outQuad)
         let veil = seg(t, 4100, 4550, Ease.inOutQuad)
-        let fadeOut = seg(t, fadeOutMs, totalMs, Ease.outQuad)
+        let fadeOut = seg(t, fadeOutMs, totalMs, Ease.inOutCubic)
         let skipFade = skippedAt.map { seg(ms, $0, $0 + skipFadeMs, Ease.outQuad) } ?? 0
 
         return StaffFrame(

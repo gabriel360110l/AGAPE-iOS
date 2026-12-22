@@ -5,9 +5,9 @@ import UIKit
  * The Bible reader. A chapter opens with its painted scene (unless the reader prefers plain text) and a gold drop cap
  * on verse 1. Tapping verses selects them, and a bar at the foot highlights, copies or shares them together, makes a
  * verse card or opens the first one with its commentary and note. The title opens a quick book and chapter picker.
- * The foot (ReaderBars.kt): a round button for "Meaning & Church Fathers" beside the chapter pill. Both fold while
- * reading on and open again on scrolling back a little; at the end of the chapter the pill turns into "Mark as read",
- * ready only after real reading (see `ReadGate`).
+ * The "i" in the top bar opens "Meaning & Church Fathers". At the foot (ReaderBars.swift) stand the app's tabs with the
+ * chapter pill above them; all bars fold together while reading on and open again on scrolling back a little. At the
+ * end of the chapter the pill turns into "Mark as read", ready only after real reading (see `ReadGate`).
  */
 struct ReaderView: View {
     @Environment(AppModel.self) private var model
@@ -29,12 +29,14 @@ struct ReaderView: View {
     @State private var copied = false
     @State private var showMeaning = false
 
-    // The foot folds while reading on (ScrollFold) and opens at the top, at the end, or on scrolling back.
+    // All bars fold as one while reading on (ScrollFold) and open at the top, at the end, or on scrolling back.
     @State private var folded = false
+    /** The chapter is being brought to its verse: that scrolling does not fold the bars. */
+    @State private var placing = true
     @State private var fold = ScrollFold()
     @State private var lastOffset: CGFloat = 0
     @State private var atTop = true
-    /** The last verse has come into view (the marker under it is on screen). */
+    /** The chapter has been read to its end: the card under the last verse is on screen, clear of the bars. */
     @State private var atEnd = false
     // "Mark as read" waits for real reading: time on the chapter while the app is in front and a stay at its end.
     @State private var readMs = 0
@@ -42,6 +44,7 @@ struct ReaderView: View {
     @State private var gate: Double = 0
     @State private var justMarked = false
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(book: String, chapter: Int, focusVerse: Int = 0) {
         _book = State(initialValue: book)
@@ -70,16 +73,15 @@ struct ReaderView: View {
                                      background: verseBackground(v.verse, highlights, nil), mark: mark(v)) { toggle(v.verse) }
                                 .id(v.verse)
                         }
-                        // Just under the last verse: once on screen, the chapter is read to its end.
-                        Color.clear.frame(height: 1)
-                            .onScrollVisibilityChange(threshold: 0.01) { visible in atEnd = visible }
+                        // Once most of it is on screen, the last verse stands clear of the bars: the chapter is read.
                         endCard.padding(.top, 28)
+                            .onScrollVisibilityChange(threshold: 0.6) { visible in atEnd = visible }
                     } else {
                         Spacer().frame(height: 200)
                     }
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom, 110)
+                .padding(.bottom, BarGeometry.openHeight + 40)
             }
             .onScrollGeometryChange(for: CGFloat.self) { geo in geo.contentOffset.y + geo.contentInsets.top } action: { _, y in
                 onScroll(y)
@@ -92,23 +94,30 @@ struct ReaderView: View {
                 if !Task.isCancelled { meaning = loaded }
             }
             .task(id: "\(book).\(chapter).\(lang.tag)") {
-                readMs = 0; endMs = 0; gate = 0; justMarked = false; folded = false; atEnd = false
+                readMs = 0; endMs = 0; gate = 0; justMarked = false; atEnd = false; placing = true
+                openBars()
                 verses = await model.bible.chapter(book, chapter, lang)
                 model.settings.lastPosition = ReadingPosition(book: book, chapter: chapter, verse: max(flash, 1))
                 if flash > 0 {
                     try? await Task.sleep(for: .milliseconds(150))
                     withAnimation { proxy.scrollTo(flash, anchor: .center) }
-                    try? await Task.sleep(for: .milliseconds(1600))
+                    try? await Task.sleep(for: .milliseconds(600))
+                    placing = false
+                    try? await Task.sleep(for: .milliseconds(1000))
                     withAnimation(.easeOut(duration: 0.6)) { flash = 0 }
                 } else {
                     proxy.scrollTo("top", anchor: .top)
+                    placing = false
                 }
+                if LaunchArguments.readerFolded { folded = true }
             }
         }
         .background(c.background.ignoresSafeArea())
+        .overlay(alignment: .bottom) { ReaderVeil() }
         .overlay(alignment: .bottom) { footer }
         .task(id: "gate.\(book).\(chapter).\(scenePhase == .active)") { await runGate() }
-        .onChange(of: atEnd) { _, end in if end { folded = false } }
+        .onChange(of: atEnd) { _, end in if end { openBars() } }
+        .onChange(of: nav.tab) { openBars() }
         .overlay(alignment: .top) {
             if copied {
                 Text(lang == .dutch ? "Verzen gekopieerd" : "Verses copied")
@@ -125,18 +134,32 @@ struct ReaderView: View {
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Button { showPicker = true } label: {
+                // Folded it is only the chapter's name, small; a tap then opens the bars.
+                Button { if folded { openBars() } else { showPicker = true } } label: {
                     HStack(spacing: 4) {
-                        Text(title).textRole(theme.type.titleSmall).foregroundStyle(c.ink)
-                        Image(systemName: "chevron.down").font(.system(size: 11, weight: .semibold)).foregroundStyle(c.inkMuted)
+                        Text(title).textRole(folded ? theme.type.labelMedium : theme.type.titleSmall)
+                            .foregroundStyle(folded ? c.inkMuted : c.ink).lineLimit(1)
+                        if !folded {
+                            Image(systemName: "chevron.down").font(.system(size: 11, weight: .semibold)).foregroundStyle(c.inkMuted)
+                        }
                     }
-                    .padding(.horizontal, 12).padding(.vertical, 5)
+                    .padding(.horizontal, 12).padding(.vertical, folded ? 3 : 5)
                     .agapeGlass(.clear, in: Capsule(), interactive: true)
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint(lang == .dutch ? "Kies boek en hoofdstuk" : "Select book & chapter")
+                .accessibilityHint(folded ? theme.t("reader_bars_show") : (lang == .dutch ? "Kies boek en hoofdstuk" : "Select book & chapter"))
             }
-            ToolbarItem(placement: .topBarTrailing) { fontMenu }
+            if !folded {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    if model.content.commentary(book, chapter) != nil {
+                        Button { showMeaning = true } label: { Image(systemName: "info.circle") }
+                            .tint(c.accentText)
+                            .accessibilityLabel(theme.t("meaning_title"))
+                            .accessibilityHint(theme.t("meaning_open"))
+                    }
+                    fontMenu
+                }
+            }
         }
         .sheet(isPresented: $showPicker) {
             BookChapterPicker(currentBook: book, currentChapter: chapter) { b, ch in open(b, ch, 0) }
@@ -169,11 +192,27 @@ struct ReaderView: View {
         let dy = y - lastOffset
         lastOffset = y
         atTop = y < 40
+        if placing || LaunchArguments.readerFolded { return }
         if atTop || atEnd {
-            if folded { folded = false }
+            if folded { openBars() }
             return
         }
-        if let f = fold.onScroll(dy), f != folded { folded = f }
+        if let f = fold.onScroll(dy), f != folded { setFolded(f) }
+    }
+
+    private func openBars() {
+        fold.reset()
+        if folded { setFolded(false) }
+    }
+
+    /** One spring for every bar, so they can never disagree. */
+    private func setFolded(_ value: Bool) {
+        withAnimation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.82)) { folded = value }
+    }
+
+    /** Another tab, or (on the tab the reader is in) back to that tab's own page. */
+    private func select(_ tab: AppTab) {
+        if tab == nav.tab { nav.popToRoot() } else { nav.tab = tab }
     }
 
     /** Counts the time on the chapter while the app is in front, and the stay at its end, every tenth of a second. */
@@ -265,21 +304,20 @@ struct ReaderView: View {
         if selection.isEmpty {
             let isRead = model.progress.isRead(book, chapter)
             ReaderBottomBar(
+                fold: folded ? 1 : 0,
                 title: title,
-                folded: folded,
                 mode: pillMode(atEnd: atEnd, isRead: isRead, gateOpen: gate >= 1, justMarked: justMarked),
                 gate: gate,
                 isRead: isRead,
-                showMeaning: model.content.commentary(book, chapter) != nil,
-                openMeaning: { showMeaning = true },
+                current: nav.tab,
                 previous: chapter > 1 ? { open(book, chapter - 1, 0) } : nil,
                 next: chapter < chapterCount ? { open(book, chapter + 1, 0) } : nil,
                 pick: { showPicker = true },
                 markRead: markRead,
-                onExpand: { folded = false }
+                onExpand: openBars,
+                onSelect: select
             )
-            .padding(.bottom, 14)
-            .transition(.move(edge: .bottom).combined(with: .opacity))
+            .transition(.opacity)
         } else {
             let highlights = model.progress.highlightsIn(book, chapter)
             let shared = sharedColor(highlights)
@@ -332,7 +370,8 @@ struct ReaderView: View {
 
     /**
      * The end of the chapter, in one quiet card. Marking it read is done in the pill below, which turns into "Mark as
-     * read" here; the card says when it is read (with a way back) and offers the book quiz after a book's last chapter.
+     * read" here; the card says when it is read (with a way back) and offers the chapter's quiz, and after a book's last
+     * chapter the book quiz.
      */
     private var endCard: some View {
         let c = theme.colors
@@ -354,11 +393,13 @@ struct ReaderView: View {
                     }
                     .padding(.top, 14)
                 }
+                quizChip(theme.t("reader_take_quiz")) { nav.open(.quiz(key: "chapter:\(book).\(chapter)", title: title)) }
+                    .padding(.top, 16)
                 // The book quiz after a book's last chapter.
                 if chapter == chapterCount {
                     let name = model.content.bookName(book, lang)
                     quizChip(theme.t("book_end_quiz")) { nav.open(.quiz(key: "book:\(book)", title: name)) }
-                        .padding(.top, 16)
+                        .padding(.top, 10)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -397,6 +438,21 @@ struct ReaderView: View {
             Image(systemName: "textformat.size")
         }
         .accessibilityLabel(theme.t("settings_font_size"))
+    }
+}
+
+/** The fade of the page behind the reader's bars, so the verses beneath them do not show through the labels. */
+private struct ReaderVeil: View {
+    @Environment(\.agape) private var theme
+
+    var body: some View {
+        let bg = theme.colors.background
+        let foot = theme.glass ? 0.80 : 0.96
+        LinearGradient(colors: [bg.opacity(0), bg.opacity(foot * 0.9), bg.opacity(foot)], startPoint: .top, endPoint: .bottom)
+            .frame(height: BarGeometry.tabBar + 20)
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 

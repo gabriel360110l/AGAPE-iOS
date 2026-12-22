@@ -22,25 +22,28 @@ final class PortaSantaTimelineTests: XCTestCase {
         XCTAssertLessThan(T.swapMs, T.keysSeatedMs)
     }
 
-    func testKeysStartCrossedThenSitInTheLocksMirrored() {
+    func testKeysStartCrossedThenSlideIntoTheLocksAndTurnOutward() {
         let start = frame(0)
-        XCTAssertEqual(start.silver.rotation, -42, accuracy: 0.01)
-        XCTAssertEqual(start.goldKey.rotation, 42, accuracy: 0.01)
-        XCTAssertEqual(start.silver.x, 0, accuracy: 0.01)
-        XCTAssertEqual(start.silver.y, 16, accuracy: 0.01)
-        XCTAssertEqual(start.silver.scale, 0.88, accuracy: 0.001)
+        XCTAssertEqual(start.goldKey.rotation, 40, accuracy: 0.01)
+        XCTAssertEqual(start.silver.rotation, -40, accuracy: 0.01)
+        XCTAssertEqual(start.silver.x, -start.goldKey.x, accuracy: 0.01)
+        XCTAssertEqual(start.goldKey.scale, 0.86, accuracy: 0.001)
+        XCTAssertEqual(start.goldKey.insert, 0, accuracy: 0.001)
 
+        // Seated: the collars in the middle of the keyholes, the blades inside the door.
         let seated = frame(T.keysSeatedMs)
-        XCTAssertEqual(seated.silver.x, -T.keyholeX - 38, accuracy: 0.01)
-        XCTAssertEqual(seated.silver.scale, 0.46, accuracy: 0.001)
-        XCTAssertEqual(seated.goldKey.x, -seated.silver.x, accuracy: 0.01)
-        XCTAssertEqual(seated.silver.rotation, 90, accuracy: 0.01)
-        XCTAssertEqual(seated.silver.turn, 0, accuracy: 0.01)
+        XCTAssertEqual(seated.goldKey.x, -T.keyholeX, accuracy: 0.01)
+        XCTAssertEqual(seated.silver.x, T.keyholeX, accuracy: 0.01)
+        XCTAssertEqual(seated.goldKey.y, T.keyholeY, accuracy: 0.01)
+        XCTAssertEqual(seated.goldKey.scale, 0.40, accuracy: 0.001)
+        XCTAssertEqual(seated.goldKey.rotation, 0, accuracy: 0.01)
+        XCTAssertEqual(seated.goldKey.insert, 1, accuracy: 0.001)
+        XCTAssertEqual(seated.goldKey.turn, 0, accuracy: 0.01)
 
         let turned = frame(T.locksOpenMs)
-        XCTAssertEqual(turned.silver.turn, 180, accuracy: 0.01)
-        XCTAssertEqual(turned.goldKey.turn, -180, accuracy: 0.01)
-        XCTAssertGreaterThan(frame(2900).silver.turn, 180, "the turn runs a touch past and settles back")
+        XCTAssertEqual(turned.goldKey.turn, 90, accuracy: 0.01)
+        XCTAssertEqual(turned.silver.turn, -90, accuracy: 0.01)
+        XCTAssertGreaterThan(frame(2900).goldKey.turn, 90, "the turn runs a touch past and settles back")
     }
 
     func testPanelsBrightenAndJewelsLightWithTheGold() {
@@ -67,7 +70,7 @@ final class PortaSantaTimelineTests: XCTestCase {
     }
 
     func testKeysFlyInAnArcNotAStraightLine() {
-        XCTAssertLessThan(frame(1790).silver.y, 0, "lifted above the straight path")
+        XCTAssertLessThan(frame(1790).silver.y, 28.1 + (71.5 - 28.1) * 0.5, "lifted above the straight path")
     }
 
     func testDoorsStayShutUntilTheLocksHaveTurned() {
@@ -99,11 +102,11 @@ final class PortaSantaTimelineTests: XCTestCase {
         XCTAssert(T.isFinished(at + T.skipFadeMs, skippedAt: at))
     }
 
-    /** It plays in 1.5 s at most (the design's PortaSantaTimeline.totalMs, sped up); the Church swaps early under full cover. */
-    func testPlaysInOneAndAHalfSecondsAtMost() {
-        XCTAssertLessThanOrEqual(PortaSantaTimeline.realMs(PortaSantaTimeline.totalMs), 1500 + 0.01)
+    /** It plays at a calm pace (the design's PortaSantaTimeline.totalMs, sped up a little); the Church swaps early under full cover. */
+    func testPlaysAtACalmPace() {
+        XCTAssert((3300.0...3700.0).contains(PortaSantaTimeline.realMs(PortaSantaTimeline.totalMs)))
         XCTAssertGreaterThan(PortaSantaTimeline.speed, 1)
-        XCTAssertLessThan(PortaSantaTimeline.realMs(PortaSantaTimeline.swapMs), 250)
-        XCTAssertLessThanOrEqual(PortaSantaTimeline.realMs(PortaSantaTimeline.skipFadeMs), 150)
+        XCTAssertLessThan(PortaSantaTimeline.realMs(PortaSantaTimeline.swapMs), 500)
+        XCTAssertLessThanOrEqual(PortaSantaTimeline.realMs(PortaSantaTimeline.skipFadeMs), 250)
     }
 }

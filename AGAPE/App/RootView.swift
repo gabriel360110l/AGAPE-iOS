@@ -8,16 +8,17 @@ import WidgetKit
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.colorScheme) private var systemScheme
-    /** The opening screen, once per launch (AgapeIntro). */
+    /** The opening, once per launch (AgapeOpening). */
     @State private var showIntro = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /** The church whose transition is running (the eagle for the Eastern Orthodox). */
     @State private var sacredTo: Tradition?
     /**
-     * Whether the opening with the dove plays in this launch (once, on the very first launch, or when asked for again
-     * in Settings). Decided at start, because `openingSeen` is saved as soon as it begins.
+     * Whether the first-launch opening plays (once, on the very first launch, or when asked for again in Settings). Decided at start, because `openingSeen` is saved as soon as it begins.
      */
     @State private var playOpening: Bool?
+    /** Long on a Sunday or feast of the reader's Church, once that day; short otherwise. Chosen once per launch. */
+    @State private var introVersion: OpeningVersion?
     /** Home's data (progress, the Church's prayer book, today's saints) has been read in the background. */
     @State private var warmedUp = false
     /** The app's content, which fades in again after a language change (AgapeRoot's fade). */
@@ -44,14 +45,19 @@ struct RootView: View {
             }
             .opacity(contentFade)
             if showIntro && !opening {
-                // It fades itself away (DailyOpeningTimeline) and is then taken off.
-                StartupIntro(tradition: s.currentTradition, ready: warmedUp) { showIntro = false }
-                .zIndex(1)
+                let version = introVersion ?? OpeningChoice.version(firstOrReplay: false, tradition: s.tradition, date: CivilDate(),
+                                                                    lastLongDay: s.lastLongOpening)
+                // It fades itself away once Home is ready and is then taken off.
+                AgapeOpening(version: version, tradition: s.tradition, ready: warmedUp) { showIntro = false }
+                    .onAppear {
+                        introVersion = version
+                        if version == .long { model.settings.lastLongOpening = CivilDate().julianDay }
+                    }
+                    .zIndex(1)
             }
-            // The very first launch opens with the dove rising from the tomb, in place of the short intro; it then
-            // reveals the welcome screen.
+            // The very first launch (and "Play the opening again") always has the long one; it then reveals the page.
             if opening {
-                AgapeOpening(still: reduceMotion) {
+                AgapeOpening(version: .long, tradition: s.tradition, ready: true) {
                     showIntro = false
                     playOpening = false
                 }
@@ -60,6 +66,7 @@ struct RootView: View {
                     playOpening = true
                     model.settings.openingSeen = true
                     model.settings.openingReplay = false
+                    model.settings.lastLongOpening = CivilDate().julianDay
                 }
                 .zIndex(3)
             }
@@ -100,6 +107,7 @@ struct RootView: View {
             }
         }
         .animation(.easeInOut(duration: 0.45), value: inApp)
+        .onAppear { if let held = LaunchArguments.holdChurch { sacredTo = held } }
         // On sign-in (and on start, when already signed in), the account's copy of the progress is merged in.
         .task(id: accountId) { await model.sync.pull() }
         // While the intro plays, Home's data is read in the background, so Home opens without a hitch.
