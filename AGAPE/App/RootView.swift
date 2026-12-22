@@ -106,6 +106,8 @@ struct RootView: View {
                 }
             }
         }
+        // The clock would be dark on the dark openings and transitions.
+        .statusBarHidden(showIntro || opening || sacredTo != nil)
         .animation(.easeInOut(duration: 0.45), value: inApp)
         .onAppear { if let held = LaunchArguments.holdChurch { sacredTo = held } }
         // On sign-in (and on start, when already signed in), the account's copy of the progress is merged in.

@@ -110,6 +110,8 @@ enum EmblemArt {
     private static let nightEdge = rgb(0x050810)
     private static let lapisGlow = rgb(0x4C6DAA)
     private static let warmGold = rgb(0xFFE2A0)
+    /** Candlelight. Laid over the blue rather than added to it, which would turn the glow grey. */
+    private static let candle = rgb(0xE2A440)
     private static let ivory = rgb(0xF4EFE0)
 
     private static func rgb(_ hex: UInt32) -> Color {
@@ -178,15 +180,13 @@ enum EmblemArt {
     /** The soft candlelight behind the medallion. */
     private static func aura(_ ctx: GraphicsContext, _ c: CGPoint, _ r: Double, _ a: Double) {
         guard a > 0 else { return }
-        var light = ctx
-        light.blendMode = .plusLighter
         let g = Gradient(stops: [
-            .init(color: warmGold.opacity(0.26 * a), location: 0),
-            .init(color: gold.opacity(0.12 * a), location: 0.35),
-            .init(color: lapisGlow.opacity(0.06 * a), location: 0.7),
+            .init(color: candle.opacity(0.30 * a), location: 0),
+            .init(color: candle.opacity(0.14 * a), location: 0.35),
+            .init(color: lapisGlow.opacity(0.07 * a), location: 0.7),
             .init(color: lapisGlow.opacity(0), location: 1),
         ])
-        light.fill(circle(c, r), with: .radialGradient(g, center: c, startRadius: 0, endRadius: r))
+        ctx.fill(circle(c, r), with: .radialGradient(g, center: c, startRadius: 0, endRadius: r))
     }
 
     private struct Mote { let angle, dist: Double }
@@ -206,8 +206,6 @@ enum EmblemArt {
     /** Gold dust rising slowly round the medallion. */
     private static func drawMotes(_ ctx: GraphicsContext, _ c: CGPoint, _ radius: Double, _ seconds: Double, _ alpha: Double) {
         guard alpha > 0 else { return }
-        var light = ctx
-        light.blendMode = .plusLighter
         for (i, m) in motes.enumerated() {
             let n = Double(i)
             let speed = 0.14 + Double(i % 4) * 0.05
@@ -217,7 +215,7 @@ enum EmblemArt {
             let x = c.x + cos(m.angle) * m.dist * radius + sway
             let y = c.y + sin(m.angle) * m.dist * radius * 0.55 + drift
             let life = min(max(1 - abs(drift) / (radius * 0.75), 0), 1)
-            light.fill(circle(CGPoint(x: x, y: y), 1.1 + Double(i % 3) * 0.55), with: .color(warmGold.opacity(0.5 * life * alpha)))
+            ctx.fill(circle(CGPoint(x: x, y: y), 1.1 + Double(i % 3) * 0.55), with: .color(warmGold.opacity(0.5 * life * alpha)))
         }
     }
 
@@ -319,10 +317,8 @@ enum EmblemArt {
         g.translateBy(x: c.x, y: c.y)
         g.scaleBy(x: grow, y: grow)
 
-        var light = g
-        light.blendMode = .plusLighter
-        let glow = Gradient(colors: [warmGold.opacity(0.34 * shown * breathe), warmGold.opacity(0)])
-        light.fill(circle(.zero, h * 0.72), with: .radialGradient(glow, center: .zero, startRadius: 0, endRadius: h * 0.72))
+        let glow = Gradient(colors: [candle.opacity(0.42 * shown * breathe), candle.opacity(0)])
+        g.fill(circle(.zero, h * 0.72), with: .radialGradient(glow, center: .zero, startRadius: 0, endRadius: h * 0.72))
 
         let path = outline.applying(CGAffineTransform(scaleX: radius, y: radius))
         let metal = Gradient(stops: [.init(color: paleGold, location: 0), .init(color: gold, location: 0.48), .init(color: deepGold, location: 1)])

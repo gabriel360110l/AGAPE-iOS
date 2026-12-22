@@ -164,8 +164,7 @@ struct ReaderBottomBar: View, Animatable {
             GlassGroup(spacing: 6) {
                 ZStack(alignment: .bottom) {
                     tabs(row: row)
-                    pill.frame(width: place.width, height: place.height)
-                        .background(surface)
+                    onBar(pill.frame(width: place.width, height: place.height).clipShape(Capsule()))
                         .padding(.bottom, max(place.bottom, 0))
                 }
                 .frame(width: row, height: BarGeometry.openHeight, alignment: .bottom)
@@ -176,11 +175,12 @@ struct ReaderBottomBar: View, Animatable {
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.32), value: mode)
     }
 
-    @ViewBuilder private var surface: some View {
+    /** The bars' own material. The glass goes on the content itself: glass laid behind or over it would blur the labels. */
+    @ViewBuilder private func onBar<Content: View>(_ content: Content) -> some View {
         if theme.glass {
-            Color.clear.agapeGlass(.clear, in: Capsule(), interactive: true)
+            content.agapeGlass(.clear, in: Capsule(), interactive: true)
         } else {
-            Capsule().fill(bar).overlay(Capsule().stroke(on.opacity(0.12), lineWidth: 0.8))
+            content.background(Capsule().fill(bar).overlay(Capsule().stroke(on.opacity(0.12), lineWidth: 0.8)))
         }
     }
 
@@ -195,34 +195,37 @@ struct ReaderBottomBar: View, Animatable {
         let size = BarGeometry.tabBar
         return ZStack {
             if t > 0.01 && current != .search {
-                Button { onSelect(.search) } label: {
-                    Image(systemName: "magnifyingglass").font(.system(size: 22, weight: .medium)).foregroundStyle(on)
-                        .frame(width: size, height: size).contentShape(Circle())
-                }
-                .buttonStyle(.plain)
-                .background(surface)
-                .accessibilityLabel(theme.t("tab_search"))
+                onBar(searchBubble)
                 .scaleEffect(0.6 + 0.4 * t)
                 .opacity(t)
                 .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            ZStack {
-                if t < 0.5 {
-                    HStack(spacing: 0) {
-                        ForEach(Self.places, id: \.key) { tab in tabButton(tab.tab, tab.key, tab.icon) }
-                    }
-                    .padding(4)
-                    .opacity(1 - 2 * t)
-                } else {
-                    bubble.opacity(2 * t - 1)
-                }
-            }
-            .frame(width: BarGeometry.glassWidth(t, row: row), height: size)
-            .background(surface)
-            .clipShape(Capsule())
-            .frame(maxWidth: .infinity, alignment: .leading)
+            onBar(places.frame(width: BarGeometry.glassWidth(t, row: row), height: size).clipShape(Capsule()))
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(width: row, height: size)
+    }
+
+    private var searchBubble: some View {
+        Button { onSelect(.search) } label: {
+            Image(systemName: "magnifyingglass").font(.system(size: 22, weight: .medium)).foregroundStyle(on)
+                .frame(width: BarGeometry.tabBar, height: BarGeometry.tabBar).contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(theme.t("tab_search"))
+    }
+
+    /** The five tabs, or folded only the current one. */
+    @ViewBuilder private var places: some View {
+        if t < 0.5 {
+            HStack(spacing: 0) {
+                ForEach(Self.places, id: \.key) { tab in tabButton(tab.tab, tab.key, tab.icon) }
+            }
+            .padding(4)
+            .opacity(1 - 2 * t)
+        } else {
+            bubble.opacity(2 * t - 1)
+        }
     }
 
     private func tabButton(_ tab: AppTab, _ key: String, _ icon: String) -> some View {

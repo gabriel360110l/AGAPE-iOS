@@ -205,23 +205,23 @@ struct HomeView: View {
                 LinearGradient(stops: [
                     .init(color: backdropInk.opacity(0.55), location: 0),
                     .init(color: backdropInk.opacity(0.42), location: 0.42),
-                    .init(color: backdropInk.opacity(0.18), location: 0.68),
+                    .init(color: backdropInk.opacity(0.42), location: 0.68),
                     .init(color: backdropInk.opacity(0.72), location: 0.88),
                     .init(color: page, location: 1),
                 ], startPoint: .top, endPoint: .bottom)
             } else {
+                // Warm all the way down past the saint of the day, so its cream type stays readable on a light picture.
                 LinearGradient(stops: [
                     .init(color: backdropWarm.opacity(0.52), location: 0),
-                    .init(color: backdropWarm.opacity(0.34), location: 0.38),
-                    .init(color: backdropWarm.opacity(0.10), location: 0.62),
-                    .init(color: .clear, location: 0.78),
+                    .init(color: backdropWarm.opacity(0.40), location: 0.35),
+                    .init(color: backdropWarm.opacity(0.58), location: 0.80),
+                    .init(color: backdropWarm.opacity(0.30), location: 1),
                 ], startPoint: .top, endPoint: .bottom)
-                LinearGradient(stops: [
-                    .init(color: .clear, location: 0.55),
-                    .init(color: page.opacity(0.28), location: 0.72),
-                    .init(color: page.opacity(0.72), location: 0.86),
-                    .init(color: page, location: 0.96),
-                ], startPoint: .top, endPoint: .bottom)
+                VStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    LinearGradient(colors: [page.opacity(0), page.opacity(0.7), page], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 84)
+                }
             }
         }
     }

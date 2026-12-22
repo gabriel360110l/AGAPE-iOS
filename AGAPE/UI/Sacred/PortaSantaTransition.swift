@@ -44,6 +44,10 @@ struct PortaSantaTransition: View {
                                 leaf(left: true, f, look, width: doorW / 2, height: doorH)
                                 leaf(left: false, f, look, width: doorW / 2, height: doorH)
                             }
+                            if f.lockRing > 0 || f.lockGlow > 0 {
+                                // The rings and the flare of both locks, over the whole door so they fade out freely.
+                                Canvas { ctx, size in Self.lockLight(ctx, size, f) }
+                            }
                             if f.seam > 0 {
                                 Canvas { ctx, size in Self.seam(ctx, size, alpha: f.seam, widen: f.seamWidth) }
                             }
@@ -115,7 +119,7 @@ struct PortaSantaTransition: View {
             }
             ZStack {
                 EngravedArt(art: PortaSantaArt.escutcheon, look: look)
-                Canvas { ctx, size in Self.keyhole(ctx, size, ink: look.ink, f) }
+                Canvas { ctx, size in Self.keyhole(ctx, size, ink: look.ink) }
             }
             .frame(width: 40, height: 64)
             .padding(.horizontal, 6)
@@ -155,8 +159,8 @@ struct PortaSantaTransition: View {
 
     // MARK: - Drawing
 
-    /** The keyhole in its 40 × 64 plate, the ring of light that spreads from it as the lock turns, and its flare. */
-    private static func keyhole(_ ctx: GraphicsContext, _ size: CGSize, ink: SacredColor, _ f: PortaSantaFrame) {
+    /** The keyhole in its 40 × 64 plate. */
+    private static func keyhole(_ ctx: GraphicsContext, _ size: CGSize, ink: SacredColor) {
         let u = size.width / 40
         let cx = 20 * u, ringY = 26 * u
         func circle(_ c: CGPoint, _ r: Double) -> Path { Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)) }
@@ -173,7 +177,18 @@ struct PortaSantaTransition: View {
         slot.addLine(to: CGPoint(x: 22.25 * u, y: top))
         ctx.stroke(slot, with: .color(ink.color), lineWidth: 1.5 * u)
 
-        let c = CGPoint(x: cx, y: ringY)
+    }
+
+    /** The ring of light that spreads from each keyhole as the lock turns, and its flare. */
+    private static func lockLight(_ ctx: GraphicsContext, _ size: CGSize, _ f: PortaSantaFrame) {
+        for side in [-1.0, 1.0] {
+            lockLight(ctx, at: CGPoint(x: size.width / 2 + side * PortaSantaTimeline.keyholeX, y: size.height / 2 + PortaSantaTimeline.keyholeY), f)
+        }
+    }
+
+    private static func lockLight(_ ctx: GraphicsContext, at c: CGPoint, _ f: PortaSantaFrame) {
+        let u = 1.0
+        func circle(_ c: CGPoint, _ r: Double) -> Path { Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)) }
         if f.lockRing > 0 {
             let r = 17.25 * u * f.lockRingScale
             // The ring's shadow, then the crisp ring.

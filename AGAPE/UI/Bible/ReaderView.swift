@@ -113,7 +113,7 @@ struct ReaderView: View {
             }
         }
         .background(c.background.ignoresSafeArea())
-        .overlay(alignment: .bottom) { ReaderVeil() }
+        .overlay(alignment: .bottom) { ReaderVeil(height: (folded ? BarGeometry.tabBar : BarGeometry.openHeight) + 24) }
         .overlay(alignment: .bottom) { footer }
         .task(id: "gate.\(book).\(chapter).\(scenePhase == .active)") { await runGate() }
         .onChange(of: atEnd) { _, end in if end { openBars() } }
@@ -444,12 +444,13 @@ struct ReaderView: View {
 /** The fade of the page behind the reader's bars, so the verses beneath them do not show through the labels. */
 private struct ReaderVeil: View {
     @Environment(\.agape) private var theme
+    let height: CGFloat
 
     var body: some View {
         let bg = theme.colors.background
-        let foot = theme.glass ? 0.80 : 0.96
+        let foot = theme.glass ? 0.90 : 0.96
         LinearGradient(colors: [bg.opacity(0), bg.opacity(foot * 0.9), bg.opacity(foot)], startPoint: .top, endPoint: .bottom)
-            .frame(height: BarGeometry.tabBar + 20)
+            .frame(height: height)
             .ignoresSafeArea(edges: .bottom)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
