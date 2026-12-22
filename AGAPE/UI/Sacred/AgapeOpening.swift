@@ -2,10 +2,11 @@ import SwiftUI
 import UIKit
 
 /**
- * The AGAPE opening (AgapeOpening.kt): a calm golden medallion of the reader's own Church over a deep lapis night.
- * Byzantine rays and the three-bar cross, the Coptic octagram and trefoil cross, or the Catholic rose window and Latin
- * cross; a plain cross before a Church is chosen. Home loads beneath it: it waits for `ready` at most
- * `EmblemTimeline.maxWaitMs`, and a tap anywhere skips it. With Reduce Motion the finished picture stands still.
+ * The AGAPE opening (AgapeOpening.kt): a page of warm parchment, the same colour as the launch screen, with a double
+ * gold hairline and corner scrolls as in an illuminated manuscript, the brushed-gold cross of the reader's own Church (a
+ * plain one before a Church is chosen), and below it the logo with AGAPE sliding out from behind it. Home loads
+ * beneath: it waits for `ready` at most `EmblemTimeline.maxWaitMs`, and a tap anywhere skips it. With Reduce Motion the
+ * finished page stands still.
  */
 struct AgapeOpening: View {
     @Environment(\.agape) private var theme
@@ -27,19 +28,25 @@ struct AgapeOpening: View {
     private typealias T = EmblemTimeline
 
     var body: some View {
-        TimelineView(.animation(paused: finished)) { context in
-            let ms = LaunchArguments.holdOpeningMs ?? context.date.timeIntervalSince(start) * 1000
-            ZStack {
-                Canvas { ctx, size in
-                    EmblemArt.draw(ctx, size, tradition: tradition, subtitle: subtitle,
-                                   progress: T.progress(version, ms, still: still), seconds: still ? 0 : ms / 1000)
+        GeometryReader { geo in
+            let insets = geo.safeAreaInsets
+            TimelineView(.animation(paused: finished)) { context in
+                let ms = LaunchArguments.holdOpeningMs ?? context.date.timeIntervalSince(start) * 1000
+                let progress = T.progress(version, ms, still: still)
+                ZStack(alignment: .bottom) {
+                    Canvas { ctx, size in
+                        ParchmentArt.draw(ctx, size, tradition: tradition, subtitle: subtitle, progress: progress,
+                                          top: insets.top, bottom: insets.bottom)
+                    }
+                    BrandLockup(logo: T.logo(progress), word: T.word(progress))
+                        .padding(.bottom, insets.bottom + 52)
+                    hint(T.hint(version, ms, leaving: leaveAt != nil, still: still))
+                        .padding(.bottom, insets.bottom + 22)
                 }
-                Color.black.opacity(T.black(ms, still: still))
-                hint(T.hint(version, ms, leaving: leaveAt != nil, still: still))
+                .opacity(T.overlayAlpha(ms, leaveAt: leaveAt, leaveMs: leaveMs))
             }
-            .opacity(T.overlayAlpha(ms, leaveAt: leaveAt, leaveMs: leaveMs))
+            .ignoresSafeArea()
         }
-        .ignoresSafeArea()
         .contentShape(Rectangle())
         .onTapGesture { leave(T.skipMs) }
         .accessibilityElement(children: .ignore)
@@ -54,16 +61,12 @@ struct AgapeOpening: View {
     private var subtitle: String? { tradition.map { theme.t($0.nameKey) } }
 
     private func hint(_ alpha: Double) -> some View {
-        VStack {
-            Spacer()
-            Text(theme.t("opening_skip"))
-                .font(.system(size: 12))
-                .kerning(1)
-                .foregroundStyle(EmblemArt.paleGold.opacity(0.55))
-                .padding(.bottom, 54)
-        }
-        .opacity(alpha)
-        .allowsHitTesting(false)
+        Text(theme.t("opening_skip"))
+            .font(.system(size: 12))
+            .kerning(1)
+            .foregroundStyle(ParchmentArt.bronzeMuted.opacity(0.8))
+            .opacity(alpha)
+            .allowsHitTesting(false)
     }
 
     private var elapsed: Double { Date().timeIntervalSince(start) * 1000 }
@@ -100,338 +103,183 @@ struct AgapeOpening: View {
     }
 }
 
-/** The picture of the opening (SacredEmblemOpening.kt), drawn from `progress` (0 to 1) and the running `seconds`. */
-enum EmblemArt {
-    static let paleGold = rgb(0xF3D98B)
-    private static let gold = rgb(0xD4AF37)
-    private static let deepGold = rgb(0xA67C2E)
-    private static let lapisMid = rgb(0x162441)
-    private static let lapisDeep = rgb(0x0B1324)
-    private static let nightEdge = rgb(0x050810)
-    private static let lapisGlow = rgb(0x4C6DAA)
-    private static let warmGold = rgb(0xFFE2A0)
-    /** Candlelight. Laid over the blue rather than added to it, which would turn the glow grey. */
-    private static let candle = rgb(0xE2A440)
-    private static let ivory = rgb(0xF4EFE0)
+/** The logo on its dark badge, with AGAPE sliding out to the right from behind it, in a soft golden glow. */
+private struct BrandLockup: View {
+    /** 0 to 1. */
+    let logo: Double
+    let word: Double
 
-    private static func rgb(_ hex: UInt32) -> Color {
-        Color(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
-    }
-
-    /** Where `p` is in the stretch that starts at `from` and lasts `length`, 0 to 1. */
-    private static func part(_ p: Double, _ from: Double, _ length: Double) -> Double { min(max((p - from) / length, 0), 1) }
-
-    static func draw(_ ctx: GraphicsContext, _ size: CGSize, tradition: Tradition?, subtitle: String?, progress p: Double, seconds: Double) {
-        let c = CGPoint(x: size.width / 2, y: size.height * 0.43)
-        let side = min(size.width, size.height)
-        let radius = min(max(side * 0.255, 72), 138)
-        let breathe = 0.94 + 0.06 * sin(seconds * 1.9)
-
-        night(ctx, size, c)
-        let shown = Ease.outCubic(part(p, 0, 0.22))
-        drawStars(ctx, size, alpha: shown * (0.85 + 0.15 * sin(seconds * 1.3)))
-        aura(ctx, c, radius * 2.35 * breathe, Ease.outCubic(part(p, 0.04, 0.50)))
-        drawMotes(ctx, c, radius, seconds, Ease.outCubic(part(p, 0.12, 0.40)))
-        rings(ctx, c, radius, Ease.inOutCubic(part(p, 0.06, 0.52)))
-
-        let halo = Ease.outCubic(part(p, 0.18, 0.44))
-        if halo > 0 {
-            switch tradition {
-            case .easternOrthodox: byzantineHalo(ctx, c, radius, halo, seconds)
-            case .orientalOrthodox: copticHalo(ctx, c, radius, halo, seconds)
-            case .catholic: catholicHalo(ctx, c, radius, halo, seconds)
-            case nil: plainHalo(ctx, c, radius, halo)
-            }
+    var body: some View {
+        let badge = RoundedRectangle(cornerRadius: 11, style: .continuous)
+        HStack(spacing: 12) {
+            Image("AgapeLogo").resizable().scaledToFit().padding(3)
+                .frame(width: 40, height: 40)
+                .background(Color(argb: 0xFF1F1A14), in: badge)
+                .overlay(badge.strokeBorder(Color(argb: 0xFFB89652), lineWidth: 1))
+                .scaleEffect(0.88 + 0.12 * logo)
+                .opacity(logo)
+            Text("AGAPE")
+                .font(AgapeFont.cinzel.font(size: 24, weight: 500)).kerning(6)
+                .foregroundStyle(Color(argb: 0xFF33291F))
+                .shadow(color: Color(argb: 0xFFDFB65C).opacity(0.67), radius: 5)
+                .offset(x: -(1 - word) * 48)
+                .opacity(word)
+                // Room for the glow, which would otherwise be cut off with the word.
+                .padding(8).clipped().padding(-8)
         }
-        cross(ctx, c, radius, tradition, shown: Ease.outCubic(part(p, 0.14, 0.42)), sheen: (p - 0.50) / 0.34, breathe: breathe)
-        words(ctx, c, top: c.y + radius + 34, side: side, subtitle: subtitle, p)
-    }
-
-    // MARK: Night
-
-    private static func night(_ ctx: GraphicsContext, _ size: CGSize, _ c: CGPoint) {
-        let g = Gradient(stops: [.init(color: lapisMid, location: 0), .init(color: lapisDeep, location: 0.55), .init(color: nightEdge, location: 1)])
-        ctx.fill(Path(CGRect(origin: .zero, size: size)),
-                 with: .radialGradient(g, center: c, startRadius: 0, endRadius: max(size.width, size.height) * 0.78))
-    }
-
-    private struct Star { let x, y, r, a: Double }
-
-    /** Thirty-six quiet stars, the same on every start. */
-    private static let stars: [Star] = {
-        var seed: Int64 = 42
-        func next() -> Int64 {
-            seed = (seed &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407) & Int64.max
-            return seed
-        }
-        return (0..<36).map { _ in
-            let x = Double(next() % 10_000) / 10_000
-            let y = Double(next() % 10_000) / 10_000 * 0.78
-            return Star(x: x, y: y, r: 0.5 + Double(seed % 3) * 0.25, a: 0.10 + Double(seed % 5) * 0.04)
-        }
-    }()
-
-    private static func drawStars(_ ctx: GraphicsContext, _ size: CGSize, alpha: Double) {
-        for s in stars {
-            ctx.fill(circle(CGPoint(x: s.x * size.width, y: s.y * size.height), s.r), with: .color(ivory.opacity(s.a * alpha)))
+        .padding(.horizontal, 24).padding(.vertical, 12)
+        .background {
+            EllipticalGradient(colors: [Color(argb: 0xFFDFB968).opacity(0.28), Color(argb: 0xFFDFB968).opacity(0)])
+                .opacity(logo)
         }
     }
+}
 
-    /** The soft candlelight behind the medallion. */
-    private static func aura(_ ctx: GraphicsContext, _ c: CGPoint, _ r: Double, _ a: Double) {
-        guard a > 0 else { return }
-        let g = Gradient(stops: [
-            .init(color: candle.opacity(0.30 * a), location: 0),
-            .init(color: candle.opacity(0.14 * a), location: 0.35),
-            .init(color: lapisGlow.opacity(0.07 * a), location: 0.7),
-            .init(color: lapisGlow.opacity(0), location: 1),
-        ])
-        ctx.fill(circle(c, r), with: .radialGradient(g, center: c, startRadius: 0, endRadius: r))
+/** The parchment page of the opening (SacredEmblemOpening.kt), drawn from `progress`, 0 to 1. */
+enum ParchmentArt {
+    static let bronzeMuted = Color(argb: 0xFF7B6441)
+    private static let centre = Color(argb: 0xFFF6EFE2)
+    /** The colour of the launch screen (LaunchBackground), so the page is there from the first moment. */
+    static let base = Color(argb: 0xFFF3EBDD)
+    private static let edge = Color(argb: 0xFFE7DBC5)
+    private static let grain = Color(argb: 0xFF9C896B)
+    private static let border = Color(argb: 0xFFB39457)
+    private static let borderSoft = Color(argb: 0xFFC5AA73)
+    private static let goldPale = Color(argb: 0xFFF5E3B3)
+    private static let goldHighlight = Color(argb: 0xFFE1C584)
+    private static let goldMid = Color(argb: 0xFFC5A154)
+    private static let goldDeep = Color(argb: 0xFF9C7932)
+    private static let bronzeEdge = Color(argb: 0xFF83632A)
+    private static let shadowSoft = Color(argb: 0xFF4A3B28)
+    private static let shadowDeep = Color(argb: 0xFF2B2116)
+
+    /** Where `p` is in the stretch that starts at `from` and lasts `length`, eased out. */
+    private static func part(_ p: Double, _ from: Double, _ length: Double) -> Double {
+        Ease.outCubic(min(max((p - from) / length, 0), 1))
     }
 
-    private struct Mote { let angle, dist: Double }
-
-    private static let motes: [Mote] = {
-        var seed: Int64 = 1337
-        func next() -> Int64 {
-            seed = (seed &* 1_103_515_245 &+ 12_345) & 0x7FFF_FFFF
-            return seed
-        }
-        return (0..<18).map { _ in
-            let angle = Double(next() % 360) * .pi / 180
-            return Mote(angle: angle, dist: 0.55 + Double(next() % 100) / 100 * 0.95)
-        }
-    }()
-
-    /** Gold dust rising slowly round the medallion. */
-    private static func drawMotes(_ ctx: GraphicsContext, _ c: CGPoint, _ radius: Double, _ seconds: Double, _ alpha: Double) {
-        guard alpha > 0 else { return }
-        for (i, m) in motes.enumerated() {
-            let n = Double(i)
-            let speed = 0.14 + Double(i % 4) * 0.05
-            let risen = (seconds * speed * radius * 0.6 + n * 7).truncatingRemainder(dividingBy: radius * 1.1)
-            let drift = radius * 0.45 - risen
-            let sway = sin(seconds * 0.9 + n * 1.7) * 8
-            let x = c.x + cos(m.angle) * m.dist * radius + sway
-            let y = c.y + sin(m.angle) * m.dist * radius * 0.55 + drift
-            let life = min(max(1 - abs(drift) / (radius * 0.75), 0), 1)
-            ctx.fill(circle(CGPoint(x: x, y: y), 1.1 + Double(i % 3) * 0.55), with: .color(warmGold.opacity(0.5 * life * alpha)))
-        }
+    /** `top` and `bottom` are the safe areas, which the border keeps clear of. */
+    static func draw(_ ctx: GraphicsContext, _ size: CGSize, tradition: Tradition?, subtitle: String?, progress p: Double,
+                     top: Double, bottom: Double) {
+        page(ctx, size, lit: part(p, 0, 0.2))
+        frame(ctx, size, top: top, bottom: bottom, alpha: part(p, 0.02, 0.36))
+        let box = crossBox(tradition, size)
+        cross(ctx, box, tradition, shown: part(p, 0.08, 0.40), sheen: (p - 0.38) / 0.42)
+        if let subtitle { name(ctx, subtitle, x: size.width / 2, top: box.maxY + 22, shown: part(p, 0.26, 0.34)) }
     }
 
-    // MARK: Medallion
-
-    /** Two rings that draw themselves, the outer from the top and the inner from the foot. */
-    private static func rings(_ ctx: GraphicsContext, _ c: CGPoint, _ radius: Double, _ sweep: Double) {
-        guard sweep > 0 else { return }
-        var outer = Path()
-        outer.addArc(center: c, radius: radius, startAngle: .degrees(-90), endAngle: .degrees(-90 + 360 * sweep), clockwise: false)
-        var o = ctx
-        o.opacity = 0.85
-        o.stroke(outer, with: .linearGradient(Gradient(colors: [paleGold, gold, deepGold]),
-                                              startPoint: CGPoint(x: c.x - radius, y: c.y - radius),
-                                              endPoint: CGPoint(x: c.x + radius, y: c.y + radius)),
-                 style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
-        var inner = Path()
-        inner.addArc(center: c, radius: radius * 0.89, startAngle: .degrees(90), endAngle: .degrees(90 + 360 * sweep), clockwise: false)
-        ctx.stroke(inner, with: .color(paleGold.opacity(0.38)), style: StrokeStyle(lineWidth: 0.9, lineCap: .round))
-    }
-
-    private static func at(_ c: CGPoint, _ r: Double, _ degrees: Double) -> CGPoint {
-        let a = degrees * .pi / 180
-        return CGPoint(x: c.x + cos(a) * r, y: c.y + sin(a) * r)
-    }
-
-    private static func ray(_ ctx: GraphicsContext, _ from: CGPoint, _ to: CGPoint, _ shading: GraphicsContext.Shading, _ width: Double) {
-        var line = Path()
-        line.move(to: from)
-        line.addLine(to: to)
-        ctx.stroke(line, with: shading, style: StrokeStyle(lineWidth: width, lineCap: .round))
-    }
-
-    /** Eastern Orthodox: slowly turning compass rays and four diamond studs on the ring. */
-    private static func byzantineHalo(_ ctx: GraphicsContext, _ c: CGPoint, _ radius: Double, _ alpha: Double, _ seconds: Double) {
-        for i in 0..<12 {
-            let angle = Double(i) * 30 + seconds * 3.5
-            let major = i % 3 == 0
-            ray(ctx, at(c, radius * (major ? 0.54 : 0.62), angle), at(c, radius * (major ? 0.86 : 0.78), angle),
-                .color(gold.opacity((major ? 0.42 : 0.24) * alpha)), major ? 1.3 : 0.9)
+    /** Where the cross stands; capped, so it stays a sign and not a wall on an iPad. */
+    static func crossBox(_ tradition: Tradition?, _ size: CGSize) -> CGRect {
+        let side = min(size.width, size.height, 560)
+        let share: Double = switch tradition {
+        case .orientalOrthodox: 0.36
+        case .easternOrthodox: 0.31
+        case .catholic: 0.28
+        case nil: 0.29
         }
-        let d = 4.2
-        for angle in [0.0, 90, 180, 270] {
-            let p = at(c, radius, angle)
-            var diamond = Path()
-            diamond.addLines([CGPoint(x: p.x, y: p.y - d), CGPoint(x: p.x + d * 0.72, y: p.y),
-                              CGPoint(x: p.x, y: p.y + d), CGPoint(x: p.x - d * 0.72, y: p.y)])
-            diamond.closeSubpath()
-            ctx.fill(diamond, with: .color(paleGold.opacity(0.92 * alpha)))
-        }
+        let w = side * share
+        let h = tradition == .orientalOrthodox ? w : w * 1.38
+        return CGRect(x: size.width / 2 - w / 2, y: size.height * 0.42 - h / 2, width: w, height: h)
     }
 
-    /** Oriental Orthodox: the Coptic octagram of two squares, and twelve beads on the ring. */
-    private static func copticHalo(_ ctx: GraphicsContext, _ c: CGPoint, _ radius: Double, _ alpha: Double, _ seconds: Double) {
-        let half = radius * 0.59
-        let square = Path(roundedRect: CGRect(x: -half, y: -half, width: half * 2, height: half * 2), cornerRadius: 4)
-        for turn in [0.0, 45] {
-            var g = ctx
-            g.translateBy(x: c.x, y: c.y)
-            g.rotate(by: .degrees(turn + seconds * 2.5))
-            g.stroke(square, with: .color(gold.opacity(0.40 * alpha)), lineWidth: 1.05)
-        }
-        for i in 0..<12 {
-            ctx.fill(circle(at(c, radius, Double(i) * 30 + 15), 1.9), with: .color(paleGold.opacity(0.65 * alpha)))
-        }
-    }
-
-    /** Catholic: the rays and petals of a rose window, and one light at the top of the ring. */
-    private static func catholicHalo(_ ctx: GraphicsContext, _ c: CGPoint, _ radius: Double, _ alpha: Double, _ seconds: Double) {
-        let turn = -seconds * 2.8
-        let glow = Gradient(colors: [paleGold.opacity(0), paleGold.opacity(0.36 * alpha), paleGold.opacity(0)])
-        for i in 0..<8 {
-            let angle = Double(i) * 45 + turn
-            let from = at(c, radius * 0.48, angle), to = at(c, radius * 0.87, angle)
-            ray(ctx, from, to, .linearGradient(glow, startPoint: from, endPoint: to), 1.25)
-            ctx.fill(circle(at(c, radius * 0.89, angle + 22.5), 2), with: .color(gold.opacity(0.48 * alpha)))
-        }
-        ctx.fill(circle(CGPoint(x: c.x, y: c.y - radius), 2.8), with: .color(paleGold.opacity(0.90 * alpha)))
-    }
-
-    private static func plainHalo(_ ctx: GraphicsContext, _ c: CGPoint, _ radius: Double, _ alpha: Double) {
-        for i in 0..<8 {
-            let angle = Double(i) * 45
-            ray(ctx, at(c, radius * 0.60, angle), at(c, radius * 0.84, angle), .color(gold.opacity(0.30 * alpha)), 1)
-        }
-    }
-
-    // MARK: Cross
-
-    /** The golden cross with its glow, a dark rim, and one sheen of light that passes over it (`sheen` 0 to 1). */
-    private static func cross(_ ctx: GraphicsContext, _ c: CGPoint, _ radius: Double, _ tradition: Tradition?,
-                              shown: Double, sheen: Double, breathe: Double) {
-        guard shown > 0 else { return }
-        let outline = EmblemCross.outline(tradition)
-        let box = EmblemCross.box(tradition)
-        let w = box.width * radius, h = box.height * radius
-        let grow = 0.90 + 0.10 * shown
+    /** Linen parchment: the launch screen's plain colour, on which the light and the weave come up. */
+    private static func page(_ ctx: GraphicsContext, _ size: CGSize, lit: Double) {
+        let all = Path(CGRect(origin: .zero, size: size))
+        ctx.fill(all, with: .color(base))
+        guard lit > 0 else { return }
         var g = ctx
-        g.translateBy(x: c.x, y: c.y)
+        g.opacity = lit
+        let light = Gradient(stops: [.init(color: centre, location: 0), .init(color: base, location: 0.70), .init(color: edge, location: 1)])
+        g.fill(all, with: .radialGradient(light, center: CGPoint(x: size.width / 2, y: size.height * 0.44),
+                                          startRadius: 0, endRadius: max(size.width, size.height) * 0.78))
+        weave(g, size.width, step: 7, strong: 0.055, faint: 0.030) { x in (CGPoint(x: x, y: 0), CGPoint(x: x, y: size.height)) }
+        weave(g, size.height, step: 8.05, strong: 0.045, faint: 0.025) { y in (CGPoint(x: 0, y: y), CGPoint(x: size.width, y: y)) }
+    }
+
+    private static func weave(_ ctx: GraphicsContext, _ length: Double, step: Double, strong: Double, faint: Double,
+                              _ line: (Double) -> (CGPoint, CGPoint)) {
+        var every = Path(), third = Path()
+        for (i, at) in stride(from: 0, to: length, by: step).enumerated() {
+            let (a, b) = line(at)
+            if i % 3 == 0 { third.move(to: a); third.addLine(to: b) } else { every.move(to: a); every.addLine(to: b) }
+        }
+        ctx.stroke(third, with: .color(grain.opacity(strong)), lineWidth: 0.6)
+        ctx.stroke(every, with: .color(grain.opacity(faint)), lineWidth: 0.6)
+    }
+
+    /** Two gold hairlines round the page, with a scroll in each corner. */
+    private static func frame(_ ctx: GraphicsContext, _ size: CGSize, top: Double, bottom: Double, alpha: Double) {
+        guard alpha > 0 else { return }
+        let outer = CGRect(x: 16, y: top + 10, width: size.width - 32, height: size.height - top - bottom - 20)
+        let inner = outer.insetBy(dx: 6, dy: 6)
+        ctx.stroke(Path(outer), with: .color(border.opacity(0.80 * alpha)), lineWidth: 1.15)
+        ctx.stroke(Path(inner), with: .color(borderSoft.opacity(0.65 * alpha)), lineWidth: 0.75)
+
+        let ink = GraphicsContext.Shading.color(border.opacity(0.88 * alpha))
+        let corners: [(CGPoint, CGFloat, CGFloat)] = [
+            (CGPoint(x: inner.minX, y: inner.minY), 1, 1), (CGPoint(x: inner.maxX, y: inner.minY), -1, 1),
+            (CGPoint(x: inner.minX, y: inner.maxY), 1, -1), (CGPoint(x: inner.maxX, y: inner.maxY), -1, -1),
+        ]
+        for (corner, sx, sy) in corners {
+            var g = ctx
+            g.translateBy(x: corner.x, y: corner.y)
+            g.scaleBy(x: sx, y: sy)
+            g.stroke(scroll, with: ink, style: StrokeStyle(lineWidth: 1, lineCap: .round, lineJoin: .round))
+            g.fill(Path(ellipseIn: CGRect(x: 17.2, y: 17.2, width: 3.6, height: 3.6)), with: ink)
+        }
+    }
+
+    /** The scroll of the top left corner; the others are its mirror images. */
+    private static let scroll: Path = {
+        var p = Path()
+        p.move(to: CGPoint(x: 2, y: 2))
+        p.addQuadCurve(to: CGPoint(x: 18, y: 18), control: CGPoint(x: 12, y: 12))
+        p.move(to: CGPoint(x: 4, y: 8))
+        p.addCurve(to: CGPoint(x: 36, y: 6), control1: CGPoint(x: 14, y: 2), control2: CGPoint(x: 26, y: 14))
+        p.move(to: CGPoint(x: 8, y: 4))
+        p.addCurve(to: CGPoint(x: 6, y: 36), control1: CGPoint(x: 2, y: 14), control2: CGPoint(x: 14, y: 26))
+        return p
+    }()
+
+    /** The cross of brushed gold, pressed into the page, with one sheen of gold leaf passing over it (`sheen` 0 to 1). */
+    private static func cross(_ ctx: GraphicsContext, _ box: CGRect, _ tradition: Tradition?, shown: Double, sheen: Double) {
+        guard shown > 0 else { return }
+        let w = box.width, h = box.height
+        let path = EmblemCross.path(tradition, in: CGRect(x: -w / 2, y: -h / 2, width: w, height: h))
+        let grow = 0.94 + 0.06 * shown
+        var g = ctx
+        g.translateBy(x: box.midX, y: box.midY)
         g.scaleBy(x: grow, y: grow)
 
-        let glow = Gradient(colors: [candle.opacity(0.42 * shown * breathe), candle.opacity(0)])
-        g.fill(circle(.zero, h * 0.72), with: .radialGradient(glow, center: .zero, startRadius: 0, endRadius: h * 0.72))
+        g.fill(path.offsetBy(dx: 1.8, dy: 3.8), with: .color(shadowSoft.opacity(0.16 * shown)))
+        g.fill(path.offsetBy(dx: 0.9, dy: 1.8), with: .color(shadowDeep.opacity(0.22 * shown)))
 
-        let path = outline.applying(CGAffineTransform(scaleX: radius, y: radius))
-        let metal = Gradient(stops: [.init(color: paleGold, location: 0), .init(color: gold, location: 0.48), .init(color: deepGold, location: 1)])
+        let metal = Gradient(stops: [.init(color: goldHighlight, location: 0), .init(color: goldMid, location: 0.45), .init(color: goldDeep, location: 1)])
         var solid = g
         solid.opacity = shown
-        solid.fill(path, with: .linearGradient(metal, startPoint: CGPoint(x: 0, y: -h / 2), endPoint: CGPoint(x: 0, y: h / 2)))
-        g.stroke(path, with: .color(deepGold.opacity(0.5 * shown)), lineWidth: 0.7)
+        solid.fill(path, with: .linearGradient(metal, startPoint: CGPoint(x: -w / 2, y: -h / 2), endPoint: CGPoint(x: w / 2, y: h / 2)))
+        g.stroke(path, with: .color(bronzeEdge.opacity(0.68 * shown)), lineWidth: 1.25)
 
-        if sheen > -0.2 && sheen < 1.2 {
-            let x = sheen * (w + h) - h * 0.5 - w / 2
-            var s = g
-            s.clip(to: path)
-            s.blendMode = .plusLighter
-            let shine = Gradient(colors: [.white.opacity(0), .white.opacity(0.42 * shown), .white.opacity(0)])
-            s.fill(Path(CGRect(x: -w / 2, y: -h / 2, width: w, height: h)),
-                   with: .linearGradient(shine, startPoint: CGPoint(x: x - w * 0.45, y: -h / 2), endPoint: CGPoint(x: x + w * 0.45, y: h / 2)))
+        var inside = g
+        inside.clip(to: path)
+        inside.stroke(path, with: .color(goldPale.opacity(0.45 * shown)), lineWidth: 3.6)
+        if sheen > -0.2 && sheen < 1.25 {
+            let x = sheen * (w + h) - h * 0.45 - w / 2
+            let shine = Gradient(colors: [.white.opacity(0), .white.opacity(0.54 * shown), .white.opacity(0)])
+            inside.blendMode = .plusLighter
+            inside.fill(Path(CGRect(x: -w / 2, y: -h / 2, width: w, height: h)),
+                        with: .linearGradient(shine, startPoint: CGPoint(x: x - w * 0.35, y: -h / 2), endPoint: CGPoint(x: x + w * 0.35, y: h / 2)))
         }
     }
 
-    // MARK: Words
-
-    /** AGAPE, a hairline of gold and the Church's name. */
-    private static func words(_ ctx: GraphicsContext, _ c: CGPoint, top: Double, side: Double, subtitle: String?, _ p: Double) {
-        let titleIn = Ease.outCubic(part(p, 0.30, 0.36))
-        guard titleIn > 0 else { return }
-        let points = min(max(side * 0.082, 28), 38)
-        let title = ctx.resolve(Text("AGAPE").font(AgapeFont.cinzel.font(size: points, weight: 500)).kerning(points * 0.3).foregroundStyle(ivory))
-        let measured = title.measure(in: CGSize(width: 2000, height: 400))
-        var t = ctx
-        t.opacity = titleIn
-        // The kerning also follows the last letter; half of it back keeps the word truly centred.
-        t.draw(title, at: CGPoint(x: c.x + points * 0.15, y: top + (1 - titleIn) * 10), anchor: .top)
-
-        let ruleY = top + measured.height + 12
-        let half = 46 * Ease.inOutCubic(part(p, 0.42, 0.30))
-        if half > 0 {
-            let from = CGPoint(x: c.x - half, y: ruleY), to = CGPoint(x: c.x + half, y: ruleY)
-            ray(ctx, from, to, .linearGradient(Gradient(colors: [gold.opacity(0), gold.opacity(0.85), gold.opacity(0)]), startPoint: from, endPoint: to), 1)
-        }
-
-        let subIn = Ease.outCubic(part(p, 0.48, 0.32))
-        if let subtitle, subIn > 0 {
-            let name = ctx.resolve(Text(subtitle.uppercased()).font(AgapeFont.cinzel.font(size: 11.5, weight: 400)).kerning(2.6)
-                .foregroundStyle(paleGold.opacity(0.88)))
-            var s = ctx
-            s.opacity = subIn
-            s.draw(name, at: CGPoint(x: c.x + 1.3, y: ruleY + 12 + (1 - subIn) * 6), anchor: .top)
-        }
-    }
-
-    private static func circle(_ c: CGPoint, _ r: Double) -> Path {
-        Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2))
+    /** The Church's name, quietly under the cross. */
+    private static func name(_ ctx: GraphicsContext, _ text: String, x: Double, top: Double, shown: Double) {
+        guard shown > 0 else { return }
+        let label = Text(text.uppercased()).font(AgapeFont.cinzel.font(size: 11.5, weight: 400)).kerning(2.6).foregroundStyle(bronzeMuted)
+        var g = ctx
+        g.opacity = shown * 0.88
+        // The kerning also follows the last letter; half of it back keeps the name truly centred.
+        g.draw(g.resolve(label), at: CGPoint(x: x + 1.3, y: top + (1 - shown) * 6), anchor: .top)
     }
 }
 
-/**
- * The crosses of the medallion (Crosses.kt), as one outline round the origin with the medallion's radius as the unit:
- * finer than `CrossShape`, with the trefoil ends of the Coptic cross.
- */
-enum EmblemCross {
-    /** The box the cross fills, in radii. */
-    static func box(_ tradition: Tradition?) -> CGSize {
-        switch tradition {
-        case .orientalOrthodox: CGSize(width: 0.96, height: 0.96)
-        case .easternOrthodox: CGSize(width: 0.78, height: 1.04)
-        case .catholic: CGSize(width: 0.74, height: 1.04)
-        case nil: CGSize(width: 0.80, height: 0.80)
-        }
-    }
-
-    static func outline(_ tradition: Tradition?) -> Path {
-        switch tradition {
-        case .easternOrthodox: eastern
-        case .orientalOrthodox: coptic
-        case .catholic: latin
-        case nil: plain
-        }
-    }
-
-    private static let latin = build(.catholic, [rect(0.43, 0, 0.57, 1), rect(0.14, 0.24, 0.86, 0.35)])
-    private static let plain = build(nil, [rect(0.42, 0.06, 0.58, 0.94), rect(0.06, 0.42, 0.94, 0.58)])
-    private static let eastern: Path = {
-        // The footrest: a slanted bar, higher on the viewer's left.
-        var foot = Path()
-        foot.addLines([CGPoint(x: 0.24, y: 0.70), CGPoint(x: 0.76, y: 0.79), CGPoint(x: 0.76, y: 0.865), CGPoint(x: 0.24, y: 0.775)])
-        foot.closeSubpath()
-        return build(.easternOrthodox, [rect(0.445, 0, 0.555, 1), rect(0.32, 0.11, 0.68, 0.18), rect(0.12, 0.29, 0.88, 0.38), foot])
-    }()
-    private static let coptic: Path = {
-        var parts = [rect(0.43, 0.10, 0.57, 0.90), rect(0.10, 0.43, 0.90, 0.57)]
-        // Each arm ends in three knobs: the tip at (x, y), pointing inwards along (dx, dy).
-        let ends: [(x: Double, y: Double, dx: Double, dy: Double)] = [(0.5, 0.08, 0, 1), (0.5, 0.92, 0, -1), (0.08, 0.5, 1, 0), (0.92, 0.5, -1, 0)]
-        for e in ends {
-            let bx = e.x + e.dx * 0.085, by = e.y + e.dy * 0.085
-            parts.append(dot(e.x, e.y, 0.075))
-            parts.append(dot(bx + e.dy * 0.095, by + e.dx * 0.095, 0.065))
-            parts.append(dot(bx - e.dy * 0.095, by - e.dx * 0.095, 0.065))
-        }
-        return build(.orientalOrthodox, parts)
-    }()
-
-    private static func rect(_ x0: Double, _ y0: Double, _ x1: Double, _ y1: Double) -> Path {
-        Path(CGRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0))
-    }
-
-    private static func dot(_ x: Double, _ y: Double, _ r: Double) -> Path {
-        Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2))
-    }
-
-    /** The parts, given in a unit box, joined into one outline and laid round the origin. */
-    private static func build(_ tradition: Tradition?, _ parts: [Path]) -> Path {
-        let joined = parts.dropFirst().reduce(parts[0]) { $0.union($1) }
-        let size = box(tradition)
-        return joined.applying(CGAffineTransform(translationX: -0.5, y: -0.5).concatenating(CGAffineTransform(scaleX: size.width, y: size.height)))
-    }
-}

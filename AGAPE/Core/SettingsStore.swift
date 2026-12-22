@@ -46,6 +46,8 @@ final class SettingsStore {
     var rosaryFatima: Bool { didSet { defaults.set(rosaryFatima, forKey: "rosary_fatima") } }
     /** The prayer rope as a bare counter, without the prayer text. */
     var ropeCounterOnly: Bool { didSet { defaults.set(ropeCounterOnly, forKey: "rope_counter_only") } }
+    /** Switches an hour of the Agpeya to its short version without explaining it first. */
+    var hideShortPrayerNotice: Bool { didSet { defaults.set(hideShortPrayerNotice, forKey: "hide_short_prayer_notice") } }
     /** Whether the hours follow sunrise and sunset at `place` instead of their fixed clock times. */
     var sunTimes: Bool { didSet { defaults.set(sunTimes, forKey: "sun_times") } }
     var place: Place? { didSet { defaults.set(place?.encoded, forKey: "place") } }
@@ -97,6 +99,7 @@ final class SettingsStore {
         prayerVibration = defaults.object(forKey: "prayer_vibration") as? Bool ?? true
         rosaryFatima = defaults.object(forKey: "rosary_fatima") as? Bool ?? true
         ropeCounterOnly = defaults.bool(forKey: "rope_counter_only")
+        hideShortPrayerNotice = defaults.bool(forKey: "hide_short_prayer_notice")
         sunTimes = defaults.bool(forKey: "sun_times")
         place = Place.decode(defaults.string(forKey: "place"))
         prayerNotifications = defaults.bool(forKey: "prayer_notifications")

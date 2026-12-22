@@ -14,7 +14,7 @@ struct RosaryView: View {
     @Environment(\.agape) private var theme
 
     @State private var set = MysterySet.today
-    @State private var step = 0
+    @State private var step = min(LaunchArguments.rosaryStep ?? 0, Rosary.steps.count - 1)
     @State private var finished = false
     /** Whole prayer texts instead of three lines; kept while stepping on, like on Android. */
     @State private var expanded = false
@@ -233,6 +233,8 @@ private struct FinishedCard: View {
 private struct BeadLayout {
     let small: CGFloat
     let large: CGFloat
+    let loopCentre: CGPoint
+    let loopRadius: CGFloat
     var centers: [CGPoint]
     let height: CGFloat
 
@@ -242,6 +244,8 @@ private struct BeadLayout {
         let cx = w / 2
         let radius = w * 0.40
         let cy = radius + large * 2
+        loopCentre = CGPoint(x: cx, y: cy)
+        loopRadius = radius
         var centers = Array(repeating: CGPoint.zero, count: Rosary.beadCount)
         // The loop: the medal at the bottom, then the five decades going round.
         let loop = Array(Rosary.loopStart..<Rosary.beadCount)
@@ -287,8 +291,10 @@ private struct BeadLayout {
     }
 }
 
+/** The beads: walnut or olive wood that turns to antique gold as it is prayed, on a chain that gleams with it. */
 private struct RosaryBeads: View {
     @Environment(\.agape) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let step: Int
     let finished: Bool
     let onTapBead: (Int) -> Void
@@ -297,39 +303,33 @@ private struct RosaryBeads: View {
     @State private var pulse = false
 
     var body: some View {
-        let c = theme.colors
+        let dark = theme.colors.isDark
         let layout = BeadLayout(width: width)
         let currentBead = Rosary.steps[step].bead
         let prayed = prayedBeads(currentBead)
-        let glow = pulse ? 1.0 : 0.55
-        Canvas { ctx, _ in
-            let chain = GraphicsContext.Shading.color(c.accent.opacity(0.45))
-            var path = Path()
-            let loopOrder = [Rosary.medal] + Array(Rosary.loopStart..<Rosary.beadCount) + [Rosary.medal]
-            for (a, b) in zip(loopOrder, loopOrder.dropFirst()) {
-                path.move(to: layout.centers[a]); path.addLine(to: layout.centers[b])
-            }
-            let pendant = [Rosary.medal, 5, 4, 3, 2, 1, Rosary.crucifix]
-            for (a, b) in zip(pendant, pendant.dropFirst()) {
-                path.move(to: layout.centers[a]); path.addLine(to: layout.centers[b])
-            }
-            ctx.stroke(path, with: chain, lineWidth: 1.2)
-
-            for b in 0..<Rosary.beadCount {
-                let center = layout.centers[b]
-                let r = layout.radius(b)
-                let isCurrent = b == currentBead && !finished
-                let done = prayed.contains(b)
-                if isCurrent {
-                    let g = r * 4.5
-                    ctx.fill(Path(ellipseIn: CGRect(x: center.x - g, y: center.y - g, width: g * 2, height: g * 2)),
-                             with: .radialGradient(Gradient(colors: [c.accent.opacity(0.55 * glow), .clear]),
-                                                   center: center, startRadius: 0, endRadius: g))
-                }
-                switch Rosary.kind(b) {
-                case .crucifix: Self.crucifix(&ctx, center, r, done || isCurrent ? c.accent : c.inkMuted)
-                case .medal: Self.medal(&ctx, center, r, done || isCurrent ? c.accent : c.inkMuted, c.background)
-                default: Self.bead(&ctx, center, isCurrent ? r * 1.35 : r, done: done, current: isCurrent, gold: c.accent, plain: c.inkFaint)
+        let current = finished ? nil : currentBead
+        ZStack(alignment: .topLeading) {
+            RadialGradient(stops: [
+                .init(color: Gold.gold.opacity(dark ? 0.14 : 0.09), location: 0),
+                .init(color: Gold.deep.opacity(dark ? 0.05 : 0.03), location: 0.6),
+                .init(color: Gold.deep.opacity(0), location: 1),
+            ], center: .center, startRadius: 0, endRadius: layout.loopRadius * 1.18)
+                .frame(width: layout.loopRadius * 2.36, height: layout.loopRadius * 2.36)
+                .position(layout.loopCentre)
+            if let current { halo(layout, current) }
+            Canvas { ctx, _ in
+                Self.chain(ctx, layout, prayed: prayed, current: current, dark: dark)
+                for b in 0..<Rosary.beadCount {
+                    let center = layout.centers[b]
+                    let r = layout.radius(b)
+                    let isCurrent = b == current
+                    let lit = isCurrent || prayed.contains(b)
+                    switch Rosary.kind(b) {
+                    case .crucifix: Self.crucifix(ctx, center, r, lit: lit, dark: dark)
+                    case .medal: Self.medal(ctx, center, r, lit: lit, dark: dark)
+                    case .large: Self.bead(ctx, center, isCurrent ? r * 1.32 : r, done: lit, current: isCurrent, pater: true, dark: dark)
+                    case .small: Self.bead(ctx, center, isCurrent ? r * 1.32 : r, done: lit, current: isCurrent, pater: false, dark: dark)
+                    }
                 }
             }
         }
@@ -340,9 +340,24 @@ private struct RosaryBeads: View {
         .onTapGesture(coordinateSpace: .local) { p in
             if let b = layout.nearest(p, slop: 14) { onTapBead(b) }
         }
-        .onAppear { withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) { pulse = true } }
+        .onAppear { pulse = true }
         .accessibilityElement()
         .accessibilityLabel(theme.t("rosary_beads_description"))
+    }
+
+    /** Candlelight behind the bead being prayed: it breathes, and glides on to the next bead. */
+    private func halo(_ layout: BeadLayout, _ bead: Int) -> some View {
+        let r = layout.radius(bead) * 4.2
+        return Circle()
+            .fill(RadialGradient(stops: [
+                .init(color: Gold.pale.opacity(0.58), location: 0),
+                .init(color: Gold.gold.opacity(0.25), location: 0.45),
+                .init(color: Gold.gold.opacity(0), location: 1),
+            ], center: .center, startRadius: 0, endRadius: r))
+            .frame(width: r * 2, height: r * 2)
+            .opacity(pulse || reduceMotion ? 1 : 0.55)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 1.1).repeatForever(autoreverses: true), value: pulse)
+            .position(layout.centers[bead])
     }
 
     /** Beads already prayed: every bead of an earlier step, but not the current one until the Rosary is done. */
@@ -352,70 +367,99 @@ private struct RosaryBeads: View {
         return beads
     }
 
-    private static func bead(_ ctx: inout GraphicsContext, _ center: CGPoint, _ r: CGFloat, done: Bool, current: Bool, gold: Color, plain: Color) {
-        let base: Color = current ? Color(argb: 0xFFFFE6A8) : done ? gold : plain.opacity(0.55)
-        let rect = CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2)
-        let light = CGPoint(x: center.x - r * 0.35, y: center.y - r * 0.35)
-        ctx.fill(Path(ellipseIn: rect), with: .radialGradient(
-            Gradient(colors: [.white.opacity(done || current ? 0.85 : 0.35), base, base.opacity(0.8)]),
-            center: light, startRadius: 0, endRadius: r * 1.6))
-        ctx.stroke(Path(ellipseIn: rect), with: .color(.black.opacity(0.25)), lineWidth: 0.6)
+    // MARK: Drawing
+
+    private static func oval(_ c: CGPoint, _ r: CGFloat) -> Path {
+        Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2))
     }
 
-    private static func medal(_ ctx: inout GraphicsContext, _ center: CGPoint, _ r: CGFloat, _ gold: Color, _ hole: Color) {
-        let size = CGSize(width: r * 1.9, height: r * 2.4)
-        let rect = CGRect(x: center.x - size.width / 2, y: center.y - size.height / 2, width: size.width, height: size.height)
-        ctx.fill(Path(ellipseIn: rect), with: .linearGradient(Gradient(colors: [gold, gold.opacity(0.6)]),
-                                                              startPoint: rect.origin, endPoint: CGPoint(x: rect.maxX, y: rect.maxY)))
-        ctx.fill(Path(ellipseIn: rect.insetBy(dx: r * 0.3, dy: r * 0.3)), with: .color(hole.opacity(0.55)))
-        let arm = r * 0.55, w = r * 0.18
-        ctx.fill(Path(CGRect(x: center.x - w / 2, y: center.y - arm, width: w, height: arm * 2)), with: .color(gold))
-        ctx.fill(Path(CGRect(x: center.x - arm * 0.7, y: center.y - arm * 0.35 - w / 2, width: arm * 1.4, height: w)), with: .color(gold))
-    }
-
-    private static func crucifix(_ ctx: inout GraphicsContext, _ center: CGPoint, _ r: CGFloat, _ gold: Color) {
-        // A Latin cross with flared ends, hanging from its top.
-        let h = r * 2.6, w = r * 0.32
-        let top = center.y - h * 0.38
-        let arm = r * 0.95
-        let armY = top + h * 0.3
-        var path = Path()
-        path.addRect(CGRect(x: center.x - w / 2, y: top, width: w, height: h))
-        path.addRect(CGRect(x: center.x - arm, y: armY - w / 2, width: arm * 2, height: w))
-        ctx.fill(path, with: .linearGradient(Gradient(colors: [gold, gold.opacity(0.7)]),
-                                             startPoint: CGPoint(x: center.x, y: top), endPoint: CGPoint(x: center.x, y: top + h)))
-        for p in [CGPoint(x: center.x, y: top), CGPoint(x: center.x, y: top + h), CGPoint(x: center.x - arm, y: armY), CGPoint(x: center.x + arm, y: armY)] {
-            let k = w * 0.8
-            ctx.fill(Path(ellipseIn: CGRect(x: p.x - k, y: p.y - k, width: k * 2, height: k * 2)), with: .color(gold))
-        }
-        let ring = w * 1.1
-        ctx.stroke(Path(ellipseIn: CGRect(x: center.x - ring, y: armY - ring, width: ring * 2, height: ring * 2)),
-                   with: .color(gold), lineWidth: w * 0.35)
-    }
-}
-
-/** A small ring of beads with a cross, the Rosary's mark on cards. */
-struct RosaryMark: View {
-    @Environment(\.agape) private var theme
-
-    var body: some View {
-        let c = theme.colors
-        Canvas { ctx, size in
-            let m = min(size.width, size.height)
-            let r = m * 0.30
-            let center = CGPoint(x: size.width / 2, y: size.height * 0.40)
-            let bead = m * 0.035
-            for i in 0..<20 {
-                let a = CGFloat.pi / 2 + (CGFloat(i) + 0.5) / 21 * 2 * .pi
-                let k = i % 5 == 4 ? bead * 1.5 : bead
-                let p = CGPoint(x: center.x + cos(a) * r, y: center.y + sin(a) * r)
-                ctx.fill(Path(ellipseIn: CGRect(x: p.x - k, y: p.y - k, width: k * 2, height: k * 2)), with: .color(c.accent.opacity(0.85)))
+    /** The chain round the loop and down the pendant; the prayed part gleams. */
+    private static func chain(_ ctx: GraphicsContext, _ layout: BeadLayout, prayed: Set<Int>, current: Int?, dark: Bool) {
+        let loop = [Rosary.medal] + Array(Rosary.loopStart..<Rosary.beadCount) + [Rosary.medal]
+        let pendant = [Rosary.medal, 5, 4, 3, 2, 1, Rosary.crucifix]
+        var plain = Path(), lit = Path()
+        for order in [loop, pendant] {
+            for (a, b) in zip(order, order.dropFirst()) {
+                let (from, to) = (layout.centers[a], layout.centers[b])
+                let on = prayed.contains(a) && (prayed.contains(b) || b == current)
+                if on { lit.move(to: from); lit.addLine(to: to) } else { plain.move(to: from); plain.addLine(to: to) }
             }
-            var p = Path()
-            p.move(to: CGPoint(x: center.x, y: center.y + r)); p.addLine(to: CGPoint(x: center.x, y: size.height * 0.92))
-            p.move(to: CGPoint(x: center.x - bead * 2.4, y: size.height * 0.80)); p.addLine(to: CGPoint(x: center.x + bead * 2.4, y: size.height * 0.80))
-            ctx.stroke(p, with: .color(c.accent), lineWidth: 1.5)
         }
-        .accessibilityHidden(true)
+        ctx.stroke(plain, with: .color(Color(argb: dark ? 0xFF5A482F : 0xFF9C8460).opacity(0.55)), lineWidth: 2)
+        ctx.stroke(plain, with: .color(Gold.pale.opacity(0.18)), lineWidth: 0.96)
+        ctx.stroke(lit, with: .color(Gold.deep.opacity(0.65)), lineWidth: 2)
+        ctx.stroke(lit, with: .color(Gold.gold.opacity(0.85)), lineWidth: 0.96)
+    }
+
+    private static func bead(_ ctx: GraphicsContext, _ center: CGPoint, _ r: CGFloat, done: Bool, current: Bool, pater: Bool, dark: Bool) {
+        ctx.fill(oval(CGPoint(x: center.x, y: center.y + r * 0.22), r * 1.04), with: .color(.black.opacity(dark ? 0.42 : 0.16)))
+        let light = CGPoint(x: center.x - r * 0.32, y: center.y - r * 0.34)
+        ctx.fill(oval(center, r), with: .radialGradient(material(done: done, current: current, pater: pater, dark: dark),
+                                                        center: light, startRadius: 0, endRadius: r * 1.75))
+        // A carved ring on the Our Fathers, so a new decade stands out.
+        if pater { ctx.stroke(oval(center, r * 0.72), with: .color(Gold.pale.opacity(done ? 0.72 : 0.42)), lineWidth: 0.75) }
+        if current {
+            ctx.stroke(oval(center, r + 1.8), with: .color(Gold.pale.opacity(0.90)), lineWidth: 1.2)
+        } else {
+            ctx.stroke(oval(center, r), with: .color(.black.opacity(0.28)), lineWidth: 0.4)
+        }
+    }
+
+    /** Lit gold for the bead being prayed, antique gold once prayed, dull gold for an Our Father, wood for the rest. */
+    private static func material(done: Bool, current: Bool, pater: Bool, dark: Bool) -> Gradient {
+        func stops(_ list: [(Color, CGFloat)]) -> Gradient { Gradient(stops: list.map { .init(color: $0.0, location: $0.1) }) }
+        if current { return stops([(.white, 0), (Gold.lit, 0.35), (Gold.gold, 0.78), (Gold.deep, 1)]) }
+        let shade = Color(argb: 0xFF4F3814)
+        if done { return stops([(Gold.pale, 0), (Gold.gold, 0.42), (Gold.deep, 0.88), (shade, 1)]) }
+        if pater { return stops([(Gold.pale, 0), (Color(argb: 0xFFB8924C), 0.42), (Color(argb: 0xFF7D5D28), 0.88), (shade, 1)]) }
+        // Walnut in the dark, olive wood in the light.
+        return dark
+            ? stops([(Color(argb: 0xFF6A5446), 0), (Color(argb: 0xFF3E2F26), 0.52), (Color(argb: 0xFF1A130F), 1)])
+            : stops([(Color(argb: 0xFF9C846E), 0), (Color(argb: 0xFF6E5845), 0.52), (Color(argb: 0xFF3F3124), 1)])
+    }
+
+    /** The medal: blue enamel in a frame of antique gold, with a small cross. */
+    private static func medal(_ ctx: GraphicsContext, _ center: CGPoint, _ r: CGFloat, lit: Bool, dark: Bool) {
+        let rect = CGRect(x: center.x - r, y: center.y - r * 1.25, width: r * 2, height: r * 2.5)
+        let rim = lit ? Gold.pale : Color(argb: 0xFFCBB17D)
+        let rimDark = lit ? Gold.deep : Color(argb: 0xFF6E5630)
+        ctx.fill(Path(ellipseIn: rect.offsetBy(dx: 0, dy: r * 0.2)), with: .color(.black.opacity(dark ? 0.46 : 0.18)))
+        ctx.fill(Path(ellipseIn: rect), with: .linearGradient(Gradient(colors: [rim, Gold.gold, rimDark]),
+                                                              startPoint: rect.origin, endPoint: CGPoint(x: rect.maxX, y: rect.maxY)))
+        let enamel = Path(ellipseIn: rect.insetBy(dx: r * 0.26, dy: r * 0.26))
+        ctx.fill(enamel, with: .color(Color(argb: dark ? 0xFF141D2F : 0xFF22304C)))
+        ctx.stroke(enamel, with: .color(rim.opacity(0.65)), lineWidth: 0.8)
+        let arm = r * 0.56, w = r * 0.17
+        ctx.fill(Path(CGRect(x: center.x - w / 2, y: center.y - arm, width: w, height: arm * 2)), with: .color(rim))
+        ctx.fill(Path(CGRect(x: center.x - arm * 0.72, y: center.y - arm * 0.32 - w / 2, width: arm * 1.44, height: w)), with: .color(rim))
+    }
+
+    /** A Latin cross with rounded ends and a ring round the crossing, hanging from its bail. */
+    private static func crucifix(_ ctx: GraphicsContext, _ center: CGPoint, _ r: CGFloat, lit: Bool, dark: Bool) {
+        let h = r * 2.7, w = r * 0.32
+        let top = center.y - h * 0.38
+        let arm = r * 0.96
+        let armY = top + h * 0.30
+        let high = lit ? Gold.pale : Color(argb: 0xFFD5BE8A)
+        let mid = lit ? Gold.gold : Color(argb: 0xFFB39151)
+        let low = lit ? Gold.deep : Color(argb: 0xFF6B5228)
+        let metal = Gradient(colors: [high, mid, low])
+
+        let bail = w * 0.85
+        ctx.stroke(oval(CGPoint(x: center.x, y: top - bail * 0.8), bail), with: .color(mid), lineWidth: w * 0.32)
+        let upright = Path(CGRect(x: center.x - w / 2, y: top, width: w, height: h))
+        let bar = Path(CGRect(x: center.x - arm, y: armY - w / 2, width: arm * 2, height: w))
+        let cross = upright.union(bar)
+        ctx.fill(cross.offsetBy(dx: 0, dy: w * 0.35), with: .color(.black.opacity(dark ? 0.45 : 0.18)))
+        ctx.fill(cross, with: .linearGradient(metal, startPoint: CGPoint(x: center.x, y: top), endPoint: CGPoint(x: center.x, y: top + h)))
+        let tips = [CGPoint(x: center.x, y: top), CGPoint(x: center.x, y: top + h),
+                    CGPoint(x: center.x - arm, y: armY), CGPoint(x: center.x + arm, y: armY)]
+        for p in tips {
+            let light = CGPoint(x: p.x - w * 0.25, y: p.y - w * 0.25)
+            ctx.fill(oval(p, w * 0.82), with: .radialGradient(metal, center: light, startRadius: 0, endRadius: w * 1.4))
+        }
+        let crossing = CGPoint(x: center.x, y: armY)
+        ctx.stroke(oval(crossing, w * 1.25), with: .color(high.opacity(0.85)), lineWidth: w * 0.30)
+        ctx.fill(oval(crossing, w * 0.36), with: .color(high))
     }
 }

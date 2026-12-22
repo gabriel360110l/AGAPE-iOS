@@ -234,6 +234,32 @@ struct PrayerSection: Codable, Hashable {
     let weekday: Int?
 }
 
+/**
+ * Which sections of a full hour are kept in its short version (ShortHours.kt), from content/short_hours. Only the
+ * places of the sections are listed, so no prayer text is copied and the short rule can be adjusted in one file.
+ */
+struct ShortHourRule: Codable, Hashable {
+    let sections: [Int]
+    /** The count of a counter kept in the short hour (12 instead of 41 times Lord, have mercy). */
+    let counterCount: Int?
+
+    /** The sections kept, in their own order, with the counters shortened. */
+    func apply(_ full: [PrayerSection]) -> [PrayerSection] {
+        sections.compactMap { i in
+            guard full.indices.contains(i) else { return nil }
+            let s = full[i]
+            guard s.kind == .counter, let counterCount else { return s }
+            return PrayerSection(kind: s.kind, title: s.title, body: s.body, ref: s.ref, prayerId: s.prayerId,
+                                 count: counterCount, weekday: s.weekday)
+        }
+    }
+}
+
+struct ShortHoursFile: Codable {
+    /** By hour id. */
+    let hours: [String: ShortHourRule]
+}
+
 struct Prayer: Codable, Identifiable, Hashable {
     let id: String
     let traditions: [Tradition]

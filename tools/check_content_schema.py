@@ -25,6 +25,7 @@ FILES = {
     "content/prayers_eo.json": "PrayerBook",
     "content/prayers_oo.json": "PrayerBook",
     "content/prayers_ca.json": "PrayerBook",
+    "content/short_hours/oo_short.json": "ShortHoursFile",
     "content/prayers_extra.json": "[Prayer]",
     "content/plans.json": "[PlanDefinition]",
     "content/quizzes/index.json": "QuizFile",

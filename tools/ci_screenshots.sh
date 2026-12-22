@@ -31,6 +31,19 @@ shot() {
 for church in EASTERN_ORTHODOX ORIENTAL_ORTHODOX CATHOLIC; do
   shot "opening-$church" 6 -tradition $church -agape_hold_opening_ms 1500
 done
+shot opening-first 6 -opening_seen "<false/>" -welcome_seen "<false/>" -agape_hold_opening_ms 1800
+EO=(-tradition EASTERN_ORTHODOX)
+OO=(-tradition ORIENTAL_ORTHODOX)
+shot prayer 10 "${EO[@]}" -agape_open_link agape://prayer
+shot prayer-dark 10 "${OO[@]}" -theme_mode DARK -agape_open_link agape://prayer
+shot prayer-solid 10 -tradition CATHOLIC -liquid_glass "<false/>" -agape_open_link agape://prayer
+shot hour-full 10 "${OO[@]}" -agape_open_link agape://prayer/vespers
+shot hour-ask 10 "${OO[@]}" -agape_open_link agape://prayer/vespers -agape_short_hour ASK
+shot hour-short-dark 10 "${OO[@]}" -theme_mode DARK -agape_open_link agape://prayer/compline -agape_short_hour YES
+shot rope 9 "${EO[@]}" -agape_open_link agape://rope -rope.count "33|12|0"
+shot rope-dark 9 "${OO[@]}" -theme_mode DARK -agape_open_link agape://rope -rope.count "100|37|1"
+shot rosary 9 -tradition CATHOLIC -agape_open_link agape://prayer/rosary -agape_rosary_step 24
+shot rosary-dark 9 -tradition CATHOLIC -theme_mode DARK -agape_open_link agape://prayer/rosary -agape_rosary_step 24
 shot door-crossed 9 -tradition CATHOLIC -agape_hold_church CATHOLIC -agape_hold_church_ms 1200
 shot door-sliding 9 -tradition CATHOLIC -agape_hold_church CATHOLIC -agape_hold_church_ms 2400
 shot door-turned 9 -tradition CATHOLIC -agape_hold_church CATHOLIC -agape_hold_church_ms 3200

@@ -11,6 +11,7 @@ import UIKit
 struct ChotkiView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @AppStorage("rope.count") private var saved = ""
     @AppStorage("rope.markers") private var markers = 10
@@ -57,7 +58,7 @@ struct ChotkiView: View {
                 }
                 .padding(.top, 12)
 
-                rope.padding(.top, 22)
+                rope.padding(.top, 14)
 
                 if count.rounds > 0 {
                     Text(theme.t("rope_rounds", count.rounds))
@@ -197,59 +198,34 @@ struct ChotkiView: View {
         let dutch = lang == .dutch
         let total = totalKnots
         let current = knot
-        let every = markers
-        return ZStack {
-            Circle().fill(c.surface)
-            Circle().strokeBorder(c.line, lineWidth: 1)
-            Canvas { ctx, size in
-                let inset: CGFloat = 18
-                let cx = size.width / 2, cy = size.height / 2
-                let radius = min(size.width, size.height) / 2 - inset - 14
-                let centre = CGPoint(x: cx, y: cy)
-                ctx.stroke(Path(ellipseIn: CGRect(x: cx - radius, y: cy - radius, width: radius * 2, height: radius * 2)),
-                           with: .color(c.line), lineWidth: 2)
-                // The knots, starting from the cross at the bottom.
-                for i in 1...total {
-                    let angle = Double.pi / 2 + Double(i) / Double(total) * 2 * Double.pi
-                    let p = CGPoint(x: centre.x + radius * cos(angle), y: centre.y + radius * sin(angle))
-                    let bead = PrayerRope.isMarker(i, every: every)
-                    let prayed = i <= current
-                    let isCurrent = i == current
-                    let r: CGFloat = isCurrent ? 7.5 : bead ? 5.8 : total == 100 ? 2.8 : 4.2
-                    let color: Color = isCurrent ? c.accent
-                        : prayed && bead ? c.accent
-                        : prayed ? c.primary
-                        : bead ? c.accent.opacity(0.45)
-                        : c.inkFaint.opacity(0.35)
-                    ctx.fill(Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2)), with: .color(color))
+        return RopeRing(progress: Double(current), total: total, every: markers, tradition: tradition, dark: c.isDark)
+            .transaction { if reduceMotion { $0.animation = nil } }
+            .overlay {
+                // The count stands in the middle of the ring, which hangs above the middle of the picture.
+                GeometryReader { g in
+                    VStack(spacing: 0) {
+                        Text("\(current)").font(AgapeFont.cinzel.font(size: theme.type.displayLarge.size, weight: 500))
+                            .foregroundStyle(c.isDark ? Gold.pale : c.accentText)
+                            .contentTransition(.numericText())
+                        Text(theme.t("rope_of", total)).textRole(theme.type.labelLarge).foregroundStyle(c.inkMuted)
+                        if current == 0 || current == total {
+                            Text(current == 0 ? (dutch ? "Tik om te bidden" : "Tap to pray")
+                                 : (dutch ? "Snoer voltooid · Tik voor nieuwe ronde" : "Rope completed · Tap for new round"))
+                                .textRole(theme.type.labelSmall).foregroundStyle(c.accentText).padding(.top, 6)
+                        }
+                    }
+                    .multilineTextAlignment(.center)
+                    .frame(width: g.size.width * 0.52)
+                    .position(x: g.size.width / 2, y: g.size.width * RopeGeometry.centreY)
                 }
-                // The woven cross where the rope is tied.
-                let crossY = cy + radius + 4
-                var cross = Path()
-                cross.move(to: CGPoint(x: cx, y: crossY - 8)); cross.addLine(to: CGPoint(x: cx, y: crossY + 12))
-                cross.move(to: CGPoint(x: cx - 7, y: crossY)); cross.addLine(to: CGPoint(x: cx + 7, y: crossY))
-                ctx.stroke(cross, with: .color(c.accent), style: StrokeStyle(lineWidth: 3, lineCap: .round))
             }
-            .padding(18)
-            VStack(spacing: 0) {
-                CrossMark(tradition: tradition, size: 26, color: c.accent)
-                Text("\(current)").font(AgapeFont.sourceSans.font(size: 36, weight: 600)).foregroundStyle(c.primary)
-                    .contentTransition(.numericText()).padding(.top, 4)
-                Text(theme.t("rope_of", total)).textRole(theme.type.labelMedium).foregroundStyle(c.inkMuted)
-                Text(current == 0 ? (dutch ? "Tik om te bidden" : "Tap to pray")
-                     : current == total ? (dutch ? "Snoer voltooid · Tik voor nieuwe ronde" : "Rope completed · Tap for new round")
-                     : theme.t("rope_next"))
-                    .textRole(theme.type.labelSmall).foregroundStyle(c.accentText).multilineTextAlignment(.center).padding(.top, 8)
-            }
-            .padding(.horizontal, 36)
-        }
-        .frame(width: 286, height: 286)
-        .contentShape(Circle())
-        .onTapGesture(perform: advance)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(dutch ? "Gebedssnoer, knoop \(current) van \(total)" : "Prayer rope, knot \(current) of \(total)")
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction(.default, advance)
+            .frame(maxWidth: 350)
+            .contentShape(Rectangle())
+            .onTapGesture(perform: advance)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(dutch ? "Gebedssnoer, knoop \(current) van \(total)" : "Prayer rope, knot \(current) of \(total)")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction(.default, advance)
     }
 
     private func advance() { advance(quietMode: false) }
@@ -264,33 +240,5 @@ struct ChotkiView: View {
         if count.complete {
             model.progress.markHourPrayed(ref: "prayer:chotki", title: theme.t("rope_chotki"))
         }
-    }
-}
-
-/** A small ring of knots with a cross below, the Chotki's mark on cards. */
-struct ChotkiMark: View {
-    @Environment(\.agape) private var theme
-
-    var body: some View {
-        let c = theme.colors
-        Canvas { ctx, size in
-            let r = min(size.width, size.height) * 0.36
-            let centre = CGPoint(x: size.width / 2, y: size.height * 0.44)
-            for i in 0..<12 {
-                let a = Double(i) * (2 * Double.pi / 12) - Double.pi / 2
-                let p = CGPoint(x: centre.x + r * cos(a), y: centre.y + r * sin(a))
-                let k: CGFloat = i % 4 == 0 ? 3.2 : 2.2
-                ctx.fill(Path(ellipseIn: CGRect(x: p.x - k, y: p.y - k, width: k * 2, height: k * 2)),
-                         with: .color(i % 4 == 0 ? c.accent : c.primary))
-            }
-            let top = CGPoint(x: centre.x, y: centre.y + r + 2)
-            let bottom = CGPoint(x: centre.x, y: size.height * 0.94)
-            let crossY = top.y + (bottom.y - top.y) * 0.45
-            var p = Path()
-            p.move(to: top); p.addLine(to: bottom)
-            p.move(to: CGPoint(x: centre.x - 4.5, y: crossY)); p.addLine(to: CGPoint(x: centre.x + 4.5, y: crossY))
-            ctx.stroke(p, with: .color(c.accent), style: StrokeStyle(lineWidth: 2, lineCap: .round))
-        }
-        .accessibilityHidden(true)
     }
 }

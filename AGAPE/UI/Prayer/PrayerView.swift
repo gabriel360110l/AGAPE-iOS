@@ -1,8 +1,9 @@
 import SwiftUI
 
 /**
- * The Prayer tab: the hour you are in now, lit by the sky of the hour; the prayer rope, the Rosary for Catholics and
- * the names remembered in prayer; favourites; all the hours with their reminder bells; the services; the other prayers. The first visit explains the hours and offers reminders (PrayerScreen.kt).
+ * The Prayer tab: the hours of prayer as painted cards, opened on the hour of now; the prayer rope and the Rosary; the
+ * day of prayer and the names remembered; favourites; the services; the other prayers. The first visit explains the
+ * hours and offers reminders (PrayerScreen.kt).
  */
 struct PrayerView: View {
     @Environment(AppModel.self) private var model
@@ -19,7 +20,6 @@ struct PrayerView: View {
         if let book = model.content.prayerBook(model.tradition) {
             let minutes = PrayerClock.minutesNow(now)
             let current = PrayerClock.current(book.hours, minutes: minutes)
-            let next = PrayerClock.next(book.hours, minutes: minutes)
             let prayers = model.content.listedPrayers(model.tradition)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
@@ -29,9 +29,9 @@ struct PrayerView: View {
                     }
                     .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 12)
 
-                    if let current {
-                        NowCard(hour: current, next: next?.id == current.id ? nil : next, now: now) { nav.open(.hour(current.id)) }
-                            .padding(.horizontal, 16).padding(.vertical, 8)
+                    if !book.hours.isEmpty {
+                        Kicker(theme.t("prayer_hours")).padding(.leading, 20).padding(.top, 4).padding(.bottom, 6)
+                        HourPager(hours: book.hours, nowId: current?.id, now: minutes, prayedToday: prayedToday) { nav.open(.hour($0)) }
                     }
 
                     // Both ropes for everyone, as on Android; the user's own Church's first.
@@ -65,11 +65,6 @@ struct PrayerView: View {
                         heading(theme.t("prayer_favorites"))
                         ForEach(favHours) { h in row(h.name[lang], subtitle: h.time) { nav.open(.hour(h.id)) } }
                         ForEach(favPrayers) { p in row(p.title[lang], subtitle: p.subtitle?[lang]) { nav.open(.prayerText(p.id)) } }
-                    }
-
-                    heading(theme.t("prayer_hours"))
-                    ForEach(book.hours) { hour in
-                        HourRow(hour: hour, isNow: hour.id == current?.id) { nav.open(.hour(hour.id)) }
                     }
 
                     if let extras = book.extras, !extras.isEmpty {
@@ -108,6 +103,13 @@ struct PrayerView: View {
                 now = Date()
                 if !model.settings.prayerIntroSeen { showIntro = true }
             }
+            // The countdown and the hour of now follow the clock while the page is open.
+            .task {
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .seconds(30))
+                    now = Date()
+                }
+            }
             .sheet(isPresented: $showIntro, onDismiss: { model.settings.prayerIntroSeen = true }) {
                 PrayerIntroSheet(title: book.book[lang], intro: book.intro[lang]) {
                     Task {
@@ -119,6 +121,13 @@ struct PrayerView: View {
                 }
             }
         }
+    }
+
+    /** The hours whose Amen was said today. */
+    private var prayedToday: Set<String> {
+        let today = Streaks.dayNumber(now)
+        let refs = model.progress.activity.lazy.filter { $0.type == .prayedHour && $0.day == today }.map(\.ref)
+        return Set(refs.map { $0.hasPrefix("hour:") ? String($0.dropFirst(5)) : $0 })
     }
 
     private func enableReminders(_ hours: [PrayerHour]) async {
@@ -220,107 +229,6 @@ struct RosaryCard: View {
                 RosaryMark().frame(width: 56, height: 56)
             }
         }
-    }
-}
-
-/** The hour you are in now, on the colours of the sky at this time of day, with a breathing candle. */
-private struct NowCard: View {
-    @Environment(\.agape) private var theme
-    let hour: PrayerHour
-    let next: PrayerHour?
-    let now: Date
-    let onBegin: () -> Void
-
-    var body: some View {
-        let sky = DaySky.at(now, dark: theme.colors.isDark)
-        let lang = theme.language
-        Button(action: onBegin) {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Kicker(theme.t("prayer_now"), color: sky.muted)
-                        Text(hour.name[lang]).textRole(theme.type.displaySmall).foregroundStyle(sky.text).padding(.top, 8)
-                        Text(hour.subtitle?[lang] ?? "").textRole(theme.type.titleMedium).foregroundStyle(sky.muted)
-                    }
-                    Spacer()
-                    Flame(size: 56)
-                }
-                Text(hour.theme?[lang] ?? "").textRole(theme.type.bodyLarge).foregroundStyle(sky.text)
-                    .lineLimit(4).multilineTextAlignment(.leading).padding(.top, 14)
-                Text(theme.t("prayer_begin")).textRole(theme.type.labelLarge).foregroundStyle(sky.text)
-                    .padding(.horizontal, 22).padding(.vertical, 12)
-                    .agapeGlass(.clear, in: Capsule())
-                    .environment(\.colorScheme, DaySky.isNight(now) ? .dark : .light)
-                    .padding(.top, 20)
-                if let next {
-                    Text(theme.t("prayer_next", next.name[lang], next.time)).textRole(theme.type.bodySmall).foregroundStyle(sky.muted).padding(.top, 12)
-                }
-            }
-            .padding(22)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(LinearGradient(colors: [sky.top, sky.bottom], startPoint: .top, endPoint: .bottom), in: theme.cardShape)
-            .shadow(color: sky.bottom.opacity(0.45), radius: 18, y: 8)
-        }
-        .buttonStyle(PressableStyle())
-    }
-}
-
-/** One hour: its time with a dot that glows for the hour now, its name, and the reminder bell. */
-private struct HourRow: View {
-    @Environment(AppModel.self) private var model
-    @Environment(\.agape) private var theme
-    let hour: PrayerHour
-    let isNow: Bool
-    let onOpen: () -> Void
-
-    private var reminderOn: Bool {
-        model.settings.prayerNotifications && model.settings.hourReminders.contains { $0.hasPrefix(hour.id + "@") }
-    }
-
-    var body: some View {
-        let c = theme.colors
-        let lang = theme.language
-        HStack(spacing: 12) {
-            Button(action: onOpen) {
-                HStack(spacing: 12) {
-                    VStack(spacing: 4) {
-                        let sunny = model.settings.followsSun(hour.id)
-                        Text(sunny ? clockText(model.settings.hourTime(hour.id, fixed: hour.minutes ?? 0)) : hour.time)
-                            .textRole(theme.type.labelLarge).foregroundStyle(isNow ? c.primary : sunny ? c.accentText : c.inkMuted)
-                        Circle().fill(isNow ? c.accent : c.line).frame(width: isNow ? 10 : 6, height: isNow ? 10 : 6)
-                    }
-                    .frame(width: 52)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(hour.name[lang]).textRole(theme.type.titleMedium).foregroundStyle(c.ink)
-                        Text(hour.subtitle?[lang] ?? "").textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted).lineLimit(1)
-                    }
-                    Spacer()
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(PressableStyle())
-            Button { Task { await toggle() } } label: {
-                Image(systemName: reminderOn ? "bell.fill" : "bell")
-                    .foregroundStyle(reminderOn ? c.primary : c.inkFaint)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(theme.t(reminderOn ? "prayer_reminder_on" : "prayer_reminder_off", hour.name[lang]))
-        }
-        .padding(.horizontal, 16).padding(.vertical, 6)
-    }
-
-    private func toggle() async {
-        let s = model.settings
-        if reminderOn {
-            s.hourReminders = s.hourReminders.filter { !$0.hasPrefix(hour.id + "@") }
-        } else {
-            guard await Reminders.requestPermission(), let reminder = HourReminder(hour) else { return }
-            s.hourReminders.insert(reminder.encoded)
-            s.prayerNotifications = true
-        }
-        Reminders.reschedule(settings: s, content: model.content)
     }
 }
 

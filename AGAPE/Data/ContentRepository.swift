@@ -141,6 +141,14 @@ final class ContentRepository {
         return book.hours.first { $0.id == id } ?? book.extras?.first { $0.id == id }
     }
 
+    /** Only the Agpeya has short hours so far. */
+    private lazy var agpeyaShort: ShortHoursFile? = load("short_hours/oo_short.json")
+
+    /** The short version of an hour, where the tradition has one. */
+    func shortHour(_ tradition: Tradition, _ hourId: String) -> ShortHourRule? {
+        tradition == .orientalOrthodox ? agpeyaShort?.hours[hourId] : nil
+    }
+
     func prayer(_ id: String) -> Prayer? { prayers.first { $0.id == id } }
 
     func listedPrayers(_ tradition: Tradition) -> [Prayer] {

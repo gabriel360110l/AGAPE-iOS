@@ -106,7 +106,7 @@ struct RootView: View {
                 }
             }
         }
-        // The clock would be dark on the dark openings and transitions.
+        // The clock would not be readable on every opening and transition (light on parchment, dark on the night).
         .statusBarHidden(showIntro || opening || sacredTo != nil)
         .animation(.easeInOut(duration: 0.45), value: inApp)
         .onAppear { if let held = LaunchArguments.holdChurch { sacredTo = held } }

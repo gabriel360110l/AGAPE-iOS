@@ -212,6 +212,7 @@ struct BundledImage: View {
 struct ProgressLine: View {
     @Environment(\.agape) private var theme
     let value: Double
+    var animation: Animation? = .easeOut(duration: 0.4)
 
     var body: some View {
         GeometryReader { g in
@@ -221,7 +222,7 @@ struct ProgressLine: View {
             }
         }
         .frame(height: 4)
-        .animation(.easeOut(duration: 0.4), value: value)
+        .animation(animation, value: value)
         .accessibilityElement()
         .accessibilityValue(Text("\(Int((min(max(value, 0), 1) * 100).rounded())) %"))
     }

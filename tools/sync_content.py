@@ -3,7 +3,7 @@
 
     python3 tools/sync_content.py ../AGAPE-Android3
 
-- app/src/main/assets/*            -> Content/  (bible.db, JSON content, the Bible paintings, icons, backgrounds, legal texts)
+- app/src/main/assets/*            -> Content/  (bible.db, JSON content, the Bible and prayer paintings, icons, backgrounds, legal texts)
 - app/src/main/res/font/*.ttf      -> AGAPE/Fonts/
 - res/values{,-nl}/strings*.xml    -> Content/strings/{en,nl}.json  (Android format specifiers become iOS ones)
 
@@ -53,7 +53,7 @@ def main():
         sys.exit(f"Not an AGAPE Android checkout: {android}")
 
     content = ROOT / "Content"
-    for sub in ["bible", "bible_art", "content", "icons", "backgrounds", "legal"]:
+    for sub in ["bible", "bible_art", "prayer_art", "content", "icons", "backgrounds", "legal"]:
         if not (assets / sub).is_dir():
             # google-studio-bijbel2.0 builds bible.db at Gradle time; keep the copy already here.
             print(f"{sub}/: not in this checkout, kept as it is")

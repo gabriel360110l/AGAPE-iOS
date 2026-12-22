@@ -24,27 +24,26 @@ enum OpeningChoice {
 }
 
 /**
- * The timing of the AGAPE opening (AgapeOpening.kt): out of the black launch screen the lapis night comes up, the
- * Church's medallion and cross are drawn in gold, AGAPE and the Church's name follow, and it all fades to Home once
+ * The timing of the AGAPE opening (AgapeOpening.kt): the parchment of the launch screen stays, the gold
+ * border and the Church's cross come up on it, its name and the logo with AGAPE follow, and it all fades to Home once
  * Home is ready (at most `maxWaitMs` later), or at once on a tap. Pure, so it is unit-tested. Times in ms.
  */
 enum EmblemTimeline {
     static let maxWaitMs = 1200.0
     static let skipMs = 220.0
-    static let fromBlackMs = 320.0
 
     static func playMs(_ version: OpeningVersion, still: Bool) -> Double {
         switch (version, still) {
-        case (.long, true): 900
+        case (.long, true): 800
         case (.short, true): 500
-        case (.long, false): 2600
-        case (.short, false): 1650
+        case (.long, false): 3000
+        case (.short, false): 2200
         }
     }
 
     static func leaveMs(_ version: OpeningVersion, still: Bool) -> Double {
-        if still { return 300 }
-        return version == .long ? 550 : 450
+        if still { return 280 }
+        return version == .long ? 600 : 550
     }
 
     /** Whether the fade to Home may begin: the animation has played, and Home is ready or has been waited for. */
@@ -63,8 +62,9 @@ enum EmblemTimeline {
         return 1 - smoothstep(0, 1, (ms - leaveAt) / leaveMs)
     }
 
-    /** The black of the launch screen, which the night comes up out of instead of cutting in. */
-    static func black(_ ms: Double, still: Bool) -> Double { still ? 0 : 1 - smoothstep(0, fromBlackMs, ms) }
+    /** How far the logo has come up, and how far AGAPE has slid out from behind it, at `progress`. */
+    static func logo(_ progress: Double) -> Double { smoothstep(0.16, 0.42, progress) }
+    static func word(_ progress: Double) -> Double { smoothstep(0.28, 0.72, progress) }
 
     /** "Tap to skip", only in the long version. */
     static func hint(_ version: OpeningVersion, _ ms: Double, leaving: Bool, still: Bool) -> Double {

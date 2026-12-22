@@ -14,6 +14,10 @@ enum LaunchArguments {
     static let openLink: URL? = text("agape_open_link").flatMap(URL.init(string:))
     /** `-agape_reader_folded YES`: the reader's bars start folded. */
     static let readerFolded: Bool = text("agape_reader_folded") == "YES"
+    /** `-agape_short_hour YES`: an hour of the Agpeya opens in its short version; `ASK` shows the notice first. */
+    static let shortHour: String? = text("agape_short_hour")
+    /** `-agape_rosary_step 20`: the Rosary opens on that step. */
+    static let rosaryStep: Int? = number("agape_rosary_step").map(Int.init)
 
     private static func text(_ key: String) -> String? {
         #if DEBUG

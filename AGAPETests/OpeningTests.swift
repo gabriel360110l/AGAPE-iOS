@@ -1,7 +1,7 @@
 import XCTest
 @testable import AGAPE
 
-/** OpeningChoiceTest.kt, and the timing of the medallion opening (AgapeOpening.kt). */
+/** OpeningChoiceTest.kt, and the timing of the parchment opening (AgapeOpening.kt). */
 final class OpeningTests: XCTestCase {
     private typealias T = EmblemTimeline
     private let sunday = CivilDate(2026, 12, 13)
@@ -37,7 +37,7 @@ final class OpeningTests: XCTestCase {
     func testItIsShortAndNeverHoldsHomeBackForLong() {
         for version in [OpeningVersion.long, .short] {
             let played = T.playMs(version, still: false)
-            XCTAssertLessThanOrEqual(played + T.leaveMs(version, still: false), 3200)
+            XCTAssertLessThanOrEqual(played + T.leaveMs(version, still: false), 3600)
             XCTAssertFalse(T.mayLeave(version, played - 1, homeReady: true, still: false))
             XCTAssertTrue(T.mayLeave(version, played, homeReady: true, still: false))
             XCTAssertFalse(T.mayLeave(version, played + 100, homeReady: false, still: false))
@@ -46,31 +46,36 @@ final class OpeningTests: XCTestCase {
         XCTAssertLessThan(T.playMs(.short, still: false), T.playMs(.long, still: false))
     }
 
-    func testComesUpOutOfTheBlackLaunchScreenAndFadesAway() {
-        XCTAssertEqual(T.black(0, still: false), 1, accuracy: 0.001)
-        XCTAssertEqual(T.black(T.fromBlackMs, still: false), 0, accuracy: 0.001)
-        XCTAssertEqual(T.overlayAlpha(900, leaveAt: nil, leaveMs: 450), 1, accuracy: 0.001)
-        XCTAssertEqual(T.overlayAlpha(1225, leaveAt: 1000, leaveMs: 450), 0.5, accuracy: 0.001)
-        XCTAssertEqual(T.overlayAlpha(1450, leaveAt: 1000, leaveMs: 450), 0, accuracy: 0.001)
+    func testFadesAway() {
+        XCTAssertEqual(T.overlayAlpha(900, leaveAt: nil, leaveMs: 550), 1, accuracy: 0.001)
+        XCTAssertEqual(T.overlayAlpha(1275, leaveAt: 1000, leaveMs: 550), 0.5, accuracy: 0.001)
+        XCTAssertEqual(T.overlayAlpha(1550, leaveAt: 1000, leaveMs: 550), 0, accuracy: 0.001)
+    }
+
+    func testAgapeSlidesOutAfterTheLogo() {
+        XCTAssertEqual(T.logo(0), 0)
+        XCTAssertEqual(T.word(0.28), 0)
+        XCTAssertGreaterThan(T.logo(0.35), T.word(0.35))
+        XCTAssertEqual(T.logo(1), 1)
+        XCTAssertEqual(T.word(1), 1)
     }
 
     func testStandsStillWithReduceMotion() {
         XCTAssertEqual(T.progress(.long, 0, still: true), 1)
-        XCTAssertEqual(T.black(0, still: true), 0)
         XCTAssertEqual(T.hint(.long, 1500, leaving: false, still: true), 0)
         XCTAssertEqual(T.hint(.short, 1200, leaving: false, still: false), 0)
         XCTAssertEqual(T.hint(.long, 1500, leaving: false, still: false), 1, accuracy: 0.001)
     }
 
-    func testEveryCrossFitsItsPlaceInTheMedallion() {
+    func testEveryCrossFillsItsBox() {
         for tradition in Tradition.allCases.map(Optional.some) + [nil] {
             let bounds = EmblemCross.outline(tradition).boundingRect
-            let box = EmblemCross.box(tradition)
             XCTAssertFalse(bounds.isEmpty)
-            XCTAssertLessThanOrEqual(bounds.width, box.width + 0.01)
-            XCTAssertLessThanOrEqual(bounds.height, box.height + 0.01)
-            XCTAssertEqual(bounds.midX, 0, accuracy: 0.01)
-            XCTAssertEqual(bounds.midY, 0, accuracy: 0.01)
+            XCTAssertTrue(CGRect(x: 0, y: 0, width: 1, height: 1).insetBy(dx: -0.01, dy: -0.01).contains(bounds))
+            XCTAssertEqual(bounds.midX, 0.5, accuracy: 0.01)
+            XCTAssertEqual(bounds.midY, 0.5, accuracy: 0.01)
+            // On the largest iPad the cross is still a sign on the page.
+            XCTAssertLessThan(ParchmentArt.crossBox(tradition, CGSize(width: 1024, height: 1366)).height, 260)
         }
     }
 
