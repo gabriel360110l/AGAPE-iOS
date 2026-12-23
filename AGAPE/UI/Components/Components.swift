@@ -17,14 +17,6 @@ struct Kicker: View {
     }
 }
 
-/** A short gold rule under a title, as on Android. */
-struct GoldRule: View {
-    @Environment(\.agape) private var theme
-    var body: some View {
-        Rectangle().fill(theme.colors.accent).frame(width: 32, height: 2)
-    }
-}
-
 /**
  * The style's decorative divider: a gold rule with a diamond, a Byzantine cross, three soft dots, an olive sprig, a
  * crowned rule, or a plain silver rule with a small ring.

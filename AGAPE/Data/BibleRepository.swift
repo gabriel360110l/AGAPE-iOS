@@ -17,14 +17,6 @@ struct CrossRef: Hashable {
     let verseEnd: Int
 }
 
-struct ChapterGuide: Hashable {
-    let title: String
-    let summary: String
-    let context: String
-    let themes: [String]
-    let related: [Passage]
-}
-
 struct FatherQuote: Hashable {
     let book: String
     let chapter: Int
@@ -150,23 +142,6 @@ actor BibleRepository {
                      [web.book, web.chapter, web.verse, limit]) { s in
             VerseMap.toLanguage(CrossRef(book: Self.text(s, 0), chapter: Self.int(s, 1), verse: Self.int(s, 2), verseEnd: Self.int(s, 3)), language)
         }
-    }
-
-    private struct RelatedRow: Decodable {
-        let book: String
-        let chapter: Int?
-        let verse: Int?
-    }
-
-    /** The English chapter guide. The legacy Dutch guides are machine-made and are not shown until they are rewritten. */
-    func chapterGuide(_ book: String, _ chapter: Int) -> ChapterGuide? {
-        query("SELECT title, summary, context, themes, related FROM chapter_guides WHERE book = ? AND chapter = ? AND lang = 'en' LIMIT 1",
-              [book, chapter]) { s -> ChapterGuide? in
-            let themes = (try? JSONDecoder().decode([String].self, from: Data(Self.text(s, 3).utf8))) ?? []
-            let related = ((try? JSONDecoder().decode([RelatedRow].self, from: Data(Self.text(s, 4).utf8))) ?? [])
-                .compactMap { r in r.chapter.map { Passage(r.book, $0, r.verse) } }
-            return ChapterGuide(title: Self.text(s, 0), summary: Self.text(s, 1), context: Self.text(s, 2), themes: themes, related: related)
-        }.first
     }
 
     /** The Fathers' notes on a chapter, in Dutch where the note has a Dutch text (BibleRepository.fatherNotes on Android). */
