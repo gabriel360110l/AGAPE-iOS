@@ -31,6 +31,7 @@ final class SheetsTests: XCTestCase {
             ("verse", AnyView(VerseSheet(verse: verse, openReference: { _, _, _ in }, openMeaning: {}))),
             ("picture", AnyView(VerseCardSheet(verses: [verse], reference: "Johannes 3:16"))),
             ("short-prayer", AnyView(ShortPrayerNotice(onConfirm: { _ in }, onCancel: {}))),
+            ("books", AnyView(BookChapterPicker(currentBook: "JHN", currentChapter: 3) { _, _ in })),
         ]
         for (name, sheet) in sheets {
             let stage = try Stage(letters: .accessibilityExtraLarge) { _ in sheet }
