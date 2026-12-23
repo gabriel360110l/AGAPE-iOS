@@ -58,7 +58,7 @@ jobs:
           mkdir -p build/screenshots
           status=0
           # The tests leave a picture of every page and sheet there.
-          TEST_RUNNER_SHOTS="$PWD/build/screenshots" xcodebuild test \
+          TEST_RUNNER_SHOTS="$PWD/build/screenshots" xcodebuild test -only-testing:AGAPETests/ScrollProbeTests \
             -project AGAPE.xcodeproj -scheme AGAPE \
             -destination "id=${{ steps.sim.outputs.id }}" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
@@ -66,6 +66,7 @@ jobs:
             -resultBundlePath build/AGAPE.xcresult > build/xcodebuild.log 2>&1 || status=$?
           grep -E "error:|Test Case .* failed|\*\* (BUILD|TEST)" build/xcodebuild.log | sort -u | head -300 || true
           tail -5 build/xcodebuild.log
+          cat build/screenshots/probe.txt || grep PROBE build/xcodebuild.log || true
           exit $status
       - uses: actions/upload-artifact@v4
         if: always()
@@ -75,7 +76,7 @@ jobs:
       # Screenshots of the app just built, also when a test failed. Small copies go in the log too, for readers that
       # cannot fetch artifacts.
       - name: Screenshots
-        if: ${{ !cancelled() }}
+        if: false
         continue-on-error: true
         timeout-minutes: 25
         run: tools/ci_screenshots.sh "${{ steps.sim.outputs.id }}" build/dd/Build/Products/Debug-iphonesimulator/AGAPE.app build/screenshots

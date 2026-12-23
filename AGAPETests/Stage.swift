@@ -79,6 +79,25 @@ final class Stage {
         }
     }
 
+    /** Temporary, for the probe: how far every list in the window stands scrolled. */
+    var offsets: String {
+        Self.lists(in: window).map { list -> String in
+            let x = Int(list.contentOffset.x + list.adjustedContentInset.left)
+            let y = Int(list.contentOffset.y + list.adjustedContentInset.top)
+            let size = list.contentSize
+            return "\(x),\(y) of \(Int(size.width))x\(Int(size.height))"
+        }.joined(separator: " | ")
+    }
+
+    /** Temporary, for the probe: moves the first list that is wider than the window sideways, as a finger would. */
+    func sweep(by x: CGFloat) {
+        guard let list = Self.lists(in: window).first(where: { $0.contentSize.width > window.bounds.width + 1 }) else { return }
+        list.delegate?.scrollViewWillBeginDragging?(list)
+        list.setContentOffset(CGPoint(x: list.contentOffset.x + x, y: list.contentOffset.y), animated: false)
+        list.delegate?.scrollViewDidEndDragging?(list, willDecelerate: false)
+        list.delegate?.scrollViewDidEndDecelerating?(list)
+    }
+
     private static func lists(in view: UIView) -> [UIScrollView] {
         view.subviews.flatMap { lists(in: $0) } + [view as? UIScrollView].compactMap { $0 }
     }
