@@ -17,6 +17,10 @@ final class SheetsTests: XCTestCase {
         try await look(at: stage, "sheet-settings-further")
         await stage.scroll(to: 1)
         try await look(at: stage, "sheet-settings-end")
+        stage.model.auth.signInLocallyWith("test")
+        await stage.scroll(to: 1)
+        try await look(at: stage, "sheet-settings-account")
+        await stage.model.auth.signOut()
     }
 
     func testHelp() async throws {
@@ -77,6 +81,19 @@ final class SheetsTests: XCTestCase {
             }
             defer { stage.close() }
             try await look(at: stage, step.name)
+        }
+    }
+
+    func testTheAccountAtEachStep() async throws {
+        for step in AccountStep.allCases {
+            let stage = try Stage(dark: step == .signIn || step == .reset) { _ in
+                ZStack {
+                    AmbientBackground()
+                    AccountForm(step: .constant(step)) {}
+                }
+            }
+            defer { stage.close() }
+            try await look(at: stage, "account-\(step)")
         }
     }
 

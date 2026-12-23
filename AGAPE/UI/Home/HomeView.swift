@@ -29,8 +29,9 @@ struct HomeView: View {
     @State private var showSettings = LaunchArguments.settings
     @State private var showHelp = false
     @State private var showDayStatus = false
-    /** The photograph runs on behind the clock, until Home is scrolled past it. */
-    @State private var photoBehindClock = true
+    /** What the clock stands on: the photograph, with Home at its top or on its way past it, and then the page below. */
+    private enum BehindClock { case photo, movingPhoto, page }
+    @State private var behindClock = BehindClock.photo
     @State private var heroHeight: CGFloat = 600
     /** The Byzantine readings from orthocal.info, for Orthodox days the bundled calendar has none for. */
     @State private var onlineReadings: [DailyReading] = []
@@ -64,17 +65,24 @@ struct HomeView: View {
             }
             .padding(.bottom, 28)
         }
-        .onScrollGeometryChange(for: Bool.self) { [heroHeight] geo in
-            geo.contentOffset.y + geo.contentInsets.top < heroHeight - 100
-        } action: { _, behind in
-            photoBehindClock = behind
+        .onScrollGeometryChange(for: BehindClock.self) { [heroHeight] geo in
+            let down = geo.contentOffset.y + geo.contentInsets.top
+            return down < 24 ? .photo : down < heroHeight - 100 ? .movingPhoto : .page
+        } action: { _, now in
+            behindClock = now
         }
         .defaultScrollAnchor(LaunchArguments.pageAt)
         .ignoresSafeArea(edges: .top)
         .toolbar(.hidden, for: .navigationBar)
         // The photograph is dark in every style, so the clock is light on it; past it, the page fades out behind the clock.
-        .background(LightClock(on: photoBehindClock && onScreen))
-        .overlay { ClockVeil().opacity(photoBehindClock ? 0 : 1).animation(.easeInOut(duration: 0.2), value: photoBehindClock) }
+        .background(LightClock(on: behindClock != .page && onScreen))
+        .overlay {
+            ZStack {
+                TopVeil.photograph.opacity(behindClock == .movingPhoto ? 1 : 0)
+                TopVeil.clock.opacity(behindClock == .page ? 1 : 0)
+            }
+            .animation(.easeInOut(duration: 0.2), value: behindClock)
+        }
         .sheet(isPresented: $showSettings) { QuickSettingsView() }
         .sheet(isPresented: $showHelp) {
             NavigationStack {

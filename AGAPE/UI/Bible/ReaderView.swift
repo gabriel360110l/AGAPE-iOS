@@ -103,8 +103,7 @@ struct ReaderView: View {
             }
             .task(id: "\(pageKey).\(turn)") { await show(proxy) }
         }
-        .background(c.background.ignoresSafeArea())
-        .overlay { TopVeil() }
+        .plainGround()
         // The text fades out just above the bars, so no words stand between them.
         .overlay {
             let fade: CGFloat = 24

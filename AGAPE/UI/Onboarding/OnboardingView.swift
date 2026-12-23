@@ -11,6 +11,7 @@ struct OnboardingView: View {
     private enum Step: Int, CaseIterable { case welcome, terms, tradition, style, account }
 
     @State private var step: Step = .welcome
+    @State private var accountStep = AccountStep.create
 
     var body: some View {
         ZStack {
@@ -26,20 +27,21 @@ struct OnboardingView: View {
                         model.previewStyle = nil
                         go(.account)
                     }
-                case .account: AccountStep { model.settings.accountStepDone = true }
+                case .account: AccountForm(step: $accountStep) { model.settings.accountStepDone = true }
                 }
             }
             .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity), removal: .opacity))
         }
+        .overlay { TopVeil.clock }
         .overlay(alignment: .topLeading) {
             if step.rawValue > 0 {
-                Button { go(Step(rawValue: step.rawValue - 1) ?? .welcome) } label: {
+                Button(action: back) {
                     Image(systemName: "chevron.left").font(.system(size: 17, weight: .semibold)).frame(width: 44, height: 44)
                 }
                 .foregroundStyle(theme.colors.ink)
                 .agapeGlass(.clear, in: Circle(), interactive: true)
                 .padding(.leading, 16).padding(.top, 4)
-                .accessibilityLabel("Back")
+                .accessibilityLabel(theme.t("back"))
             }
         }
         .onAppear { step = firstOpen }
@@ -52,6 +54,15 @@ struct OnboardingView: View {
         if s.tradition == nil { return .tradition }
         if s.style == nil { return .style }
         return .account
+    }
+
+    /** One step back; from the code of an e-mail that is to signing in. */
+    private func back() {
+        if step == .account, accountStep.asksCode {
+            withAnimation(.snappy) { accountStep = .signIn }
+        } else {
+            go(Step(rawValue: step.rawValue - 1) ?? .welcome)
+        }
     }
 
     private func go(_ next: Step) {
@@ -256,7 +267,7 @@ private struct TermsStep: View {
                 Toggle(isOn: $checked) {
                     Text(theme.t("terms_checkbox")).textRole(theme.type.bodyMedium).foregroundStyle(c.ink)
                 }
-                .tint(c.primary)
+                .toggleStyle(TickBox())
             }
         }
         .onAppear { checked = accepted }

@@ -1,6 +1,6 @@
 # Terms of Use
 
-Draft, last updated 21 December 2026. These terms have not yet been reviewed by a lawyer. Parts in [square brackets] still have to be filled in before publication.
+Draft, last updated 23 December 2026. These terms have not yet been reviewed by a lawyer. Parts in [square brackets] still have to be filled in before publication.
 
 ## 1. About AGAPE
 

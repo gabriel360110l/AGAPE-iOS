@@ -1,7 +1,11 @@
+import SwiftUI
 import XCTest
 @testable import AGAPE
 
-/** The app's pages themselves, opened in a window: a chapter stands at its verse, no page stays empty, the clock is legible. */
+/**
+ * The app's pages themselves, opened in a window: a chapter stands at its verse, no page stays empty, the clock is legible
+ * and nothing runs on behind the bars.
+ */
 @MainActor
 final class PagesTests: XCTestCase {
     // MARK: The reader
@@ -79,6 +83,40 @@ final class PagesTests: XCTestCase {
         await stage.rest()
         stage.picture("title-in-the-bar")
         XCTAssertGreaterThan(stage.edges(in: Stage.barTitle), 10, "it has scrolled away")
+    }
+
+    // MARK: What runs on behind the bars
+
+    func testNothingShowsBehindTheButtonsAtTheFootOfAPage() async throws {
+        // A page black from top to bottom, with a bar of 100 points (80, and 10 above and below it).
+        let stage = try Stage { _ in
+            ScrollView { Color.black.frame(height: 3000) }.footBar { Color.clear.frame(height: 80) }
+        }
+        defer { stage.close() }
+        await stage.rest()
+        stage.picture("veil-foot")
+        let bar = stage.edge.bottom + 100
+        XCTAssertGreaterThan(stage.light(fromFoot: bar - 4), 0.88, "the top of the bar")
+        XCTAssertGreaterThan(stage.light(fromFoot: bar / 2), 0.88, "the middle of the bar")
+        XCTAssertLessThan(stage.light(fromFoot: bar + 40), 0.1, "the page above it")
+    }
+
+    func testNothingShowsBehindTheTitleInTheBar() async throws {
+        for plain in [false, true] {
+            let stage = try Stage { _ in
+                NavigationStack {
+                    let page = ScrollView { Color.black.frame(height: 3000) }.defaultScrollAnchor(.center)
+                        .navigationTitle("").navigationBarTitleDisplayMode(.inline)
+                    if plain { page.plainGround().softTopEdge() } else { page.glowGround().softTopEdge() }
+                }
+            }
+            defer { stage.close() }
+            await stage.rest()
+            stage.picture("veil-top-\(plain ? "plain" : "glow")")
+            XCTAssertGreaterThan(stage.light(fromTop: stage.edge.top / 2), 0.85, "behind the clock")
+            XCTAssertGreaterThan(stage.light(fromTop: stage.edge.top + 22), 0.85, "behind the title")
+            XCTAssertLessThan(stage.light(fromTop: stage.edge.top + 110), 0.1, "the page below its bar")
+        }
     }
 
     // MARK: The clock

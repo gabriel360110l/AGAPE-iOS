@@ -12,6 +12,13 @@ final class PrayerHoursTests: XCTestCase {
         XCTAssertEqual(PrayerArtScene.of("canon", minutes: 12 * 60), .midday)
     }
 
+    func testTimesAreWrittenTheSameOnEveryPhone() {
+        XCTAssertEqual(clockText(5 * 60 + 30), "05:30")
+        XCTAssertEqual(clockText(0), "00:00")
+        XCTAssertEqual(clockText(24 * 60 + 5), "00:05")
+        XCTAssertEqual(clockText(-15), "23:45")
+    }
+
     func testTheCountdownSpeaksTheReadersLanguage() {
         XCTAssertEqual(untilLabel(now: 540, target: 675, .dutch), "2u 15m")
         XCTAssertEqual(untilLabel(now: 540, target: 660, .english), "2h")

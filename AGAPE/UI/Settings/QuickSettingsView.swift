@@ -11,11 +11,38 @@ struct QuickSettingsView: View {
     @Environment(\.agape) private var theme
     @Environment(Navigation.self) private var nav
     @Environment(\.dismiss) private var dismiss
-    @State private var confirmDelete = false
-    @State private var confirmSignOut = false
+    @State private var leaving = Leaving.signOut
+    @State private var asksToLeave = false
+    /** The account is being left; the page stays until it is clear how that went. */
+    @State private var isLeaving = false
     @State private var showsAbout = LaunchArguments.about != nil
     /** The Church picked in the list, waiting for the reader to confirm the change (as on Android). */
     @State private var pendingChurch: Tradition?
+
+    /** What is asked before the account is left, and what is said when that did not work (MeScreen.kt, SettingsScreen.kt). */
+    private enum Leaving {
+        case signOut, signOutUnsaved, delete, deleteFailed
+
+        var deletes: Bool { self == .delete || self == .deleteFailed }
+        var titleKey: String { deletes ? "settings_delete_account" : "me_sign_out" }
+
+        var textKey: String {
+            switch self {
+            case .signOut: "me_sign_out_text"
+            case .signOutUnsaved: "me_sign_out_unsaved"
+            case .delete: "settings_delete_text"
+            case .deleteFailed: "settings_delete_failed"
+            }
+        }
+
+        var actionKey: String {
+            switch self {
+            case .signOut: "me_sign_out"
+            case .signOutUnsaved: "me_sign_out_anyway"
+            case .delete, .deleteFailed: "settings_delete_confirm"
+            }
+        }
+    }
 
     private var sheetScheme: ColorScheme {
         switch model.settings.themeMode {
@@ -141,8 +168,8 @@ struct QuickSettingsView: View {
                     Section {
                         if case let .signedIn(_, email, _) = model.auth.state {
                             if let email { Text(email).foregroundStyle(theme.colors.inkMuted) }
-                            Button(theme.t("me_sign_out")) { confirmSignOut = true }
-                            Button(theme.t("settings_delete_account"), role: .destructive) { confirmDelete = true }
+                            leaveRow(.signOut)
+                            leaveRow(.delete, role: .destructive)
                         } else {
                             // The app works fully without an account; signing in only adds sync between devices.
                             NavigationLink { SignInView() } label: {
@@ -161,18 +188,19 @@ struct QuickSettingsView: View {
                 .listRowBackground(theme.colors.surface)
             }
             .scrollContentBackground(.hidden)
-            .background(AmbientBackground())
+            .glowGround()
             .navigationTitle(theme.t("home_profile"))
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(isPresented: $showsAbout) { AboutView() }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button { dismiss() } label: { Image(systemName: "checkmark") }
+                    Button { dismiss() } label: { Image(systemName: "checkmark") }.disabled(isLeaving)
                 }
             }
         }
         .softTopEdge()
         .presentationDetents([.large])
+        .interactiveDismissDisabled(isLeaving)
         // A sheet keeps the colour scheme it opened with; this makes it follow Light, Dark or Automatic at once.
         .preferredColorScheme(sheetScheme)
         .overlay {
@@ -189,32 +217,41 @@ struct QuickSettingsView: View {
         } message: {
             Text(theme.t("settings_change_church_text", theme.t(pendingChurch?.nameKey ?? "")))
         }
-        .alert(theme.t("me_sign_out"), isPresented: $confirmSignOut) {
-            Button(theme.t("me_sign_out"), role: .destructive) {
-                Task {
-                    // What is not yet in the account goes there first; then this device forgets it.
-                    await model.sync.signOut()
-                    await model.auth.signOut()
-                    model.progress.clear()
-                    model.settings.clearPersonal()
-                }
-            }
+        .alert(theme.t(leaving.titleKey), isPresented: $asksToLeave, presenting: leaving) { asked in
+            Button(theme.t(asked.actionKey), role: .destructive) { leave(asked) }
             Button(theme.t("cancel"), role: .cancel) {}
-        } message: {
-            Text(theme.t("me_sign_out_text"))
+        } message: { asked in
+            Text(theme.t(asked.textKey))
         }
-        .alert(theme.t("settings_delete_account"), isPresented: $confirmDelete) {
-            Button(theme.t("settings_delete_confirm"), role: .destructive) {
-                Task {
-                    try? await model.auth.deleteAccount()
-                    guard !model.auth.state.isSignedIn else { return }
-                    model.progress.clear()
-                    model.settings.clearPersonal()
-                }
+    }
+
+    private func leaveRow(_ way: Leaving, role: ButtonRole? = nil) -> some View {
+        Button(role: role) { ask(way) } label: {
+            HStack {
+                Text(theme.t(way.titleKey))
+                Spacer(minLength: 8)
+                if isLeaving, leaving.deletes == way.deletes { ProgressView() }
             }
-            Button(theme.t("cancel"), role: .cancel) {}
-        } message: {
-            Text(theme.t("settings_delete_text"))
+        }
+        .disabled(isLeaving)
+    }
+
+    private func ask(_ way: Leaving) {
+        leaving = way
+        asksToLeave = true
+    }
+
+    private func leave(_ way: Leaving) {
+        let exit = model.accountExit
+        isLeaving = true
+        Task {
+            let left = await way.deletes ? exit.delete() : exit.signOut(discardUnsaved: way == .signOutUnsaved)
+            if !left {
+                // The next question can only come up once the first has slid away.
+                try? await Task.sleep(for: .milliseconds(600))
+                ask(way.deletes ? .deleteFailed : .signOutUnsaved)
+            }
+            isLeaving = false
         }
     }
 
@@ -236,10 +273,11 @@ private struct SignInView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
     @Environment(\.dismiss) private var dismiss
+    @State private var step = AccountStep.create
 
     var body: some View {
-        AccountStep(showStep: false)
-            .background(AmbientBackground())
+        AccountForm(step: $step, showStep: false)
+            .glowGround()
             .navigationTitle(theme.t("me_sign_in"))
             .navigationBarTitleDisplayMode(.inline)
             .onChange(of: model.auth.state.isSignedIn) { _, signedIn in if signedIn { dismiss() } }

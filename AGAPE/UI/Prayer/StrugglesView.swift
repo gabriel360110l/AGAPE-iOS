@@ -122,6 +122,9 @@ struct StruggleView: View {
                         }
                     }
                 }
+                Text(theme.t("struggle_no_medical_advice")).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 8)
             }
             .task(id: lang) {
                 var read: [Passage: String] = [:]

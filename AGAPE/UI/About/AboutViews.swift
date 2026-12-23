@@ -85,11 +85,11 @@ struct AboutView: View {
             }
             .padding(.horizontal, 16).padding(.bottom, 40)
         }
-        .background(AmbientBackground())
+        .glowGround()
         .navigationTitle(theme.t("about_title"))
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $page) { AboutPageView(page: $0) }
-        .navigationDestination(item: $legal) { LegalView(doc: $0.id).background(AmbientBackground()) }
+        .navigationDestination(item: $legal) { LegalView(doc: $0.id).glowGround() }
     }
 
     private func row(_ symbol: String, _ title: String, _ hint: String? = nil, action: @escaping () -> Void) -> some View {
@@ -133,7 +133,7 @@ struct AboutPageView: View {
             default: EmptyView()
             }
         }
-        .background(AmbientBackground())
+        .glowGround()
     }
 }
 

@@ -131,7 +131,7 @@ private struct IntentionKindCard: View {
         let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty else { return }
         let entry = PrayerIntention(id: String(UUID().uuidString.prefix(8)).lowercased(), category: kind, text: clean)
-        withAnimation(.snappy) { model.settings.prayerIntentions.insert(entry.encoded) }
+        withAnimation(.snappy) { _ = model.settings.prayerIntentions.insert(entry.encoded) }
         text = ""
     }
 

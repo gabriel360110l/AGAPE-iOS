@@ -240,7 +240,7 @@ private struct HourCard: View {
         if reminderOn {
             s.hourReminders = s.hourReminders.filter { !$0.hasPrefix(hour.id + "@") }
         } else {
-            guard await Reminders.requestPermission(), let reminder = HourReminder(hour) else { return }
+            guard await Reminders.requestPermission(s.language), let reminder = HourReminder(hour) else { return }
             // A time the reader chose before is kept.
             if !s.hourReminders.contains(where: { $0.hasPrefix(hour.id + "@") }) { s.hourReminders.insert(reminder.encoded) }
             s.prayerNotifications = true

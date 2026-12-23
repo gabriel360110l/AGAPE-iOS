@@ -27,18 +27,6 @@
 	<!-- Only standard HTTPS: no export compliance questions on every upload (IOS_PORT.md 5.19). -->
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
-	<!-- The Catholic calendar API (calapi.inadiutorium.cz) is only reachable over plain HTTP (IOS_PORT.md 5.10). -->
-	<key>NSAppTransportSecurity</key>
-	<dict>
-		<key>NSExceptionDomains</key>
-		<dict>
-			<key>calapi.inadiutorium.cz</key>
-			<dict>
-				<key>NSExceptionAllowsInsecureHTTPLoads</key>
-				<true/>
-			</dict>
-		</dict>
-	</dict>
 	<!-- Only for the sun times of the hours, at city level, when the person taps My location (IOS_PORT.md 5.12). -->
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>AGAPE uses your rough location only to work out sunrise and sunset for the hours of prayer. It stays on your phone.</string>

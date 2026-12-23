@@ -3,12 +3,12 @@
 ## The Liturgy of the Hours (Catholic)
 
 - Each hour follows Week I of the Psalter, with its own texts for every day of the week. The app shows the texts of today.
-- The Benedictus, Magnificat and Nunc dimittis are the official ICET/ICEL texts of the Liturgy of the Hours in the United States. In Dutch they are the official texts of the Nationale Raad voor Liturgie.
-- At Night Prayer the antiphons, the responsory, the concluding prayers, the blessing, the Dutch hymn and the Confiteor follow the official ICEL text and the Dutch Getijdenboek (NRL).
+- The Benedictus, Magnificat and Nunc dimittis come from the Gospel of Luke in the World English Bible. In Dutch that is the Statenvertaling.
+- At Night Prayer the antiphons follow the psalm of the day. The older English forms (hymn, confession and blessing) are in the public domain or adapted from it.
 - The hymns at the other hours are classic translations in the public domain (J. M. Neale and J. H. Newman).
 - The psalms, the Old Testament canticles and the short readings come from the World English Bible. In Dutch that is the Statenvertaling. So this is not the official liturgical psalter.
 
-**Still provisional:** the antiphons, intercessions and concluding prayers of the Office of Readings, Lauds, the Daytime hours and Vespers are AGAPE's own texts. They are not the official translation.
+**Still provisional:** the antiphons, intercessions and concluding prayers of all the hours are AGAPE's own texts. They are not the official translation: that one is protected by copyright and may only be used with permission.
 
 **Not in the app yet:** the full liturgical year and Weeks II, III and IV of the Psalter.
 

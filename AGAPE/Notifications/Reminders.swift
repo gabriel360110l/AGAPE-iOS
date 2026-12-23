@@ -112,15 +112,42 @@ enum Reminders {
 
     private static func add(_ request: UNNotificationRequest) { tell { $0.add(request) } }
 
-    /** Asks for permission once; returns whether notifications may be shown. */
-    static func requestPermission() async -> Bool {
-        (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+    /**
+     * Asks for permission; returns whether notifications may be shown. The phone itself asks only once: after a refusal
+     * they can only be allowed in its settings, so then the app says so and leads there.
+     */
+    static func requestPermission(_ language: AppLanguage, leadsToSettings: Bool = true) async -> Bool {
+        let center = UNUserNotificationCenter.current()
+        if leadsToSettings, await center.notificationSettings().authorizationStatus == .denied {
+            await sayRefused(language)
+            return false
+        }
+        return (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+    }
+
+    /** Over whatever is open, a sheet too, where an alert of the page below it would not come up. Returns once it is closed. */
+    private static func sayRefused(_ language: AppLanguage) async {
+        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first { $0.activationState == .foregroundActive }
+        guard var top = scene?.keyWindow?.rootViewController else { return }
+        while let next = top.presentedViewController, !next.isBeingDismissed { top = next }
+        guard top.presentedViewController == nil else { return }
+        await withCheckedContinuation { (closed: CheckedContinuation<Void, Never>) in
+            let alert = UIAlertController(title: nil, message: L("plan_reminder_denied", language), preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: L("not_now", language), style: .cancel) { _ in closed.resume() })
+            let open = UIAlertAction(title: L("me_settings", language), style: .default) { _ in
+                if let page = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(page) }
+                closed.resume()
+            }
+            alert.addAction(open)
+            alert.preferredAction = open
+            top.present(alert, animated: true)
+        }
     }
 
     /** Turns the bells of the hours on or off. On asks permission, and the first time picks a few hours (HourReminder.defaults). */
     static func setHours(_ on: Bool, settings: SettingsStore, content: ContentRepository) async {
         if on {
-            guard await requestPermission() else { return }
+            guard await requestPermission(settings.language) else { return }
             if settings.hourReminders.isEmpty, let book = content.prayerBook(settings.currentTradition) {
                 settings.hourReminders = HourReminder.defaults(book.hours)
             }
@@ -360,7 +387,7 @@ enum Reminders {
     /** The test button in the settings: the bell now, and a test reminder a few seconds later. */
     static func sendTest(_ language: AppLanguage) async {
         ringBell()
-        guard await requestPermission() else { return }
+        guard await requestPermission(language) else { return }
         let note = UNMutableNotificationContent()
         note.title = L("notif_test_title", language)
         note.body = L("notif_test_text", language)

@@ -120,7 +120,7 @@ struct ChapterMeaningView: View {
         .scrollPosition($place)
         .onChange(of: part) { _, _ in place.scrollTo(edge: .top) }
         // The colour of the chapter it belongs to.
-        .background(c.background.ignoresSafeArea())
+        .plainGround()
         .task(id: "\(book).\(chapter).\(lang.tag).\(model.tradition.rawValue)") {
             // Start empty on every new key, so a switch of Church never shows the previous Church's reading meanwhile.
             meaning = nil

@@ -125,8 +125,8 @@ final class Stage {
     }
 
     /** The page below its bar and above the tabs, and in the bar the place of its title, as parts of the window. */
-    static let page = CGRect(x: 0, y: 0.16, width: 1, height: 0.70)
-    static let barTitle = CGRect(x: 0.25, y: 0.075, width: 0.5, height: 0.035)
+    nonisolated static let page = CGRect(x: 0, y: 0.16, width: 1, height: 0.70)
+    nonisolated static let barTitle = CGRect(x: 0.25, y: 0.075, width: 0.5, height: 0.035)
 
     /**
      * How much there is to see in that part of the window: the sharp edges of letters, lines and pictures. An empty page
@@ -145,6 +145,17 @@ final class Stage {
         }
         return count
     }
+
+    /** How light the page is there, 0 (black) to 1 (white): beside its middle, that many points from its top or from its foot. */
+    func light(fromTop down: CGFloat) -> CGFloat {
+        let gray = glance(), width = Self.glanceWidth, height = gray.count / width
+        let row = Int(down / window.bounds.height * CGFloat(height))
+        return CGFloat(gray[min(max(row, 0), height - 1) * width + width / 4]) / 255
+    }
+    func light(fromFoot up: CGFloat) -> CGFloat { light(fromTop: window.bounds.height - up) }
+
+    /** The room the phone itself keeps free at the edges: for the clock, and for the line at the foot. */
+    var edge: UIEdgeInsets { window.safeAreaInsets }
 
     private static let glanceWidth = 240
 

@@ -10,6 +10,8 @@ final class AppModel {
     let auth: AuthStore
     /** Keeps progress in the Supabase account. */
     let sync: SyncService
+    /** Signing out and deleting the account. */
+    let accountExit: AccountExit
     /** The style shown while choosing one in onboarding, before it is saved. */
     var previewStyle: VisualStyle?
     /** A deep link from a tapped notification, picked up by the tabs. */
@@ -42,18 +44,27 @@ final class AppModel {
     init(defaults: UserDefaults = .standard, progress: ProgressStore = ProgressStore()) {
         // Built as locals first, so nothing reads `self` before every stored property is set.
         let content = ContentRepository()
+        let settings = SettingsStore(defaults: defaults)
         let auth = AuthStore()
+        let store = SupabaseConfig.current.map { SupabaseSnapshotStore(config: $0, auth: auth) }
+        let sync = SyncService(store: store, progress: progress) { auth.state.syncedUserId }
         let places = LastPlaceStore(defaults: defaults)
         let place = places.restore()
         self.content = content
         self.progress = progress
-        settings = SettingsStore(defaults: defaults)
+        self.settings = settings
         self.auth = auth
+        self.sync = sync
         self.places = places
         nav = Navigation(place)
         placed = if case .reader = place?.pages.last { false } else { true }
         saints = SaintsRepository(content: content)
-        sync = SyncService(auth: auth, progress: progress)
+        accountExit = AccountExit(push: { await sync.push() }, endSession: { await auth.signOut() },
+                                  deleteAccount: { try await auth.deleteAccount() }) {
+            sync.forget()
+            progress.clear()
+            settings.clearPersonal()
+        }
     }
 
     /** What Home needs at the start, made ready behind the logo: the progress, the day and the plan being followed. */

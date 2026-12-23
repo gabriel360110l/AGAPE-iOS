@@ -343,7 +343,7 @@ struct VerseDayView: View {
             .padding(.horizontal, 24).padding(.bottom, 32)
             .frame(maxWidth: 560).frame(maxWidth: .infinity)
         }
-        .background(c.background.ignoresSafeArea())
+        .plainGround()
         .overlay(alignment: .bottom) {
             if let toast {
                 Text(toast).textRole(theme.type.labelLarge).foregroundStyle(c.ink)
@@ -531,7 +531,7 @@ struct VerseArchiveView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background(c.background.ignoresSafeArea())
+        .plainGround()
         .navigationTitle(theme.t("verse_archive_title"))
         .navigationBarTitleDisplayMode(.inline)
         .hidesTabBar()

@@ -56,14 +56,15 @@ struct SaintsView: View {
         let c = theme.colors
         let lang = theme.language
         let feast = saint.feasts.first { $0.tradition == filter } ?? saint.feasts.first
-        let names = saint.traditions.map { theme.t(Self.shortKey($0)) }.joined(separator: " · ")
+        // The dot stays with the word before it, so no line begins with one.
+        let names = saint.traditions.map { theme.t(Self.shortKey($0)) }.joined(separator: "\u{A0}· ")
         return AgapeCard(padding: 14, action: { nav.open(.saint(saint.id)) }, glow: true) {
             HStack(spacing: 14) {
                 Monogram(name: saint.name[lang])
                 VStack(alignment: .leading, spacing: 2) {
                     Text(saint.name[lang]).textRole(theme.type.titleLarge).foregroundStyle(c.ink).multilineTextAlignment(.leading)
                     Text(saint.title[lang]).textRole(theme.type.labelMedium).foregroundStyle(c.accentText)
-                    Text([feast?.date[lang], names].compactMap { $0 }.joined(separator: "  ·  "))
+                    Text([feast?.date[lang], names].compactMap { $0 }.joined(separator: "\u{A0}\u{A0}·  "))
                         .textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted).lineLimit(2)
                 }
                 Spacer(minLength: 0)

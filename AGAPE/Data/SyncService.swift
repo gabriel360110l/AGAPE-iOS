@@ -1,101 +1,126 @@
 import Foundation
 import Observation
 
+/** The copy of the progress in the account, one per user. */
+@MainActor
+protocol SnapshotStore {
+    /** Nil when the account has no copy yet. */
+    func load(userId: String) async throws -> ProgressStore.Remote?
+    func save(userId: String, _ progress: ProgressStore.Remote) async throws
+}
+
+/** The copies in the table `user_snapshots`, the same ones the Android app reads and writes. */
+struct SupabaseSnapshotStore: SnapshotStore {
+    let config: SupabaseConfig
+    let auth: AuthStore
+
+    private struct Row: Codable {
+        var user_id: String?
+        let data: ProgressStore.Remote?
+    }
+
+    func load(userId: String) async throws -> ProgressStore.Remote? {
+        let rows = try await send("rest/v1/user_snapshots?user_id=eq.\(userId)&select=data", method: "GET")
+        return try JSONDecoder().decode([Row].self, from: rows).first?.data
+    }
+
+    func save(userId: String, _ progress: ProgressStore.Remote) async throws {
+        let row = try JSONEncoder().encode(Row(user_id: userId, data: progress))
+        _ = try await send("rest/v1/user_snapshots?on_conflict=user_id", method: "POST", body: row,
+                           prefer: "resolution=merge-duplicates,return=minimal")
+    }
+
+    private func send(_ path: String, method: String, body: Data? = nil, prefer: String? = nil) async throws -> Data {
+        guard let token = try await auth.accessToken(), var request = config.request(path, method: method, bearer: token, body: body)
+        else { throw URLError(.userAuthenticationRequired) }
+        if let prefer { request.setValue(prefer, forHTTPHeaderField: "Prefer") }
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else { throw URLError(.badServerResponse) }
+        return data
+    }
+}
+
 /**
- * Keeps progress in the account (SyncRepository.kt). Progress lives on the device first; after sign-in the account's
- * copy in `user_snapshots` is merged in, and every change is pushed a few seconds later. Nothing is pushed for an
- * account until its copy has been read, so a new phone never overwrites what is already there.
+ * Keeps progress in the account (SyncRepository.kt). Progress lives on the device first; after sign-in the account's copy
+ * is merged in, and every change is sent a few seconds later. Nothing is sent before the account's copy was read and
+ * merged: a push replaces the whole copy, so progress from another device would be lost.
  */
 @MainActor
-@Observable
 final class SyncService {
-    private(set) var lastSynced: Date?
-    @ObservationIgnored private let auth: AuthStore
-    @ObservationIgnored private let progress: ProgressStore
-    @ObservationIgnored private let config = SupabaseConfig.current
-    /** The account whose copy has been merged in; pushes go only to that account. */
-    @ObservationIgnored private var pulledFor: String?
-    @ObservationIgnored private var pending: Task<Void, Never>?
+    private let store: SnapshotStore?
+    private let progress: ProgressStore
+    private let userId: @MainActor () -> String?
+    private let delay: Duration
+    /** The account whose copy has been merged into this device since the app started. */
+    private var mergedFor: String?
+    /** A change waiting to be sent. */
+    private var pending: Task<Void, Never>?
+    /** The latest exchange with the account; the next one starts when it is done, so that two never cross. */
+    private var latest: Task<Bool, Never>?
 
-    private static let table = "user_snapshots"
-
-    init(auth: AuthStore, progress: ProgressStore) {
-        self.auth = auth
+    /** `store` is nil without Supabase keys; `userId` gives the account signed in to now. */
+    init(store: SnapshotStore?, progress: ProgressStore, delay: Duration = .seconds(3), userId: @escaping @MainActor () -> String?) {
+        self.store = store
         self.progress = progress
-        progress.onChange = { [weak self] in self?.schedulePush() }
+        self.delay = delay
+        self.userId = userId
+        progress.onChange = { [weak self] in self?.pushSoon() }
     }
 
-    /** The signed-in Supabase account, if any (not the local test account). */
-    private var userId: String? {
-        if case let .signedIn(id, _, isLocalDev) = auth.state, !isLocalDev { return id }
-        return nil
+    /** On sign-in and when the app comes back: merges in what the account has by now, then sends the result. */
+    @discardableResult
+    func pull() async -> Bool { await exchange(reading: true) }
+
+    /** Sends the progress, after merging the account's copy in when that has not happened yet. False when that failed. */
+    @discardableResult
+    func push() async -> Bool { await exchange(reading: false) }
+
+    /** The account's progress has gone from this device: its copy has to be read again before anything is sent. */
+    func forget() { mergedFor = nil }
+
+    private func exchange(reading: Bool) async -> Bool {
+        let before = latest
+        // In a task of its own, so whoever asked for it can stop waiting without breaking it off halfway.
+        let work = Task { () -> Bool in
+            _ = await before?.value
+            return await mergeAndSend(reading: reading)
+        }
+        latest = work
+        return await work.value
     }
 
-    /** On sign-in and when the app comes back: merge the account's copy, then send the result back. */
-    func pull() async {
+    private func mergeAndSend(reading: Bool) async -> Bool {
         // The account's copy is merged into what this device has, so that is read first.
         await progress.load()
-        guard let id = userId, config != nil else { pulledFor = nil; return }
+        guard let store, let id = userId() else {
+            mergedFor = nil
+            return true
+        }
         do {
-            let rows = try await request("rest/v1/\(Self.table)?user_id=eq.\(id)&select=data", method: "GET", body: nil)
-            if let list = try JSONSerialization.jsonObject(with: rows) as? [[String: Any]],
-               let data = list.first?["data"], JSONSerialization.isValidJSONObject(data) {
-                let json = try JSONSerialization.data(withJSONObject: data)
-                progress.merge(try JSONDecoder().decode(ProgressStore.Remote.self, from: json))
+            if reading || mergedFor != id {
+                let copy = try await store.load(userId: id)
+                // Signed out while the copy was on its way: it no longer belongs on this device.
+                guard userId() == id else { return true }
+                if let copy { progress.merge(copy) }
+                mergedFor = id
             }
-            pulledFor = id
-            await push()
+            // Everything up to now goes along; a later change is sent after this.
+            pending?.cancel()
+            pending = nil
+            try await store.save(userId: id, progress.exportRemote())
+            return true
         } catch {
-            // Offline or the server refused: try again next time.
+            return false
         }
     }
 
-    func push() async {
+    private func pushSoon() {
+        guard store != nil, userId() != nil else { return }
         pending?.cancel()
-        pending = nil
-        guard let id = userId, id == pulledFor else { return }
-        do {
-            let data = try JSONSerialization.jsonObject(with: JSONEncoder().encode(progress.exportRemote()))
-            let body = try JSONSerialization.data(withJSONObject: ["user_id": id, "data": data])
-            _ = try await request("rest/v1/\(Self.table)?on_conflict=user_id", method: "POST", body: body,
-                                  prefer: "resolution=merge-duplicates,return=minimal")
-            lastSynced = Date()
-        } catch {
-            // Kept locally; the next change or pull sends it.
-        }
-    }
-
-    /** Before signing out: send what is left, then forget the account here. */
-    func signOut() async {
-        await push()
-        pulledFor = nil
-    }
-
-    private func schedulePush() {
-        guard userId != nil else { return }
-        pending?.cancel()
-        pending = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(3))
+        pending = Task { [weak self, delay] in
+            try? await Task.sleep(for: delay)
             guard !Task.isCancelled else { return }
             await self?.push()
         }
-    }
-
-    private func request(_ path: String, method: String, body: Data?, prefer: String? = nil) async throws -> Data {
-        guard let config, let token = try await auth.accessToken() else { throw URLError(.userAuthenticationRequired) }
-        let base = config.url.absoluteString.hasSuffix("/") ? String(config.url.absoluteString.dropLast()) : config.url.absoluteString
-        guard let url = URL(string: base + "/" + path) else { throw URLError(.badURL) }
-        var r = URLRequest(url: url, timeoutInterval: 20)
-        r.httpMethod = method
-        r.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        r.setValue(config.anonKey, forHTTPHeaderField: "apikey")
-        r.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        if let prefer { r.setValue(prefer, forHTTPHeaderField: "Prefer") }
-        r.httpBody = body
-        let (data, response) = try await URLSession.shared.data(for: r)
-        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
-            throw URLError(.badServerResponse)
-        }
-        return data
     }
 }

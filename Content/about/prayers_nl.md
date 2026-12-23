@@ -3,12 +3,12 @@
 ## Het Getijdengebed (katholiek)
 
 - Elk uur volgt week I van het psalter, met eigen teksten voor iedere dag van de week. De app toont de teksten van vandaag.
-- Het Benedictus, het Magnificat en het Nunc dimittis zijn de officiële teksten van de Nationale Raad voor Liturgie. In het Engels is het de ICET/ICEL-tekst van de Amerikaanse Liturgy of the Hours.
-- In de Completen volgen de antifonen, het responsorium, de slotgebeden, de zegen, de Nederlandse hymne en het Confiteor het officiële Getijdenboek (NRL) en de officiële ICEL-tekst.
+- Het Benedictus, het Magnificat en het Nunc dimittis komen uit het Evangelie van Lucas in de Statenvertaling. In het Engels is dat de World English Bible.
+- In de Completen volgen de antifonen de psalm van de dag. De Nederlandse hymne en de schuldbelijdenis zijn van AGAPE zelf.
 - De Engelse hymnen van de andere uren zijn klassieke vertalingen in het publieke domein (J. M. Neale en J. H. Newman).
 - De psalmen, de lofzangen uit het Oude Testament en de korte lezingen komen uit de Statenvertaling. In het Engels is dat de World English Bible. Het is dus niet het officiële liturgische psalmboek.
 
-**Nog voorlopig:** de antifonen, voorbeden en slotgebeden van de Lezingendienst, de Lauden, de kleine uren en de Vespers zijn eigen teksten van AGAPE. Het is niet de officiële vertaling.
+**Nog voorlopig:** de antifonen, voorbeden en slotgebeden van alle getijden zijn eigen teksten van AGAPE. Het is niet de officiële vertaling: die is auteursrechtelijk beschermd en mag alleen met toestemming worden gebruikt.
 
 **Nog niet in de app:** het volledige liturgische jaar en week II, III en IV van het psalter.
 

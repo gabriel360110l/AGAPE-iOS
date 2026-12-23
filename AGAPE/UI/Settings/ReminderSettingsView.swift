@@ -35,7 +35,11 @@ struct ReminderSettingsView: View {
                         Task { await Reminders.sendTest(lang) }
                         rang = true
                     } label: {
-                        Label(theme.t("day_test_bell"), systemImage: rang ? "bell.and.waves.left.and.right.fill" : "bell.and.waves.left.and.right")
+                        // Too wide for the place of an icon: as a label it would stick out of the column of words.
+                        HStack(spacing: 10) {
+                            Image(systemName: rang ? "bell.and.waves.left.and.right.fill" : "bell.and.waves.left.and.right")
+                            Text(theme.t("day_test_bell"))
+                        }
                     }
                 } header: {
                     Text(theme.t("day_reminders"))
@@ -164,7 +168,7 @@ struct ReminderSettingsView: View {
         }
         .tint(c.primary)
         .scrollContentBackground(.hidden)
-        .background(AmbientBackground())
+        .glowGround()
         .navigationTitle(theme.t("day_title"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $adding) { CustomReminderSheet(existing: nil) }
@@ -198,7 +202,7 @@ struct ReminderSettingsView: View {
 
     /** Turns the verse or streak notification on (after asking permission) or off. */
     private func setDaily(_ on: Bool, _ apply: (Bool) -> Void) async {
-        if on { guard await Reminders.requestPermission() else { return } }
+        if on { guard await Reminders.requestPermission(theme.language) else { return } }
         apply(on)
         Reminders.reschedule(settings: model.settings, content: model.content)
     }
@@ -318,7 +322,6 @@ private struct CustomReminderSheet: View {
     }
 
     private func save() async {
-        let dutch = theme.language == .dutch
         let parts = Calendar.current.dateComponents([.hour, .minute], from: time)
         let clean = label.trimmingCharacters(in: .whitespaces)
         let reminder = CustomReminder(id: existing?.id ?? String(UUID().uuidString.prefix(8)).lowercased(),
@@ -326,18 +329,19 @@ private struct CustomReminderSheet: View {
                                       label: clean)
         let s = model.settings
         s.customReminders = s.customReminders.filter { !$0.hasPrefix(reminder.id + "|") }.union([reminder.encoded])
+        // Asked while the sheet is still there: a sheet on its way out would take the question with it.
+        let allowed = await Reminders.requestPermission(theme.language)
         dismiss()
-        guard await Reminders.requestPermission() else { return }
+        guard allowed else { return }
         s.prayerNotifications = true
         Reminders.reschedule(settings: s, content: model.content)
     }
 }
 
-/** A time of day, minutes after midnight, as the phone writes times. */
+/** A time of day, minutes after midnight, as 05:30: so Android writes it, and so do the app's own time pickers on every phone. */
 func clockText(_ minutes: Int) -> String {
     let m = ((minutes % 1440) + 1440) % 1440
-    guard let date = Calendar.current.date(bySettingHour: m / 60, minute: m % 60, second: 0, of: Date()) else { return "" }
-    return date.formatted(date: .omitted, time: .shortened)
+    return String(format: "%02d:%02d", m / 60, m % 60)
 }
 
 /** Where the sun times are computed for: the phone's rough location, or one of the cities (PlaceDialog on Android). */
@@ -381,7 +385,7 @@ private struct PlaceSheet: View {
                 .listRowBackground(c.surface)
             }
             .scrollContentBackground(.hidden)
-            .background(AmbientBackground())
+            .glowGround()
             .tint(c.primary)
             .navigationTitle(theme.t("day_place_choose"))
             .navigationBarTitleDisplayMode(.inline)

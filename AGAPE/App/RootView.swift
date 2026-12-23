@@ -29,11 +29,6 @@ struct RootView: View {
     /** The logo gives way as soon as this is true: Home filled in and the last open pages put back, or else the welcome page. */
     private var firstScreenReady: Bool { opening || !inApp || (model.homeReady && model.placed) }
 
-    private var accountId: String {
-        if case let .signedIn(id, _, _) = model.auth.state { return id }
-        return ""
-    }
-
     var body: some View {
         let s = model.settings
         let dark = isDark
@@ -100,7 +95,7 @@ struct RootView: View {
         .animation(.easeInOut(duration: 0.45), value: inApp)
         .onAppear { if let held = LaunchArguments.holdChurch { sacredTo = held } }
         // On sign-in (and on start, when already signed in), the account's copy of the progress is merged in.
-        .task(id: accountId) { await model.sync.pull() }
+        .task(id: model.auth.state.syncedUserId) { await model.sync.pull() }
         // Someone who signed in before the account became optional counts as past that step, so signing out keeps the app open.
         .onChange(of: model.auth.state.isSignedIn, initial: true) { _, signedIn in
             if signedIn, !s.accountStepDone { s.accountStepDone = true }

@@ -158,6 +158,15 @@ page meaning-more bible '[{"meaning":{"book":"GEN","chapter":1,"part":2}}]' "${C
 start reader-left 7 "${ACCOUNT[@]}" "${EO[@]}" -agape_open_link "agape://bible/JHN/3?verse=16"
 start reader-again 5 "${ACCOUNT[@]}" "${EO[@]}"
 
+# With "Reduce Transparency" on, iOS 26 leaves the strip of a hidden tab bar lying over the page (TabBarStrip in
+# MainTabView.swift): a page without the tabs, the reader, and the tabs again once the page is closed.
+SOLID=(spawn "$SIM" defaults write com.apple.Accessibility EnhancedBackgroundContrastEnabled -bool)
+xcrun simctl "${SOLID[@]}" true
+page solid-page bible '[{"council":{"_0":"nicaea-1"}}]' "${EO[@]}"
+shot solid-reader 5 "${EO[@]}" -agape_open_link agape://bible/GEN/1
+page solid-back home '[{"councils":{}}]' "${EO[@]}" -agape_open_link agape://home -agape_open_link_delay 3
+xcrun simctl "${SOLID[@]}" false
+
 # What went wrong, if anything did.
 find "$CRASHES" -name '*.ips' -newer "$OUT/.begin" 2>/dev/null | grep -i agape | head -3 | while read -r report; do
   echo "=== CRASH $report"

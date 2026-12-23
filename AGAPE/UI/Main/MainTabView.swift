@@ -1,9 +1,10 @@
 import SwiftUI
 
 /**
- * The five places of a day: Home · Bible · Prayer · Calendar · Search, with Prayer in the middle as on Android. On iOS 26 the tab bar is the
- * system's Liquid Glass bar, floating over the page and shrinking while you read; Search sits apart as the search tab.
- * Profile and settings open from the gear on Home.
+ * The five places of a day: Home · Bible · Prayer · Calendar · Search, with Prayer in the middle. On iOS 26 the tab bar is
+ * the system's Liquid Glass bar, floating over the page and shrinking while you read; Search sits apart as the search tab.
+ * Its icons and its colour are those of Android's bar, and so of the bar the reader draws itself. Profile and settings open
+ * from the gear on Home.
  */
 struct MainTabView: View {
     @Environment(AppModel.self) private var model
@@ -12,22 +13,33 @@ struct MainTabView: View {
     var body: some View {
         @Bindable var nav = model.nav
         TabView(selection: $nav.tab) {
-            Tab(theme.t("tab_home"), systemImage: "house", value: AppTab.home) {
+            Tab(value: AppTab.home) {
                 TabStack(path: $nav.home) { HomeView() }
+            } label: {
+                label(.home, "tab_home", "house")
             }
-            Tab(theme.t("tab_bible"), systemImage: "book", value: AppTab.bible) {
+            Tab(value: AppTab.bible) {
                 TabStack(path: $nav.bible) { BibleView() }
+            } label: {
+                label(.bible, "tab_bible", "book")
             }
-            Tab(theme.t("tab_prayer"), systemImage: "flame", value: AppTab.prayer) {
+            Tab(value: AppTab.prayer) {
                 TabStack(path: $nav.prayer, veilsClock: true) { PrayerView() }
+            } label: {
+                label(.prayer, "tab_prayer", "flame")
             }
-            Tab(theme.t("calendar_title"), systemImage: "calendar", value: AppTab.calendar) {
+            Tab(value: AppTab.calendar) {
                 TabStack(path: $nav.calendar, veilsClock: true) { CalendarView() }
+            } label: {
+                label(.calendar, "calendar_title", "calendar")
             }
-            Tab(theme.t("tab_search"), systemImage: "magnifyingglass", value: AppTab.search, role: .search) {
+            Tab(value: AppTab.search, role: .search) {
                 TabStack(path: $nav.search) { SearchView() }
+            } label: {
+                label(.search, "tab_search", "magnifyingglass")
             }
         }
+        .tint(theme.colors.accentText)
         .minimizingTabBarOnScroll()
         .overlay {
             if let stop = TourStop(nav.tab), !model.settings.tourSeen.contains(stop.rawValue) {
@@ -55,6 +67,12 @@ struct MainTabView: View {
         }
     }
 
+    /** An outline, filled for the tab that is open; left to itself, the system fills the icon of every tab. */
+    private func label(_ tab: AppTab, _ key: String, _ icon: String) -> some View {
+        Label(theme.t(key), systemImage: icon)
+            .environment(\.symbolVariants, model.nav.tab == tab ? .fill : .none)
+    }
+
     /** A link from a reminder, a widget or another app goes before the pages that were open last time. */
     private func open(_ link: URL) {
         model.nav.handle(link)
@@ -64,6 +82,7 @@ struct MainTabView: View {
 
 /** One tab's navigation stack over the ambient background, with the shared destinations. */
 private struct TabStack<Root: View>: View {
+    @Environment(\.agape) private var theme
     @Binding var path: [Route]
     /** For a tab that scrolls up behind the clock. Home sees to that itself; the Bible and Search have a header there. */
     var veilsClock = false
@@ -73,15 +92,17 @@ private struct TabStack<Root: View>: View {
         NavigationStack(path: $path) {
             root
                 .background(AmbientBackground())
-                .overlay { if veilsClock { ClockVeil() } }
+                .overlay { if veilsClock { TopVeil.clock } }
                 .tabBarVeil()
                 .translucentTabBar()
                 .softTopEdge()
                 // Every page stands on the same background as the tabs; some lay their own colour over it.
                 .navigationDestination(for: Route.self) { route in
-                    page(route).background(AmbientBackground()).tabBarVeil().softTopEdge()
+                    page(route).glowGround().tabBarVeil().softTopEdge()
                 }
         }
+        // The gold is for the names of the tabs only.
+        .tint(theme.colors.primary)
     }
 
     @ViewBuilder private func page(_ route: Route) -> some View {
@@ -151,8 +172,46 @@ extension View {
  */
 private struct HiddenTabBar: ViewModifier {
     @Environment(\.openingDone) private var openingDone
+    @Environment(\.accessibilityReduceTransparency) private var solidBars
+
     func body(content: Content) -> some View {
-        content.toolbar(openingDone ? .hidden : .automatic, for: .tabBar).preference(key: NoTabBarKey.self, value: true)
+        content.toolbar(openingDone ? .hidden : .automatic, for: .tabBar)
+            .background { if openingDone && solidBars && TabBarStrip.stays { TabBarStrip() } }
+            .preference(key: NoTabBarKey.self, value: true)
+    }
+}
+
+/**
+ * iOS 26 with "Reduce Transparency" switched on: the tab bar goes, but its solid strip stays lying over the foot of the
+ * page and takes every tap there (Apple's FB22913365, solved in iOS 27). It goes too once the tabs are told again that
+ * their bar is hidden.
+ */
+private struct TabBarStrip: UIViewControllerRepresentable {
+    static var stays: Bool {
+        if #available(iOS 27.0, *) { return false }
+        if #available(iOS 26.0, *) { return true }
+        return false
+    }
+
+    func makeUIViewController(context: Context) -> Remover { Remover() }
+    func updateUIViewController(_ remover: Remover, context: Context) {}
+
+    /** Only as the page comes in, so that the bar can come back when it is left. */
+    final class Remover: UIViewController {
+        override func viewDidLoad() {
+            super.viewDidLoad()
+            view.isUserInteractionEnabled = false
+        }
+
+        override func viewIsAppearing(_ animated: Bool) {
+            super.viewIsAppearing(animated)
+            tabBarController?.setTabBarHidden(true, animated: false)
+        }
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            tabBarController?.setTabBarHidden(true, animated: false)
+        }
     }
 }
 
@@ -165,13 +224,8 @@ private struct NoTabBarKey: PreferenceKey {
 private extension View {
     /** A page to pray from: the page's own colour, or real black when asked for. */
     func prayerPage() -> some View {
-        modifier(PrayerGround()).prayerBlack()
+        plainGround().prayerBlack()
     }
-}
-
-private struct PrayerGround: ViewModifier {
-    @Environment(\.agape) private var theme
-    func body(content: Content) -> some View { content.background(theme.colors.background.ignoresSafeArea()) }
 }
 
 /**
@@ -184,7 +238,7 @@ private struct TabBarVeil: View {
 
     var body: some View {
         if theme.glass {
-            BottomVeil(reach: 36, half: 0.5, foot: 0.88)
+            BottomVeil(reach: 36, half: 0.5, foot: 0.92)
         } else {
             BottomVeil(reach: 24, half: 0.6, foot: 1)
         }

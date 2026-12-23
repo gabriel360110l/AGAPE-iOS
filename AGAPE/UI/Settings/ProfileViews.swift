@@ -82,7 +82,7 @@ struct AchievementsView: View {
             }
             .padding(16)
         }
-        .background(AmbientBackground())
+        .glowGround()
         .navigationTitle(theme.t("me_achievements"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -123,7 +123,7 @@ struct ActivityView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background(AmbientBackground())
+        .glowGround()
         .navigationTitle(theme.t("me_activity"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -192,7 +192,7 @@ struct SavedView: View {
             Section { rows }
         }
         .scrollContentBackground(.hidden)
-        .background(AmbientBackground())
+        .glowGround()
         .navigationTitle(theme.t("me_saved"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -325,15 +325,15 @@ struct HelpView: View {
                     }
                 }
                 FlowLayout(spacing: 20) {
-                    NavigationLink(theme.t("legal_privacy")) { LegalView(doc: "privacy").background(AmbientBackground()) }
-                    NavigationLink(theme.t("legal_terms")) { LegalView(doc: "terms").background(AmbientBackground()) }
+                    NavigationLink(theme.t("legal_privacy")) { LegalView(doc: "privacy").glowGround() }
+                    NavigationLink(theme.t("legal_terms")) { LegalView(doc: "terms").glowGround() }
                     NavigationLink(theme.t("about_title")) { AboutView() }
                 }
                 .textRole(theme.type.labelMedium).tint(c.inkMuted)
             }
             .padding(16)
         }
-        .background(AmbientBackground())
+        .glowGround()
         .navigationTitle(theme.t("me_help"))
         .navigationBarTitleDisplayMode(.inline)
     }

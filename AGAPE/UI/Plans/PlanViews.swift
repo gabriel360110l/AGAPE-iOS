@@ -990,7 +990,8 @@ private struct PlanReminderCard: View {
             return
         }
         Task { @MainActor in
-            let granted = await Reminders.requestPermission()
+            // The words about a refusal stand under the switch itself.
+            let granted = await Reminders.requestPermission(s.language, leadsToSettings: false)
             denied = !granted
             guard granted else { return }
             s.planReminderPlan = planId

@@ -1,6 +1,6 @@
 # Gebruiksvoorwaarden
 
-Concept, laatst bijgewerkt op 21 december 2026. Deze voorwaarden zijn nog niet door een jurist nagekeken. Delen tussen [vierkante haken] moeten vóór publicatie nog worden ingevuld.
+Concept, laatst bijgewerkt op 23 december 2026. Deze voorwaarden zijn nog niet door een jurist nagekeken. Delen tussen [vierkante haken] moeten vóór publicatie nog worden ingevuld.
 
 ## 1. Over AGAPE
 

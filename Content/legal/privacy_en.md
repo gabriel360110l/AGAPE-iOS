@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Draft, last updated 21 December 2026. This text describes what the app actually does, but it has not yet been reviewed by a lawyer. Parts in [square brackets] still have to be filled in before publication.
+Draft, last updated 23 December 2026. This text describes what the app actually does, but it has not yet been reviewed by a lawyer. Parts in [square brackets] still have to be filled in before publication.
 
 ## Who is responsible
 
@@ -14,9 +14,17 @@ AGAPE works offline and is privacy-first. The Bible, prayers, commentary and oth
 
 You can use the app fully without an account; nothing is then sent to us. To keep your progress in sync between devices, you can create an account with your e-mail address and a password, or sign in with Google. For an account we store your e-mail address, a user ID and the date the account was created. Your password is stored by our hosting provider only in hashed form; we cannot see it. If you sign in with Google, Google tells us your e-mail address and confirms your identity; we receive no other information from your Google account.
 
+We send you an e-mail with a code to confirm a new account or to choose a new password. That e-mail is delivered by [name of the e-mail service], which processes your e-mail address for us for that purpose only.
+
 ## Your progress
 
 Your progress consists of: chapters you have read, days you used the app, reading plans and the days you completed, quiz results, bookmarks, highlights, your own notes, and favourite prayers. This is first saved on your device. When you are signed in, a copy is kept in your account, so that you keep it on a new phone. Your notes are part of this copy. Technical measures (row-level security) make sure that only your own account can read or change it. We do not look at your progress or notes, except when you ask us to help with a problem or when the law requires it.
+
+Your progress and your notes can together show what you believe. The privacy law gives extra protection to that. That is why we ask for your explicit consent before you create an account or sign in with Google. You can withdraw it at any time by deleting your account; the app then keeps working without one.
+
+## Google backup
+
+If backups are switched on in your phone's Google settings, Android also stores a copy of the app's data in your own Google account: your settings, progress, notes and the names you wrote down to pray for. It is there so that you have them back on a new phone. Your sign-in is not part of it. We cannot see this copy. You can switch it off in the Android settings, and Google's own privacy policy applies to it.
 
 ## Hosting
 
@@ -24,7 +32,7 @@ Accounts and synced progress are hosted by Supabase Inc. as our processor, in a 
 
 ## Calendar of the day
 
-To show the saint, feast or readings of the day, the app requests a public calendar, depending on the church you chose: orthocal.info (Eastern Orthodox), api.coptic.io (Coptic Orthodox) or calapi.inadiutorium.cz (Catholic). The request contains only the date and no account information. Note that calapi.inadiutorium.cz currently serves plain HTTP (no HTTPS); for that reason Catholic readings are bundled inside the app whenever available. These external services do see your IP address, as with every internet request. The result is kept on your device so the app also works offline.
+To show the saint, feast or readings of the day, the app asks a public calendar for them if you chose an Orthodox Church: orthocal.info (Eastern Orthodox) or api.coptic.io (Coptic Orthodox). The request goes over a secure connection and contains only the date, no account information. These services do see your IP address, as with every internet request. The result is kept on your device so the app also works offline. For Catholics the calendar and the readings are part of the app and nothing is requested.
 
 ## Location, quiet mode and reminders
 
@@ -44,7 +52,7 @@ If you install the app via Google Play, Google itself may collect anonymous cras
 
 ## Why we use your data
 
-We use your e-mail address and progress only to provide the app: to sign you in, keep your progress safe and make it available on your devices (performing our agreement with you). Notifications and optional location are only used if you allow them (your consent). We do not use your data for advertising or profiling.
+We use your e-mail address to sign you in and to keep your account secure (performing our agreement with you). We keep and sync your progress and notes only because you gave your explicit consent for that. Notifications and optional location are only used if you allow them (your consent). We do not use your data for advertising or profiling.
 
 ## How long we keep it
 
@@ -56,7 +64,7 @@ You have the right to access your data, to have it corrected or deleted, to rece
 
 ## Children
 
-AGAPE is meant for a general audience. If you are younger than 16, please ask a parent or guardian before you create an account [age limit to be confirmed by legal review].
+AGAPE is meant for a general audience. The app works without an account for everyone, but an account is only for people of 16 and older. We ask you to confirm that when you create one. If we learn that a younger child has an account, we delete it.
 
 ## Changes
 

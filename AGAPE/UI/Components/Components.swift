@@ -171,6 +171,28 @@ private struct QuietButton: ViewModifier {
     }
 }
 
+/** A box to tick for what someone agrees to, as on Android: a switch would look like a setting of the app. */
+struct TickBox: ToggleStyle {
+    @Environment(\.agape) private var theme
+
+    func makeBody(configuration: Configuration) -> some View {
+        let c = theme.colors
+        Button { configuration.isOn.toggle() } label: {
+            HStack(spacing: 12) {
+                Image(systemName: configuration.isOn ? "checkmark.square.fill" : "square")
+                    .font(.system(size: 24))
+                    .foregroundStyle(configuration.isOn ? c.primary : c.inkMuted)
+                    .contentTransition(.symbolEffect(.replace))
+                configuration.label.multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityRepresentation { Toggle(isOn: configuration.$isOn) { configuration.label }.toggleStyle(.switch) }
+    }
+}
+
 /** A soft glow of the style's accent behind the top of a screen, so pages feel lit rather than flat. */
 struct AmbientBackground: View {
     @Environment(\.agape) private var theme

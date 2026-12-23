@@ -26,7 +26,8 @@ struct BottomVeil: View {
             ]
             LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
                 .frame(height: reach + under)
-                .frame(maxHeight: .infinity, alignment: .bottom)
+                // Measured from the foot, also behind a bar that is lower than the veil is high (`footBar`).
+                .frame(height: geo.size.height, alignment: .bottom)
                 .offset(y: under)
         }
         .allowsHitTesting(false)
@@ -35,6 +36,12 @@ struct BottomVeil: View {
 }
 
 extension View {
+    /** The soft glow every page lies on, and nothing that runs on behind the title in its bar. */
+    func glowGround() -> some View { modifier(PageGround(kind: .glow)) }
+
+    /** The same for a page on one plain colour: a chapter, its meaning, a prayer. */
+    func plainGround() -> some View { modifier(PageGround(kind: .plain)) }
+
     /**
      * What scrolls up behind the bar at the top fades away there. iOS 27 by itself lays a grey band with a hard edge under
      * a bar that has a title. Its soft edge shows only since iOS 27.2: before that there was nothing behind the bar at all.
@@ -75,51 +82,70 @@ private struct SoftTopEdge: ViewModifier {
     }
 }
 
-/**
- * The page's own background laid over what scrolls up behind the clock, so the two do not run through each other (the
- * veil under the status bar in MainShell.kt). While the page stands at its top there is nothing to see of it.
- */
-struct ClockVeil: View {
+/** What a page lies on, out to the edges of the screen: the glow, one plain colour, or the dark photograph on Home. */
+struct Ground: View {
+    enum Kind { case glow, plain, photograph }
+
+    @Environment(\.agape) private var theme
+    let kind: Kind
+
     var body: some View {
-        GeometryReader { geo in
-            let clock = geo.safeAreaInsets.top
-            let fade: CGFloat = 12
-            let stops: [Gradient.Stop] = [
-                .init(color: .black.opacity(0.94), location: 0), .init(color: .black.opacity(0.94), location: clock / (clock + fade)),
-                .init(color: .clear, location: 1),
-            ]
-            AmbientBackground()
-                .mask(alignment: .top) {
-                    LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
-                        .frame(height: clock + fade)
-                        .offset(y: -clock)
-                }
+        switch kind {
+        case .glow: AmbientBackground()
+        case .plain: theme.colors.background.ignoresSafeArea()
+        case .photograph: Color.black.opacity(0.78).ignoresSafeArea()
         }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 }
 
+private struct PageGround: ViewModifier {
+    let kind: Ground.Kind
+
+    func body(content: Content) -> some View {
+        content
+            .background { Ground(kind: kind) }
+            // A page may lie on a ground of its own over that of its tab: the one that is seen is also laid over its top.
+            .overlayPreferenceValue(VeiledKey.self) { veiled in if !veiled { TopVeil(ground: kind) } }
+            .preference(key: VeiledKey.self, value: true)
+    }
+}
+
+/** Set by a page that already has a veil at its top. */
+private struct VeiledKey: PreferenceKey {
+    static let defaultValue = false
+    static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
+}
+
 /**
- * The reader's page fading out behind its bar, with nothing but the page behind the clock (Android's bar there has the
- * page's own colour). It ends just under the bar, where a chapter begins, so at the top there is nothing to see of it.
+ * The page's own ground laid over what scrolls up behind the clock and the bar, so it does not run through them or through
+ * the page's title (on Android the bar has the page's own colour, and MainShell.kt a veil under the status bar). While the
+ * page stands at its top there is nothing to see of it.
  */
 struct TopVeil: View {
-    @Environment(\.agape) private var theme
+    var ground = Ground.Kind.glow
+    /** Where it begins to clear and where it is gone, from the foot of the bar, or of the clock on a page without a bar. */
+    var from: CGFloat = -18
+    var to: CGFloat = 0
+
+    /** For a page without a bar, where only the clock is to stay legible. */
+    static var clock: TopVeil { TopVeil(from: 0, to: 12) }
+    /** The same while the photograph on Home moves past: the verse and its buttons darken behind the white clock. */
+    static var photograph: TopVeil { TopVeil(ground: .photograph, from: 0, to: 28) }
 
     var body: some View {
-        let ground = theme.colors.background
         GeometryReader { geo in
-            // The clock and, below it, the bar.
-            let bar = geo.safeAreaInsets.top
-            let reach = max(bar + 8, 1)
+            let top = geo.safeAreaInsets.top
+            let reach = max(top + to, 1)
             let stops: [Gradient.Stop] = [
-                .init(color: ground, location: 0), .init(color: ground.opacity(0.97), location: bar * 0.5 / reach),
-                .init(color: ground.opacity(0.8), location: bar * 0.8 / reach), .init(color: ground.opacity(0), location: 1),
+                .init(color: .black, location: 0), .init(color: .black.opacity(0.96), location: max(top + from, 0) / reach),
+                .init(color: .clear, location: 1),
             ]
-            LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
-                .frame(height: reach)
-                .offset(y: -bar)
+            Ground(kind: ground)
+                .mask(alignment: .top) {
+                    LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
+                        .frame(height: reach)
+                        .offset(y: -top)
+                }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)

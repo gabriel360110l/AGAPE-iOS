@@ -442,14 +442,15 @@ final class ProgressStore {
 
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
-            bookmarks = (try? c.decodeIfPresent([Bookmark].self, forKey: .bookmarks)) ?? []
-            highlights = (try? c.decodeIfPresent([Highlight].self, forKey: .highlights)) ?? []
-            notes = (try? c.decodeIfPresent([Note].self, forKey: .notes)) ?? []
-            chaptersRead = (try? c.decodeIfPresent([ChapterRead].self, forKey: .chaptersRead)) ?? []
-            activity = (try? c.decodeIfPresent([Activity].self, forKey: .activity)) ?? []
-            plans = (try? c.decodeIfPresent([Plan].self, forKey: .plans)) ?? []
-            quizResults = (try? c.decodeIfPresent([Quiz].self, forKey: .quizResults)) ?? []
-            favorites = (try? c.decodeIfPresent([Favorite].self, forKey: .favorites)) ?? []
+            // What cannot be read stops the sync: sent back without it, it would be gone from the account.
+            bookmarks = try c.decodeIfPresent([Bookmark].self, forKey: .bookmarks) ?? []
+            highlights = try c.decodeIfPresent([Highlight].self, forKey: .highlights) ?? []
+            notes = try c.decodeIfPresent([Note].self, forKey: .notes) ?? []
+            chaptersRead = try c.decodeIfPresent([ChapterRead].self, forKey: .chaptersRead) ?? []
+            activity = try c.decodeIfPresent([Activity].self, forKey: .activity) ?? []
+            plans = try c.decodeIfPresent([Plan].self, forKey: .plans) ?? []
+            quizResults = try c.decodeIfPresent([Quiz].self, forKey: .quizResults) ?? []
+            favorites = try c.decodeIfPresent([Favorite].self, forKey: .favorites) ?? []
         }
     }
 

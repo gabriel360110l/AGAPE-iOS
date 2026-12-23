@@ -109,8 +109,8 @@ struct PrayerView: View {
     }
 
     private func enableReminders(_ hours: [PrayerHour]) async {
-        guard await Reminders.requestPermission() else { return }
         let s = model.settings
+        guard await Reminders.requestPermission(s.language) else { return }
         s.prayerNotifications = true
         s.inactivityReminders = true
         s.dailyVerse = true
