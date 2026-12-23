@@ -224,10 +224,10 @@ private struct DayCell: View {
         Button(action: action) {
             VStack(spacing: 3) {
                 Text("\(day.day)")
-                    .font(.system(size: 16, weight: isSelected || isToday ? .semibold : .medium, design: .rounded))
+                    .font(.system(size: theme.room(16, 0.5), weight: isSelected || isToday ? .semibold : .medium, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(number)
-                    .frame(width: 34, height: 34)
+                    .frame(width: theme.room(34, 0.4), height: theme.room(34, 0.4))
                     .background(Circle().fill(isSelected ? c.primary : feast && inMonth ? c.accent.opacity(c.isDark ? 0.22 : 0.16) : .clear))
                     .overlay(Circle().stroke(isToday && !isSelected ? c.accent : .clear, lineWidth: 1.5))
                 HStack(spacing: 3) {

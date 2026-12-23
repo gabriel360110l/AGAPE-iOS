@@ -24,4 +24,15 @@ final class TextSizeTests: XCTestCase {
         XCTAssertEqual(sizes, sizes.sorted())
         XCTAssertEqual(Set(sizes).count, sizes.count)
     }
+
+    func testRoomGrowsWithTheLetters() {
+        func room(_ scale: CGFloat, share: CGFloat = 1) -> CGFloat {
+            AgapeTheme(style: .navyCream, dark: false, fontScale: scale, language: .dutch).room(100, share)
+        }
+        XCTAssertEqual(room(1), 100, accuracy: 0.001)
+        XCTAssertEqual(room(1.5), 150, accuracy: 0.001)
+        XCTAssertEqual(room(1.5, share: 0.5), 125, accuracy: 0.001)
+        // Nothing gets smaller than it is drawn.
+        XCTAssertEqual(room(0.85), 100, accuracy: 0.001)
+    }
 }

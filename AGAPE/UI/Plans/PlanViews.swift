@@ -130,6 +130,7 @@ private struct PlanTile: View {
         let lang = theme.language
         let progress = model.progress.plan(plan.id)
         let length = model.content.planDays(plan, model.tradition, lang).count
+        let width = theme.room(232, 0.45)
         Button { nav.open(.plan(plan.id)) } label: {
             VStack(alignment: .leading, spacing: 0) {
                 PlanCover(planId: plan.id) {
@@ -145,7 +146,7 @@ private struct PlanTile: View {
                     }
                     .padding(12)
                 }
-                .frame(width: 232, height: 172)
+                .frame(width: width, height: theme.room(172, 0.5))
                 .clipShape(theme.cardShape)
                 if let pace = plan.dailyPace?[lang] {
                     Text(pace).textRole(theme.type.labelMedium).foregroundStyle(c.accentText).lineLimit(1)
@@ -155,7 +156,7 @@ private struct PlanTile: View {
                     .lineLimit(2).multilineTextAlignment(.leading)
                     .padding(.horizontal, 4).padding(.top, 2)
             }
-            .frame(width: 232, alignment: .leading)
+            .frame(width: width, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(PressableStyle())
@@ -203,7 +204,7 @@ private struct ActivePlanCard: View {
                     }
                     .padding(16)
                 }
-                .frame(height: 140)
+                .frame(height: theme.room(140, 0.7))
                 .frame(maxWidth: .infinity)
                 .contentShape(Rectangle())
             }
@@ -255,7 +256,7 @@ struct RecommendedPlanCard: View {
                     }
                     .padding(16)
                 }
-                .frame(height: 150)
+                .frame(height: theme.room(150, 0.7))
                 .frame(maxWidth: .infinity)
                 .contentShape(Rectangle())
             }
@@ -401,13 +402,13 @@ private struct PlanHeader: View {
                     .largeTitle()
                 HStack(spacing: 8) {
                     CoverBadge(text: theme.t("plan_length", length))
-                    if plan.locked { CoverBadge(text: theme.t("plans_badge_quiz"), systemImage: "lock.fill") }
+                    if plan.locked { CoverBadge(text: theme.t("plans_with_quizzes"), systemImage: "lock.fill") }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
         }
-        .frame(height: 240)
+        .frame(height: theme.room(240, 0.7))
         .clipShape(theme.cardShape)
     }
 }
@@ -571,6 +572,7 @@ private struct NextReadingCard: View {
                     Text(theme.t("plan_progress", count, total)).textRole(theme.type.titleMedium).foregroundStyle(c.ink)
                     PaceLine(progress: progress, total: total)
                     Text(theme.plural("plan_days_left", total - count)).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
+                    StartedLine(progress: progress)
                 }
             }
             Hairline().padding(.vertical, 14)
@@ -621,6 +623,17 @@ private struct PaceLine: View {
     }
 }
 
+/** "Started 20 Dec 2026". */
+private struct StartedLine: View {
+    @Environment(\.agape) private var theme
+    let progress: ProgressStore.PlanProgress
+
+    var body: some View {
+        let day = progress.startedAt.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(theme.language.locale))
+        Text(theme.t("plan_started_on", day)).textRole(theme.type.bodySmall).foregroundStyle(theme.colors.inkFaint)
+    }
+}
+
 /** A finished plan: the full ring, and when it was started. */
 private struct PlanFinishedCard: View {
     @Environment(\.agape) private var theme
@@ -635,8 +648,7 @@ private struct PlanFinishedCard: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(theme.t("plan_finished")).textRole(theme.type.titleMedium).foregroundStyle(c.primary)
                     Text(theme.t("plan_progress", progress.completedDays.count, total)).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
-                    Text(theme.t("plan_started_on", progress.startedAt.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(theme.language.locale))))
-                        .textRole(theme.type.bodySmall).foregroundStyle(c.inkFaint)
+                    StartedLine(progress: progress)
                 }
             }
         }
@@ -657,6 +669,7 @@ private struct ProgressRing: View {
                 .stroke(c.accent, style: StrokeStyle(lineWidth: 7, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             Text(theme.t("plan_percent", Int((value * 100).rounded()))).textRole(theme.type.titleMedium).fontWeight(.semibold).foregroundStyle(c.ink)
+                .lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 5)
         }
         .padding(3.5)
         .animation(.easeOut(duration: 0.4), value: value)
@@ -803,7 +816,7 @@ private struct WeekChip: View {
                 .frame(height: 3).padding(.top, 4)
             }
             .padding(.horizontal, 10).padding(.vertical, 8)
-            .frame(width: book == nil ? 84 : 104, alignment: .leading)
+            .frame(width: theme.room(book == nil ? 84 : 104), alignment: .leading)
             .background(selected ? c.primary : c.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .strokeBorder(selected ? c.primary : holdsNext ? c.accent : c.line, lineWidth: 1))
@@ -878,13 +891,12 @@ private struct DayRow: View {
                     Circle().strokeBorder(done ? c.accent : isNext ? c.primary : c.line, lineWidth: isNext ? 2 : 1)
                     if done {
                         Image(systemName: "checkmark").font(.footnote.weight(.bold)).foregroundStyle(c.onAccent)
-                    } else if !unlocked && plan.locked {
-                        Image(systemName: "lock.fill").font(.caption2).foregroundStyle(c.inkFaint)
                     } else {
                         Text("\(day.number)").textRole(theme.type.labelMedium).foregroundStyle(isNext ? c.primary : c.inkMuted)
+                            .lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 4)
                     }
                 }
-                .frame(width: 34, height: 34)
+                .frame(width: theme.room(34, 0.5), height: theme.room(34, 0.5))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).textRole(theme.type.titleSmall).foregroundStyle(c.ink).lineLimit(2).multilineTextAlignment(.leading)
                     Text(subtitle).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted).lineLimit(2).multilineTextAlignment(.leading)
@@ -901,6 +913,9 @@ private struct DayRow: View {
                     Text(theme.t("plan_next_badge")).textRole(theme.type.labelSmall).foregroundStyle(c.onPrimary)
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .background(c.primary, in: Capsule())
+                } else if plan.locked && !unlocked && !done && day.number > 1 {
+                    Image(systemName: "lock").font(.footnote).foregroundStyle(c.inkFaint)
+                        .accessibilityLabel(theme.t("plans_with_quizzes"))
                 }
             }
             .padding(.horizontal, 18).padding(.vertical, 10)

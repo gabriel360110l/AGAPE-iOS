@@ -302,7 +302,8 @@ private struct BookCard: View {
                     .background(BookCardVeil.color(c.surface))
                 }
             }
-            .aspectRatio(1.18, contentMode: .fit)
+            // Taller with larger letters, so that there is always some of the painting above the name.
+            .aspectRatio(1.18 / theme.room(1, 0.5), contentMode: .fit)
             .clipShape(theme.cardShape)
             .overlay(theme.cardShape.strokeBorder(c.line, lineWidth: 0.8))
             .contentShape(theme.cardShape)

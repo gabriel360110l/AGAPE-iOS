@@ -295,7 +295,7 @@ struct ReaderBottomBar: View, Animatable {
         case .chapter:
             Button(action: pick) {
                 HStack(spacing: 4) {
-                    Text(title).textRole(theme.type.labelLarge).foregroundStyle(on).lineLimit(1)
+                    Text(title).textRole(theme.type.labelLarge).foregroundStyle(on).lineLimit(1).minimumScaleFactor(0.7)
                     if isRead {
                         Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(c.accent)
                             .accessibilityLabel(theme.t("reader_read_done"))
@@ -313,7 +313,7 @@ struct ReaderBottomBar: View, Animatable {
                 GeometryReader { g in
                     Capsule().fill(c.accent.opacity(0.22)).frame(width: g.size.width * gate)
                 }
-                Text(label).textRole(theme.type.labelLarge).foregroundStyle(on.opacity(0.5)).lineLimit(1)
+                Text(label).textRole(theme.type.labelLarge).foregroundStyle(on.opacity(0.5)).lineLimit(1).minimumScaleFactor(0.7)
                     .frame(maxWidth: .infinity)
             }
             .clipShape(Capsule())
@@ -325,7 +325,7 @@ struct ReaderBottomBar: View, Animatable {
             Button(action: markRead) {
                 HStack(spacing: 6) {
                     Image(systemName: "checkmark").font(.system(size: 13, weight: .bold))
-                    Text(label).textRole(theme.type.labelLarge).lineLimit(1)
+                    Text(label).textRole(theme.type.labelLarge).lineLimit(1).minimumScaleFactor(0.7)
                 }
                 .foregroundStyle(c.onPrimary)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -335,7 +335,7 @@ struct ReaderBottomBar: View, Animatable {
             .buttonStyle(.plain)
             .transition(.opacity)
         case .done:
-            Text(theme.t("reader_read_done")).textRole(theme.type.labelLarge).foregroundStyle(c.accentText).lineLimit(1)
+            Text(theme.t("reader_read_done")).textRole(theme.type.labelLarge).foregroundStyle(c.accentText).lineLimit(1).minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .transition(.opacity)
         }

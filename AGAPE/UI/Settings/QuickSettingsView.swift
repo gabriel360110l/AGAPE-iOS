@@ -301,14 +301,30 @@ private struct StreakCard: View {
                 Spacer()
                 Flame(size: 44)
             }
-            HStack(alignment: .top) {
-                stat(p.chaptersRead, "me_stat_chapters")
-                Spacer()
-                stat(p.hoursPrayed, "me_stat_hours")
-                Spacer()
-                stat(p.quizzesPassed, "me_stat_quizzes")
-                Spacer()
-                stat(Achievement.earnedCount(p), "me_stat_medals")
+            Group {
+                // Two by two with large letters, so that no name is broken off.
+                if theme.fontScale > 1.25 {
+                    Grid(alignment: .top, horizontalSpacing: 12, verticalSpacing: 14) {
+                        GridRow {
+                            stat(p.chaptersRead, "me_stat_chapters").frame(maxWidth: .infinity)
+                            stat(p.hoursPrayed, "me_stat_hours").frame(maxWidth: .infinity)
+                        }
+                        GridRow {
+                            stat(p.quizzesPassed, "me_stat_quizzes")
+                            stat(Achievement.earnedCount(p), "me_stat_medals")
+                        }
+                    }
+                } else {
+                    HStack(alignment: .top) {
+                        stat(p.chaptersRead, "me_stat_chapters")
+                        Spacer()
+                        stat(p.hoursPrayed, "me_stat_hours")
+                        Spacer()
+                        stat(p.quizzesPassed, "me_stat_quizzes")
+                        Spacer()
+                        stat(Achievement.earnedCount(p), "me_stat_medals")
+                    }
+                }
             }
             .padding(.top, 16)
         }

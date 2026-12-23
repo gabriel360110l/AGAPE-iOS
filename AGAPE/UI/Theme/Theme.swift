@@ -29,6 +29,12 @@ struct AgapeTheme {
         return CGFloat(min(max(both, SettingsStore.fontScales.lowerBound), SettingsStore.fontScales.upperBound))
     }
 
+    /**
+     * How large something with words in it has to be: `size` as it is drawn, and with larger letters as much more as the
+     * words need. `share` is the part of it that the words take, where the rest is a picture.
+     */
+    func room(_ size: CGFloat, _ share: CGFloat = 1) -> CGFloat { size * (1 + max(0, fontScale - 1) * share) }
+
     /** Card corners per style, as on Android: soft (Navy, Olive), classical (Sacred, Plum), round and warm, or tight (Cloister). */
     var cardRadius: CGFloat {
         switch style {

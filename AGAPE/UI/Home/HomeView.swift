@@ -305,12 +305,13 @@ struct HomeView: View {
         let total = model.content.canon(tradition, lang).reduce(0) { $0 + $1.chapterCount(lang) }
         let p = model.progress
         return HomeSection(title: theme.t("home_progress")) {
-            HStack(alignment: .lastTextBaseline) {
-                Stat(value: "\(p.currentStreak)", label: theme.t("home_stat_streak"))
-                Spacer()
-                Stat(value: "\(p.chaptersRead)/\(total)", label: theme.t("home_stat_read"))
-                Spacer()
-                Stat(value: "\(p.hoursPrayed)", label: theme.t("home_stat_prayed"))
+            let stats = [Stat(name: "home_stat_streak", value: "\(p.currentStreak)"),
+                         Stat(name: "home_stat_read", value: "\(p.chaptersRead)/\(total)"),
+                         Stat(name: "home_stat_prayed", value: "\(p.hoursPrayed)")]
+            // Each number beside its name, or over it where larger letters leave no room for that.
+            ViewThatFits(in: .horizontal) {
+                StatRow(stats: stats, stacked: false)
+                StatRow(stats: stats, stacked: true)
             }
             .padding(.top, 6)
         }
@@ -364,15 +365,31 @@ private struct HomeSection<Content: View>: View {
     }
 }
 
-private struct Stat: View {
-    @Environment(\.agape) private var theme
+/** A number on Home, and the key of its name. */
+private struct Stat: Identifiable {
+    let name: String
     let value: String
-    let label: String
+    var id: String { name }
+}
+
+/** The numbers in a row, spread over its width. */
+private struct StatRow: View {
+    @Environment(\.agape) private var theme
+    let stats: [Stat]
+    let stacked: Bool
 
     var body: some View {
-        HStack(alignment: .lastTextBaseline, spacing: 6) {
-            Text(value).textRole(theme.type.headlineMedium.weight(600)).foregroundStyle(theme.colors.ink)
-            Text(label).textRole(theme.type.bodyMedium).foregroundStyle(theme.colors.inkMuted)
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            : AnyLayout(HStackLayout(alignment: .lastTextBaseline, spacing: 6))
+        HStack(alignment: .lastTextBaseline) {
+            ForEach(stats) { stat in
+                if stat.id != stats.first?.id { Spacer() }
+                layout {
+                    Text(stat.value).textRole(theme.type.headlineMedium.weight(600)).foregroundStyle(theme.colors.ink)
+                    Text(theme.t(stat.name)).textRole(theme.type.bodyMedium).foregroundStyle(theme.colors.inkMuted)
+                }
+                .accessibilityElement(children: .combine)
+            }
         }
     }
 }
@@ -395,7 +412,8 @@ private struct BackdropPill: View {
                 case .cross: CrossMark(tradition: tradition, size: 15, color: theme.colors.accent)
                 case let .status(kind): DayStatusMark(kind: kind, tradition: tradition, size: 14, color: theme.colors.accent)
                 }
-                Text(text).textRole(theme.type.labelMedium).foregroundStyle(onBackdrop.opacity(0.95)).lineLimit(1)
+                Text(text).textRole(theme.type.labelMedium).foregroundStyle(onBackdrop.opacity(0.95))
+                    .lineLimit(1).minimumScaleFactor(0.75)
             }
             .padding(.horizontal, 13).padding(.vertical, 7)
             .background(Color.black.opacity(0.4), in: Capsule())
