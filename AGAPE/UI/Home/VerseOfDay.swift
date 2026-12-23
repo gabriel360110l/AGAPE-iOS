@@ -441,10 +441,10 @@ struct VerseDayView: View {
             VStack(spacing: 4) {
                 Image(systemName: "photo.on.rectangle").font(.system(size: 20)).foregroundStyle(c.primary)
                 Text(theme.t("verse_picture_own")).textRole(theme.type.labelSmall).foregroundStyle(c.ink)
-                    .multilineTextAlignment(.center).lineLimit(2)
+                    .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
             }
             .padding(4)
-            .frame(width: 64, height: 80)
+            .frame(width: theme.room(64), height: 80)
             .background(c.surfaceSunken, in: Self.tileShape)
             .overlay(Self.tileShape.strokeBorder(selected ? c.primary : c.line, lineWidth: selected ? 2 : 1))
         }

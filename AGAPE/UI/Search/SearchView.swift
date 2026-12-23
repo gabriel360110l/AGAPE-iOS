@@ -39,6 +39,8 @@ struct SearchView: View {
         }
         .scrollDismissesKeyboard(.immediately)
         .navigationTitle(theme.t("tab_search"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { TabHeading(title: theme.t("tab_search")) }
         // Always shown, not only after pulling the list down.
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: theme.t("search_hint"))
         .autocorrectionDisabled()

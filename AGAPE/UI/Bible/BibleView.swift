@@ -250,11 +250,12 @@ private struct BookCard: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(book.name[theme.language]).textRole(theme.type.titleMedium).foregroundStyle(c.ink)
                             .lineLimit(2).minimumScaleFactor(0.85)
-                        HStack {
-                            Text(theme.plural("bible_chapters", chapters)).textRole(theme.type.labelSmall).foregroundStyle(c.inkMuted).lineLimit(1)
-                            Spacer(minLength: 0)
-                            if done { Text("✓").textRole(theme.type.labelLarge).foregroundStyle(c.accentText) }
-                        }
+                        // The tick is larger than the words beside it, but the name stands no higher for it.
+                        Text(theme.plural("bible_chapters", chapters)).textRole(theme.type.labelSmall).foregroundStyle(c.inkMuted).lineLimit(1)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .overlay(alignment: .trailing) {
+                                if done { Text("✓").textRole(theme.type.labelLarge).foregroundStyle(c.accentText).fixedSize() }
+                            }
                         Capsule().fill(progress > 0 ? c.line.opacity(0.6) : .clear).frame(height: 3)
                             .overlay(alignment: .leading) {
                                 if progress > 0 {
@@ -349,11 +350,14 @@ struct ChapterPickerSheet: View {
                         let isRead = read.contains(ch)
                         let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
                         Button { onPick(ch) } label: {
-                            Text("\(ch)").textRole(theme.type.labelLarge)
-                                .foregroundStyle(isRead ? c.primary : c.ink)
-                                .frame(maxWidth: .infinity).aspectRatio(1, contentMode: .fit)
-                                .background(isRead ? c.primary.opacity(0.14) : c.surfaceSunken.opacity(0.5), in: shape)
+                            // The square is the shape itself: a frame around the number would shrink to the number's height.
+                            shape.fill(isRead ? c.primary.opacity(0.14) : c.surfaceSunken.opacity(0.5))
                                 .overlay(shape.strokeBorder(c.line, lineWidth: 0.8))
+                                .aspectRatio(1, contentMode: .fit)
+                                .overlay {
+                                    Text("\(ch)").textRole(theme.type.labelLarge).foregroundStyle(isRead ? c.primary : c.ink)
+                                        .lineLimit(1).minimumScaleFactor(0.7)
+                                }
                                 .contentShape(shape)
                         }
                         .buttonStyle(PressableStyle())

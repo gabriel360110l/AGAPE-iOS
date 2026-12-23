@@ -11,6 +11,7 @@ struct RootView: View {
     @Environment(\.colorScheme) private var systemScheme
     @Environment(\.dynamicTypeSize) private var phoneTextSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var solidBars
     /** The logo at the start (SplashView). It fades away once the app is `revealed`, and is then taken off. */
     @State private var splash = true
     @State private var revealed = false
@@ -29,13 +30,17 @@ struct RootView: View {
 
     /** The logo gives way as soon as this is true: Home filled in and the last open pages put back, or else the welcome page. */
     private var firstScreenReady: Bool { opening || !inApp || (model.homeReady && model.placed) }
+    /** Pages may hide the tab bar from here on. Where they are only put back now, there is no waiting for them (TabBarStrip). */
+    private var openingDone: Bool {
+        !opening && (revealed || firstScreenReady || (model.homeReady && TabBarStrip.stays(solidBars)))
+    }
 
     var body: some View {
         let s = model.settings
         let dark = isDark
         let theme = AgapeTheme(style: model.previewStyle ?? s.currentStyle, dark: dark,
                                fontScale: AgapeTheme.fontScale(chosen: s.fontScale, phone: phoneTextSize),
-                               language: s.language, glass: s.liquidGlass)
+                               phoneScale: AgapeTheme.phoneScale(phoneTextSize), language: s.language, glass: s.liquidGlass)
         ZStack {
             Group {
                 if inApp {
@@ -127,7 +132,7 @@ struct RootView: View {
             }
         }
         .environment(\.agape, theme)
-        .environment(\.openingDone, !opening && (revealed || firstScreenReady))
+        .environment(\.openingDone, openingDone)
         .environment(\.covered, !revealed || opening || sacredTo != nil)
         .environment(\.locale, s.language.locale)
         .tint(theme.colors.primary)

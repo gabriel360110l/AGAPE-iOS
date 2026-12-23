@@ -107,7 +107,7 @@ struct StruggleView: View {
             ChurchPage(title: struggle.title[lang]) {
                 VStack(alignment: .leading, spacing: 8) {
                     Kicker(theme.t(struggle.kind == .SIN ? "struggle_sin" : "struggle_other"))
-                    Text(struggle.title[lang]).textRole(theme.type.displaySmall).foregroundStyle(c.ink).largeTitle()
+                    TitleText(struggle.title[lang], theme.type.displaySmall).foregroundStyle(c.ink).largeTitle()
                     Text(struggle.summary[lang]).textRole(theme.type.titleMedium).foregroundStyle(c.inkMuted)
                 }
                 .fixedSize(horizontal: false, vertical: true)

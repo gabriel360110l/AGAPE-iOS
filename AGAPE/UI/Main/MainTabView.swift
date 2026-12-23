@@ -83,13 +83,21 @@ struct MainTabView: View {
 /** One tab's navigation stack over the ambient background, with the shared destinations. */
 private struct TabStack<Root: View>: View {
     @Environment(\.agape) private var theme
+    @Environment(\.openingDone) private var openingDone
+    @Environment(\.accessibilityReduceTransparency) private var solidBars
     @Binding var path: [Route]
     /** For a tab that scrolls up behind the clock. Home sees to that itself; the Bible and Search have a header there. */
     var veilsClock = false
     @ViewBuilder var root: Root
 
+    /** Stays true when the opening is played again from Settings, so the open pages stay as well. */
+    @State private var begun = false
+
+    /** Where a strip of the tab bar would stay behind, a page is only opened once the app stands there (TabBarStrip). */
+    private var pages: Binding<[Route]> { TabBarStrip.stays(solidBars) && !begun ? .constant([]) : $path }
+
     var body: some View {
-        NavigationStack(path: $path) {
+        NavigationStack(path: pages) {
             root
                 .background(AmbientBackground())
                 .overlay { if veilsClock { TopVeil.clock } }
@@ -103,6 +111,7 @@ private struct TabStack<Root: View>: View {
         }
         // The gold is for the names of the tabs only.
         .tint(theme.colors.primary)
+        .onChange(of: openingDone, initial: true) { _, done in if done { begun = true } }
     }
 
     @ViewBuilder private func page(_ route: Route) -> some View {
@@ -175,8 +184,9 @@ private struct HiddenTabBar: ViewModifier {
     @Environment(\.accessibilityReduceTransparency) private var solidBars
 
     func body(content: Content) -> some View {
-        content.toolbar(openingDone ? .hidden : .automatic, for: .tabBar)
-            .background { if openingDone && solidBars && TabBarStrip.stays { TabBarStrip() } }
+        let strip = TabBarStrip.stays(solidBars)
+        content.toolbar(openingDone || strip ? .hidden : .automatic, for: .tabBar)
+            .background { if strip { TabBarStrip() } }
             .preference(key: NoTabBarKey.self, value: true)
     }
 }
@@ -184,12 +194,13 @@ private struct HiddenTabBar: ViewModifier {
 /**
  * iOS 26 with "Reduce Transparency" switched on: the tab bar goes, but its solid strip stays lying over the foot of the
  * page and takes every tap there (Apple's FB22913365, solved in iOS 27). It goes too once the tabs are told again that
- * their bar is hidden, after SwiftUI has hidden it.
+ * their bar is hidden, but only on a page that was opened from another: on one that came in together with the app it
+ * stayed whatever the tabs were told. So with this setting the pages that were open come back a moment later (TabStack).
  */
-private struct TabBarStrip: UIViewControllerRepresentable {
-    static var stays: Bool {
+struct TabBarStrip: UIViewControllerRepresentable {
+    static func stays(_ solidBars: Bool) -> Bool {
         if #available(iOS 27.0, *) { return false }
-        if #available(iOS 26.0, *) { return true }
+        if #available(iOS 26.0, *) { return solidBars }
         return false
     }
 
@@ -210,7 +221,7 @@ private struct TabBarStrip: UIViewControllerRepresentable {
             tell()
         }
 
-        /** On a page that opens together with the app, SwiftUI hides the bar some time after this, and nothing says when. */
+        /** SwiftUI hides the bar in its own time and nothing says when it is done, so the tabs are told a few times. */
         override func viewDidAppear(_ animated: Bool) {
             super.viewDidAppear(animated)
             tell()

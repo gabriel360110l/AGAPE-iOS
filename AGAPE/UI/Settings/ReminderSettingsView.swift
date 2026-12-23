@@ -306,8 +306,7 @@ struct CustomReminderSheet: View {
             }
             .scrollContentBackground(.hidden)
             .tint(theme.colors.primary)
-            .navigationTitle(theme.t(existing == nil ? "day_moment_add" : "day_moment"))
-            .navigationBarTitleDisplayMode(.inline)
+            .sheetTitle(theme.t(existing == nil ? "day_moment_add" : "day_moment"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(theme.t("cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) { Button(dutch ? "Opslaan" : "Save") { Task { await save() } } }

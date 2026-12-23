@@ -357,7 +357,7 @@ struct VerseCardSheet: View {
                     .padding(.top, 4)
                 VerseCard(style: style, text: cardText, reference: reference, tradition: model.tradition).padding(.top, 16)
                     .animation(.easeInOut(duration: 0.25), value: style)
-                HStack(spacing: 8) {
+                FlowLayout(spacing: 8, centred: true) {
                     ForEach(VerseCardStyle.allCases, id: \.self) { s in
                         ChoicePill(text: s.title[theme.language], selected: style == s) { style = s }
                     }

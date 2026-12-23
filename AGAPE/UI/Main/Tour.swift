@@ -52,6 +52,8 @@ struct TourOverlay: View {
                         withAnimation(.easeOut(duration: 0.25)) { _ = model.settings.tourSeen.insert(stop.rawValue) }
                     }
                 }
+                // Glass alone lets the page shine through the explanation.
+                .background(c.surface, in: theme.cardShape)
                 .padding(16)
                 .padding(.bottom, 60)
                 .transition(.move(edge: .bottom).combined(with: .opacity))

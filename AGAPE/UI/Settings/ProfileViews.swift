@@ -118,7 +118,7 @@ struct ActivityView: View {
                         .listRowBackground(c.surface)
                     }
                 } header: {
-                    Text(dayTitle(group.id))
+                    Kicker(dayTitle(group.id))
                 }
             }
         }
@@ -177,15 +177,13 @@ struct SavedView: View {
     var body: some View {
         List {
             Section {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(Tab.allCases, id: \.self) { t in
-                            ChoicePill(text: theme.t(t.key), selected: tab == t) { tab = t }
-                        }
+                // All in sight: a list cuts off a row that scrolls sideways at its own margin.
+                FlowLayout(spacing: 8) {
+                    ForEach(Tab.allCases, id: \.self) { t in
+                        ChoicePill(text: theme.t(t.key), selected: tab == t) { tab = t }
                     }
-                    .padding(.vertical, 4)
                 }
-                .scrollClipDisabled()
+                .padding(.vertical, 4)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
             }

@@ -94,7 +94,7 @@ struct PrayerTextView: View {
                 EmptyView()
             } content: {
                 VStack(spacing: 6) {
-                    Text(prayer.title[lang]).textRole(theme.type.displaySmall).foregroundStyle(c.primary).largeTitle()
+                    TitleText(prayer.title[lang], theme.type.displaySmall).foregroundStyle(c.primary).largeTitle()
                     if let subtitle = prayer.subtitle?[lang], !subtitle.isEmpty {
                         Text(subtitle).textRole(theme.type.titleMedium).foregroundStyle(c.accentText)
                     }
@@ -215,7 +215,7 @@ private struct HourBanner: View {
         let minutes = hour.minutes ?? 12 * 60
         VStack(spacing: 2) {
             if let time = hour.minutes { Kicker(clockText(time), color: Gold.pale) }
-            Text(hour.name[theme.language]).textRole(theme.type.headlineMedium).foregroundStyle(Gold.ivory)
+            TitleText(hour.name[theme.language], theme.type.headlineMedium).foregroundStyle(Gold.ivory)
         }
         .multilineTextAlignment(.center)
         .padding(.horizontal, 16).padding(.vertical, 14)

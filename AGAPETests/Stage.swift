@@ -224,7 +224,7 @@ private struct Dressed<Page: View>: View {
     var body: some View {
         let s = model.settings
         let theme = AgapeTheme(style: .navyCream, dark: dark, fontScale: AgapeTheme.fontScale(chosen: s.fontScale, phone: phoneTextSize),
-                               language: s.language, glass: glass)
+                               phoneScale: AgapeTheme.phoneScale(phoneTextSize), language: s.language, glass: glass)
         page.environment(\.agape, theme).tint(theme.colors.primary)
     }
 }

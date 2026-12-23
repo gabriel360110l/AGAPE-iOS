@@ -45,7 +45,7 @@ private struct StyleTile: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .center, spacing: 4) {
                     Text(theme.t(style.nameKey))
-                        .font(type.display.font(size: 16.5, weight: 600))
+                        .font(type.display.font(size: 16.5 * theme.phoneScale, weight: 600))
                         .foregroundStyle(p.ink)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
@@ -61,7 +61,7 @@ private struct StyleTile: View {
                 }
                 if showDescription {
                     Text(theme.t(style.descriptionKey))
-                        .font(AgapeFont.sourceSans.font(size: 13, weight: 400))
+                        .font(AgapeFont.sourceSans.font(size: 13 * theme.phoneScale, weight: 400))
                         .foregroundStyle(p.inkMuted)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)

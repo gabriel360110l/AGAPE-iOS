@@ -160,8 +160,8 @@ struct HomeView: View {
                 Spacer()
                 GlassGroup(spacing: 10) {
                     HStack(spacing: 10) {
-                        RoundGlassButton(systemImage: "questionmark", label: theme.t("home_help")) { showHelp = true }
-                        RoundGlassButton(systemImage: "gearshape", label: theme.t("home_profile")) { showSettings = true }
+                        RoundBackdropButton(systemImage: "questionmark", label: theme.t("home_help")) { showHelp = true }
+                        RoundBackdropButton(systemImage: "gearshape", label: theme.t("home_profile")) { showSettings = true }
                     }
                 }
             }
@@ -242,7 +242,7 @@ struct HomeView: View {
                         }
                         VStack(alignment: .leading, spacing: 2) {
                             Kicker(theme.t(saint.isFeast ? "saint_feast" : "home_saint"), color: paleGold)
-                            Text(saint.name).textRole(theme.type.titleLarge).foregroundStyle(onBackdrop)
+                            TitleText(saint.name, theme.type.titleLarge).foregroundStyle(onBackdrop)
                                 .lineLimit(2).multilineTextAlignment(.leading)
                             if !saint.others.isEmpty {
                                 Text(theme.t("home_saint_also", saint.others.joined(separator: ", ")))
@@ -345,7 +345,7 @@ private struct MainActionRow<Mark: View>: View {
                     .background(c.primary.opacity(0.10), in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).textRole(theme.type.titleLarge).foregroundStyle(c.ink)
-                    Text(detail).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted).lineLimit(2)
+                    Text(detail).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted).lineLimit(theme.fontScale > 1.25 ? 3 : 2)
                         .multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 8)
@@ -433,13 +433,23 @@ private struct BackdropPill: View {
     }
 }
 
-/** A round glass button over the picture: help and settings. */
-private struct RoundGlassButton: View {
+/** A round button over the picture: help and settings. Real glass turns dark there; without it the button is as dark as the pills. */
+private struct RoundBackdropButton: View {
+    @Environment(\.agape) private var theme
     let systemImage: String
     let label: String
     let action: () -> Void
 
     var body: some View {
+        if theme.glass, #available(iOS 26.0, *) {
+            button.agapeGlass(.clear, in: Circle(), interactive: true)
+        } else {
+            button.background(Color.black.opacity(0.4), in: Circle())
+                .overlay(Circle().strokeBorder(onBackdrop.opacity(0.28), lineWidth: 0.8))
+        }
+    }
+
+    private var button: some View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .font(.system(size: 18, weight: .medium))
@@ -448,7 +458,6 @@ private struct RoundGlassButton: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .agapeGlass(.clear, in: Circle(), interactive: true)
         .accessibilityLabel(label)
     }
 }

@@ -87,7 +87,7 @@ struct SaintView: View {
             ChurchPage(title: saint.name[lang]) {
                 VStack(spacing: 4) {
                     Monogram(name: saint.name[lang], size: 84)
-                    Text(saint.name[lang]).textRole(theme.type.displaySmall).foregroundStyle(c.ink).largeTitle().padding(.top, 10)
+                    TitleText(saint.name[lang], theme.type.displaySmall).foregroundStyle(c.ink).largeTitle().padding(.top, 10)
                     Text(saint.title[lang]).textRole(theme.type.titleMedium).foregroundStyle(c.accentText)
                     if let lived = saint.lived?[lang], !lived.isEmpty {
                         Text(lived).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)

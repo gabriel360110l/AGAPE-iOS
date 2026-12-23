@@ -113,7 +113,7 @@ struct ServicePager: View {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 8) {
                     Kicker(theme.t("prayer_service_n", number, services.count), color: c.inkMuted)
-                    Text(service.name[lang]).textRole(theme.type.headlineSmall).foregroundStyle(c.ink)
+                    TitleText(service.name[lang], theme.type.headlineSmall).foregroundStyle(c.ink)
                         .lineLimit(2).minimumScaleFactor(0.8)
                 }
                 Spacer(minLength: 0)

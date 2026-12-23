@@ -281,12 +281,11 @@ private struct DayDetails: View {
                         }
                         VStack(alignment: .leading, spacing: 4) {
                             ForEach(feasts, id: \.self) { f in
-                                Text(f.name[lang])
-                                    .textRole(f.rank == .season ? theme.type.titleSmall : theme.type.titleLarge)
+                                TitleText(f.name[lang], f.rank == .season ? theme.type.titleSmall : theme.type.titleLarge)
                                     .foregroundStyle(f.rank == .season ? c.accentText : c.primary)
                             }
                             if let principal {
-                                Text(principal.entry.name[lang]).textRole(theme.type.headlineSmall).foregroundStyle(c.ink)
+                                TitleText(principal.entry.name[lang], theme.type.headlineSmall).foregroundStyle(c.ink)
                             }
                         }
                         .fixedSize(horizontal: false, vertical: true)

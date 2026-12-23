@@ -204,7 +204,7 @@ private struct ActivePlanCard: View {
                     }
                     .padding(16)
                 }
-                .frame(height: theme.room(140, 0.7))
+                .frame(height: theme.room(140, 0.9))
                 .frame(maxWidth: .infinity)
                 .contentShape(Rectangle())
             }

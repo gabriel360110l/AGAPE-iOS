@@ -169,6 +169,8 @@ struct IntentionsInHour: View {
 /** Lays its children out in rows, wrapping to the next row when one is full. */
 struct FlowLayout: Layout {
     var spacing: CGFloat = 8
+    /** Each row in the middle of the page instead of at its start. */
+    var centred = false
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let rows = arrange(proposal.width ?? .infinity, subviews)
@@ -180,7 +182,7 @@ struct FlowLayout: Layout {
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         var y = bounds.minY
         for row in arrange(bounds.width, subviews) {
-            var x = bounds.minX
+            var x = bounds.minX + (centred ? max(bounds.width - row.width, 0) / 2 : 0)
             for i in row.items {
                 let size = subviews[i].sizeThatFits(.unspecified)
                 subviews[i].place(at: CGPoint(x: x, y: y + (row.height - size.height) / 2), proposal: ProposedViewSize(size))

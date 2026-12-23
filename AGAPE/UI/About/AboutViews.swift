@@ -122,7 +122,7 @@ struct AboutPageView: View {
         ChurchPage(title: theme.t(page.titleKey)) {
             VStack(alignment: .leading, spacing: 8) {
                 Kicker(theme.t("about_title"))
-                Text(theme.t(page.titleKey)).textRole(theme.type.displaySmall).foregroundStyle(theme.colors.ink).largeTitle()
+                TitleText(theme.t(page.titleKey), theme.type.displaySmall).foregroundStyle(theme.colors.ink).largeTitle()
             }
             ForEach(Array(page.parts(theme.language).enumerated()), id: \.offset) { _, part in
                 TitledCard(title: part.title) { LessonTexts(part.body) }

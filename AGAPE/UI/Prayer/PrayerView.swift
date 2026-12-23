@@ -154,7 +154,8 @@ private struct ShortcutCard: View {
     var body: some View {
         let c = theme.colors
         AgapeCard(padding: 16, action: action, fillsHeight: true) {
-            Image(systemName: icon).font(.system(size: 20, weight: .medium)).foregroundStyle(c.primary)
+            // One height for every sign, so the titles of the two cards stand on one line.
+            Image(systemName: icon).font(.system(size: 20, weight: .medium)).foregroundStyle(c.primary).frame(height: 24)
             Text(title).textRole(theme.type.titleMedium).foregroundStyle(c.ink).lineLimit(2).padding(.top, 10)
             Text(hint).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted).lineLimit(4).padding(.top, 4)
         }

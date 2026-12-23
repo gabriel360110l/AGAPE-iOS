@@ -170,7 +170,7 @@ private struct HourCard: View {
             }
             Spacer(minLength: 8)
             Kicker(theme.t(isNow ? "prayer_now_pray" : "prayer_pray_this"), color: Gold.pale)
-            Text(hour.name[lang]).textRole(theme.type.headlineMedium).foregroundStyle(Gold.ivory)
+            TitleText(hour.name[lang], theme.type.headlineMedium).foregroundStyle(Gold.ivory)
                 .lineLimit(2).minimumScaleFactor(0.8).padding(.top, 4)
             if let subtitle = hour.subtitle?[lang], !subtitle.isEmpty {
                 Text(subtitle).textRole(theme.type.titleSmall).foregroundStyle(Gold.pale.opacity(0.9)).lineLimit(1)
@@ -208,6 +208,7 @@ private struct HourCard: View {
     @ViewBuilder private var status: some View {
         if prayed {
             Text(theme.t("prayer_prayed_today")).textRole(theme.type.labelMedium).foregroundStyle(Gold.pale)
+                .lineLimit(1).minimumScaleFactor(0.6)
                 .padding(.horizontal, 12).padding(.vertical, 5)
                 .background(.black.opacity(0.48), in: Capsule())
                 .overlay(Capsule().strokeBorder(Gold.gold.opacity(0.55), lineWidth: 1))
@@ -215,6 +216,7 @@ private struct HourCard: View {
             Flame(size: 44)
         } else if let until = untilLabel(now: now, target: minutes, theme.language) {
             Text(theme.t("prayer_next_in", until)).textRole(theme.type.labelMedium).foregroundStyle(Gold.ivory.opacity(0.88))
+                .lineLimit(1).minimumScaleFactor(0.6)
                 .padding(.horizontal, 12).padding(.vertical, 5)
                 .background(.black.opacity(0.42), in: Capsule())
         }

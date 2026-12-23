@@ -65,7 +65,8 @@ struct AgapeType {
     let display: AgapeFont
     let reading: AgapeFont
 
-    init(style: VisualStyle, scale s: CGFloat) {
+    /** `scale` is that of the app and the phone together, `phone` that of the phone alone. */
+    init(style: VisualStyle, scale s: CGFloat, phone: CGFloat = 1) {
         let (display, reading, kickerFamily, kickerSpacing): (AgapeFont, AgapeFont, AgapeFont, CGFloat) = switch style {
         case .navyCream: (.cormorant, .literata, .sourceSans, 0.14)
         case .classicSacred: (.ebGaramond, .ebGaramond, .cinzel, 0.12)
@@ -92,7 +93,8 @@ struct AgapeType {
         titleMedium = body(16.5, 600, 1.3); titleSmall = body(14.5, 600, 1.3)
         bodyLarge = body(16.5); bodyMedium = body(15); bodySmall = body(13)
         labelLarge = body(15, 600, 1.2); labelMedium = body(13, 600, 1.2); labelSmall = body(11.5, 600, 1.2)
-        kicker = TextRole(family: kickerFamily, size: 11.5, weight: 600, lineHeight: 14, tracking: 11.5 * kickerSpacing, uppercase: true)
+        kicker = TextRole(family: kickerFamily, size: 11.5 * phone, weight: 600, lineHeight: 14 * phone,
+                          tracking: 11.5 * phone * kickerSpacing, uppercase: true)
         let readingSize = (style == .classicSacred || style == .royalPlum ? 20 : 18.5) * s
         scripture = TextRole(family: reading, size: readingSize, weight: 400, lineHeight: readingSize * 1.62)
         verseNumber = TextRole(family: .sourceSans, size: readingSize * 0.58, weight: 600, lineHeight: readingSize)

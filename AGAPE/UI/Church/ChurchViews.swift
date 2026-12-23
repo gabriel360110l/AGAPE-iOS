@@ -200,7 +200,7 @@ struct ArticleView: View {
         let lang = theme.language
         if let article = model.content.article(articleId) {
             ChurchPage(title: article.title[lang]) {
-                Text(article.title[lang]).textRole(theme.type.displaySmall).foregroundStyle(c.ink).largeTitle()
+                TitleText(article.title[lang], theme.type.displaySmall).foregroundStyle(c.ink).largeTitle()
                 Text(article.summary[lang]).textRole(theme.type.titleMedium).foregroundStyle(c.inkMuted)
                 Ornament().padding(.vertical, 6)
                 let opening = article.body?[lang] ?? []
@@ -315,7 +315,7 @@ struct CouncilView: View {
             let texts = model.content.councilTexts(councilId)
             ChurchPage(title: council.name[lang]) {
                 Kicker(council.kicker(theme), color: c.accentText)
-                Text(council.name[lang]).textRole(theme.type.displaySmall).foregroundStyle(c.ink).largeTitle()
+                TitleText(council.name[lang], theme.type.displaySmall).foregroundStyle(c.ink).largeTitle()
                 Facts(rows: [
                     Fact(label: theme.t("council_place"), value: council.place?[lang] ?? ""),
                     Fact(label: theme.t("council_convoked_label"), value: council.convokedBy?[lang] ?? ""),
@@ -655,7 +655,7 @@ struct FatherView: View {
             ChurchPage(title: father.name[lang]) {
                 VStack(spacing: 4) {
                     Monogram(name: father.name[lang], size: 84)
-                    Text(father.name[lang]).textRole(theme.type.displaySmall).foregroundStyle(c.ink).largeTitle().padding(.top, 10)
+                    TitleText(father.name[lang], theme.type.displaySmall).foregroundStyle(c.ink).largeTitle().padding(.top, 10)
                     Text(yearsLabel(father.era, lang)).textRole(theme.type.titleMedium).foregroundStyle(c.accentText)
                     if let place = father.place?[lang], !place.isEmpty {
                         Text(place).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)

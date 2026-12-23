@@ -7,16 +7,19 @@ struct AgapeTheme {
     let type: AgapeType
     /** How large the letters are; 1 is the usual size. */
     let fontScale: CGFloat
+    /** The same for the few small ones that the size chosen in the app leaves alone, as on Android: only the phone's own size counts. */
+    let phoneScale: CGFloat
     let language: AppLanguage
     /** Whether glass surfaces are drawn as Liquid Glass (the switch in Settings) or as calm solid surfaces. */
     var glass: Bool = true
 
-    init(style: VisualStyle, dark: Bool, fontScale: CGFloat, language: AppLanguage, glass: Bool = true) {
+    init(style: VisualStyle, dark: Bool, fontScale: CGFloat, phoneScale: CGFloat = 1, language: AppLanguage, glass: Bool = true) {
         self.glass = glass
         self.style = style
         self.colors = Palettes.of(style, dark: dark)
         self.fontScale = fontScale
-        self.type = AgapeType(style: style, scale: fontScale)
+        self.phoneScale = phoneScale
+        self.type = AgapeType(style: style, scale: fontScale, phone: phoneScale)
         self.language = language
     }
 
@@ -27,6 +30,11 @@ struct AgapeTheme {
     static func fontScale(chosen: Double, phone: DynamicTypeSize) -> CGFloat {
         let both = chosen * phone.points / DynamicTypeSize.large.points
         return CGFloat(min(max(both, SettingsStore.fontScales.lowerBound), SettingsStore.fontScales.upperBound))
+    }
+
+    /** The phone's own size for words that are small already: never smaller, and no larger than fits above a card. */
+    static func phoneScale(_ phone: DynamicTypeSize) -> CGFloat {
+        CGFloat(min(max(phone.points / DynamicTypeSize.large.points, 1), 1.35))
     }
 
     /**
