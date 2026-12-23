@@ -41,10 +41,11 @@ final class AppModel {
     }
 
     /** Everything is kept in the phone's own places; a test brings others. */
-    init(defaults: UserDefaults = .standard, progress: ProgressStore = ProgressStore(), auth: AuthStore = AuthStore()) {
+    init(defaults: UserDefaults = .standard, progress: ProgressStore = ProgressStore(), auth: AuthStore? = nil) {
         // Built as locals first, so nothing reads `self` before every stored property is set.
         let content = ContentRepository()
         let settings = SettingsStore(defaults: defaults)
+        let auth = auth ?? AuthStore()
         let store = SupabaseConfig.current.map { SupabaseSnapshotStore(config: $0, auth: auth) }
         let sync = SyncService(store: store, progress: progress) { auth.state.syncedUserId }
         let places = LastPlaceStore(defaults: defaults)

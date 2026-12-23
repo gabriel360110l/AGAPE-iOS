@@ -23,7 +23,7 @@ final class Stage {
 
     /** `page` may still change the settings it is shown with. */
     init<Page: View>(_ tradition: Tradition = .easternOrthodox, language: AppLanguage = .dutch, dark: Bool = false, glass: Bool = true,
-                     size: CGSize? = nil, auth: AuthStore = AuthStore(), page: (AppModel) -> Page) throws {
+                     size: CGSize? = nil, auth: AuthStore? = nil, page: (AppModel) -> Page) throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "stage-\(UUID().uuidString)"))
         let model = AppModel(defaults: defaults, progress: ProgressStore(file: nil), auth: auth)
         model.settings.tradition = tradition
