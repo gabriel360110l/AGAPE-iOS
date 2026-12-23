@@ -14,36 +14,85 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # TEMPORARY: why the app stays on its logo for so long on iOS 27.
-  probe:
-    name: Start of the app (${{ matrix.config }})
+  content:
+    name: Content matches the Swift models
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/check_content_schema.py
+
+  build:
+    name: Build and test (${{ matrix.name }})
+    needs: content
     strategy:
       fail-fast: false
       matrix:
         include:
-          - config: Debug
-            variants: head base nosoft
-          - config: Release
-            variants: head base
-    runs-on: xcode-27
+          - name: simulator
+            runner: macos-26
+          # The newest iOS: pages scroll and bars behave a little differently there.
+          - name: iOS 27
+            runner: xcode-27
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - name: Newest Xcode
         run: |
+          # By the version written in each, as the names differ (Xcode_27.app, Xcode_27.2.app); no release candidates.
           XCODE=$(for x in /Applications/Xcode_*.app; do
             [ -L "$x" ] || echo "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$x/Contents/Info.plist") $x"
           done | grep -vi candidate | sort -V | tail -1 | cut -d' ' -f2-)
           sudo xcode-select -s "$XCODE"
           xcodebuild -version
-          sysctl -n hw.ncpu hw.memsize
+      # An ordinary iPhone (17, 18 …) with the newest iOS there is.
       - name: Pick an iPhone simulator
         id: sim
         run: |
+          xcrun simctl list runtimes
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone 1')))")
           echo "id=$ID" >> "$GITHUB_OUTPUT"
           xcrun simctl list devices | grep "$ID"
-      - name: Probe
-        run: tools/probe_start.sh "${{ steps.sim.outputs.id }}" ${{ matrix.config }} ${{ matrix.variants }}
+      - name: Build and test
+        run: |
+          mkdir -p build/screenshots
+          status=0
+          # The tests leave a picture of every page and sheet there.
+          TEST_RUNNER_SHOTS="$PWD/build/screenshots" xcodebuild test \
+            -project AGAPE.xcodeproj -scheme AGAPE \
+            -destination "id=${{ steps.sim.outputs.id }}" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            -derivedDataPath build/dd \
+            -resultBundlePath build/AGAPE.xcresult > build/xcodebuild.log 2>&1 || status=$?
+          grep -E "error:|Test Case .* failed|\*\* (BUILD|TEST)" build/xcodebuild.log | sort -u | head -300 || true
+          tail -5 build/xcodebuild.log
+          exit $status
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xcodebuild-log-${{ matrix.runner }}
+          path: build/xcodebuild.log
+      # Screenshots of the app just built, also when a test failed. Small copies go in the log too, for readers that
+      # cannot fetch artifacts.
+      - name: Screenshots
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 25
+        run: tools/ci_screenshots.sh "${{ steps.sim.outputs.id }}" build/dd/Build/Products/Debug-iphonesimulator/AGAPE.app build/screenshots
+      - name: Screenshot previews in the log
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          for f in build/screenshots/*.png; do
+            [ -f "$f" ] || continue
+            sips -s format jpeg -s formatOptions 70 -Z 900 "$f" --out /tmp/preview.jpg >/dev/null
+            echo "=== PREVIEW $(basename "$f" .png)"
+            base64 -i /tmp/preview.jpg | tr -d '\n'
+            echo
+          done
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: screenshots-${{ matrix.runner }}
+          path: build/screenshots
+          if-no-files-found: ignore
