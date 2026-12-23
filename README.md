@@ -15,6 +15,9 @@ copied unchanged from the Android repository, which stays the single source of t
    *Signing & Capabilities* first.
 3. Accounts: copy `Supabase.example.plist` to `AGAPE/Supabase.plist` (git-ignored) and fill in the same Supabase
    project as the Android app. Without it the app uses a **local test account**, so every screen still works.
+   - **E-mail**: a new account and a forgotten password are confirmed with a code. For that Supabase needs a mail
+     service of its own (*Authentication → Emails → SMTP Settings*) and the two templates from `supabase/templates` in
+     the Android repository.
    - **Google**: in Supabase, *Authentication → URL Configuration → Redirect URLs*, add `agape://auth-callback`.
      The Google provider the Android app uses is enough; no Google SDK is needed on iOS.
    - **Apple**: in Xcode, *Signing & Capabilities → + Capability → Sign in with Apple* (needs a paid developer
@@ -89,7 +92,7 @@ plain surfaces: with it off, all of these draw solid colours instead.
 | Bible reader with paintings, Meaning & Church Fathers (explanation, Fathers, cross-references), verse sheet, text size | done |
 | Home: Church badge, feast or fast of the day (with what it means), verse of the day over the Church's own backgrounds, progress, readings of the day (offline), saint of the day with an icon on every day | done |
 | Onboarding (Welcome → Terms → Church → Style → Sign in), live style preview | done |
-| Accounts: e-mail sign-up, sign-in, password reset, sign-out, delete (Supabase REST, Keychain) | done |
+| Accounts: e-mail sign-up and password reset with a code, sign-in, sign-out, delete (Supabase REST, Keychain) | done |
 | Prayer: the hours as painted cards, full and short Agpeya, all services per Church, prayers, Kyrie counter, favourites, Amen counts the hour | done |
 | "What are you struggling with?": the seven capital sins and eight other struggles | done |
 | Prayer reminders per hour at a time of your own, own daily reminders with a label, the church bell with a test button, and an invitation after 3 days away (local notifications, open the hour on tap) | done |
