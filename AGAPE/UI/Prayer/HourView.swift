@@ -139,7 +139,7 @@ private struct PrayerPage<Header: View, Content: View>: View {
                                 .multilineTextAlignment(.center)
                         } else {
                             PrimaryButton(title: theme.t("prayer_amen")) {
-                                model.progress.markHourPrayed(ref: favoriteId, title: title)
+                                model.progress.markPrayed(favoriteId, title: title)
                                 withAnimation(.easeOut(duration: 0.3)) { prayed = true }
                             }
                         }

@@ -43,7 +43,7 @@ final class Stage {
         }
         kept.saveNote(VerseRef(book: "JHN", chapter: 3, verse: 16), "Gelezen op de eerste dag van het jaar.", title: "Johannes 3:16")
         if let hour = model.content.prayerBook(model.tradition)?.hours.last {
-            kept.markHourPrayed(ref: "hour:\(hour.id)", title: hour.name[model.language])
+            kept.markPrayed("hour:\(hour.id)", title: hour.name[model.language])
             kept.setFavorite("hour:\(hour.id)", true)
         }
     }

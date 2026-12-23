@@ -118,7 +118,7 @@ struct ChotkiView: View {
                      marker: { [settings = model.settings] in PrayerRope.isMarker($0.done, every: settings.ropeMarkers) || $0.complete },
                      save: { UserDefaults.standard.set($0.encode(), forKey: Self.countKey) },
                      onComplete: { [progress = model.progress, title = theme.t("rope_chotki")] in
-                         progress.markHourPrayed(ref: "prayer:chotki", title: title)
+                         progress.markPrayed("prayer:rope:chotki", title: title)
                      })
     }
 

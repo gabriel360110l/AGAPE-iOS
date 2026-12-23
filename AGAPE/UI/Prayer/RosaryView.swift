@@ -93,7 +93,7 @@ struct RosaryView: View {
                      marker: { $0.complete || Rosary.kind(Rosary.steps[$0.done].bead) == .large },
                      save: { DailyCounts.save(Self.id, $0) },
                      onComplete: { [model, theme] in
-                         model.progress.markHourPrayed(ref: "hour:\(Self.id)", title: theme.t("rosary_title"))
+                         model.progress.markPrayed("prayer:\(Self.id)", title: theme.t("rosary_title"))
                      })
     }
 

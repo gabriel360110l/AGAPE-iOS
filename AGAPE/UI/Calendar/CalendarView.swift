@@ -352,19 +352,18 @@ private struct ThreeDatesCard: View {
     }
 }
 
-/** What the reader did on this day: the chapters read. */
+/** What the reader did on this day, at most six things of it. */
 private struct YourDay: View {
     @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
     let day: CivilDate
 
     var body: some View {
-        let lang = theme.language
-        let done = model.progress.chaptersRead(onDay: Streaks.dayNumber(day.date))
+        let done = model.progress.done(onDay: Streaks.dayNumber(day.date))
         if !done.isEmpty {
             AgapeCard(tonal: true) {
                 Kicker(theme.t("calendar_your_day"), color: theme.colors.inkMuted)
-                ForEach(Array(Set(done.map { "\(model.content.bookName($0.book, lang)) \($0.chapter)" })).sorted().prefix(6), id: \.self) { title in
+                ForEach(done.prefix(6), id: \.self) { title in
                     Text("✓ \(title)").textRole(theme.type.bodyMedium).foregroundStyle(theme.colors.ink).padding(.top, 3)
                 }
             }

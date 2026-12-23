@@ -3,7 +3,7 @@ import Observation
 
 /**
  * Reading and prayer progress, stored offline in a JSON file in Application Support. A first version of the Android
- * Room database: chapters read, active days, hours prayed, plans, quizzes, and the verses kept while reading
+ * Room database: chapters read, active days, plans, quizzes, and the verses kept while reading
  * (bookmarks, highlights in four colours and notes) with a log of what was done when. SyncService keeps a copy
  * in the account.
  */
@@ -73,7 +73,6 @@ final class ProgressStore {
     private struct Snapshot: Codable {
         var chaptersRead: [ChapterRead] = []
         var activeDays: Set<Int> = []
-        var hoursPrayed: Int = 0
         /** `hour:<id>` and `prayer:<id>`, as the Android favourites table. */
         var favorites: Set<String> = []
         var plans: [PlanProgress] = []
@@ -90,7 +89,6 @@ final class ProgressStore {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             chaptersRead = try c.decodeIfPresent([ChapterRead].self, forKey: .chaptersRead) ?? []
             activeDays = try c.decodeIfPresent(Set<Int>.self, forKey: .activeDays) ?? []
-            hoursPrayed = try c.decodeIfPresent(Int.self, forKey: .hoursPrayed) ?? 0
             favorites = try c.decodeIfPresent(Set<String>.self, forKey: .favorites) ?? []
             plans = try c.decodeIfPresent([PlanProgress].self, forKey: .plans) ?? []
             quizzes = try c.decodeIfPresent([String: QuizResult].self, forKey: .quizzes) ?? [:]
@@ -98,6 +96,8 @@ final class ProgressStore {
             highlights = try c.decodeIfPresent([Highlight].self, forKey: .highlights) ?? []
             notes = try c.decodeIfPresent([Note].self, forKey: .notes) ?? []
             activity = try c.decodeIfPresent([Activity].self, forKey: .activity) ?? []
+            // Older files leave out the days on which only a verse was kept.
+            activeDays.formUnion(activity.map(\.day))
         }
     }
 
@@ -194,14 +194,17 @@ final class ProgressStore {
     }
 
     var chaptersRead: Int { snapshot.chaptersRead.count }
-    var hoursPrayed: Int { snapshot.hoursPrayed }
-    /** Days (as `Streaks.dayNumber`) on which something was read or prayed. */
+    /** The hours kept, each once a day; other prayers stand in the log but are no hours (UserRepository.stats on Android). */
+    var hoursPrayed: Int { snapshot.activity.filter { $0.type == .prayedHour }.count }
+    /** Days (as `Streaks.dayNumber`) on which something was read, prayed or kept. */
     var activeDays: Set<Int> { snapshot.activeDays }
 
-    /** The chapters read on one day, in the order they were read. */
-    func chaptersRead(onDay day: Int) -> [ChapterRead] {
-        snapshot.chaptersRead.filter { Streaks.dayNumber($0.at) == day }
+    /** What was done on one day, the last first: chapters, prayers, quizzes, plan days and verses kept, each named once. */
+    func done(onDay day: Int) -> [String] {
+        var seen = Set<String>()
+        return activity.filter { $0.day == day }.map(\.title).filter { seen.insert($0).inserted }
     }
+
     var currentStreak: Int { Streaks.current(snapshot.activeDays, today: Streaks.dayNumber(Date())) }
     var longestStreak: Int { Streaks.longest(snapshot.activeDays) }
 
@@ -218,7 +221,6 @@ final class ProgressStore {
         ensureLoaded()
         guard !isRead(book, chapter) else { return }
         snapshot.chaptersRead.append(ChapterRead(book: book, chapter: chapter, at: Date()))
-        snapshot.activeDays.insert(Streaks.dayNumber(Date()))
         log(.readChapter, "\(book).\(chapter)", title.isEmpty ? "\(book) \(chapter)" : title)
         save()
     }
@@ -230,12 +232,10 @@ final class ProgressStore {
         save()
     }
 
-    /** `ref` is `hour:<id>` or `prayer:<id>` (the favourite id); a prayer from the list counts as prayed, not as an hour. */
-    func markHourPrayed(ref: String = "", title: String = "") {
+    /** `ref` is `hour:<id>`, or `prayer:<id>` for any other prayer, the Rosary and the rope too: those are no hours. */
+    func markPrayed(_ ref: String, title: String) {
         ensureLoaded()
-        snapshot.hoursPrayed += 1
-        snapshot.activeDays.insert(Streaks.dayNumber(Date()))
-        if !title.isEmpty { log(ref.hasPrefix("prayer:") ? .prayed : .prayedHour, ref, title) }
+        log(ref.hasPrefix("hour:") ? .prayedHour : .prayed, ref, title)
         save()
     }
 
@@ -292,8 +292,7 @@ final class ProgressStore {
         // Reading on in a paused plan picks it up again; only one plan is the active one.
         if open { for j in snapshot.plans.indices where j != i { snapshot.plans[j].active = false } }
         snapshot.plans[i].active = open
-        snapshot.activeDays.insert(Streaks.dayNumber(Date()))
-        if !title.isEmpty { log(.planDay, "plan:\(id):\(day)", title) }
+        log(.planDay, "plan:\(id):\(day)", title)
         save()
     }
 
@@ -304,10 +303,7 @@ final class ProgressStore {
         // A later, lower score never takes away a pass.
         if let old = snapshot.quizzes[key], old.passed, !passed { return }
         snapshot.quizzes[key] = QuizResult(key: key, score: score, total: total, passed: passed, at: Date())
-        if passed {
-            snapshot.activeDays.insert(Streaks.dayNumber(Date()))
-            log(.quizPassed, key, title.isEmpty ? key : title)
-        }
+        if passed { log(.quizPassed, key, title.isEmpty ? key : title) }
         save()
     }
 
@@ -390,8 +386,11 @@ final class ProgressStore {
         save()
     }
 
+    /** Writes down what was done; whatever it is, the day counts in the days in a row. */
     private func log(_ type: ActivityType, _ ref: String, _ title: String) {
         let day = Streaks.dayNumber(Date())
+        snapshot.activeDays.insert(day)
+        guard !title.isEmpty else { return }
         snapshot.activity.removeAll { $0.type == type && $0.ref == ref && $0.day == day }
         snapshot.activity.append(Activity(type: type, ref: ref, day: day, title: title, at: Date()))
     }
@@ -512,8 +511,6 @@ final class ProgressStore {
         }
         snapshot.activeDays.formUnion(snapshot.activity.map(\.day))
         snapshot.activeDays.formUnion(snapshot.chaptersRead.map { Streaks.dayNumber($0.at) })
-        // Android counts the hours prayed from the log; never fewer than this device already counted.
-        snapshot.hoursPrayed = max(snapshot.hoursPrayed, snapshot.activity.filter { $0.type == .prayedHour }.count)
         for p in remote.plans {
             if let i = snapshot.plans.firstIndex(where: { $0.planId == p.planId }) {
                 snapshot.plans[i].completedDays.formUnion(p.completedDays)
