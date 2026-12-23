@@ -14,7 +14,7 @@ AGAPE works offline and is privacy-first. The Bible, prayers, commentary and oth
 
 You can use the app fully without an account; nothing is then sent to us. To keep your progress in sync between devices, you can create an account with your e-mail address and a password, or sign in with Google. For an account we store your e-mail address, a user ID and the date the account was created. Your password is stored by our hosting provider only in hashed form; we cannot see it. If you sign in with Google, Google tells us your e-mail address and confirms your identity; we receive no other information from your Google account.
 
-We send you an e-mail with a code to confirm a new account or to choose a new password. That e-mail is delivered by [name of the e-mail service], which processes your e-mail address for us for that purpose only.
+We send you an e-mail with a code to confirm a new account or to choose a new password. That e-mail is delivered by Resend (Plus Five Five, Inc.), a company in the United States that processes your e-mail address for us for that purpose only. Resend takes part in the EU-U.S. Data Privacy Framework.
 
 ## Your progress
 

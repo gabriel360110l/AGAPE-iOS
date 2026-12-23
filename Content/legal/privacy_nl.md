@@ -14,7 +14,7 @@ AGAPE werkt offline en is privacyvriendelijk. De Bijbel, gebeden, uitleg en ande
 
 Je kunt de app volledig zonder account gebruiken; er wordt dan niets naar ons gestuurd. Om je voortgang gelijk te houden tussen toestellen kun je een account aanmaken met je e-mailadres en een wachtwoord, of inloggen met Google. Voor een account bewaren we je e-mailadres, een gebruikers-ID en de datum waarop het account is aangemaakt. Je wachtwoord wordt door onze hostingpartij alleen versleuteld (gehasht) opgeslagen; wij kunnen het niet zien. Log je in met Google, dan geeft Google ons je e-mailadres en bevestigt het wie je bent; andere gegevens uit je Google-account ontvangen we niet.
 
-We sturen je een e-mail met een code om een nieuw account te bevestigen of een nieuw wachtwoord te kiezen. Die e-mail wordt bezorgd door [naam van de maildienst], die je e-mailadres alleen daarvoor namens ons verwerkt.
+We sturen je een e-mail met een code om een nieuw account te bevestigen of een nieuw wachtwoord te kiezen. Die e-mail wordt bezorgd door Resend (Plus Five Five, Inc.), een bedrijf in de Verenigde Staten dat je e-mailadres alleen daarvoor namens ons verwerkt. Resend doet mee aan het EU-U.S. Data Privacy Framework.
 
 ## Je voortgang
 
