@@ -268,6 +268,8 @@ struct VerseDayView: View {
     @State private var choice: String?
     @State private var ownPhoto: UIImage?
     @State private var photoItem: PhotosPickerItem?
+    /** Counts the photos picked, so that another one is drawn too. */
+    @State private var photos = 0
     @State private var showPicker = false
     @State private var asked = false
     @State private var picture: UIImage?
@@ -368,9 +370,12 @@ struct VerseDayView: View {
         .photosPicker(isPresented: $showPicker, selection: $photoItem, matching: .images)
         .onChange(of: photoItem) { _, item in
             guard let item else { return }
+            // Emptied, so that the same photo can be picked again after one of the app's own pictures.
+            photoItem = nil
             Task {
                 if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
                     ownPhoto = downscaled(image)
+                    photos += 1
                     choice = Self.own
                 } else {
                     showToast(theme.t("verse_picture_photo_failed"))
@@ -383,7 +388,7 @@ struct VerseDayView: View {
             // Opened from "Use your own photo": the picker comes up at once, only the first time.
             if pick && !asked { asked = true; showPicker = true }
         }
-        .task(id: "\(choice ?? "").\(quoted ?? "").\(ownPhoto != nil)") { await redraw() }
+        .task(id: "\(choice ?? "").\(quoted ?? "").\(photos)") { await redraw() }
     }
 
     private var dateTitle: String {

@@ -146,43 +146,11 @@ struct BibleView: View {
     }
 }
 
-/** Old Testament, New Testament or the Gospels; a search query looks through every book. */
-enum BookSection: CaseIterable, Hashable {
-    case ot, nt, gospels
-
-    var labelKey: String {
-        switch self {
-        case .ot: "bible_ot"
-        case .nt: "bible_nt"
-        case .gospels: "bible_gospels"
-        }
-    }
-
-    static let gospelBooks: Set<String> = ["MAT", "MRK", "LUK", "JHN"]
-
-    /** The books a query or a section asks for, in canon order. */
-    static func filter(_ books: [Book], query: String, section: BookSection, lang: AppLanguage) -> [Book] {
-        let q = query.trimmingCharacters(in: .whitespaces)
-        if !q.isEmpty {
-            let fold: (String) -> String = { $0.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil) }
-            let needle = fold(q)
-            return books.filter { b in
-                fold(b.name[lang]).contains(needle) || fold(b.name.en).contains(needle) || fold(b.id).hasPrefix(needle)
-            }
-        }
-        switch section {
-        case .gospels: return books.filter { gospelBooks.contains($0.id) }
-        case .ot: return books.filter { $0.testament == .OT }
-        case .nt: return books.filter { $0.testament == .NT }
-        }
-    }
-}
-
 /**
  * The parts of the Bible, each as wide as its name asks (as SegmentedTabs on Android). SwiftUI's own picker makes them all
  * alike, and on a narrow iPhone "Nieuwe Testament" then loses its end.
  */
-private struct SectionPicker: UIViewRepresentable {
+struct SectionPicker: UIViewRepresentable {
     /** The names of `BookSection.allCases`. */
     let titles: [String]
     @Binding var section: BookSection

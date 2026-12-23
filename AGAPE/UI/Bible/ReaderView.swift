@@ -46,9 +46,7 @@ struct ReaderView: View {
     @State private var atTop = true
     /** The chapter has been read to its end: the card under the last verse is on screen, clear of the bars. */
     @State private var atEnd = false
-    // "Mark as read" waits for real reading: time on the chapter while the app is in front and a stay at its end.
-    @State private var readMs = 0
-    @State private var endMs = 0
+    /** "Mark as read" waits for real reading: time on the chapter while the app is in front and a stay at its end. */
     @State private var gate: Double = 0
     @State private var justMarked = false
     @Environment(\.scenePhase) private var scenePhase
@@ -149,7 +147,7 @@ struct ReaderView: View {
                     .agapeGlass(.clear, in: Capsule(), interactive: true)
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint(folded ? theme.t("reader_bars_show") : (lang == .dutch ? "Kies boek en hoofdstuk" : "Select book & chapter"))
+                .accessibilityHint(theme.t(folded ? "reader_bars_show" : "reader_jump"))
             }
             if !folded {
                 ToolbarItemGroup(placement: .topBarTrailing) {
@@ -206,11 +204,12 @@ struct ReaderView: View {
         guard shown != key else { return }
         // Another language of the same chapter opens at the verse being read.
         if shown.hasPrefix("\(book).\(chapter).") { at = track.topVerse }
-        readMs = 0; endMs = 0; gate = 0; justMarked = false; atEnd = false; placing = true
+        track.readMs = 0; track.endMs = 0; gate = 0; justMarked = false; atEnd = false; placing = true
         openBars()
         let read = await model.bible.chapter(book, chapter, lang)
         guard !Task.isCancelled else { return }
         verses = read
+        track.words = ReadGate.words(read.map(\.text))
         // The same chapter can be shorter in another language (the Psalms).
         let last = read.last?.verse ?? 0
         track.tops = track.tops.filter { $0.key <= last }
@@ -320,11 +319,10 @@ struct ReaderView: View {
             let dt = min(max(Int(now.timeIntervalSince(last) * 1000), 0), 500)
             last = now
             if now.timeIntervalSince(track.movedAt) > 0.4 { savePlace() }
-            readMs += dt
-            let read = model.progress.isRead(book, chapter)
-            endMs = atEnd && !read ? endMs + dt : 0
-            let words = ReadGate.words((verses ?? []).map(\.text))
-            gate = endMs > 0 ? ReadGate.progress(readMs: readMs, endMs: endMs, words: words) : 0
+            track.readMs += dt
+            track.endMs = atEnd && !model.progress.isRead(book, chapter) ? track.endMs + dt : 0
+            let ready = track.endMs > 0 ? ReadGate.progress(readMs: track.readMs, endMs: track.endMs, words: track.words) : 0
+            if ready != gate { gate = ready }
         }
     }
 
@@ -521,7 +519,10 @@ struct ReaderView: View {
     }
 }
 
-/** Where the page and its verses stand, to know which verse is at the top. Not observed: it changes with every scroll. */
+/**
+ * Where the page and its verses stand, to know which verse is at the top, and the time spent on the chapter. Not
+ * observed: it changes with every scroll and every tenth of a second.
+ */
 private final class ReaderTrack {
     /** The top of every verse, measured from the top of the chapter. */
     var tops: [Int: CGFloat] = [:]
@@ -529,6 +530,10 @@ private final class ReaderTrack {
     var movedAt = Date.distantPast
     /** The verse that stood at the top when the page last came to rest; 0 for the title, or before that. */
     var saved = 0
+    /** The chapter's length, the time on it and the stay at its end (`ReadGate`). */
+    var words = 0
+    var readMs = 0
+    var endMs = 0
 
     /** The verse at the top of the page; 0 while the title still stands above the first. */
     var topVerse: Int { tops.filter { $0.value <= offset + 12 }.keys.max() ?? 0 }

@@ -19,3 +19,26 @@ enum BookGrid {
         return index % columns == columns - 1 ? .wrap : .right
     }
 }
+
+/** Old Testament, New Testament or the Gospels; a search query looks through every book. */
+enum BookSection: CaseIterable, Hashable {
+    case ot, nt, gospels
+
+    var labelKey: String {
+        switch self {
+        case .ot: "bible_ot"
+        case .nt: "bible_nt"
+        case .gospels: "bible_gospels"
+        }
+    }
+
+    /** The books a query or a section asks for (filterBooks in BookListComponents.kt). */
+    static func filter(_ books: [Book], query: String, section: BookSection, lang: AppLanguage) -> [Book] {
+        if !query.trimmingCharacters(in: .whitespaces).isEmpty { return BookMatch.books(query, in: books, lang) }
+        switch section {
+        case .gospels: return books.filter { BookMatch.gospels.contains($0.id) }
+        case .ot: return books.filter { $0.testament == .OT }
+        case .nt: return books.filter { $0.testament == .NT }
+        }
+    }
+}

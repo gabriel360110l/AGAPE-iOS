@@ -114,6 +114,7 @@ private struct IntentionKindCard: View {
                     .padding(.horizontal, 12).padding(.vertical, 10)
                     .background(c.surfaceSunken, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .focused($focused)
+                    .textInputAutocapitalization(.words)
                     .submitLabel(.done)
                     .onSubmit(add)
                     .onChange(of: text) { _, new in

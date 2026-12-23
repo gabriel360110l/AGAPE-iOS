@@ -22,6 +22,8 @@ struct HomeView: View {
     @Environment(\.agape) private var theme
 
     @State private var today = CivilDate()
+    /** The time the hour to pray goes by; set anew each time Home or the app comes back. */
+    @State private var now = Date()
     /** The day as it was last worked out; it stays on screen while another language is being prepared. */
     @State private var prepared: HomeDay?
     /** Today's verse on today's picture, ready to share as an image. */
@@ -36,6 +38,7 @@ struct HomeView: View {
     /** The Byzantine readings from orthocal.info, for Orthodox days the bundled calendar has none for. */
     @State private var onlineReadings: [DailyReading] = []
     @Environment(\.covered) private var covered
+    @Environment(\.scenePhase) private var scenePhase
 
     private var tradition: Tradition { model.tradition }
     private var lang: AppLanguage { model.language }
@@ -116,9 +119,15 @@ struct HomeView: View {
             guard !Task.isCancelled else { return }
             onlineReadings = found
         }
-        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
-            today = CivilDate()
-        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in lookAtClock() }
+        .onChange(of: scenePhase) { _, phase in if phase == .active { lookAtClock() } }
+        .onAppear(perform: lookAtClock)
+    }
+
+    /** The app often stays open in the background for hours: the day and the hour to pray are those of now. */
+    private func lookAtClock() {
+        now = Date()
+        if CivilDate() != today { today = CivilDate() }
     }
 
     // MARK: Verse of the day, over the picture of the day
@@ -255,7 +264,7 @@ struct HomeView: View {
     // MARK: The three things to do
 
     private var currentHour: PrayerHour? {
-        day.flatMap { PrayerClock.current($0.hours, minutes: PrayerClock.minutesNow()) }
+        day.flatMap { PrayerClock.current($0.hours, minutes: PrayerClock.minutesNow(now)) }
     }
 
     /** The hour's time: the person's own reminder time for it, or the prayer book's. */
@@ -544,21 +553,9 @@ private struct PlanCard: View {
         let active = model.progress.activePlan
         if let active, let plan = model.content.plan(active.planId) {
             let total = model.content.planDays(plan, model.tradition, lang).count
-            let next = PlanEngine.nextDay(total, completed: active.completedDays)
             VStack(alignment: .leading, spacing: 6) {
                 header
-                AgapeCard(action: { nav.open(.plan(plan.id)) }) {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(plan.title[lang]).textRole(theme.type.headlineSmall).foregroundStyle(c.ink)
-                            Text(next.map { theme.t("plan_day_of", $0, total) } ?? theme.t("plan_finished"))
-                                .textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
-                            ProgressLine(value: Double(active.completedDays.count) / Double(max(total, 1))).padding(.top, 10)
-                        }
-                        Spacer(minLength: 12)
-                        Image(systemName: "chevron.right").foregroundStyle(c.inkFaint)
-                    }
-                }
+                MyPlanCard(plan: plan, progress: active, total: total)
             }
         } else if let rec = model.content.recommendedPlan(model.tradition, CivilDate()) {
             // Without a plan being followed, Home offers the one for this period of the church year.

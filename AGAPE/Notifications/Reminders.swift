@@ -90,7 +90,7 @@ enum Reminders {
      * total never passes iOS's limit of 64 pending notifications (above it iOS silently drops the rest).
      */
     static func customBudget(hours: Int, verses: Bool, streak: Bool, inactivity: Bool, plan: Bool = false) -> Int {
-        max(0, pendingLimit - hours - (verses ? verseDays : 0) - (streak ? streakDays : 0) - (inactivity ? 1 : 0) - (plan ? 1 : 0))
+        max(0, pendingLimit - hours - (verses ? verseDays : 0) - (streak ? streakDays : 0) - (inactivity ? 1 : 0) - (plan ? PlanReminder.identifiers.count : 0))
     }
     /** The Bible and the progress for the verse and streak notifications, handed over when the app starts. */
     private static var bible: BibleRepository?
@@ -223,7 +223,7 @@ enum Reminders {
                 note.title = reminder.label.isEmpty ? L("moment_default", lang) : reminder.label
                 note.body = L("notif_hour_text", lang)
                 note.sound = bell
-                note.userInfo = ["link": "agape://home"]
+                note.userInfo = ["link": "agape://prayer"]
                 let trigger = UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: reminder.hour, minute: reminder.minute), repeats: true)
                 add(UNNotificationRequest(identifier: customPrefix + reminder.id, content: note, trigger: trigger))
             }
@@ -252,6 +252,8 @@ enum Reminders {
             let note = UNMutableNotificationContent()
             note.title = L("notif_inactive_title", lang)
             note.body = L("notif_inactive_text", lang)
+            // No sound and no lit screen, as Android's channel of low importance.
+            note.interruptionLevel = .passive
             note.userInfo = ["link": "agape://home"]
             let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: at)
             add(UNNotificationRequest(identifier: inactiveId, content: note, trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)))
@@ -279,7 +281,7 @@ enum Reminders {
             note.title = (lang == .dutch ? "Vers van de dag · " : "Verse of the day · ") + content.passageLabel(ref, lang)
             note.body = text.isEmpty ? (lang == .dutch ? "Open AGAPE voor het vers van vandaag." : "Open AGAPE for today's verse.") : text
             note.sound = .default
-            note.userInfo = ["link": "agape://bible/\(ref.book)/\(ref.chapter)?verse=\(ref.startVerse ?? 1)"]
+            note.userInfo = ["link": "agape://bible/\(ref.book)/\(ref.chapter)?verse=\(ref.startVerse ?? 0)"]
             let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
             let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
             requests.append(UNNotificationRequest(identifier: versePrefix + day.description, content: note, trigger: trigger))
@@ -339,13 +341,16 @@ enum Reminders {
      */
     static func syncPlanReminder(settings: SettingsStore, content: ContentRepository) {
         tell { center in
-            center.removePendingNotificationRequests(withIdentifiers: [PlanReminder.identifier])
-            center.removeDeliveredNotifications(withIdentifiers: [PlanReminder.identifier])
+            center.removePendingNotificationRequests(withIdentifiers: PlanReminder.identifiers)
+            center.removeDeliveredNotifications(withIdentifiers: PlanReminder.identifiers)
         }
         schedulePlan(settings: settings, content: content)
     }
 
-    /** The daily reminder of the plan being followed, at its time, opening that plan; switched off when nothing is due. */
+    /**
+     * The daily reminder of the plan being followed, at its time, opening that plan; quiet today once a day of it was
+     * read, and switched off when nothing is due.
+     */
     private static func schedulePlan(settings: SettingsStore, content: ContentRepository) {
         guard let planId = settings.planReminderPlan else { return }
         guard let progress, PlanReminder.isDue(planId, progress.plans), let plan = content.plan(planId) else {
@@ -361,9 +366,16 @@ enum Reminders {
         note.body = next.map { L("notif_plan_text", lang, $0, plan.title[lang]) } ?? plan.title[lang]
         note.sound = .default
         note.userInfo = ["link": PlanReminder.deepLink(planId)]
-        let minutes = settings.planReminderMinutes
-        let trigger = UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: minutes / 60, minute: minutes % 60), repeats: true)
-        add(UNNotificationRequest(identifier: PlanReminder.identifier, content: note, trigger: trigger))
+        let now = Date()
+        let rings = PlanReminder.rings(
+            minutes: settings.planReminderMinutes,
+            readToday: PlanReminder.readOn(planId, progress.activity, day: Streaks.dayNumber(now)),
+            today: now, calendar: .current
+        )
+        for (id, ring) in zip(PlanReminder.identifiers, rings) {
+            let trigger = UNCalendarNotificationTrigger(dateMatching: ring.at, repeats: ring.repeats)
+            add(UNNotificationRequest(identifier: id, content: note, trigger: trigger))
+        }
     }
 
     private static var bell: UNNotificationSound { UNNotificationSound(named: UNNotificationSoundName(bellFile)) }
@@ -392,7 +404,7 @@ enum Reminders {
         note.title = L("notif_test_title", language)
         note.body = L("notif_test_text", language)
         note.sound = bell
-        note.userInfo = ["link": "agape://home"]
+        note.userInfo = ["link": "agape://prayer"]
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 3, repeats: false)
         try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "agape.test", content: note, trigger: trigger))
     }

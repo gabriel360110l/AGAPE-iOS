@@ -98,4 +98,20 @@ final class PlacesTests: XCTestCase {
         nav.handle(URL(string: "agape://home")!)
         XCTAssertEqual(nav.place, LastPlace(tab: .home, pages: []))
     }
+
+    func testALinkToPrayerOpensTheTabItselfOrItsHour() {
+        let nav = Navigation(LastPlace(tab: .prayer, pages: [.struggles]))
+        nav.handle(URL(string: "agape://prayer")!)
+        XCTAssertEqual(nav.place, LastPlace(tab: .prayer, pages: []))
+        nav.handle(URL(string: "agape://prayer/vespers")!)
+        XCTAssertEqual(nav.place, LastPlace(tab: .prayer, pages: [.hour("vespers")]))
+    }
+
+    func testAnOldLinkToPsalm151OpensItsNewPlace() {
+        let nav = Navigation()
+        nav.handle(URL(string: "agape://bible/PS2/1?verse=4")!)
+        XCTAssertEqual(nav.place, LastPlace(tab: .bible, pages: [.reader(book: "PSA", chapter: 151, verse: 4)]))
+        nav.handle(URL(string: "agape://bible/JHN/3?verse=16")!)
+        XCTAssertEqual(nav.place, LastPlace(tab: .bible, pages: [.reader(book: "JHN", chapter: 3, verse: 16)]))
+    }
 }

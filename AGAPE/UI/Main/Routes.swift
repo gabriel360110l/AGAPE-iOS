@@ -98,7 +98,7 @@ final class Navigation {
     /** Back to the current tab's own page. */
     func popToRoot() { self[tab] = [] }
 
-    /** agape://bible/JHN/3?verse=16, agape://home, agape://prayer/vespers, agape://rope, agape://plan/bible-1y */
+    /** agape://bible/JHN/3?verse=16, agape://home, agape://prayer, agape://prayer/vespers, agape://rope, agape://plan/bible-1y */
     func handle(_ url: URL) {
         guard url.scheme == "agape" else { return }
         let parts = url.pathComponents.filter { $0 != "/" }
@@ -112,7 +112,7 @@ final class Navigation {
             prayer = [.fasting]
         case "prayer":
             tab = .prayer
-            if let id = parts.first { prayer = [.hour(id)] }
+            prayer = parts.first.map { [.hour($0)] } ?? []
         case "rope":
             tab = .prayer
             prayer = [.chotki]
@@ -124,7 +124,9 @@ final class Navigation {
             tab = .bible
             if parts.count >= 2, let chapter = Int(parts[1]) {
                 let verse = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "verse" }?.value.flatMap(Int.init) ?? 0
-                bible = [.reader(book: parts[0].uppercased(), chapter: chapter, verse: verse)]
+                // A link may still name the old book Psalm 151.
+                let book = parts[0].uppercased()
+                bible = [.reader(book: Psalm151.book(book), chapter: Psalm151.chapter(book, chapter), verse: verse)]
             }
         default: break
         }

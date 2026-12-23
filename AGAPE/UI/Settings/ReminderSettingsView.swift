@@ -298,6 +298,7 @@ struct CustomReminderSheet: View {
             Form {
                 Group {
                     TextField(theme.t("day_moment_name"), text: $label)
+                        .onChange(of: label) { _, new in if new.count > 40 { label = String(new.prefix(40)) } }
                     DatePicker(dutch ? "Tijdstip" : "Time", selection: $time, displayedComponents: .hourAndMinute)
                         .datePickerStyle(.wheel)
                 }
@@ -316,7 +317,7 @@ struct CustomReminderSheet: View {
         .agapeSheetBackground()
         .onAppear {
             label = existing?.label ?? ""
-            let h = existing?.hour ?? 8, m = existing?.minute ?? 0
+            let h = existing?.hour ?? 12, m = existing?.minute ?? 0
             time = Calendar.current.date(bySettingHour: h, minute: m, second: 0, of: Date()) ?? Date()
         }
     }
@@ -325,7 +326,7 @@ struct CustomReminderSheet: View {
         let parts = Calendar.current.dateComponents([.hour, .minute], from: time)
         let clean = label.trimmingCharacters(in: .whitespaces)
         let reminder = CustomReminder(id: existing?.id ?? String(UUID().uuidString.prefix(8)).lowercased(),
-                                      hour: parts.hour ?? 8, minute: parts.minute ?? 0,
+                                      hour: parts.hour ?? 12, minute: parts.minute ?? 0,
                                       label: clean)
         let s = model.settings
         s.customReminders = s.customReminders.filter { !$0.hasPrefix(reminder.id + "|") }.union([reminder.encoded])
