@@ -147,17 +147,20 @@ final class PagesTests: XCTestCase {
     // MARK: Every page
 
     func testEveryPageOpensForTheEasternOrthodox() async throws { try await openAll(.easternOrthodox) }
-    func testEveryPageOpensForTheOrientalOrthodox() async throws { try await openAll(.orientalOrthodox, dark: true) }
-    func testEveryPageOpensForCatholics() async throws { try await openAll(.catholic, language: .english, glass: false) }
+    func testEveryPageOpensForTheOrientalOrthodox() async throws { try await openAll(.orientalOrthodox, dark: true, used: true) }
+    func testEveryPageOpensForCatholics() async throws { try await openAll(.catholic, language: .english, glass: false, used: true) }
 
-    private func openAll(_ tradition: Tradition, language: AppLanguage = .dutch, dark: Bool = false, glass: Bool = true) async throws {
-        let stage = try Stage(tradition, language: language, dark: dark, glass: glass)
+    private func openAll(_ tradition: Tradition, language: AppLanguage = .dutch, dark: Bool = false, glass: Bool = true,
+                         used: Bool = false) async throws {
+        let stage = try Stage(tradition, language: language, dark: dark, glass: glass, used: used)
         defer { stage.close() }
         let nav = stage.model.nav
-        for tab in [AppTab.home, .bible, .prayer, .calendar] {
+        for (i, tab) in [AppTab.home, .bible, .prayer, .calendar].enumerated() {
             nav.tab = tab
             let seen = await stage.wait({ stage.edges() }, until: { $0 > Stage.something })
             XCTAssertGreaterThan(seen, Stage.something, "\(tradition): the \(tab) tab stays empty")
+            await stage.rest()
+            stage.picture("page-\(tradition)-0\(i + 1)-\(tab)")
         }
         for (i, page) in try pages(tradition, stage.model.content).enumerated() {
             try await open(page, on: stage, picture: "page-\(tradition)-\(i + 10)-\(shortName(page))")

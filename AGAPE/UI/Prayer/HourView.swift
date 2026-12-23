@@ -270,7 +270,7 @@ private struct HourModeSwitch: View {
 }
 
 /** What the short version leaves out, before the first switch; "do not show again" is remembered. */
-private struct ShortPrayerNotice: View {
+struct ShortPrayerNotice: View {
     @Environment(\.agape) private var theme
     let onConfirm: (Bool) -> Void
     let onCancel: () -> Void

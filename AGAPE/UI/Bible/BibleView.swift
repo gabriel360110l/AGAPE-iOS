@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /**
  * The Bible tab (BibleScreen.kt): the books of the chosen Church's canon as a grid of painted cards in reading order,
@@ -81,11 +82,8 @@ struct BibleView: View {
             .padding(.horizontal, 16)
 
             if tab == .books && query.trimmingCharacters(in: .whitespaces).isEmpty {
-                Picker("", selection: $section) {
-                    ForEach(BookSection.allCases, id: \.self) { s in Text(theme.t(s.labelKey)).tag(s) }
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal, 16)
+                SectionPicker(titles: BookSection.allCases.map { theme.t($0.labelKey) }, section: $section)
+                    .padding(.horizontal, 16)
             }
             if tab == .books && searching {
                 HStack(spacing: 8) {
@@ -176,6 +174,52 @@ enum BookSection: CaseIterable, Hashable {
         case .gospels: return books.filter { gospelBooks.contains($0.id) }
         case .ot: return books.filter { $0.testament == .OT }
         case .nt: return books.filter { $0.testament == .NT }
+        }
+    }
+}
+
+/**
+ * The parts of the Bible, each as wide as its name asks (as SegmentedTabs on Android). SwiftUI's own picker makes them all
+ * alike, and on a narrow iPhone "Nieuwe Testament" then loses its end.
+ */
+private struct SectionPicker: UIViewRepresentable {
+    /** The names of `BookSection.allCases`. */
+    let titles: [String]
+    @Binding var section: BookSection
+
+    func makeCoordinator() -> Coordinator { Coordinator(section: $section) }
+
+    func makeUIView(context: Context) -> UISegmentedControl {
+        let control = UISegmentedControl()
+        control.apportionsSegmentWidthsByContent = true
+        control.addTarget(context.coordinator, action: #selector(Coordinator.choose), for: .valueChanged)
+        return control
+    }
+
+    func updateUIView(_ control: UISegmentedControl, context: Context) {
+        context.coordinator.section = $section
+        let shown = (0..<control.numberOfSegments).map { control.titleForSegment(at: $0) ?? "" }
+        if shown != titles {
+            control.removeAllSegments()
+            for (i, title) in titles.enumerated() { control.insertSegment(withTitle: title, at: i, animated: false) }
+        }
+        let chosen = BookSection.allCases.firstIndex(of: section) ?? 0
+        if control.selectedSegmentIndex != chosen { control.selectedSegmentIndex = chosen }
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView control: UISegmentedControl, context: Context) -> CGSize? {
+        let own = control.intrinsicContentSize
+        return CGSize(width: proposal.width ?? own.width, height: own.height)
+    }
+
+    @MainActor
+    final class Coordinator: NSObject {
+        var section: Binding<BookSection>
+
+        init(section: Binding<BookSection>) { self.section = section }
+
+        @objc func choose(_ control: UISegmentedControl) {
+            section.wrappedValue = BookSection.allCases[control.selectedSegmentIndex]
         }
     }
 }
@@ -310,7 +354,7 @@ private struct PathLink: View {
 }
 
 /** The chapters of one book as a grid of numbers: read chapters tinted. */
-private struct ChapterPickerSheet: View {
+struct ChapterPickerSheet: View {
     @Environment(\.agape) private var theme
     let book: Book
     let read: Set<Int>
@@ -358,7 +402,7 @@ private struct ChapterPickerSheet: View {
 }
 
 /** What used to stand on the page itself: how the books are marked, and the plans. */
-private struct BibleInfoSheet: View {
+struct BibleInfoSheet: View {
     @Environment(\.agape) private var theme
 
     var body: some View {

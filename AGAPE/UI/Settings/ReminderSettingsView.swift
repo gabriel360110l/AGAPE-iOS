@@ -283,7 +283,7 @@ private struct HourReminderRow: View {
 }
 
 /** Add or change an own reminder: a label and a time. */
-private struct CustomReminderSheet: View {
+struct CustomReminderSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
     @Environment(\.dismiss) private var dismiss
@@ -345,7 +345,7 @@ func clockText(_ minutes: Int) -> String {
 }
 
 /** Where the sun times are computed for: the phone's rough location, or one of the cities (PlaceDialog on Android). */
-private struct PlaceSheet: View {
+struct PlaceSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
     @Environment(\.dismiss) private var dismiss

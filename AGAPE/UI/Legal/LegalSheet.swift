@@ -29,7 +29,7 @@ struct LegalView: View {
                     if block.hasPrefix("## ") {
                         Text(block.dropFirst(3)).textRole(theme.type.titleLarge).foregroundStyle(c.ink).padding(.top, 12)
                     } else if block.hasPrefix("# ") {
-                        Text(block.dropFirst(2)).textRole(theme.type.headlineMedium).foregroundStyle(c.ink)
+                        Text(block.dropFirst(2)).textRole(theme.type.headlineMedium).foregroundStyle(c.ink).largeTitle()
                     } else {
                         Text(block).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
                             .fixedSize(horizontal: false, vertical: true)
@@ -39,8 +39,7 @@ struct LegalView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
         }
-        .navigationTitle(theme.t(titleKey))
-        .navigationBarTitleDisplayMode(.inline)
+        .titleInBar(theme.t(titleKey))
     }
 }
 

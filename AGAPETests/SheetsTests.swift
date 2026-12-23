@@ -66,6 +66,83 @@ final class SheetsTests: XCTestCase {
         try await look(at: stage, "hour-counter")
     }
 
+    func testThePagesOfTheProfile() async throws {
+        let pages: [(name: String, page: AnyView)] = [
+            ("medals", AnyView(AchievementsView())), ("activity", AnyView(ActivityView())), ("saved", AnyView(SavedView { _ in })),
+            ("privacy", AnyView(LegalView(doc: "privacy").glowGround())), ("sign-in", AnyView(SignInView())),
+        ]
+        for (name, page) in pages {
+            let stage = try Stage(dark: name == "medals" || name == "saved", auth: realAccounts()) { model in
+                Stage.use(model)
+                return NavigationStack { page }
+            }
+            defer { stage.close() }
+            try await look(at: stage, "profile-\(name)")
+        }
+    }
+
+    func testWhatATapOpens() async throws {
+        let content = ContentRepository()
+        let book = try XCTUnwrap(content.prayerBook(.easternOrthodox))
+        let genesis = try XCTUnwrap(content.canon(.easternOrthodox, .dutch).first)
+        try await open("tap-chapters") { ChapterPickerSheet(book: genesis, read: Set(1...12)) { _ in } }
+        try await open("tap-bible-info") { BibleInfoSheet() }
+        try await open("tap-calendar-info", dark: true) { CalendarInfoSheet(tradition: .orientalOrthodox) }
+        try await open("tap-prayer-intro") { PrayerIntroSheet(title: book.book[.dutch], intro: book.intro[.dutch], onEnable: {}, onLater: {}) }
+        try await open("tap-short-prayer", dark: true) { ShortPrayerNotice(onConfirm: { _ in }, onCancel: {}) }
+        try await open("tap-reminder") { CustomReminderSheet(existing: nil) }
+        try await open("tap-place") { PlaceSheet() }
+    }
+
+    /** That sheet, opened over an empty page. */
+    private func open<Sheet: View>(_ name: String, dark: Bool = false, @ViewBuilder _ sheet: @escaping () -> Sheet) async throws {
+        let stage = try Stage(dark: dark) { _ in AmbientBackground().sheet(isPresented: .constant(true)) { sheet() } }
+        defer { stage.close() }
+        try await look(at: stage, name)
+    }
+
+    func testAVerseWithANote() async throws {
+        let verse = try await john316()
+        let stage = try Stage(dark: true) { model in
+            Stage.use(model)
+            return VerseSheet(verse: verse, openReference: { _, _, _ in }, openMeaning: {}).background(AmbientBackground())
+        }
+        defer { stage.close() }
+        try await look(at: stage, "tap-verse-note")
+    }
+
+    /** Dark on purpose, so it has few sharp edges. */
+    func testQuietMode() async throws {
+        let counter = CounterState(100, .wrap)
+        let stage = try Stage { model in
+            counter.open(model.settings, kept: PrayerCount(100, 33), seconds: 0, marker: { _ in false }, save: { _ in }, onComplete: {})
+            return QuietCounter(counter: counter, headline: "33", detail: "van 100", text: "Heer Jezus Christus, Zoon van God, ontferm U over mij, zondaar.",
+                                description: "") {}
+        }
+        defer { stage.close() }
+        await stage.rest()
+        stage.picture("tap-quiet")
+        XCTAssertGreaterThan(stage.edges(), 10)
+    }
+
+    func testTheTour() async throws {
+        let stage = try Stage { model in
+            model.settings.tourSeen = []
+            return MainTabView()
+        }
+        defer { stage.close() }
+        try await look(at: stage, "tap-tour")
+    }
+
+    func testTheRosaryPrayedToItsEnd() async throws {
+        let all = Rosary.steps.count
+        DailyCounts.save(RosaryView.id, PrayerCount(all, all))
+        defer { UserDefaults.standard.removeObject(forKey: "count.\(RosaryView.id)") }
+        let stage = try Stage(.catholic) { _ in NavigationStack { RosaryView().plainGround() } }
+        defer { stage.close() }
+        try await look(at: stage, "tap-rosary-end")
+    }
+
     func testTheFirstSteps() async throws {
         let steps: [(name: String, done: (SettingsStore) -> Void)] = [
             ("first-welcome", { _ in }),

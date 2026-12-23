@@ -189,6 +189,8 @@ private struct StepCard: View {
     let set: MysterySet
     let openPassage: (Passage) -> Void
     @Binding var expanded: Bool
+    /** The first lines leave a part of a prayer out, so there is more to show. */
+    @State private var cut = false
 
     var body: some View {
         let c = theme.colors
@@ -199,14 +201,14 @@ private struct StepCard: View {
             }
             ForEach(Array(Rosary.shown(step, fatima: model.settings.rosaryFatima).enumerated()), id: \.offset) { i, p in
                 Text(p.title[lang]).textRole(theme.type.titleSmall).foregroundStyle(c.primary).padding(.top, i == 0 ? 0 : 14)
-                Text(p.text[lang]).textRole(theme.type.scripture).foregroundStyle(c.ink)
-                    .lineLimit(expanded ? nil : 3)
-                    .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
+                PrayerText(text: p.text[lang], whole: expanded) { cut = true }.padding(.top, 4)
             }
-            Button(theme.t(expanded ? "rosary_text_less" : "rosary_text_more")) {
-                withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() }
+            if expanded || cut {
+                Button(theme.t(expanded ? "rosary_text_less" : "rosary_text_more")) {
+                    withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() }
+                }
+                .quietButton().padding(.top, 8)
             }
-            .quietButton().padding(.top, 8)
             if let d = step.decade { meditation(d) }
         }
     }
@@ -226,6 +228,30 @@ private struct StepCard: View {
         if set == .glorious && decade == 3 {
             Text(theme.t("rosary_assumption_note")).textRole(theme.type.bodySmall).foregroundStyle(c.inkFaint).padding(.top, 6)
         }
+    }
+}
+
+/** A prayer, `whole` or its first three lines. */
+private struct PrayerText: View {
+    @Environment(\.agape) private var theme
+    let text: String
+    let whole: Bool
+    /** Called when those three lines leave a part of it out. */
+    let onCut: () -> Void
+
+    var body: some View {
+        let all = Text(text).textRole(theme.type.scripture).foregroundStyle(theme.colors.ink)
+        all
+            .lineLimit(whole ? nil : 3)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                // Does all of it fit in the room of what is shown?
+                ViewThatFits(in: .vertical) {
+                    all.hidden()
+                    Color.clear.onAppear(perform: onCut)
+                }
+            }
     }
 }
 

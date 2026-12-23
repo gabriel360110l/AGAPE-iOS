@@ -269,7 +269,7 @@ struct QuickSettingsView: View {
  * Signing in after starting without an account (SignInScreen.kt). The progress made on this phone stays and is merged into
  * the account; the page closes itself once the sign-in succeeds.
  */
-private struct SignInView: View {
+struct SignInView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
     @Environment(\.dismiss) private var dismiss

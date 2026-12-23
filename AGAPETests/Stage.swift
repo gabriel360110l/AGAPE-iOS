@@ -17,8 +17,35 @@ final class Stage {
     nonisolated static let smallPhone = CGSize(width: 375, height: 709)
 
     convenience init(_ tradition: Tradition = .easternOrthodox, language: AppLanguage = .dutch, dark: Bool = false, glass: Bool = true,
-                     size: CGSize? = nil) throws {
-        try self.init(tradition, language: language, dark: dark, glass: glass, size: size) { _ in MainTabView() }
+                     size: CGSize? = nil, used: Bool = false) throws {
+        try self.init(tradition, language: language, dark: dark, glass: glass, size: size) { model in
+            if used { Stage.use(model) }
+            return MainTabView()
+        }
+    }
+
+    /** Some weeks of reading and praying: a book read, one begun, a plan under way, and something of all that is kept. */
+    static func use(_ model: AppModel) {
+        let kept = model.progress
+        for chapter in 1...50 { kept.markChapterRead("GEN", chapter, title: "Genesis \(chapter)") }
+        for chapter in 1...9 { kept.markChapterRead("EXO", chapter, title: "Exodus \(chapter)") }
+        kept.saveQuizResult("chapter:GEN.1", score: 5, total: 5, passed: true, title: "Genesis 1")
+        if let plan = model.content.plans.first {
+            let title = plan.title[model.language], days = model.content.planDays(plan, model.tradition, model.language).count
+            kept.startPlan(plan.id)
+            for day in 1...9 { kept.completePlanDay(plan.id, day, totalDays: days, title: "\(title) · \(day)") }
+            kept.savePlanNote(plan.id, 9, "Volg Mij.", title: "\(title) · 9")
+        }
+        for (i, verse) in [16, 17, 21].enumerated() {
+            let ref = VerseRef(book: "JHN", chapter: 3, verse: verse), title = "Johannes 3:\(verse)"
+            kept.setBookmark(ref, true, title: title)
+            kept.setHighlight(ref, i, title: title)
+        }
+        kept.saveNote(VerseRef(book: "JHN", chapter: 3, verse: 16), "Gelezen op de eerste dag van het jaar.", title: "Johannes 3:16")
+        if let hour = model.content.prayerBook(model.tradition)?.hours.last {
+            kept.markHourPrayed(ref: "hour:\(hour.id)", title: hour.name[model.language])
+            kept.setFavorite("hour:\(hour.id)", true)
+        }
     }
 
     /** `page` may still change the settings it is shown with. */
@@ -50,6 +77,7 @@ final class Stage {
     }
 
     func close() {
+        window.rootViewController?.dismiss(animated: false)
         window.isHidden = true
         window.rootViewController = nil
     }

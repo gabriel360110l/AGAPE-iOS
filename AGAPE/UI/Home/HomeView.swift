@@ -75,6 +75,7 @@ struct HomeView: View {
         .ignoresSafeArea(edges: .top)
         .toolbar(.hidden, for: .navigationBar)
         // The photograph is dark in every style, so the clock is light on it; past it, the page fades out behind the clock.
+        .noTopEdge()
         .background(LightClock(on: behindClock != .page && onScreen))
         .overlay {
             ZStack {

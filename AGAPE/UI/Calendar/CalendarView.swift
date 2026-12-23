@@ -373,7 +373,7 @@ private struct YourDay: View {
 }
 
 /** What the marks mean and which calendar the second date is (CalendarInfoSheet). */
-private struct CalendarInfoSheet: View {
+struct CalendarInfoSheet: View {
     @Environment(\.agape) private var theme
     let tradition: Tradition
 

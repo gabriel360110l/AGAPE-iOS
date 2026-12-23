@@ -163,7 +163,7 @@ private struct ShortcutCard: View {
 }
 
 /** First visit: what the hours are, and an invitation to turn on reminders. */
-private struct PrayerIntroSheet: View {
+struct PrayerIntroSheet: View {
     @Environment(\.agape) private var theme
     let title: String
     let intro: String

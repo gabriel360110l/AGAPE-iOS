@@ -67,7 +67,7 @@ extension ChapterScene {
     }
 }
 
-/** A painting from Content/bible_art, cropped to fill, with the dusk veil at night. */
+/** A painting from Content/bible_art, cropped to fill the place it is given and no more, with the dusk veil at night. */
 struct BibleArtImage: View {
     @Environment(\.agape) private var theme
     let path: String
@@ -78,19 +78,18 @@ struct BibleArtImage: View {
 
     var body: some View {
         let c = theme.colors
-        ZStack {
-            if let image = image ?? BibleArt.cached(path) {
-                Image(uiImage: image).resizable().scaledToFill()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .clipped()
-            } else {
-                // While the painting is read, and for a book without one: the card's own sunken colour.
-                Rectangle().fill(c.surfaceSunken)
+        // The card's own sunken colour, for while the painting is read and for a book without one. The painting lies over
+        // it: beside it, it would ask for all of its own width and make the card wider than its column.
+        c.surfaceSunken
+            .overlay {
+                if let image = image ?? BibleArt.cached(path) {
+                    Image(uiImage: image).resizable().scaledToFill().allowsHitTesting(false)
+                }
             }
-            if c.isDark { Rectangle().fill(BibleArt.dusk.opacity(nightVeil)) }
-        }
-        .accessibilityHidden(true)
-        .task(id: path) { image = await BibleArt.load(path) }
+            .overlay { if c.isDark { BibleArt.dusk.opacity(nightVeil) } }
+            .clipped()
+            .accessibilityHidden(true)
+            .task(id: path) { image = await BibleArt.load(path) }
     }
 }
 

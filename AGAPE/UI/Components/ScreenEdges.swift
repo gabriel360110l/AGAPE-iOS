@@ -9,11 +9,9 @@ struct BottomVeil: View {
     @Environment(\.agape) private var theme
     /** How far it reaches up into the page, above the safe area. */
     let reach: CGFloat
-    /** The point where it hides `half` of the page, as a share of that reach from its top. */
+    /** The point where it hides `half` of the page, as a share of that reach from its top; from the safe area down it hides all. */
     var knee: CGFloat = 0.5
-    /** How much of the page it hides at that point, and from the safe area down. */
-    let half: Double
-    let foot: Double
+    var half: Double = 1
 
     var body: some View {
         let ground = theme.colors.background
@@ -22,7 +20,7 @@ struct BottomVeil: View {
             let share = reach / max(reach + under, 1)
             let stops: [Gradient.Stop] = [
                 .init(color: ground.opacity(0), location: 0), .init(color: ground.opacity(half), location: share * knee),
-                .init(color: ground.opacity(foot), location: share), .init(color: ground.opacity(foot), location: 1),
+                .init(color: ground, location: share), .init(color: ground, location: 1),
             ]
             LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
                 .frame(height: reach + under)
@@ -49,6 +47,12 @@ extension View {
     func softTopEdge() -> some View { modifier(SoftTopEdge()) }
 
     /**
+     * Nothing of the system's at the top of this page. It takes the light page for what lies there, and laid a pale haze
+     * over the dark photograph on Home, or a solid strip with "Reduce Transparency" on: the white clock was lost in it.
+     */
+    func noTopEdge() -> some View { modifier(NoTopEdge()) }
+
+    /**
      * The page's main buttons, fixed at its foot. What scrolls down to them fades into the page just above them, so no text
      * runs on beside or behind their words, and the page does not stop at an edge either.
      */
@@ -64,7 +68,7 @@ extension View {
                         GeometryReader { geo in
                             let fade: CGFloat = 28
                             let reach = geo.size.height + fade
-                            BottomVeil(reach: reach, knee: fade / reach, half: 1, foot: 1)
+                            BottomVeil(reach: reach, knee: fade / reach)
                         }
                     }
             }
@@ -76,6 +80,16 @@ private struct SoftTopEdge: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 27.2, *) {
             content.scrollEdgeEffectStyle(.soft, for: .top)
+        } else {
+            content
+        }
+    }
+}
+
+private struct NoTopEdge: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.scrollEdgeEffectHidden(true, for: .top)
         } else {
             content
         }

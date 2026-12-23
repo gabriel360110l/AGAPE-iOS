@@ -253,11 +253,7 @@ private struct TabBarVeil: View {
     @Environment(\.agape) private var theme
 
     var body: some View {
-        if theme.glass {
-            BottomVeil(reach: 36, half: 0.5, foot: 0.97)
-        } else {
-            BottomVeil(reach: 24, half: 0.6, foot: 1)
-        }
+        BottomVeil(reach: theme.glass ? 36 : 24, half: theme.glass ? 0.5 : 0.6)
     }
 }
 
