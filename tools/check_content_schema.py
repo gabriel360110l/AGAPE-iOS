@@ -178,6 +178,15 @@ def main():
         for m in re.finditer(r'(?:\bt|\bL)\(\s*"([a-z][a-z0-9]*_[a-z0-9_]+)"', f.read_text()):
             if m.group(1) not in known:
                 missing.add(f"{m.group(1)} ({f.name})")
+    # Some reach it by way of a list or a variable: in the screens, whatever looks like a key is one, except in a
+    # comment, as the name under which something is kept, and as a word of the lectionary (`case "first_reading"`).
+    for f in (ROOT / "AGAPE" / "UI").rglob("*.swift"):
+        for line in f.read_text().splitlines():
+            if re.search(r'^\s*(\*|//|/\*|case ")|forKey: "|Key = "|\b(read|write)\(', line):
+                continue
+            for key in re.findall(r'"([a-z][a-z0-9]*(?:_[a-z0-9]+)+)"', line):
+                if key not in known:
+                    missing.add(f"{key} ({f.name})")
     for k in sorted(missing):
         print("NO TEXT ", k)
     if missing:

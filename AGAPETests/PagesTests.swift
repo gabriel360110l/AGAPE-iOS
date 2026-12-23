@@ -56,6 +56,22 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(stage.reading?.verse, 20)
     }
 
+    /** In other letters every verse stands elsewhere; the one being read stays at the top of the page. */
+    func testOtherLettersKeepTheVerse() async throws {
+        let stage = try Stage()
+        defer { stage.close() }
+        stage.model.nav.tab = .bible
+        stage.model.nav.open(.reader(book: "PSA", chapter: 119, at: 60))
+        _ = await stage.wait({ stage.reading }, until: { $0 != nil })
+        let usual = stage.scrolled
+        for size in [1.15, 1.6] {
+            stage.model.settings.fontScale = size
+            try await Task.sleep(for: .seconds(2))
+            XCTAssertEqual(stage.reading?.verse, 60, "at \(size)")
+        }
+        XCTAssertGreaterThan(stage.scrolled, usual * 1.5, "the verses before it take more room")
+    }
+
     func testAnotherPartOfTheMeaningStartsAtItsTop() async throws {
         let stage = try Stage()
         defer { stage.close() }
@@ -150,20 +166,32 @@ final class PagesTests: XCTestCase {
     func testEveryPageOpensForTheOrientalOrthodox() async throws { try await openAll(.orientalOrthodox, dark: true, used: true) }
     func testEveryPageOpensForCatholics() async throws { try await openAll(.catholic, language: .english, glass: false, used: true) }
 
+    /** On a phone set to very large letters, where the app takes its own largest. */
+    func testEveryPageOpensInTheLargestLetters() async throws {
+        try await openAll(.easternOrthodox, letters: .accessibilityExtraLarge, used: true)
+    }
+
     private func openAll(_ tradition: Tradition, language: AppLanguage = .dutch, dark: Bool = false, glass: Bool = true,
-                         used: Bool = false) async throws {
-        let stage = try Stage(tradition, language: language, dark: dark, glass: glass, used: used)
+                         letters: UIContentSizeCategory? = nil, used: Bool = false) async throws {
+        let stage = try Stage(tradition, language: language, dark: dark, glass: glass, letters: letters, used: used)
         defer { stage.close() }
         let nav = stage.model.nav
+        let name = letters == nil ? "page-\(tradition)" : "big"
         for (i, tab) in [AppTab.home, .bible, .prayer, .calendar].enumerated() {
             nav.tab = tab
             let seen = await stage.wait({ stage.edges() }, until: { $0 > Stage.something })
             XCTAssertGreaterThan(seen, Stage.something, "\(tradition): the \(tab) tab stays empty")
             await stage.rest()
-            stage.picture("page-\(tradition)-0\(i + 1)-\(tab)")
+            stage.picture("\(name)-0\(i + 1)-\(tab)")
+            // Larger letters make longer pages.
+            for (part, share) in [("b", 0.35), ("c", 0.7), ("d", 1)] where letters != nil {
+                await stage.scroll(to: share)
+                await stage.rest()
+                stage.picture("\(name)-0\(i + 1)-\(tab)-\(part)")
+            }
         }
         for (i, page) in try pages(tradition, stage.model.content).enumerated() {
-            try await open(page, on: stage, picture: "page-\(tradition)-\(i + 10)-\(shortName(page))")
+            try await open(page, on: stage, picture: "\(name)-\(i + 10)-\(shortName(page))")
         }
     }
 

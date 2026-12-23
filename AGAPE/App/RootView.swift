@@ -9,6 +9,7 @@ import WidgetKit
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.colorScheme) private var systemScheme
+    @Environment(\.dynamicTypeSize) private var phoneTextSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /** The logo at the start (SplashView). It fades away once the app is `revealed`, and is then taken off. */
     @State private var splash = true
@@ -32,7 +33,9 @@ struct RootView: View {
     var body: some View {
         let s = model.settings
         let dark = isDark
-        let theme = AgapeTheme(style: model.previewStyle ?? s.currentStyle, dark: dark, fontScale: s.fontScale, language: s.language, glass: s.liquidGlass)
+        let theme = AgapeTheme(style: model.previewStyle ?? s.currentStyle, dark: dark,
+                               fontScale: AgapeTheme.fontScale(chosen: s.fontScale, phone: phoneTextSize),
+                               language: s.language, glass: s.liquidGlass)
         ZStack {
             Group {
                 if inApp {

@@ -151,7 +151,7 @@ private struct HourCard: View {
     }
 
     /** Taller with larger text, so the words keep their room; the same for every hour. */
-    private var height: CGFloat { 308 * (1 + max(0, model.settings.fontScale - 1) * 0.6) }
+    private var height: CGFloat { 308 * (1 + max(0, theme.fontScale - 1) * 0.6) }
 
     var body: some View {
         Button(action: onOpen) { face }

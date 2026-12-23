@@ -32,12 +32,15 @@ struct ReaderView: View {
     @State private var detail: Verse?
     @State private var showPicker = false
     @State private var showCard = false
+    @State private var showTextSize = false
     @State private var copied = false
 
     // All bars fold as one while reading on (ScrollFold) and open at the top, at the end, or on scrolling back.
     @State private var folded = false
     /** The chapter is being brought to its verse: that scrolling does not fold the bars. */
     @State private var placing = true
+    /** Brings the page back to its verse after the letters changed. */
+    @State private var settling: Task<Void, Never>?
     @State private var fold = ScrollFold()
     @State private var lastOffset: CGFloat = 0
     @State private var atTop = true
@@ -102,6 +105,7 @@ struct ReaderView: View {
                 onScroll(y)
             }
             .task(id: "\(pageKey).\(turn)") { await show(proxy) }
+            .onChange(of: theme.fontScale) { keepPlace(proxy) }
         }
         .plainGround()
         // The text fades out just above the bars, so no words stand between them.
@@ -155,7 +159,15 @@ struct ReaderView: View {
                             .accessibilityLabel(theme.t("meaning_title"))
                             .accessibilityHint(theme.t("meaning_open"))
                     }
-                    fontMenu
+                    Button { showTextSize = true } label: { Image(systemName: "textformat.size") }
+                        .accessibilityLabel(theme.t("settings_font_size"))
+                        // Under its button, so the text behind it keeps changing along.
+                        .popover(isPresented: $showTextSize) {
+                            TextSizeControl().padding(20).frame(width: 312)
+                                .agapeSheetBackground()
+                                .presentationCompactAdaptation(.popover)
+                                .environment(\.agape, theme)
+                        }
                 }
             }
         }
@@ -222,6 +234,24 @@ struct ReaderView: View {
         }
         model.placed = true
         if LaunchArguments.readerFolded { folded = true }
+        if LaunchArguments.textSize { showTextSize = true }
+    }
+
+    /** In other letters every verse stands elsewhere: the one being read comes back to the top of the page. */
+    private func keepPlace(_ proxy: ScrollViewProxy) {
+        let verse = track.saved
+        guard shown == pageKey, verse > 0 else { return }
+        placing = true
+        proxy.scrollTo(verse, anchor: .top)
+        settling?.cancel()
+        settling = Task {
+            // And once more when all verses have their new height.
+            try? await Task.sleep(for: .milliseconds(80))
+            guard !Task.isCancelled else { return }
+            proxy.scrollTo(verse, anchor: .top)
+            await arrived(verse)
+            if !Task.isCancelled { placing = false }
+        }
     }
 
     /** Waits a moment, and then until that verse has its place on the page (half a second at most; 0 is the title). */
@@ -244,7 +274,8 @@ struct ReaderView: View {
     /** Written down once the page stands still and when it is left, so the next launch opens the chapter at this verse. */
     private func savePlace() {
         guard shown == pageKey, !placing else { return }
-        model.places.save(ReaderPlace(openedBook: opened.book, openedChapter: opened.chapter, book: book, chapter: chapter, verse: track.topVerse))
+        track.saved = track.topVerse
+        model.places.save(ReaderPlace(openedBook: opened.book, openedChapter: opened.chapter, book: book, chapter: chapter, verse: track.saved))
     }
 
     // MARK: Folding and the read gate
@@ -318,6 +349,7 @@ struct ReaderView: View {
         verses = nil
         shown = ""
         track.tops = [:]
+        track.saved = 0
         turn += 1
     }
 
@@ -487,29 +519,6 @@ struct ReaderView: View {
         }
         .buttonStyle(.plain)
     }
-
-    private static let fontSizes: [(scale: Double, key: String)] = [
-        (0.9, "font_small"), (1.0, "font_normal"), (1.15, "font_large"), (1.3, "font_xlarge"),
-    ]
-
-    private var fontMenu: some View {
-        Menu {
-            ForEach(Self.fontSizes, id: \.scale) { size in
-                Button {
-                    model.settings.fontScale = size.scale
-                } label: {
-                    if model.settings.fontScale == size.scale {
-                        Label(theme.t(size.key), systemImage: "checkmark")
-                    } else {
-                        Text(theme.t(size.key))
-                    }
-                }
-            }
-        } label: {
-            Image(systemName: "textformat.size")
-        }
-        .accessibilityLabel(theme.t("settings_font_size"))
-    }
 }
 
 /** Where the page and its verses stand, to know which verse is at the top. Not observed: it changes with every scroll. */
@@ -518,6 +527,8 @@ private final class ReaderTrack {
     var tops: [Int: CGFloat] = [:]
     var offset: CGFloat = 0
     var movedAt = Date.distantPast
+    /** The verse that stood at the top when the page last came to rest; 0 for the title, or before that. */
+    var saved = 0
 
     /** The verse at the top of the page; 0 while the title still stands above the first. */
     var topVerse: Int { tops.filter { $0.value <= offset + 12 }.keys.max() ?? 0 }

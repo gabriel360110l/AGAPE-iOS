@@ -50,11 +50,11 @@ struct StrugglesView: View {
 
 /** Cards two by two, each pair of one height; with very large letters they stand under each other. */
 private struct StruggleTiles: View {
-    @Environment(AppModel.self) private var model
+    @Environment(\.agape) private var theme
     let struggles: [Struggle]
 
     var body: some View {
-        if model.settings.fontScale > 1.25 {
+        if theme.fontScale > 1.25 {
             ForEach(struggles) { StruggleTile(struggle: $0) }
         } else {
             ForEach(Array(stride(from: 0, to: struggles.count, by: 2)), id: \.self) { i in

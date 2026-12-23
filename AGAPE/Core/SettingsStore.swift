@@ -23,6 +23,8 @@ final class SettingsStore {
     var themeMode: ThemeMode { didSet { defaults.set(themeMode.rawValue, forKey: "theme_mode") } }
     var language: AppLanguage { didSet { defaults.set(language.rawValue, forKey: "language") } }
     var fontScale: Double { didSet { defaults.set(fontScale, forKey: "font_scale") } }
+    /** The smallest and the largest text size (FontSizeControl.kt); 1 is the usual one. */
+    static let fontScales = 0.85...1.6
     /** The opening has played on the very first launch. */
     var openingSeen: Bool { didSet { defaults.set(openingSeen, forKey: "opening_seen") } }
     /** The reader asked in Settings to see the opening once more (SettingsRepository.openingReplay). */
@@ -120,7 +122,7 @@ final class SettingsStore {
         tourSeen = Set(defaults.stringArray(forKey: "tour_seen") ?? [])
         recentSearches = defaults.stringArray(forKey: "recent_searches") ?? []
         let scale = defaults.double(forKey: "font_scale")
-        fontScale = scale == 0 ? 1 : min(max(scale, 0.85), 1.6)
+        fontScale = scale == 0 ? 1 : min(max(scale, Self.fontScales.lowerBound), Self.fontScales.upperBound)
         lastPosition = defaults.data(forKey: "last_position").flatMap { try? JSONDecoder().decode(ReadingPosition.self, from: $0) }
     }
 

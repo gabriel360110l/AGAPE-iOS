@@ -93,13 +93,12 @@ struct RopePager: View {
 
 /** The services and rules of prayer, one card each, swiped like the prayer ropes. */
 struct ServicePager: View {
-    @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
     let services: [PrayerHour]
     let open: (String) -> Void
 
     /** Taller with larger text, so the words keep their room; the same for every service. */
-    private var height: CGFloat { 210 * (1 + max(0, model.settings.fontScale - 1) * 0.8) }
+    private var height: CGFloat { 210 * (1 + max(0, theme.fontScale - 1) * 0.8) }
 
     var body: some View {
         CardPager(items: services) { service in card(service) }

@@ -157,6 +157,13 @@ page meaning-fathers bible '[{"meaning":{"book":"JHN","chapter":1,"part":1}}]' "
 page meaning-more bible '[{"meaning":{"book":"GEN","chapter":1,"part":2}}]' "${CA[@]}"
 start reader-left 7 "${ACCOUNT[@]}" "${EO[@]}" -agape_open_link "agape://bible/JHN/3?verse=16"
 start reader-again 5 "${ACCOUNT[@]}" "${EO[@]}"
+shot reader-text-size 6 "${EO[@]}" -agape_open_link "agape://bible/JHN/3" -agape_text_size YES
+
+# On a phone that is set to very large letters, those of the app are large as well.
+xcrun simctl ui "$SIM" content_size accessibility-large
+shot big-home 5 "${EO[@]}"
+shot big-reader 6 "${EO[@]}" "${DARK[@]}" -agape_open_link "agape://bible/JHN/3" -agape_text_size YES
+xcrun simctl ui "$SIM" content_size large
 
 # With "Reduce Transparency" on, iOS 26 leaves the strip of a hidden tab bar lying over the page (TabBarStrip in
 # MainTabView.swift): a page without the tabs that was still open, one opened from Home, the reader, and the tabs again

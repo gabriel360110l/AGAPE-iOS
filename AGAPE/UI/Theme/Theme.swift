@@ -5,6 +5,8 @@ struct AgapeTheme {
     let style: VisualStyle
     var colors: AgapeColors
     let type: AgapeType
+    /** How large the letters are; 1 is the usual size. */
+    let fontScale: CGFloat
     let language: AppLanguage
     /** Whether glass surfaces are drawn as Liquid Glass (the switch in Settings) or as calm solid surfaces. */
     var glass: Bool = true
@@ -13,8 +15,18 @@ struct AgapeTheme {
         self.glass = glass
         self.style = style
         self.colors = Palettes.of(style, dark: dark)
+        self.fontScale = fontScale
         self.type = AgapeType(style: style, scale: fontScale)
         self.language = language
+    }
+
+    /**
+     * The text size chosen in the app, times the one of the phone itself (as Android's `sp` does), and no smaller or larger
+     * than the app can be set to.
+     */
+    static func fontScale(chosen: Double, phone: DynamicTypeSize) -> CGFloat {
+        let both = chosen * phone.points / DynamicTypeSize.large.points
+        return CGFloat(min(max(both, SettingsStore.fontScales.lowerBound), SettingsStore.fontScales.upperBound))
     }
 
     /** Card corners per style, as on Android: soft (Navy, Olive), classical (Sacred, Plum), round and warm, or tight (Cloister). */
@@ -47,6 +59,27 @@ struct AgapeTheme {
     }
 
     static let preview = AgapeTheme(style: .navyCream, dark: false, fontScale: 1, language: .english)
+}
+
+private extension DynamicTypeSize {
+    /** The size of iOS's own reading text at this setting; `large` is the usual one. */
+    var points: Double {
+        switch self {
+        case .xSmall: 14
+        case .small: 15
+        case .medium: 16
+        case .large: 17
+        case .xLarge: 19
+        case .xxLarge: 21
+        case .xxxLarge: 23
+        case .accessibility1: 28
+        case .accessibility2: 33
+        case .accessibility3: 40
+        case .accessibility4: 47
+        case .accessibility5: 53
+        @unknown default: 17
+        }
+    }
 }
 
 /**

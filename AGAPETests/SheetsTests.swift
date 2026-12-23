@@ -23,6 +23,27 @@ final class SheetsTests: XCTestCase {
         await stage.model.auth.signOut()
     }
 
+    /** What opens over a page, on a phone set to very large letters. */
+    func testSheetsInTheLargestLetters() async throws {
+        let verse = try await john316()
+        let sheets: [(name: String, sheet: AnyView)] = [
+            ("settings", AnyView(QuickSettingsView())), ("day", AnyView(DayStatusSheet(day: CivilDate(), tradition: .easternOrthodox) {})),
+            ("verse", AnyView(VerseSheet(verse: verse, openReference: { _, _, _ in }, openMeaning: {}))),
+            ("picture", AnyView(VerseCardSheet(verses: [verse], reference: "Johannes 3:16"))),
+            ("short-prayer", AnyView(ShortPrayerNotice(onConfirm: { _ in }, onCancel: {}))),
+        ]
+        for (name, sheet) in sheets {
+            let stage = try Stage(letters: .accessibilityExtraLarge) { _ in sheet }
+            defer { stage.close() }
+            try await look(at: stage, "big-sheet-\(name)")
+            guard name == "settings" else { continue }
+            for (part, share) in [("b", 0.3), ("c", 0.6), ("d", 1)] {
+                await stage.scroll(to: share)
+                try await look(at: stage, "big-sheet-settings-\(part)")
+            }
+        }
+    }
+
     func testHelp() async throws {
         let stage = try Stage(dark: true) { _ in NavigationStack { HelpView() } }
         defer { stage.close() }
@@ -151,15 +172,18 @@ final class SheetsTests: XCTestCase {
             ("first-style", { $0.welcomeSeen = true; $0.termsAccepted = true; $0.tradition = .easternOrthodox }),
             ("first-account", { $0.welcomeSeen = true; $0.termsAccepted = true; $0.tradition = .easternOrthodox; $0.style = .navyCream }),
         ]
+        let phones: [(name: String, size: CGSize?, letters: UIContentSizeCategory?)] = [
+            ("", nil, nil), ("small-", Stage.smallPhone, nil), ("big-", nil, .accessibilityExtraLarge),
+        ]
         for step in steps {
-            for small in [false, true] {
-                let stage = try Stage(size: small ? Stage.smallPhone : nil, auth: realAccounts()) { model in
+            for phone in phones {
+                let stage = try Stage(size: phone.size, letters: phone.letters, auth: realAccounts()) { model in
                     model.settings.tradition = nil
                     step.done(model.settings)
                     return OnboardingView()
                 }
                 defer { stage.close() }
-                try await look(at: stage, small ? "small-" + step.name : step.name)
+                try await look(at: stage, phone.name + step.name)
             }
         }
     }

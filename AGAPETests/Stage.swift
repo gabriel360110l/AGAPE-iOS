@@ -17,8 +17,8 @@ final class Stage {
     nonisolated static let smallPhone = CGSize(width: 375, height: 709)
 
     convenience init(_ tradition: Tradition = .easternOrthodox, language: AppLanguage = .dutch, dark: Bool = false, glass: Bool = true,
-                     size: CGSize? = nil, used: Bool = false) throws {
-        try self.init(tradition, language: language, dark: dark, glass: glass, size: size) { model in
+                     size: CGSize? = nil, letters: UIContentSizeCategory? = nil, used: Bool = false) throws {
+        try self.init(tradition, language: language, dark: dark, glass: glass, size: size, letters: letters) { model in
             if used { Stage.use(model) }
             return MainTabView()
         }
@@ -48,9 +48,9 @@ final class Stage {
         }
     }
 
-    /** `page` may still change the settings it is shown with. */
+    /** `page` may still change the settings it is shown with; `letters` is the text size the phone itself is set to. */
     init<Page: View>(_ tradition: Tradition = .easternOrthodox, language: AppLanguage = .dutch, dark: Bool = false, glass: Bool = true,
-                     size: CGSize? = nil, auth: AuthStore? = nil, page: (AppModel) -> Page) throws {
+                     size: CGSize? = nil, letters: UIContentSizeCategory? = nil, auth: AuthStore? = nil, page: (AppModel) -> Page) throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "stage-\(UUID().uuidString)"))
         let model = AppModel(defaults: defaults, progress: ProgressStore(file: nil), auth: auth)
         model.settings.tradition = tradition
@@ -58,18 +58,16 @@ final class Stage {
         model.settings.prayerIntroSeen = true
         model.settings.tourSeen = Set(TourStop.allCases.map(\.rawValue))
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
-        let theme = AgapeTheme(style: .navyCream, dark: dark, fontScale: 1, language: language, glass: glass)
         let window = UIWindow(windowScene: scene)
         if let size { window.frame = CGRect(origin: .zero, size: size) }
         window.overrideUserInterfaceStyle = dark ? .dark : .light
-        window.rootViewController = UIHostingController(rootView: page(model)
+        if let letters { window.traitOverrides.preferredContentSizeCategory = letters }
+        window.rootViewController = UIHostingController(rootView: Dressed(dark: dark, glass: glass, page: page(model))
             .environment(model)
             .environment(model.nav)
-            .environment(\.agape, theme)
             .environment(\.openingDone, true)
             .environment(\.scenePhase, .active)
-            .environment(\.locale, language.locale)
-            .tint(theme.colors.primary))
+            .environment(\.locale, language.locale))
         window.makeKeyAndVisible()
         self.defaults = defaults
         self.model = model
@@ -213,4 +211,20 @@ final class Stage {
 
     /** Fewer edges than this is an empty page. */
     static let something = 80
+}
+
+/** The page in the colours, the letters and the language of the app, as RootView gives them. */
+private struct Dressed<Page: View>: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var phoneTextSize
+    let dark: Bool
+    let glass: Bool
+    let page: Page
+
+    var body: some View {
+        let s = model.settings
+        let theme = AgapeTheme(style: .navyCream, dark: dark, fontScale: AgapeTheme.fontScale(chosen: s.fontScale, phone: phoneTextSize),
+                               language: s.language, glass: glass)
+        page.environment(\.agape, theme).tint(theme.colors.primary)
+    }
 }

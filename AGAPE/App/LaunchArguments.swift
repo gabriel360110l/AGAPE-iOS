@@ -32,6 +32,8 @@ enum LaunchArguments {
     static let pageAt: UnitPoint? = number("agape_page_at").map { UnitPoint(x: 0.5, y: $0) }
     /** `-agape_reader_folded YES`: the reader's bars start folded. */
     static let readerFolded: Bool = text("agape_reader_folded") == "YES"
+    /** `-agape_text_size YES`: the reader opens with the slider for the text size under its button. */
+    static let textSize: Bool = text("agape_text_size") == "YES"
     /** `-agape_short_hour YES`: an hour of the Agpeya opens in its short version; `ASK` shows the notice first. */
     static let shortHour: String? = text("agape_short_hour")
     /** `-agape_rosary_step 20`: the Rosary opens on that step. */
