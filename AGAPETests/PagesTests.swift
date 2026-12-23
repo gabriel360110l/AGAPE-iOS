@@ -124,13 +124,16 @@ final class PagesTests: XCTestCase {
             nav.open(page)
             // The page slides in over the one before.
             try await Task.sleep(for: .milliseconds(600))
+            _ = await stage.wait({ stage.edges() }, until: { $0 > Stage.something })
+            await stage.rest()
+            // Not only on its way in: it is still there once it stands still.
             let seen = await stage.wait({ stage.edges() }, until: { $0 > Stage.something })
             XCTAssertGreaterThan(seen, Stage.something, "\(tradition): \(page) stays empty")
-            await stage.rest()
             let name = String(describing: page).prefix { $0 != "(" }
             stage.picture("page-\(tradition)-\(i + 10)-\(name)")
             nav.popToRoot()
-            try await Task.sleep(for: .milliseconds(500))
+            // The next page waits until this one has slid away.
+            await stage.rest()
         }
     }
 

@@ -70,6 +70,7 @@ struct HourPager: View {
                 }
                 .padding(.horizontal, 16).padding(.vertical, 4)
             }
+            .scrollClipDisabled()
             .onAppear { if let page { proxy.scrollTo(page, anchor: .center) } }
             .onChange(of: page) { _, id in
                 guard let id else { return }

@@ -59,7 +59,7 @@ struct RosaryView: View {
         .footBar {
             HStack(spacing: 12) {
                 Button(theme.t("rosary_previous")) { counter.back() }
-                    .buttonStyle(.borderless).tint(theme.colors.primary)
+                    .quietButton()
                     .disabled(counter.count.done == 0)
                 PaceButton(title: theme.t(step == Rosary.steps.count - 1 ? "rosary_amen" : "rosary_next"), counter: counter, enabled: !finished)
             }
@@ -113,6 +113,7 @@ struct RosaryView: View {
             }
             .padding(.horizontal, 16).padding(.vertical, 4)
         }
+        .scrollClipDisabled()
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
     }
 
@@ -205,7 +206,7 @@ private struct StepCard: View {
             Button(theme.t(expanded ? "rosary_text_less" : "rosary_text_more")) {
                 withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() }
             }
-            .buttonStyle(.borderless).tint(c.primary).padding(.top, 8)
+            .quietButton().padding(.top, 8)
             if let d = step.decade { meditation(d) }
         }
     }
@@ -220,7 +221,7 @@ private struct StepCard: View {
         Text(theme.t("rosary_fruit", mystery.fruit[lang])).textRole(theme.type.bodyMedium).foregroundStyle(c.ink).padding(.top, 4)
         if let p = mystery.passage.flatMap(Passage.parse) {
             Button(theme.t("rosary_read", model.content.passageLabel(p, lang))) { openPassage(p) }
-                .buttonStyle(.borderless).tint(c.primary).padding(.top, 6)
+                .quietButton().padding(.top, 6)
         }
         if set == .glorious && decade == 3 {
             Text(theme.t("rosary_assumption_note")).textRole(theme.type.bodySmall).foregroundStyle(c.inkFaint).padding(.top, 6)
@@ -240,7 +241,7 @@ private struct FinishedCard: View {
                 Ornament()
                 Text(theme.t("rosary_done_title")).textRole(theme.type.headlineSmall).foregroundStyle(c.ink).padding(.top, 4)
                 Text(theme.t("rosary_done_body", setTitle)).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
-                Button(theme.t("rosary_again"), action: onAgain).buttonStyle(.borderless).tint(c.primary).padding(.top, 4)
+                Button(theme.t("rosary_again"), action: onAgain).quietButton().padding(.top, 4)
             }
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
@@ -358,19 +359,40 @@ struct RosaryLayout {
 }
 
 /**
+ * Candlelight behind the bead being prayed: it breathes, and glides on to the next bead. Only its brightness goes up and
+ * down without end; if its place shared that animation, the light would swing to and fro between two beads.
+ */
+private struct Candlelight: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let radius: CGFloat
+
+    var body: some View {
+        let light = Circle()
+            .fill(RadialGradient(stops: [
+                .init(color: Gold.pale.opacity(0.58), location: 0),
+                .init(color: Gold.gold.opacity(0.25), location: 0.45),
+                .init(color: Gold.gold.opacity(0), location: 1),
+            ], center: .center, startRadius: 0, endRadius: radius))
+            .frame(width: radius * 2, height: radius * 2)
+        if reduceMotion {
+            light
+        } else {
+            light.phaseAnimator([1, 0.55]) { view, glow in view.opacity(glow) } animation: { _ in .easeInOut(duration: 1.1) }
+        }
+    }
+}
+
+/**
  * The beads: walnut or olive wood that turns to antique gold as it is prayed, on a chain that gleams with it, and the
  * words inside the ring.
  */
 private struct RosaryBeads<Centre: View>: View {
     @Environment(\.agape) private var theme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let layout: RosaryLayout
     let step: Int
     let finished: Bool
     let onTapBead: (Int) -> Void
     @ViewBuilder let centre: Centre
-
-    @State private var pulse = false
 
     var body: some View {
         let dark = theme.colors.isDark
@@ -385,7 +407,7 @@ private struct RosaryBeads<Centre: View>: View {
             ], center: .center, startRadius: 0, endRadius: layout.rx * 1.18)
                 .frame(width: layout.rx * 2.36, height: layout.rx * 2.36)
                 .position(layout.centre)
-            if let current { halo(current) }
+            if let current { Candlelight(radius: layout.radius(current) * 4.2).position(layout.beads[current]) }
             Canvas { ctx, _ in
                 Self.chain(ctx, layout, prayed: prayed, current: current, dark: dark)
                 for b in 0..<Rosary.beadCount {
@@ -412,22 +434,6 @@ private struct RosaryBeads<Centre: View>: View {
         .onTapGesture(coordinateSpace: .local) { p in
             if let b = layout.bead(at: p, touch: 16) { onTapBead(b) }
         }
-        .onAppear { pulse = true }
-    }
-
-    /** Candlelight behind the bead being prayed: it breathes, and glides on to the next bead. */
-    private func halo(_ bead: Int) -> some View {
-        let r = layout.radius(bead) * 4.2
-        return Circle()
-            .fill(RadialGradient(stops: [
-                .init(color: Gold.pale.opacity(0.58), location: 0),
-                .init(color: Gold.gold.opacity(0.25), location: 0.45),
-                .init(color: Gold.gold.opacity(0), location: 1),
-            ], center: .center, startRadius: 0, endRadius: r))
-            .frame(width: r * 2, height: r * 2)
-            .opacity(pulse || reduceMotion ? 1 : 0.55)
-            .animation(reduceMotion ? nil : .easeInOut(duration: 1.1).repeatForever(autoreverses: true), value: pulse)
-            .position(layout.beads[bead])
     }
 
     /** Beads already prayed: every bead of an earlier step, but not the current one until the Rosary is done. */

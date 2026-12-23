@@ -503,11 +503,10 @@ private struct PlanCard: View {
                     Text(theme.t("plans_all"))
                     Image(systemName: "chevron.right").font(.caption.weight(.semibold))
                 }
-                .textRole(theme.type.labelLarge)
                 .padding(.vertical, 6).padding(.leading, 8)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.borderless).tint(theme.colors.primary)
+            .quietButton()
         }
         .padding(.horizontal, 4)
     }

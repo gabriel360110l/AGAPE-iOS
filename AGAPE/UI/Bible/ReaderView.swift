@@ -104,8 +104,12 @@ struct ReaderView: View {
             .task(id: "\(pageKey).\(turn)") { await show(proxy) }
         }
         .background(c.background.ignoresSafeArea())
+        .overlay { TopVeil() }
+        // The text fades out just above the bars, so no words stand between them.
         .overlay {
-            BottomVeil(reach: (folded ? BarGeometry.tabBar : BarGeometry.openHeight) + 24, half: 0.86, foot: 1)
+            let fade: CGFloat = 24
+            let reach = (folded ? BarGeometry.tabBar : BarGeometry.openHeight) + fade
+            BottomVeil(reach: reach, knee: fade / reach, half: 0.94, foot: 1)
         }
         .overlay(alignment: .bottom) { footer }
         .task(id: "gate.\(book).\(chapter).\(scenePhase == .active)") { await runGate() }

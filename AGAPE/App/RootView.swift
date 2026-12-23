@@ -156,6 +156,7 @@ struct RootView: View {
         // A little longer than the fade itself, which starts on the next frame.
         try? await Task.sleep(for: .milliseconds(Int(SplashTimeline.fadeMs) + 60))
         splash = false
+        LaunchArguments.logoIsGone()
         try? await Task.sleep(for: .milliseconds(SplashTimeline.restDelayMs))
         await model.content.readTheRest()
     }

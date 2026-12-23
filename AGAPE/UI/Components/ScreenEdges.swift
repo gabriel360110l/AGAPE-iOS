@@ -9,7 +9,9 @@ struct BottomVeil: View {
     @Environment(\.agape) private var theme
     /** How far it reaches up into the page, above the safe area. */
     let reach: CGFloat
-    /** How much of the page it hides halfway up, and from the safe area down. */
+    /** The point where it hides `half` of the page, as a share of that reach from its top. */
+    var knee: CGFloat = 0.5
+    /** How much of the page it hides at that point, and from the safe area down. */
     let half: Double
     let foot: Double
 
@@ -19,7 +21,7 @@ struct BottomVeil: View {
             let under = geo.safeAreaInsets.bottom
             let share = reach / max(reach + under, 1)
             let stops: [Gradient.Stop] = [
-                .init(color: ground.opacity(0), location: 0), .init(color: ground.opacity(half), location: share / 2),
+                .init(color: ground.opacity(0), location: 0), .init(color: ground.opacity(half), location: share * knee),
                 .init(color: ground.opacity(foot), location: share), .init(color: ground.opacity(foot), location: 1),
             ]
             LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
@@ -39,7 +41,10 @@ extension View {
      */
     func softTopEdge() -> some View { modifier(SoftTopEdge()) }
 
-    /** The page's main buttons, fixed at its foot. What scrolls behind them fades into the page instead of stopping at an edge. */
+    /**
+     * The page's main buttons, fixed at its foot. What scrolls down to them fades into the page just above them, so no text
+     * runs on beside or behind their words, and the page does not stop at an edge either.
+     */
     func footBar<Bar: View>(side: CGFloat = 16, shown: Bool = true, @ViewBuilder _ bar: () -> Bar) -> some View {
         let bar = bar()
         return safeAreaInset(edge: .bottom, spacing: 0) {
@@ -48,7 +53,13 @@ extension View {
                     .padding(.horizontal, side).padding(.vertical, 10)
                     .frame(maxWidth: 640)
                     .frame(maxWidth: .infinity)
-                    .background { GeometryReader { geo in BottomVeil(reach: geo.size.height + 28, half: 0.86, foot: 1) } }
+                    .background {
+                        GeometryReader { geo in
+                            let fade: CGFloat = 28
+                            let reach = geo.size.height + fade
+                            BottomVeil(reach: reach, knee: fade / reach, half: 0.96, foot: 1)
+                        }
+                    }
             }
         }
     }
@@ -83,6 +94,32 @@ struct ClockVeil: View {
                         .frame(height: clock + fade)
                         .offset(y: -clock)
                 }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/**
+ * The reader's page fading out behind its bar, with nothing but the page behind the clock (Android's bar there has the
+ * page's own colour). It ends just under the bar, where a chapter begins, so at the top there is nothing to see of it.
+ */
+struct TopVeil: View {
+    @Environment(\.agape) private var theme
+
+    var body: some View {
+        let ground = theme.colors.background
+        GeometryReader { geo in
+            // The clock and, below it, the bar.
+            let bar = geo.safeAreaInsets.top
+            let reach = max(bar + 8, 1)
+            let stops: [Gradient.Stop] = [
+                .init(color: ground, location: 0), .init(color: ground.opacity(0.97), location: bar * 0.5 / reach),
+                .init(color: ground.opacity(0.8), location: bar * 0.8 / reach), .init(color: ground.opacity(0), location: 1),
+            ]
+            LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
+                .frame(height: reach)
+                .offset(y: -bar)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)

@@ -21,7 +21,7 @@ Legend: ✅ done · 🟡 partly · ❌ not yet · ➖ different on iOS on purpos
 | Item | Status |
 |---|---|
 | Xcode project with app, widget and tests | ✅ |
-| Content shared with Android | ✅ via sync (synced 27-11-2026 from `main` after PR #238) |
+| Content shared with Android | ✅ via sync (last on 23-12-2026, from PR #302, 0a3ccb7) |
 | Supabase keys out of git, example file committed | ✅ `Supabase.example.plist` |
 | All JSON decodes in a Swift test | ✅ `AGAPETests/ContentDecodeTests.swift` (+ `tools/check_content_schema.py` without Xcode) |
 | Build and tests in the cloud on a Mac | ✅ `.github/workflows/ios.yml` (GitHub Actions, on iOS 26 with `macos-26` and on iOS 27 with `xcode-27`), with screenshots of the main pages |
@@ -48,7 +48,7 @@ Legend: ✅ done · 🟡 partly · ❌ not yet · ➖ different on iOS on purpos
 | Local councils and 12 new Father bios, council→Father links (fa370f4) | ✅ local councils below the ecumenical ones |
 | Prayer phases 1–3: Creed per tradition, shared prayer counter, quiet mode, compact Rosary with meditations, configurable prayer rope per tradition (f950d05 … 2a0a774) | ✅ Rosary with meditations, PrayerCount everywhere (rope, Rosary, the counters of the hours, kept for the day), quiet mode for rope and Rosary; Creed per tradition comes with the content |
 | Design phase 4: tokens, WCAG AA contrast, real black for prayer, Home day header with three actions (2f5894c) | ✅ contrast (accentInk, PaletteContrastTests), real black, Home day header and three actions; spacing tokens kept as plain values |
-| New AGAPE logo and single black opening screen (6d8c557) | ✅ black launch screen, AgapeIntro, app icon from the new logo |
+| New AGAPE logo and single black opening screen (6d8c557) | ✅ app icon from the new logo; the black opening has since made way for the parchment one below |
 | OO: the day's Coptic readings on Home and in the calendar (f00293b) | ✅ with CopticReadingsTests |
 | Fade between traditions and languages, text-size slider (353a885) | ✅ text-size slider in Settings; a language change fades the app in, a church change plays its transition |
 | Church transitions: Holy Door (CA), double-headed eagle (EO), Staff of Moses (OO) (round 13) | ✅ the shared engraving, light and clock, the art of all three (tools/sync_sacred_art.py), the Holy Door, the eagle and the Staff of Moses, each with its timeline tests |

@@ -28,6 +28,7 @@ struct SaintsView: View {
                 }
                 .padding(.vertical, 4)
             }
+            .scrollClipDisabled()
             Text(theme.t("saints_count_shown", saints.count)).textRole(theme.type.labelMedium).foregroundStyle(c.inkFaint)
             ForEach(SectionSaint.groupOrder.filter { groups[$0] != nil }, id: \.self) { group in
                 let members = groups[group] ?? []

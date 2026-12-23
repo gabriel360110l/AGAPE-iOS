@@ -120,7 +120,7 @@ private struct IntentionKindCard: View {
                         if new.count > PrayerIntention.maxLength { text = String(new.prefix(PrayerIntention.maxLength)) }
                     }
                 Button(theme.t("intentions_add"), action: add)
-                    .buttonStyle(.borderless).tint(c.primary)
+                    .quietButton()
                     .disabled(text.trimmingCharacters(in: .whitespaces).isEmpty)
             }
             .padding(.top, 10)

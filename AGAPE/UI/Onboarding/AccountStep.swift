@@ -68,7 +68,7 @@ struct AccountStep: View {
 
                 if !createMode {
                     Button(theme.t("auth_forgot")) { forgot() }
-                        .buttonStyle(.borderless).tint(c.primary)
+                        .quietButton()
                         .frame(maxWidth: .infinity, alignment: .trailing).padding(.top, 8)
                 }
                 if let error {
@@ -119,7 +119,7 @@ struct AccountStep: View {
                     error = nil
                     message = nil
                 }
-                .buttonStyle(.borderless).tint(c.primary).padding(.top, 16)
+                .quietButton().padding(.top, 16)
             }
             .padding(.horizontal, 24).padding(.top, showStep ? 60 : 24).padding(.bottom, 24)
         }

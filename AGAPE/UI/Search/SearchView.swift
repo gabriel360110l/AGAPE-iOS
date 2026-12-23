@@ -61,27 +61,28 @@ struct SearchView: View {
     private var filters: some View {
         let c = theme.colors
         return VStack(alignment: .leading, spacing: 0) {
-        ScrollView(.horizontal, showsIndicators: false) {
-            GlassGroup(spacing: 8) {
-                HStack(spacing: 8) {
-                    ForEach(SearchKind.allCases.filter { k in
-                        k == .all || hits.isEmpty || kind == k || hits.contains { $0.kind == k }
-                    }, id: \.self) { k in
-                        let selected = kind == k
-                        let n = k == .all ? hits.count : hits.filter { $0.kind == k }.count
-                        Button { withAnimation(.snappy) { kind = k } } label: {
-                            Text(theme.t(k.labelKey) + (hits.isEmpty ? "" : " · \(n)")).textRole(theme.type.labelMedium)
-                                .foregroundStyle(selected ? c.onPrimary : c.ink)
-                                .padding(.horizontal, 14).padding(.vertical, 8)
-                                .agapeGlass(selected ? .prominent : .surface, in: Capsule(), interactive: true)
+            ScrollView(.horizontal, showsIndicators: false) {
+                GlassGroup(spacing: 8) {
+                    HStack(spacing: 8) {
+                        ForEach(SearchKind.allCases.filter { k in
+                            k == .all || hits.isEmpty || kind == k || hits.contains { $0.kind == k }
+                        }, id: \.self) { k in
+                            let selected = kind == k
+                            let n = k == .all ? hits.count : hits.filter { $0.kind == k }.count
+                            Button { withAnimation(.snappy) { kind = k } } label: {
+                                Text(theme.t(k.labelKey) + (hits.isEmpty ? "" : " · \(n)")).textRole(theme.type.labelMedium)
+                                    .foregroundStyle(selected ? c.onPrimary : c.ink)
+                                    .padding(.horizontal, 14).padding(.vertical, 8)
+                                    .agapeGlass(selected ? .prominent : .surface, in: Capsule(), interactive: true)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(selected ? .isSelected : [])
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                 }
+                .padding(.horizontal, 16).padding(.vertical, 12)
             }
-            .padding(.horizontal, 16).padding(.vertical, 12)
-        }
+            .scrollClipDisabled()
             // Where in the Bible to look, and whether to match whole words only.
             if kind == .all || kind == .bible {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -93,6 +94,7 @@ struct SearchView: View {
                     }
                     .padding(.horizontal, 16).padding(.bottom, 10)
                 }
+                .scrollClipDisabled()
             }
         }
     }
@@ -127,8 +129,7 @@ struct SearchView: View {
             }
             if list.count > limit {
                 Button(theme.t("search_show_all", list.count)) { withAnimation(.snappy) { kind = k } }
-                    .buttonStyle(.borderless).tint(c.primary)
-                    .textRole(theme.type.labelLarge)
+                    .quietButton()
                     .padding(.horizontal, 20).padding(.vertical, 8)
             }
         }

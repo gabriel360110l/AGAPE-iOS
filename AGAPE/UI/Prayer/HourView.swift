@@ -289,7 +289,7 @@ private struct ShortPrayerNotice: View {
                 }
                 .tint(c.primary)
                 PrimaryButton(title: theme.t("prayer_short_notice_confirm")) { onConfirm(hide) }.padding(.top, 6)
-                Button(theme.t("cancel"), action: onCancel).buttonStyle(.borderless).tint(c.primary)
+                Button(theme.t("cancel"), action: onCancel).quietButton()
                     .frame(maxWidth: .infinity)
             }
             .padding(24)
@@ -424,7 +424,7 @@ private struct SectionTitle: View {
  * says one prayer, with the same feel, VoiceOver goes one back, and the count is kept for the day under `key`. When the
  * ring is full, a tap begins again (PrayerCounter in HourScreen.kt).
  */
-private struct PrayerCounter: View {
+struct PrayerCounter: View {
     @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

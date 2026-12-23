@@ -104,7 +104,7 @@ struct AgapeCard<Content: View>: View {
         let card = VStack(alignment: .leading, spacing: 0) { content }
             .padding(padding)
             .frame(maxWidth: .infinity, maxHeight: fillsHeight ? .infinity : nil, alignment: .topLeading)
-            .background(tonal ? theme.colors.surfaceSunken.opacity(0.7) : .clear, in: theme.cardShape)
+            .background(tonal ? theme.colors.surfaceSunken.opacity(0.85) : .clear, in: theme.cardShape)
             .contentShape(theme.cardShape)
             .agapeGlass(tonal ? .clear : .surface, in: theme.cardShape, interactive: action != nil)
             .overlay { if glows { theme.cardShape.strokeBorder(goldEdge, lineWidth: 0.9).allowsHitTesting(false) } }
@@ -151,6 +151,23 @@ struct PressableStyle: ButtonStyle {
             .scaleEffect(configuration.isPressed ? 0.985 : 1)
             .opacity(configuration.isPressed ? 0.9 : 1)
             .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+    }
+}
+
+extension View {
+    /** Buttons of words alone: the label type in the style's primary colour, or in `tint` (QuietButton in Components.kt). */
+    func quietButton(_ tint: Color? = nil) -> some View { modifier(QuietButton(tint: tint)) }
+}
+
+private struct QuietButton: ViewModifier {
+    @Environment(\.agape) private var theme
+    let tint: Color?
+
+    func body(content: Content) -> some View {
+        content
+            .buttonStyle(.borderless)
+            .tint(tint ?? theme.colors.primary)
+            .textRole(theme.type.labelLarge)
     }
 }
 

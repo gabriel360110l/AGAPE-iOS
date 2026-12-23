@@ -28,10 +28,11 @@ private struct GlassModifier<S: Shape>: ViewModifier {
     let shape: S
     let interactive: Bool
 
+    /** A card is tinted strongly: clearer glass mirrors what stands next to it, and that ran through its words. */
     private var tint: Color? {
         switch tone {
         case .clear: nil
-        case .surface: theme.colors.surface.opacity(theme.colors.isDark ? 0.35 : 0.55)
+        case .surface: theme.colors.surface.opacity(0.85)
         case .prominent: theme.colors.primary.opacity(0.85)
         }
     }
@@ -104,7 +105,7 @@ private struct GlassButton: ViewModifier {
             if prominent {
                 content.buttonStyle(.borderedProminent).tint(theme.colors.primary)
             } else {
-                content.buttonStyle(.bordered).tint(theme.colors.primary)
+                content.buttonStyle(OutlinedButton())
             }
         } else if #available(iOS 26.0, *) {
             if prominent { content.buttonStyle(.glassProminent) } else { content.buttonStyle(.glass) }
@@ -113,6 +114,25 @@ private struct GlassButton: ViewModifier {
         } else {
             content.buttonStyle(.bordered)
         }
+    }
+}
+
+/**
+ * With glass off, a button that is not the main one: the page's surface with a hairline, where the system would make it
+ * grey (SecondaryButton in Components.kt).
+ */
+private struct OutlinedButton: ButtonStyle {
+    @Environment(\.agape) private var theme
+    @Environment(\.controlSize) private var size
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(theme.colors.primary)
+            .padding(.horizontal, 12).padding(.vertical, size == .large ? 15 : 7)
+            .background(theme.colors.surface, in: Capsule())
+            .overlay(Capsule().strokeBorder(theme.colors.line, lineWidth: 1))
+            .contentShape(Capsule())
+            .opacity(configuration.isPressed ? 0.6 : 1)
     }
 }
 

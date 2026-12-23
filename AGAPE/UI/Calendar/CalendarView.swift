@@ -49,9 +49,7 @@ struct CalendarView: View {
                     Spacer()
                     if selected != today || month != today.firstOfMonth {
                         Button(theme.t("calendar_today")) { select(today) }
-                            .textRole(theme.type.labelLarge)
-                            .tint(c.primary)
-                            .buttonStyle(.borderless)
+                            .quietButton()
                     }
                 }
                 .padding(.horizontal, 16).padding(.bottom, 10)

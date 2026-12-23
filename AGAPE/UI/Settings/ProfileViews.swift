@@ -185,6 +185,7 @@ struct SavedView: View {
                     }
                     .padding(.vertical, 4)
                 }
+                .scrollClipDisabled()
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
             }

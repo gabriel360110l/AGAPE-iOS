@@ -90,7 +90,10 @@ private struct StepScaffold<Content: View>: View {
     }
 }
 
-/** The main action of a screen: a wide prominent glass button. */
+/**
+ * The main action of a screen: a wide prominent glass button. As long as it cannot be used it lies flat and pale in the
+ * page (glass that is switched off turns dark grey on iOS 27); while it is `busy` it keeps its look and takes no taps.
+ */
 struct PrimaryButton: View {
     @Environment(\.agape) private var theme
     let title: String
@@ -99,19 +102,30 @@ struct PrimaryButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            ZStack {
-                // The style's own ink on its primary colour: white would be lost on the gold of the dark styles.
-                Text(title).textRole(theme.type.labelLarge)
-                    .foregroundStyle(enabled ? theme.colors.onPrimary : theme.colors.inkMuted).opacity(busy ? 0 : 1)
-                if busy { ProgressView().tint(theme.colors.onPrimary) }
+        let c = theme.colors
+        let words = Text(title).textRole(theme.type.labelLarge)
+        if enabled {
+            Button { if !busy { action() } } label: {
+                ZStack {
+                    // The style's own ink on its primary colour: white would be lost on the gold of the dark styles.
+                    words.foregroundStyle(c.onPrimary).opacity(busy ? 0 : 1)
+                    if busy { ProgressView().tint(c.onPrimary) }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 1)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
+            .agapeGlassButton(prominent: true)
+            .controlSize(.large)
+            .allowsHitTesting(!busy)
+        } else {
+            Button(action: action) {
+                words.foregroundStyle(c.ink.opacity(0.5))
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .background(c.ink.opacity(0.1), in: Capsule())
+            }
+            .buttonStyle(PressableStyle())
+            .disabled(true)
         }
-        .agapeGlassButton(prominent: true)
-        .controlSize(.large)
-        .disabled(!enabled || busy)
     }
 }
 
@@ -238,8 +252,7 @@ private struct TermsStep: View {
                     Button(theme.t("terms_read_terms")) { openDoc = "terms" }
                     Button(theme.t("terms_read_privacy")) { openDoc = "privacy" }
                 }
-                .buttonStyle(.borderless)
-                .tint(c.primary)
+                .quietButton()
                 Toggle(isOn: $checked) {
                     Text(theme.t("terms_checkbox")).textRole(theme.type.bodyMedium).foregroundStyle(c.ink)
                 }

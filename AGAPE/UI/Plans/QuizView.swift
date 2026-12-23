@@ -108,7 +108,7 @@ struct QuizView: View {
                     withAnimation(.snappy) { answers = []; index = 0; chosen = nil; finished = false }
                 }
                 .padding(.top, 8)
-                Button(theme.t("quiz_reread")) { dismiss() }.buttonStyle(.borderless).tint(c.primary)
+                Button(theme.t("quiz_reread")) { dismiss() }.quietButton()
             }
         }
         .multilineTextAlignment(.center)

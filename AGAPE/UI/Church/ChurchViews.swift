@@ -479,7 +479,7 @@ private struct CouncilScripture: View {
                     Button(model.content.passageLabel(p, theme.language)) {
                         nav.open(.reader(book: p.book, chapter: p.chapter, verse: p.startVerse ?? 0))
                     }
-                    .buttonStyle(.borderless).tint(theme.colors.primary).textRole(theme.type.labelLarge).padding(.vertical, 6)
+                    .quietButton().padding(.vertical, 6)
                 }
             }
         }
@@ -688,7 +688,7 @@ struct FatherView: View {
                     EnglishOnlyNote()
                     ForEach(Array(quotes.prefix(shown).enumerated()), id: \.offset) { _, q in quoteCard(q) }
                     if quotes.count > shown {
-                        Button(theme.t("show_more")) { shown += 10 }.buttonStyle(.borderless).tint(c.primary)
+                        Button(theme.t("show_more")) { shown += 10 }.quietButton()
                     }
                 }
             }
@@ -770,7 +770,7 @@ struct LeadersView: View {
             }
             if let url = URL(string: l.wiki[lang]) {
                 Button(theme.t("leaders_full_list")) { openURL(url) }
-                    .buttonStyle(.borderless).tint(c.primary).textRole(theme.type.labelLarge).padding(.top, 12)
+                    .quietButton().padding(.top, 12)
             }
         }
     }

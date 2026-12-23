@@ -41,6 +41,8 @@ struct PrayerView: View {
                         ShortcutCard(icon: "clock", title: theme.t("day_title"), hint: theme.t("day_card_hint")) { nav.open(.prayerDay) }
                         ShortcutCard(icon: "heart", title: theme.t("intentions_title"), hint: theme.t("intentions_card_hint")) { nav.open(.intentions) }
                     }
+                    // Both as high as the taller one.
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 16).padding(.vertical, 6)
                     FastingCard().padding(.horizontal, 16).padding(.vertical, 6)
 
@@ -48,7 +50,7 @@ struct PrayerView: View {
                         AgapeCard {
                             Text(theme.t("prayer_notify_off")).textRole(theme.type.bodyMedium).foregroundStyle(c.ink)
                             Button(theme.t("prayer_notify_enable")) { Task { await enableReminders(book.hours) } }
-                                .buttonStyle(.borderless).tint(c.primary).padding(.top, 8)
+                                .quietButton().padding(.top, 8)
                         }
                         .padding(.horizontal, 16).padding(.vertical, 4)
                     }
@@ -151,14 +153,12 @@ private struct ShortcutCard: View {
 
     var body: some View {
         let c = theme.colors
-        AgapeCard(padding: 16, action: action) {
-            Image(systemName: icon).font(.system(size: 20, weight: .medium)).foregroundStyle(c.accent)
-            Text(title).textRole(theme.type.titleMedium).foregroundStyle(c.ink)
-                .lineLimit(2, reservesSpace: true).padding(.top, 10)
-            Text(hint).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
-                .lineLimit(4, reservesSpace: true).padding(.top, 4)
+        AgapeCard(padding: 16, action: action, fillsHeight: true) {
+            Image(systemName: icon).font(.system(size: 20, weight: .medium)).foregroundStyle(c.primary)
+            Text(title).textRole(theme.type.titleMedium).foregroundStyle(c.ink).lineLimit(2).padding(.top, 10)
+            Text(hint).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted).lineLimit(4).padding(.top, 4)
         }
-        .frame(maxWidth: .infinity)
+        .multilineTextAlignment(.leading)
     }
 }
 
@@ -183,7 +183,7 @@ private struct PrayerIntroSheet: View {
                 Text(theme.t("prayer_notify_title")).textRole(theme.type.titleLarge).foregroundStyle(c.ink)
                 Text(theme.t("prayer_notify_body")).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted).multilineTextAlignment(.center)
                 PrimaryButton(title: theme.t("prayer_notify_enable"), action: onEnable).padding(.top, 8)
-                Button(theme.t("not_now"), action: onLater).buttonStyle(.borderless).tint(c.primary)
+                Button(theme.t("not_now"), action: onLater).quietButton()
             }
             .padding(24)
         }

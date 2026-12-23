@@ -274,7 +274,7 @@ struct RecommendedPlanCard: View {
                 } else {
                     Button { nav.open(.plan(plan.id)) } label: {
                         Text(theme.t("plan_open")).textRole(theme.type.labelLarge)
-                            .frame(maxWidth: .infinity).padding(.vertical, 8)
+                            .frame(maxWidth: .infinity).padding(.vertical, 1)
                     }
                     .agapeGlassButton()
                     .controlSize(.large)
@@ -368,7 +368,7 @@ struct PlanView: View {
                     PlanWeeks(plan: plan, days: days, progress: progress, next: next, weeks: weeks, week: week) { pickedWeek = $0 }
                     if progress != nil {
                         Button(theme.t("plan_stop")) { confirmStop = true }
-                            .buttonStyle(.borderless).tint(theme.colors.inkMuted).frame(maxWidth: .infinity).padding(.top, 12)
+                            .quietButton(theme.colors.inkMuted).frame(maxWidth: .infinity).padding(.top, 12)
                     }
                 }
                 .padding(.bottom, 24)
@@ -426,7 +426,7 @@ private struct PlanDescription: View {
                 .lineLimit(long && !open ? 3 : nil)
             if long {
                 Button(theme.t(open ? "plan_read_less" : "plan_read_more")) { withAnimation(.easeOut(duration: 0.2)) { open.toggle() } }
-                    .buttonStyle(.borderless).tint(c.primary).textRole(theme.type.labelLarge)
+                    .quietButton()
             }
         }
     }
@@ -537,7 +537,7 @@ private struct PausedNote: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Button(theme.t("plan_resume"), action: resume)
-                .buttonStyle(.borderless).tint(c.primary).textRole(theme.type.labelLarge).padding(.top, 8)
+                .quietButton().padding(.top, 8)
         }
     }
 }
@@ -821,7 +821,6 @@ private struct WeekStepper: View {
     let pick: (Int) -> Void
 
     var body: some View {
-        let c = theme.colors
         HStack {
             if week > 0 {
                 Button { pick(week - 1) } label: { Label(theme.t("plan_week", week), systemImage: "chevron.left") }
@@ -833,7 +832,7 @@ private struct WeekStepper: View {
                 }
             }
         }
-        .buttonStyle(.borderless).tint(c.primary).textRole(theme.type.labelLarge)
+        .quietButton()
         .padding(.horizontal, 4)
     }
 }
@@ -1058,7 +1057,7 @@ struct PlanDayView: View {
                                 }
                                 if let quizKey, !quizPassed {
                                     Button(theme.t("plan_optional_quiz")) { nav.open(.quiz(key: quizKey, title: title)) }
-                                        .buttonStyle(.borderless).tint(c.primary).frame(maxWidth: .infinity)
+                                        .quietButton().frame(maxWidth: .infinity)
                                 }
                             }
                         }
@@ -1133,7 +1132,7 @@ private struct PlanNoteCard: View {
             HStack {
                 Spacer()
                 if current != saved {
-                    Button(theme.t("save"), action: save).buttonStyle(.borderless).tint(c.primary)
+                    Button(theme.t("save"), action: save).quietButton()
                 } else if !saved.isEmpty {
                     Text("✓ " + theme.t("plan_note_saved")).textRole(theme.type.labelMedium).foregroundStyle(c.primary)
                 }

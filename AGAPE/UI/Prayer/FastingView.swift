@@ -205,6 +205,7 @@ private struct DayStrip: View {
             }
             .padding(.vertical, 2)
         }
+        .scrollClipDisabled()
         .sensoryFeedback(.selection, trigger: selected)
     }
 }

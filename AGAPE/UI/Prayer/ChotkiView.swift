@@ -68,7 +68,7 @@ struct ChotkiView: View {
                         withAnimation(.snappy) { settings.ropeCounterOnly.toggle() }
                     }
                 }
-                .buttonStyle(.borderless).tint(c.primary)
+                .quietButton()
                 .lineLimit(1).minimumScaleFactor(0.8)
                 .padding(.vertical, 14)
                 if !settings.ropeCounterOnly {
@@ -150,6 +150,8 @@ struct ChotkiView: View {
                         }
                     }
                 }
+                // The numbers keep their width: a row of glass would otherwise share it with the word before it.
+                .fixedSize(horizontal: true, vertical: false)
             }
         }
         .lineLimit(1).minimumScaleFactor(0.8)

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /**
- * My day of prayer (PrayerDayScreen.kt): each hour of the prayer book on or off at a time of your own, the hours by
+ * My day of prayer (PrayerDayScreen.kt): each hour of the prayer book with its time and its bell, the hours by
  * sunrise and sunset, own prayer moments, the church bell to test, the daily verse and streak, and the beads: the wait
  * on each bead, vibration and the Fatima prayer. (Do Not Disturb has no iOS counterpart an app may switch on.)
  */
@@ -204,7 +204,7 @@ struct ReminderSettingsView: View {
     }
 }
 
-/** One hour: on or off, and the time it rings, which may differ from the hour's own time. */
+/** One hour: the time it rings, which may differ from the hour's own, and the bell that turns its reminder on or off. */
 private struct HourReminderRow: View {
     @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
@@ -215,35 +215,48 @@ private struct HourReminderRow: View {
     }
 
     var body: some View {
-        let lang = theme.language
-        let current = reminder
-        HStack(spacing: 12) {
-            Toggle(isOn: Binding(get: { current != nil }, set: { on in
-                if on, let r = HourReminder(hour) { set(r) } else { set(nil) }
-            })) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(hour.name[lang])
-                    if let subtitle = hour.subtitle?[lang], !subtitle.isEmpty {
-                        Text(subtitle).font(.footnote).foregroundStyle(theme.colors.inkMuted).lineLimit(1)
-                    }
+        let c = theme.colors
+        let name = hour.name[theme.language]
+        let rings = reminder ?? HourReminder(hour)
+        let on = model.settings.prayerNotifications && reminder != nil
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name)
+                if let subtitle = hour.subtitle?[theme.language], !subtitle.isEmpty {
+                    Text(subtitle).font(.footnote).foregroundStyle(c.inkMuted).lineLimit(1)
                 }
             }
-            if let current, model.settings.followsSun(hour.id) {
-                let t = model.settings.hourTime(hour.id, fixed: current.hour * 60 + current.minute)
-                HStack(spacing: 4) {
-                    Image(systemName: "sun.max").font(.footnote).foregroundStyle(theme.colors.accent)
-                    Text(clockText(t)).monospacedDigit().foregroundStyle(theme.colors.accentText)
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel("\(theme.t("day_follows_sun")), \(clockText(t))")
-            } else if let current {
-                DatePicker("", selection: Binding(get: { date(current) }, set: { d in
-                    let parts = Calendar.current.dateComponents([.hour, .minute], from: d)
-                    set(HourReminder(hourId: hour.id, hour: parts.hour ?? current.hour, minute: parts.minute ?? current.minute))
-                }), displayedComponents: .hourAndMinute)
-                .labelsHidden()
-                .fixedSize()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if let rings { time(rings) }
+            Button { set(on ? nil : rings) } label: {
+                Image(systemName: on ? "bell.fill" : "bell")
+                    .foregroundStyle(on ? c.primary : c.inkFaint)
+                    .frame(width: 32, height: 44)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel(theme.t(on ? "prayer_reminder_on" : "prayer_reminder_off", name))
+        }
+    }
+
+    /** A tap changes the time, which also turns the reminder on; an hour that follows the sun has no time to choose. */
+    @ViewBuilder
+    private func time(_ r: HourReminder) -> some View {
+        if model.settings.followsSun(hour.id) {
+            let t = clockText(model.settings.hourTime(hour.id, fixed: r.hour * 60 + r.minute))
+            HStack(spacing: 4) {
+                Image(systemName: "sun.max").font(.footnote).foregroundStyle(theme.colors.accent)
+                Text(t).monospacedDigit().foregroundStyle(theme.colors.accentText)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("\(theme.t("day_follows_sun")), \(t)")
+        } else {
+            DatePicker(hour.name[theme.language], selection: Binding(get: { date(r) }, set: { d in
+                let parts = Calendar.current.dateComponents([.hour, .minute], from: d)
+                set(HourReminder(hourId: hour.id, hour: parts.hour ?? r.hour, minute: parts.minute ?? r.minute))
+            }), displayedComponents: .hourAndMinute)
+            .labelsHidden()
+            .fixedSize()
         }
     }
 
@@ -256,8 +269,12 @@ private struct HourReminderRow: View {
         var all = s.hourReminders.filter { !$0.hasPrefix(hour.id + "@") }
         if let new { all.insert(new.encoded) }
         s.hourReminders = all
-        if new != nil { s.prayerNotifications = true }
-        Reminders.reschedule(settings: s, content: model.content)
+        if new != nil, !s.prayerNotifications {
+            // Asks permission first; without it the bell stays off and only the time is kept.
+            Task { await Reminders.setHours(true, settings: s, content: model.content) }
+        } else {
+            Reminders.reschedule(settings: s, content: model.content)
+        }
     }
 }
 
@@ -372,6 +389,7 @@ private struct PlaceSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button(theme.t("cancel")) { dismiss() } }
             }
         }
+        .softTopEdge()
     }
 
     private func pick(_ place: Place) {

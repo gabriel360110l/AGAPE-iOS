@@ -42,7 +42,10 @@ struct QuickSettingsView: View {
                         NavigationLink { SavedView(open: openRoute) } label: { Label(theme.t("me_saved"), systemImage: "bookmark") }
                         NavigationLink { HelpView() } label: { Label(theme.t("me_help"), systemImage: "questionmark.circle") }
                         if let feedback = Support.mail(subject: "AGAPE feedback (iOS \(Support.version))") {
-                            Link(destination: feedback) { Label(theme.t("me_feedback"), systemImage: "envelope") }
+                            Link(destination: feedback) {
+                                // In the same ink as the rows above it, where a link would take the style's colour.
+                                Label { Text(theme.t("me_feedback")).foregroundStyle(Color.primary) } icon: { Image(systemName: "envelope") }
+                            }
                         }
                     }
                     Section(theme.t("settings_church")) {
@@ -168,6 +171,7 @@ struct QuickSettingsView: View {
                 }
             }
         }
+        .softTopEdge()
         .presentationDetents([.large])
         // A sheet keeps the colour scheme it opened with; this makes it follow Light, Dark or Automatic at once.
         .preferredColorScheme(sheetScheme)

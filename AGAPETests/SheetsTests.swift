@@ -3,8 +3,9 @@ import XCTest
 @testable import AGAPE
 
 /**
- * What opens over a page, or before the app itself: the sheets and the first steps, each in a window of its own. None
- * stays empty, and the CI run keeps a picture of each to look at, as nobody taps them open there.
+ * What opens over a page or before the app itself, the sheets and the first steps, and the counter that stands far down
+ * an hour, each in a window of its own. None stays empty, and the CI run keeps a picture of each to look at, as nobody
+ * taps them open there.
  */
 @MainActor
 final class SheetsTests: XCTestCase {
@@ -50,6 +51,15 @@ final class SheetsTests: XCTestCase {
         let stage = try Stage(.orientalOrthodox) { _ in BookChapterPicker(currentBook: "JHN", currentChapter: 3) { _, _ in } }
         defer { stage.close() }
         try await look(at: stage, "sheet-books")
+    }
+
+    func testTheCounterOfAnHour() async throws {
+        let key = "test.\(UUID().uuidString)"
+        DailyCounts.save(key, PrayerCount(40, 12))
+        defer { UserDefaults.standard.removeObject(forKey: "count.\(key)") }
+        let stage = try Stage { _ in PrayerCounter(title: "", phrase: "Κύριε ἐλέησον", total: 40, key: key) }
+        defer { stage.close() }
+        try await look(at: stage, "hour-counter")
     }
 
     func testTheFirstSteps() async throws {

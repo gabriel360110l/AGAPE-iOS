@@ -12,6 +12,7 @@ OUT=$3
 BID=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APP/Info.plist")
 CRASHES=~/Library/Logs/DiagnosticReports
 mkdir -p "$OUT"
+OUT=$(cd "$OUT" && pwd)
 
 xcrun simctl boot "$SIM" 2>/dev/null || true
 xcrun simctl bootstatus "$SIM" -b >/dev/null
@@ -23,14 +24,34 @@ BASE=(-welcome_seen YES -terms_accepted YES -style NAVY_CREAM -theme_mode LIGHT 
       -prayer_intro_seen YES -tour_seen "(HOME,BIBLE,PRAYER,CALENDAR,SEARCH,ME)")
 ACCOUNT=(-agape_dev_auth_email ci@agape.invalid)
 
+READY=$OUT/.ready
+
 picture() { xcrun simctl io "$SIM" screenshot "$1" >/dev/null 2>&1 && stat -f %z "$1"; }
 
-# start <name> <seconds to wait> <launch arguments…>: opens where the app was closed, as for a reader.
-start() {
-  local name=$1 wait=$2 size
-  shift 2
+# launch <launch arguments…>
+launch() {
   xcrun simctl terminate "$SIM" "$BID" 2>/dev/null || true
-  xcrun simctl launch "$SIM" "$BID" "${BASE[@]}" "$@" >/dev/null
+  rm -f "$READY"
+  xcrun simctl launch "$SIM" "$BID" "${BASE[@]}" -agape_ready_file "$READY" "$@" >/dev/null
+}
+
+# ready <seconds>: waits that long at most for the logo to give way to the app.
+ready() {
+  local began=$SECONDS
+  until [ -f "$READY" ]; do
+    [ $((SECONDS - began)) -lt "$1" ] || return 1
+    sleep 0.2
+  done
+}
+
+# start <name> <seconds the page needs> <launch arguments…>: opens where the app was closed, as for a reader. The time
+# only runs once the logo has given way: on a slow Mac that alone can take longer than all the rest.
+start() {
+  local name=$1 wait=$2 began=$SECONDS size
+  shift 2
+  launch "$@"
+  ready 40 || echo "SLOW: $name still shows the logo"
+  local gone=$((SECONDS - began))
   sleep "$wait"
   size=$(picture "$OUT/$name.png")
   # An even, empty screen: a slow simulator gets a second chance, and the log says so either way.
@@ -38,12 +59,21 @@ start() {
     sleep 6
     echo "shot $name was empty (${size:-0} bytes), then $(picture "$OUT/$name.png") bytes"
   else
-    echo "shot $name"
+    echo "shot $name (the logo was gone after $gone s)"
   fi
   xcrun simctl spawn "$SIM" launchctl list | grep -q "$BID" || echo "CLOSED: the app is not running after $name"
 }
 
-# shot <name> <seconds to wait> <extra launch arguments…>: opens on Home, or where the arguments say.
+# logo <name> <seconds to wait> <extra launch arguments…>: the logo itself, held still.
+logo() {
+  local name=$1 wait=$2
+  shift 2
+  launch "${ACCOUNT[@]}" -last_place none "$@"
+  sleep "$wait"
+  echo "shot $name: $(picture "$OUT/$name.png") bytes"
+}
+
+# shot <name> <seconds the page needs> <extra launch arguments…>: opens on Home, or where the arguments say.
 shot() {
   local name=$1 wait=$2
   shift 2
@@ -55,7 +85,7 @@ page() {
   local name=$1 place
   place=$(printf '{"tab":"%s","pages":%s}' "$2" "$3" | base64 | tr -d '\n')
   shift 3
-  start "$name" 7 "${ACCOUNT[@]}" -last_place "<data>$place</data>" "$@"
+  start "$name" 5 "${ACCOUNT[@]}" -last_place "<data>$place</data>" "$@"
 }
 
 EO=(-tradition EASTERN_ORTHODOX)
@@ -63,27 +93,35 @@ OO=(-tradition ORIENTAL_ORTHODOX)
 CA=(-tradition CATHOLIC)
 DARK=(-theme_mode DARK)
 
-# The start of the app. The first start after the install is slow.
-shot splash 14 "${EO[@]}" -agape_hold_splash_ms 260
-shot splash-done 6 "${EO[@]}" -agape_hold_splash_ms 519
-shot opening-first 6 -opening_seen "<false/>" -welcome_seen "<false/>" -agape_hold_opening_ms 1600
-shot opening-replay 9 "${OO[@]}" -opening_replay "<true/>" -agape_hold_opening_ms 1500
-start account 7 "${EO[@]}" -last_place none -account_step_done "<false/>"
+# In its first minutes the iOS 27 simulator does not let an app get past its first screen. Once one does, it can begin.
+SINCE=$SECONDS
+until launch "${ACCOUNT[@]}" "${EO[@]}" -last_place none && ready 15; do
+  [ $((SECONDS - SINCE)) -lt 420 ] || break
+  sleep 5
+done
+echo "the simulator was ready after $((SECONDS - SINCE)) s"
+
+# The start of the app.
+logo splash 10 "${EO[@]}" -agape_hold_splash_ms 260
+logo splash-done 10 "${EO[@]}" -agape_hold_splash_ms 519
+shot opening-first 5 -opening_seen "<false/>" -welcome_seen "<false/>" -agape_hold_opening_ms 1600
+shot opening-replay 5 "${OO[@]}" -opening_replay "<true/>" -agape_hold_opening_ms 1500
+start account 5 "${EO[@]}" -last_place none -account_step_done "<false/>"
 
 # Home, the calendar and search.
-shot home 8 "${EO[@]}"
-shot home-dark 7 "${OO[@]}" "${DARK[@]}"
-shot home-end 7 "${CA[@]}" -agape_page_at 1
-shot home-solid 7 "${EO[@]}" -liquid_glass "<false/>" -agape_page_at 0.5
+shot home 5 "${EO[@]}"
+shot home-dark 5 "${OO[@]}" "${DARK[@]}"
+shot home-end 5 "${CA[@]}" -agape_page_at 1
+shot home-solid 5 "${EO[@]}" -liquid_glass "<false/>" -agape_page_at 0.5
 page calendar calendar '[]' "${CA[@]}"
 page calendar-dark calendar '[]' "${OO[@]}" "${DARK[@]}"
 page search search '[]' "${EO[@]}" -agape_search licht
 
 # Settings, About AGAPE.
-shot settings 7 "${EO[@]}" -agape_settings YES
-shot about 7 "${EO[@]}" -agape_about YES
-shot about-app 7 "${EO[@]}" -agape_about app
-shot about-pictures-end 7 "${OO[@]}" "${DARK[@]}" -agape_about pictures -agape_page_at 1
+shot settings 5 "${EO[@]}" -agape_settings YES
+shot about 5 "${EO[@]}" -agape_about YES
+shot about-app 5 "${EO[@]}" -agape_about app
+shot about-pictures-end 5 "${OO[@]}" "${DARK[@]}" -agape_about pictures -agape_page_at 1
 
 # The Church half of the Bible tab and its pages.
 page church bible '[]' "${EO[@]}" -agape_bible_church YES
@@ -96,14 +134,13 @@ page leaders bible '[{"leaders":{}}]' "${CA[@]}"
 page article bible '[{"article":{"_0":"guide-how-to-pray-ca"}}]' "${CA[@]}"
 
 # Prayer, with "What are you struggling with?".
-shot prayer 8 "${EO[@]}" -agape_open_link agape://prayer
+shot prayer 5 "${EO[@]}" -agape_open_link agape://prayer
 page prayer-ropes prayer '[]' "${EO[@]}" -agape_page_at 0.12
 page prayer-services prayer '[]' "${OO[@]}" "${DARK[@]}" -agape_page_at 0.36
 page struggles prayer '[{"struggles":{}}]' "${EO[@]}"
 page struggles-dark prayer '[{"struggles":{}}]' "${CA[@]}" "${DARK[@]}" -agape_page_at 1
 page struggle prayer '[{"struggles":{}},{"struggle":{"_0":"depression"}}]' "${EO[@]}"
-shot hour-full 7 "${OO[@]}" -agape_open_link agape://prayer/vespers
-shot hour-counter 7 "${EO[@]}" -agape_open_link agape://prayer/third -agape_page_at 0.81
+shot hour-full 5 "${OO[@]}" -agape_open_link agape://prayer/vespers
 page rosary prayer '[{"hour":{"_0":"rosary"}}]' "${CA[@]}" -agape_rosary_step 20
 page chotki-dark prayer '[{"chotki":{}}]' "${EO[@]}" "${DARK[@]}"
 
@@ -112,14 +149,14 @@ page plan home '[{"plans":{}},{"plan":{"_0":"bible-1y"}}]' "${EO[@]}"
 
 # The reader, what a chapter means, and closing the app in a chapter and opening it again: the same verse on top,
 # nothing lit.
-shot reader-open 7 "${EO[@]}" -agape_open_link agape://bible/GEN/1
-shot reader-folded 10 "${EO[@]}" -agape_open_link "agape://bible/GEN/1?verse=12" -agape_reader_folded YES
-shot reader-end 7 "${EO[@]}" -agape_open_link "agape://bible/PSA/117?verse=2"
+shot reader-open 5 "${EO[@]}" -agape_open_link agape://bible/GEN/1
+shot reader-folded 8 "${EO[@]}" -agape_open_link "agape://bible/GEN/1?verse=12" -agape_reader_folded YES
+shot reader-end 5 "${EO[@]}" -agape_open_link "agape://bible/PSA/117?verse=2"
 page meaning bible '[{"reader":{"book":"GEN","chapter":1,"verse":0,"at":0}},{"meaning":{"book":"GEN","chapter":1,"part":0}}]' "${EO[@]}"
 page meaning-fathers bible '[{"meaning":{"book":"JHN","chapter":1,"part":1}}]' "${OO[@]}" "${DARK[@]}"
 page meaning-more bible '[{"meaning":{"book":"GEN","chapter":1,"part":2}}]' "${CA[@]}"
-start reader-left 9 "${ACCOUNT[@]}" "${EO[@]}" -agape_open_link "agape://bible/JHN/3?verse=16"
-start reader-again 7 "${ACCOUNT[@]}" "${EO[@]}"
+start reader-left 7 "${ACCOUNT[@]}" "${EO[@]}" -agape_open_link "agape://bible/JHN/3?verse=16"
+start reader-again 5 "${ACCOUNT[@]}" "${EO[@]}"
 
 # What went wrong, if anything did.
 find "$CRASHES" -name '*.ips' -newer "$OUT/.begin" 2>/dev/null | grep -i agape | head -3 | while read -r report; do
@@ -127,5 +164,5 @@ find "$CRASHES" -name '*.ips' -newer "$OUT/.begin" 2>/dev/null | grep -i agape |
   head -c 6000 "$report"
   echo
 done
-rm -f "$OUT/.begin"
+rm -f "$OUT/.begin" "$READY"
 ls -la "$OUT"

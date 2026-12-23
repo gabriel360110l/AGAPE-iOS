@@ -309,13 +309,15 @@ struct VerseDayView: View {
                     }
                     .padding(.vertical, 4)
                 }
+                // On to the edge of the screen.
+                .scrollClipDisabled()
                 .padding(.top, 8)
 
                 HStack(spacing: 12) {
                     if let picture, let quoted {
                         ShareLink(item: SharedVersePicture(image: picture, text: VerseDays.shareText(quoted, label)),
                                   preview: SharePreview(label, image: Image(uiImage: picture))) {
-                            Text(theme.t("verse_picture_share")).textRole(theme.type.labelLarge)
+                            Text(theme.t("verse_picture_share")).textRole(theme.type.labelLarge).foregroundStyle(c.onPrimary)
                                 .frame(maxWidth: .infinity).padding(.vertical, 6)
                         }
                         .agapeGlassButton(prominent: true)

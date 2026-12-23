@@ -353,7 +353,7 @@ struct VerseCardSheet: View {
                         let picture = Image(uiImage: image)
                         ShareLink(item: picture, message: Text("\(cardText)\n— \(reference)"),
                                   preview: SharePreview(reference, image: picture)) {
-                            Text(theme.t("verse_image_share")).textRole(theme.type.labelLarge)
+                            Text(theme.t("verse_image_share")).textRole(theme.type.labelLarge).foregroundStyle(c.onPrimary)
                                 .frame(maxWidth: .infinity).padding(.vertical, 6)
                         }
                         .agapeGlassButton(prominent: true)

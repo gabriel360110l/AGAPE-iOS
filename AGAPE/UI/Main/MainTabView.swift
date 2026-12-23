@@ -175,16 +175,16 @@ private struct PrayerGround: ViewModifier {
 }
 
 /**
- * The veil under the tab bar. Since iOS 26 the system lets a page fade under its glass bar too, so there it only has to
- * help. With Liquid Glass off the bar stands on the plain colour of the page: the system's own bar stays see-through,
- * whatever background it is given.
+ * The veil under the tab bar. The system lets a page fade under its glass bar too, but on iOS 27 so little that words
+ * ran on through the names of the tabs. With Liquid Glass off the bar stands on the plain colour of the page: the
+ * system's own bar stays see-through, whatever background it is given.
  */
 private struct TabBarVeil: View {
     @Environment(\.agape) private var theme
 
     var body: some View {
         if theme.glass {
-            BottomVeil(reach: 36, half: 0.3, foot: 0.7)
+            BottomVeil(reach: 36, half: 0.5, foot: 0.88)
         } else {
             BottomVeil(reach: 24, half: 0.6, foot: 1)
         }

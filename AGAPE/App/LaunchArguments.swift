@@ -7,6 +7,10 @@ import SwiftUI
 enum LaunchArguments {
     /** `-agape_hold_splash_ms 300`: the logo at the start stands still there and never gives way to the app. */
     static let holdSplashMs: Double? = number("agape_hold_splash_ms")
+    /** `-agape_ready_file <path>`: an empty file is written there once the logo has given way, so the script knows when to look. */
+    static func logoIsGone() {
+        if let path = text("agape_ready_file") { FileManager.default.createFile(atPath: path, contents: nil) }
+    }
     /** `-agape_hold_opening_ms 1500`: the opening stands still there. */
     static let holdOpeningMs: Double? = number("agape_hold_opening_ms")
     /** `-agape_hold_church CATHOLIC -agape_hold_church_ms 2600`: that Church's transition stands still there. */

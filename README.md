@@ -23,7 +23,8 @@ copied unchanged from the Android repository, which stays the single source of t
 4. If the project file ever gets out of shape: `brew install xcodegen && xcodegen` rebuilds it from `project.yml`.
 
 5. Tests: *Product → Test* (⌘U) runs `AGAPETests`: Pascha and Easter, the Coptic calendar, the fasting rules of
-   each Church, and that the bundled content and Bible open.
+   each Church, that the bundled content and Bible open, and that every page fills for each Church. GitHub Actions
+   runs them on iOS 26 and iOS 27 for every pull request and keeps pictures of the pages.
 
 ### Widgets
 
@@ -55,54 +56,58 @@ AGAPE/
   App/          entry point, AppModel (the container), RootView (style, theme, language)
   Core/         models (Tradition, VisualStyle, Passage…), strings, settings (UserDefaults)
   Data/         Bible database (SQLite, read-only), bundled JSON, saints calendar, Pascha and Coptic dates, progress
-  UI/Theme/     3 styles × light/dark (the Android palette, value for value), fonts, Liquid Glass helpers
-  UI/Main/      the five tabs (Home · Bible · Prayer · Calendar · Search), the opening animation, and routes / deep links
+  UI/Theme/     6 styles × light/dark (the Android palette, value for value), fonts, Liquid Glass helpers
+  UI/Main/      the five tabs (Home · Bible · Prayer · Calendar · Search), routes / deep links, the place where the app was closed
+  UI/Sacred/    the logo at the start, the opening of the first launch, and the three transitions between Churches
   UI/Home/      verse of the day over the picture of the day, reading, progress, readings, saint of the day
   UI/Onboarding/ Welcome, Terms, Church, Style (with live preview), account
-  UI/Bible/     books per canon, the reader, the Info sheet (explanation, Fathers, cross-references), the verse sheet
-  UI/Prayer/    the hours, prayers, prayer rope, Rosary, and the Fasting page
+  UI/Bible/     books per canon, the reader, Meaning & Church Fathers, the verse sheet
+  UI/Prayer/    the hours, prayers, prayer rope, Rosary, the Fasting page, and "What are you struggling with?"
+  UI/Church/    councils, Church Fathers, saints, patriarchs and popes, articles
+  UI/About/     About AGAPE: sources, pictures and translations
 AGAPEWidgets/   the Home and Lock Screen widgets (they share Core and Data files with the app)
 AGAPETests/     unit tests
-Content/        bible/bible.db, content/*.json, icons/, backgrounds/, legal/, strings/ (from AGAPE-Android3)
-tools/          sync_content.py
+Content/        bible/bible.db, content/*.json, about/, icons/, backgrounds/, paintings, legal/, strings/ (from AGAPE-Android3)
+tools/          sync_content.py, check_content_schema.py, ci_screenshots.sh
 ```
 
 ## Liquid Glass
 
 All glass goes through `UI/Theme/Glass.swift`: `agapeGlass(_:in:interactive:)` for cards and floating controls,
 `GlassGroup` so neighbouring glass blends, `agapeGlassButton()` for buttons and `agapeSheetBackground()` for sheets.
-The tab bar is the system Liquid Glass tab bar and folds away while you scroll. The glass is tinted faintly with the
-style's own surface colour, so it stays calm.
+The tab bar is the system Liquid Glass tab bar and folds away while you scroll. Cards are tinted with the style's own
+surface colour, so they stay calm and words stay readable. Settings → Style has a switch for people who would rather have
+plain surfaces: with it off, all of these draw solid colours instead.
 
 ## Status
 
 | Feature | iOS |
 |---|---|
-| Project, content, 3 Churches, 3 styles × light/dark, English/Dutch | done |
+| Project, content, 3 Churches, 6 styles × light/dark, Liquid Glass on or off, English/Dutch | done |
 | Tabs: Home · Bible · Prayer · Calendar · Search, with Prayer in the middle | done |
-| Opening animation with the Church's cross (☦ ☩ ✝) and A G A P E, replayed when you switch Church | done |
-| Bible reader with Info (explanation, Fathers, cross-references), verse sheet, text size | done |
+| Start: the logo gives way within a second to the page where the app was closed; an opening on the first launch only, and a transition of its own for each Church when you switch | done |
+| Bible reader with paintings, Meaning & Church Fathers (explanation, Fathers, cross-references), verse sheet, text size | done |
 | Home: Church badge, feast or fast of the day (with what it means), verse of the day over the Church's own backgrounds, progress, readings of the day (offline), saint of the day with an icon on every day | done |
 | Onboarding (Welcome → Terms → Church → Style → Sign in), live style preview | done |
 | Accounts: e-mail sign-up, sign-in, password reset, sign-out, delete (Supabase REST, Keychain) | done |
-| Prayer: the hour now on the sky of the hour, all hours and services per Church, prayers, Kyrie counter, favourites, Amen counts the hour | done |
+| Prayer: the hours as painted cards, full and short Agpeya, all services per Church, prayers, Kyrie counter, favourites, Amen counts the hour | done |
+| "What are you struggling with?": the seven capital sins and eight other struggles | done |
 | Prayer reminders per hour at a time of your own, own daily reminders with a label, the church bell with a test button, and an invitation after 3 days away (local notifications, open the hour on tap) | done |
 | Prayer rope (Chotki: 33, 50 or 100 knots, haptics, the Jesus Prayer in English, Dutch and Greek), Rosary bead by bead (Catholic), names and intentions remembered in every hour | done |
-| Read aloud (hours, prayers, saint of the day, prayer rope) | done |
 | Search, offline: references (John 3:16, joh 3), books, verses, hours and prayers, Fathers' commentary, saints, plans; filters and recent searches | done |
 | Calendar: month with feasts and your active days, the day in Gregorian, Julian and Coptic, saints with icons and lives, readings (bundled; Byzantine from orthocal.info when online) | done |
 | Church: councils as a timeline (story, decisions, canons, texts, quiz), Church Fathers with their commentary, patriarchs and popes, articles on the tradition and history; all of it in search | done |
-| Reading plans (8, per Church's canon and councils), plan days locked behind quizzes, plan card on Home and Bible | done |
+| Reading plans (17, per Church's canon, councils and the season of the year), plan days locked behind quizzes, plan card on Home | done |
 | Quizzes: written ones, and generated from the text for every chapter and book; chapter and book quiz at the end of the reader | done |
 | Streak card (current, longest, chapters, hours, quizzes) in the profile sheet | done |
-| Reader: select several verses, highlight in four colours, bookmarks, notes, copy and share, verse card image, read the chapter aloud, quick book and chapter picker | done |
+| Reader: select several verses, highlight in four colours, bookmarks, notes, copy and share, verse card image, quick book and chapter picker | done |
 | Profile: medals and achievements, activity by day, saved verses, prayers and plans, help | done |
 | Sign in with Google and with Apple, guided tour on first visit (Home, Bible, Prayer, profile) | done |
 | Progress sync with the account (Supabase `user_snapshots`, the same JSON as Android, merged on sign-in, pushed after changes) | done |
 | Fasting page in Prayer: today's rule with what may be eaten, the next two weeks, the seasons of the year with a countdown, why we fast, and mercy and exceptions; per Church | done |
 | Widgets: verse of the day (small, medium, large, Lock Screen) and today in the Church (saint or feast, fast) | done |
 | Notifications: the verse of the day each morning, and an evening reminder to keep the streak | done |
-| Unit tests for the calendar, fasting and content | done |
+| Tests for the calendar, fasting, content, counters, plans, animations and every page | done |
 
 Deep links: `agape://bible/JHN/3?verse=16`, `agape://home`, `agape://prayer`, `agape://prayer/<hour id>`, `agape://fasting`.
 

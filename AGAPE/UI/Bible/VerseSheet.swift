@@ -144,37 +144,44 @@ struct VerseSheet: View {
 
     private var savedNote: String { model.progress.note(verse.ref) }
 
+    /** One row: where it is wider than the screen it scrolls sideways, so no word is broken in two. */
     private var actions: some View {
         let bookmarked = model.progress.isBookmarked(verse.ref)
-        return GlassGroup {
-            HStack(spacing: 10) {
-                Button {
-                    withAnimation(.snappy) { model.progress.setBookmark(verse.ref, !bookmarked, title: label) }
-                } label: {
-                    Label(theme.t(bookmarked ? "verse_bookmarked" : "verse_bookmark"), systemImage: bookmarked ? "bookmark.fill" : "bookmark")
-                        .textRole(theme.type.labelLarge)
+        return ScrollView(.horizontal, showsIndicators: false) {
+            GlassGroup {
+                HStack(spacing: 10) {
+                    Button {
+                        withAnimation(.snappy) { model.progress.setBookmark(verse.ref, !bookmarked, title: label) }
+                    } label: {
+                        Label(theme.t(bookmarked ? "verse_bookmarked" : "verse_bookmark"), systemImage: bookmarked ? "bookmark.fill" : "bookmark")
+                            .textRole(theme.type.labelLarge)
+                            .foregroundStyle(bookmarked ? theme.colors.onPrimary : theme.colors.primary)
+                    }
+                    .agapeGlassButton(prominent: bookmarked)
+                    Button { withAnimation(.snappy) { editingNote.toggle() } } label: {
+                        Label(theme.t("verse_note"), systemImage: "square.and.pencil").textRole(theme.type.labelLarge)
+                    }
+                    .agapeGlassButton()
+                    ShareLink(item: "“\(verse.text)”\n— \(label)") {
+                        Image(systemName: "square.and.arrow.up").accessibilityLabel(theme.t("verse_share"))
+                    }
+                    .agapeGlassButton()
+                    Button { showImage = true } label: {
+                        Image(systemName: "photo").accessibilityLabel(theme.t("verse_image"))
+                    }
+                    .agapeGlassButton()
+                    Button {
+                        UIPasteboard.general.string = "“\(verse.text)” — \(label)"
+                    } label: {
+                        Image(systemName: "doc.on.doc").accessibilityLabel(lang == .dutch ? "Kopieer" : "Copy")
+                    }
+                    .agapeGlassButton()
                 }
-                .agapeGlassButton(prominent: bookmarked)
-                Button { withAnimation(.snappy) { editingNote.toggle() } } label: {
-                    Label(theme.t("verse_note"), systemImage: "square.and.pencil").textRole(theme.type.labelLarge)
-                }
-                .agapeGlassButton()
-                ShareLink(item: "“\(verse.text)”\n— \(label)") {
-                    Image(systemName: "square.and.arrow.up").accessibilityLabel(theme.t("verse_share"))
-                }
-                .agapeGlassButton()
-                Button { showImage = true } label: {
-                    Image(systemName: "photo").accessibilityLabel(theme.t("verse_image"))
-                }
-                .agapeGlassButton()
-                Button {
-                    UIPasteboard.general.string = "“\(verse.text)” — \(label)"
-                } label: {
-                    Image(systemName: "doc.on.doc").accessibilityLabel(lang == .dutch ? "Kopieer" : "Copy")
-                }
-                .agapeGlassButton()
+                .lineLimit(1)
             }
         }
+        .scrollClipDisabled()
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
     }
 
     private var highlightRow: some View {
