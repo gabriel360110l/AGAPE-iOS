@@ -1,6 +1,6 @@
 import SwiftUI
 
-/** The Terms of Use, the Privacy Policy or the font licences, from `Content/legal/<doc>_<lang>.md`. Only `#` headings and paragraphs. */
+/** The Terms of Use, the Privacy Policy, the font licences or the credits, from `Content/legal/<doc>_<lang>.md`. Only `#` headings and paragraphs. */
 struct LegalSheet: View {
     @Environment(\.agape) private var theme
     @Environment(\.dismiss) private var dismiss
@@ -13,11 +13,12 @@ struct LegalSheet: View {
             .filter { !$0.isEmpty }
     }
 
-    /** The title of `doc`: the Privacy Policy, the font licences or the Terms of Use. */
+    /** The title of `doc`: the Privacy Policy, the font licences, the credits or the Terms of Use. */
     static func titleKey(_ doc: String) -> String {
         switch doc {
         case "privacy": "legal_privacy"
         case "fonts": "legal_fonts"
+        case "credits": "legal_credits"
         default: "legal_terms"
         }
     }

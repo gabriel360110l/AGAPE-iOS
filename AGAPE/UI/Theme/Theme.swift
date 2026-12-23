@@ -76,7 +76,7 @@ private struct OpeningDoneKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
-    /** Whether the opening has left the screen (RootView). */
+    /** Whether the first screen is whole and no opening covers it (RootView). */
     var openingDone: Bool {
         get { self[OpeningDoneKey.self] }
         set { self[OpeningDoneKey.self] = newValue }

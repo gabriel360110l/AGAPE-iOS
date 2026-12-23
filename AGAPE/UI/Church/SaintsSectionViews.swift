@@ -32,7 +32,7 @@ struct SaintsView: View {
             ForEach(SectionSaint.groupOrder.filter { groups[$0] != nil }, id: \.self) { group in
                 let members = groups[group] ?? []
                 Kicker(theme.t(members[0].groupKey)).padding(.top, 14)
-                LazyVStack(spacing: 8) {
+                LazyVStack(spacing: 14) {
                     ForEach(members) { saint in row(saint, shownFilter) }
                 }
             }
@@ -56,7 +56,7 @@ struct SaintsView: View {
         let lang = theme.language
         let feast = saint.feasts.first { $0.tradition == filter } ?? saint.feasts.first
         let names = saint.traditions.map { theme.t(Self.shortKey($0)) }.joined(separator: " · ")
-        return AgapeCard(padding: 14, action: { nav.open(.saint(saint.id)) }) {
+        return AgapeCard(padding: 14, action: { nav.open(.saint(saint.id)) }, glow: true) {
             HStack(spacing: 14) {
                 Monogram(name: saint.name[lang])
                 VStack(alignment: .leading, spacing: 2) {
@@ -126,9 +126,7 @@ struct SaintView: View {
                 }
 
                 TitledCard(title: theme.t("saints_life")) {
-                    ForEach(Array(TextBlocks.split(saint.bio[lang]).enumerated()), id: \.offset) { _, block in
-                        Paragraph(text: block.text)
-                    }
+                    LessonTexts(TextBlocks.split(saint.bio[lang]).map(\.text))
                 }
                 if let patronage = saint.patronage?[lang], !patronage.isEmpty {
                     TitledCard(title: theme.t("saints_patronage")) {

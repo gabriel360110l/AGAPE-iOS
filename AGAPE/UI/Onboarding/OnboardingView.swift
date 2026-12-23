@@ -1,7 +1,7 @@
 import SwiftUI
 
 /**
- * First launch: Welcome → Terms → Church → Style → Sign in, as on Android. Each step saves as soon as it is confirmed,
+ * First launch: Welcome → Terms → Church → Style → Account, as on Android. Each step saves as soon as it is confirmed,
  * so the app reopens where the person left off.
  */
 struct OnboardingView: View {
@@ -26,7 +26,7 @@ struct OnboardingView: View {
                         model.previewStyle = nil
                         go(.account)
                     }
-                case .account: AccountStep()
+                case .account: AccountStep { model.settings.accountStepDone = true }
                 }
             }
             .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity), removal: .opacity))

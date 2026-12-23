@@ -45,11 +45,8 @@
 	<!-- Only to save a verse picture into Photos, when the person taps Save (VerseDayScreen.kt). -->
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>AGAPE saves the verse pictures you make into your photos, only when you tap Save.</string>
-	<!-- A black launch screen, so the opening continues from it without a flash (Intro.kt). -->
-	<key>UILaunchScreen</key>
-	<dict>
-		<key>UIColorName</key>
-		<string>LaunchBackground</string>
-	</dict>
+	<!-- The logo on parchment from the moment the icon is tapped; SplashView goes on from it without a flash. -->
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
 </dict>
 </plist>

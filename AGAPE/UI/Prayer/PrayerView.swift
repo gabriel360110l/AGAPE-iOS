@@ -43,6 +43,7 @@ struct PrayerView: View {
                         ChotkiCard().padding(.horizontal, 16).padding(.vertical, 6)
                         RosaryCard().padding(.horizontal, 16).padding(.vertical, 6)
                     }
+                    StrugglesCard().padding(.horizontal, 16).padding(.vertical, 14)
                     HStack(alignment: .top, spacing: 12) {
                         ShortcutCard(icon: "clock", title: theme.t("day_title"), hint: theme.t("day_card_hint")) { nav.open(.prayerDay) }
                         ShortcutCard(icon: "heart", title: theme.t("intentions_title"), hint: theme.t("intentions_card_hint")) { nav.open(.intentions) }
@@ -98,6 +99,7 @@ struct PrayerView: View {
                 }
                 .padding(.bottom, 24)
             }
+            .defaultScrollAnchor(LaunchArguments.pageAt)
             .toolbar(.hidden, for: .navigationBar)
             .onAppear {
                 now = Date()

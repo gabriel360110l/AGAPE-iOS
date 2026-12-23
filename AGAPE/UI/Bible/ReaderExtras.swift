@@ -297,7 +297,7 @@ private struct VerseCard: View {
         VStack(spacing: 14) {
             CrossMark(tradition: tradition, size: 30, color: style.accent)
             Text(text)
-                .font(scripture.family.font(size: long ? 17 : 20, weight: scripture.weight)).italic()
+                .font(scripture.family.font(size: long ? 17 : 20, weight: scripture.weight, slanted: true))
                 .lineSpacing(long ? 6 : 8)
                 .foregroundStyle(style.text)
                 .multilineTextAlignment(.center)

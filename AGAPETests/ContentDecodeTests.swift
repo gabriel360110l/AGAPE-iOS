@@ -29,6 +29,7 @@ final class ContentDecodeTests: XCTestCase {
         decode("backgrounds/backgrounds.json", as: [BackgroundEntry].self)
         decode("content/saints.json", as: SaintsFile.self)
         decode("content/tradition_filters.json", as: TraditionFilters.self)
+        decode("content/struggles.json", as: [Struggle].self)
     }
 
     func testEveryCommentaryAndQuizDecodes() throws {

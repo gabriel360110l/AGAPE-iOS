@@ -106,13 +106,26 @@ struct QuickSettingsView: View {
                     Button(theme.t("legal_terms")) { openDoc = "terms" }
                     Button(theme.t("legal_fonts")) { openDoc = "fonts" }
                     Button(theme.t("legal_privacy")) { openDoc = "privacy" }
+                    Button(theme.t("legal_credits")) { openDoc = "credits" }
                 }
                 Section {
-                    if case let .signedIn(_, email, _) = model.auth.state, let email {
-                        Text(email).foregroundStyle(theme.colors.inkMuted)
+                    if case let .signedIn(_, email, _) = model.auth.state {
+                        if let email { Text(email).foregroundStyle(theme.colors.inkMuted) }
+                        Button(theme.t("me_sign_out")) { confirmSignOut = true }
+                        Button(theme.t("settings_delete_account"), role: .destructive) { confirmDelete = true }
+                    } else {
+                        // The app works fully without an account; signing in only adds sync between devices.
+                        NavigationLink { SignInView() } label: {
+                            Label {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(theme.t("me_sign_in"))
+                                    Text(theme.t("me_sign_in_hint")).font(.footnote).foregroundStyle(theme.colors.inkMuted)
+                                }
+                            } icon: {
+                                Image(systemName: "arrow.triangle.2.circlepath")
+                            }
+                        }
                     }
-                    Button(theme.t("me_sign_out")) { confirmSignOut = true }
-                    Button(theme.t("settings_delete_account"), role: .destructive) { confirmDelete = true }
                 }
             }
             .scrollContentBackground(.hidden)
@@ -149,6 +162,7 @@ struct QuickSettingsView: View {
                     await model.sync.signOut()
                     await model.auth.signOut()
                     model.progress.clear()
+                    model.settings.clearPersonal()
                 }
             }
             Button(theme.t("cancel"), role: .cancel) {}
@@ -159,7 +173,9 @@ struct QuickSettingsView: View {
             Button(theme.t("settings_delete_confirm"), role: .destructive) {
                 Task {
                     try? await model.auth.deleteAccount()
-                    if !model.auth.state.isSignedIn { model.progress.clear() }
+                    guard !model.auth.state.isSignedIn else { return }
+                    model.progress.clear()
+                    model.settings.clearPersonal()
                 }
             }
             Button(theme.t("cancel"), role: .cancel) {}
@@ -178,6 +194,24 @@ struct QuickSettingsView: View {
             try? await Task.sleep(for: .milliseconds(350))
             nav.open(route)
         }
+    }
+}
+
+/**
+ * Signing in after starting without an account (SignInScreen.kt). The progress made on this phone stays and is merged into
+ * the account; the page closes itself once the sign-in succeeds.
+ */
+private struct SignInView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.agape) private var theme
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        AccountStep(showStep: false)
+            .background(AmbientBackground())
+            .navigationTitle(theme.t("me_sign_in"))
+            .navigationBarTitleDisplayMode(.inline)
+            .onChange(of: model.auth.state.isSignedIn) { _, signedIn in if signedIn { dismiss() } }
     }
 }
 

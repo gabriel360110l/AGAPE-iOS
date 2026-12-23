@@ -22,7 +22,8 @@ struct HomeView: View {
     @Environment(\.agape) private var theme
 
     @State private var today = CivilDate()
-    @State private var verseText: String?
+    /** The day as it was last worked out; it stays on screen while another language is being prepared. */
+    @State private var prepared: HomeDay?
     /** Today's verse on today's picture, ready to share as an image. */
     @State private var versePicture: UIImage?
     @State private var showSettings = false
@@ -30,15 +31,14 @@ struct HomeView: View {
     @State private var showDayStatus = false
     /** The Byzantine readings from orthocal.info, for Orthodox days the bundled calendar has none for. */
     @State private var onlineReadings: [Passage] = []
-    /** The saint and the readings of the day, worked out off the main thread once per day, Church and language. */
-    @State private var saint: SaintOfDay?
-    @State private var readings: [Passage] = []
-    /** The Church's prayer book, read off the main thread (it is several hundred kB), for the hour of now. */
-    @State private var prayerBook: PrayerBook?
 
     private var tradition: Tradition { model.tradition }
     private var lang: AppLanguage { model.language }
-    private var verseRef: Passage? { model.content.verseOfDay(tradition, today.date).flatMap(Passage.parse) }
+    /** Everything of this day, worked out off the main thread, at the start already behind the logo (AppModel.loadHome). */
+    private var day: HomeDay? { model.homeDay(today) ?? prepared }
+    private var verseRef: Passage? { day?.verse }
+    private var saint: SaintOfDay? { day?.saint }
+    private var readings: [Passage] { day?.readings ?? [] }
 
     var body: some View {
         let c = theme.colors
@@ -91,34 +91,19 @@ struct HomeView: View {
         .sheet(isPresented: $showDayStatus) {
             DayStatusSheet(status: dayStatus, tradition: tradition) { showDayStatus = false; nav.tab = .calendar }
         }
-        .task(id: tradition) {
-            await model.content.preloadPrayerBook(tradition)
-            guard !Task.isCancelled else { return }
-            prayerBook = model.content.loadedPrayerBook(tradition)
-        }
-        .task(id: "\(verseRef?.description ?? "")-\(lang.tag)") {
-            guard let ref = verseRef else { return }
-            verseText = await model.bible.passageText(ref, lang)
-        }
         .task(id: "picture|\(quoted ?? "")|\(today)|\(lang.tag)") {
-            guard let quoted else { return }
+            // Drawing it takes a moment on the main thread, so not while the app opens.
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled, let quoted else { return }
             let background = model.content.background(for: today.date, tradition: tradition)
             let photo: UIImage? = if let file = background?.file { await BundledImages.shared.load(file) } else { nil }
             guard !Task.isCancelled else { return }
             versePicture = VersePicture.render(photo: photo, quoted: quoted, label: verseLabel, credit: VersePicture.credit(background, lang))
         }
         .task(id: "\(today)|\(tradition.rawValue)|\(lang.tag)") {
-            let saints = model.saints, tradition = self.tradition, lang = self.lang, today = self.today
-            let (foundSaint, bundled) = await Task.detached(priority: .userInitiated) { () -> (SaintOfDay?, [Passage]) in
-                var seen = Set<String>()
-                let readings = saints.day(tradition, today).readings
-                    .compactMap { $0.ref.flatMap(Passage.parse) }
-                    .filter { seen.insert($0.description).inserted }
-                return (saints.forDate(tradition, lang, today), readings)
-            }.value
+            await model.loadHome(tradition, lang, today)
             guard !Task.isCancelled else { return }
-            saint = foundSaint
-            readings = bundled
+            prepared = model.homeDay(today)
             // As on Android, the readings of the day come from orthocal.info (EO) or api.coptic.io (OO) when online.
             onlineReadings = []
             guard readings.isEmpty, tradition != .catholic else { return }
@@ -136,9 +121,8 @@ struct HomeView: View {
 
     private var quoted: String? {
         // The verse may open or close a quotation of its own; the page supplies the outer quotes.
-        verseText.map { "“\($0.trimmingCharacters(in: CharacterSet(charactersIn: " “”\"")))”" }
+        day.map { "“\($0.verseText.trimmingCharacters(in: CharacterSet(charactersIn: " “”\"")))”" }
     }
-
 
     private var dayStatus: LiturgicalDayStatus { LiturgicalCalendar.dayStatus(tradition, today) }
 
@@ -280,9 +264,7 @@ struct HomeView: View {
     // MARK: The three things to do
 
     private var currentHour: PrayerHour? {
-        // Never reads the file here: body runs on the main thread. Until the book is in, the action waits for it.
-        (prayerBook?.tradition == tradition ? prayerBook : model.content.loadedPrayerBook(tradition))
-            .flatMap { PrayerClock.current($0.hours, minutes: PrayerClock.minutesNow()) }
+        day.flatMap { PrayerClock.current($0.hours, minutes: PrayerClock.minutesNow()) }
     }
 
     /** The hour's time: the person's own reminder time for it, or the prayer book's. */
@@ -462,7 +444,12 @@ private struct DayStatusSheet: View {
             case .orientalOrthodox: "fast_info_fast_oo"
             case .catholic: "fast_info_abstinence"
             }
-        case .strict, .total: tradition == .catholic ? "fast_info_strict_rc" : "fast_info_strict"
+        case .strict, .total:
+            switch tradition {
+            case .easternOrthodox: "fast_info_strict"
+            case .orientalOrthodox: "fast_info_strict_oo"
+            case .catholic: "fast_info_strict_rc"
+            }
         }
     }
 

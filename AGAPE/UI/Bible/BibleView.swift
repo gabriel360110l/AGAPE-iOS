@@ -13,7 +13,7 @@ struct BibleView: View {
 
     private enum Tab: Hashable { case books, church }
 
-    @State private var tab: Tab = .books
+    @State private var tab: Tab = LaunchArguments.bibleChurch ? .church : .books
     @State private var section: BookSection = .ot
     @State private var query = ""
     @State private var searching = false

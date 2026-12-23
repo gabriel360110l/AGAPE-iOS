@@ -597,7 +597,7 @@ private struct NextReadingCard: View {
                 .padding(.top, 10)
             }
             if let note {
-                Text(note[lang]).textRole(theme.type.bodySmall).italic().foregroundStyle(c.inkMuted)
+                Text(note[lang]).textRole(theme.type.bodySmall.italic).foregroundStyle(c.inkMuted)
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 12)
@@ -1026,36 +1026,17 @@ struct PlanDayView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(plan.title[lang]).textRole(theme.type.labelLarge).foregroundStyle(c.accentText)
-                        Text(title).textRole(theme.type.headlineMedium).foregroundStyle(c.ink)
-                        if let council {
-                            Text("\(council.year)").textRole(theme.type.labelMedium).foregroundStyle(c.inkMuted)
-                            Text(council.summary[lang]).textRole(theme.type.bodyLarge).foregroundStyle(c.ink)
-                        }
+                        if council == nil { Text(title).textRole(theme.type.headlineMedium).foregroundStyle(c.ink) }
                         // A parallel plan says, while a pairing runs, why its two parts are read together.
                         if let note = PlanEngine.pairingNote(days, day) {
                             PairingNote(text: note[lang])
                         }
-                        AgapeCard {
-                            Kicker(theme.t("plan_readings"))
-                            ForEach(planDay.readings, id: \.self) { p in
-                                Button {
-                                    nav.open(.reader(book: p.book, chapter: p.chapter, verse: p.startVerse ?? 0))
-                                } label: {
-                                    HStack {
-                                        Text(model.content.passageLabel(p, lang)).textRole(theme.type.titleMedium).foregroundStyle(c.ink)
-                                        if model.progress.isRead(p.book, p.chapter) {
-                                            Image(systemName: "checkmark").font(.footnote).foregroundStyle(c.accent)
-                                        }
-                                        Spacer()
-                                        Image(systemName: "chevron.right").foregroundStyle(c.inkFaint)
-                                    }
-                                    .padding(.vertical, 10)
-                                    .contentShape(Rectangle())
-                                }
-                                .buttonStyle(PressableStyle())
-                            }
+                        // A day of the councils plan tells the whole council, with its own card of Scripture.
+                        if let council {
+                            CouncilBody(council: council).padding(.top, 4)
+                        } else {
+                            readings(planDay).padding(.top, 4)
                         }
-                        .padding(.top, 4)
 
                         if progress != nil {
                             PlanNoteCard(planId: planId, day: day, label: "\(plan.title[lang]) · \(title)")
@@ -1089,6 +1070,31 @@ struct PlanDayView: View {
                 .navigationTitle(theme.t("plan_day_of", day, days.count))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar(.visible, for: .navigationBar)
+            }
+        }
+    }
+
+    /** The day's readings, each opening the reader; one that is read has a check. */
+    private func readings(_ planDay: PlanDay) -> some View {
+        let c = theme.colors
+        return AgapeCard {
+            Kicker(theme.t("plan_readings"))
+            ForEach(planDay.readings, id: \.self) { p in
+                Button {
+                    nav.open(.reader(book: p.book, chapter: p.chapter, verse: p.startVerse ?? 0))
+                } label: {
+                    HStack {
+                        Text(model.content.passageLabel(p, theme.language)).textRole(theme.type.titleMedium).foregroundStyle(c.ink)
+                        if model.progress.isRead(p.book, p.chapter) {
+                            Image(systemName: "checkmark").font(.footnote).foregroundStyle(c.accent)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right").foregroundStyle(c.inkFaint)
+                    }
+                    .padding(.vertical, 10)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PressableStyle())
             }
         }
     }

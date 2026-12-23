@@ -4,12 +4,4 @@ AGAPE is gemaakt met vrije software en vrije kunst. Op deze pagina staat alles w
 
 ## De opening
 
-Rive Android runtime 11.17.2, MIT-licentie. Rive, Inc. (https://github.com/rive-app/rive-android). Speelt de duif.
-
-Lottie for Android 6.7.1, Apache License 2.0. Airbnb, Inc. (https://github.com/airbnb/lottie-android). Speelt de lichtdeeltjes.
-
-De lichtdeeltjes, de lichtstralen en de nevel zijn eigen werk van AGAPE.
-
-## Geluid
-
-De opening heeft nog geen geluid. Zodra er een opname bij komt, staan de maker, de bron en de licentie hier.
+De opening is eigen werk van AGAPE, in code getekend.

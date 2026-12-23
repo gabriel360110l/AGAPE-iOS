@@ -17,48 +17,38 @@ struct ChurchSectionView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 12) {
                 ChurchTile(title: theme.t("church_councils"), subtitle: theme.t("church_councils_count", content.councils(tradition).count),
-                           symbol: "☩") { nav.open(.councils) }
+                           symbol: "☩", art: "councils", height: 148) { nav.open(.councils) }
                 ChurchTile(title: theme.t("church_fathers"), subtitle: theme.t("church_fathers_count", content.fathers(tradition).count),
-                           symbol: "✠") { nav.open(.fathers) }
+                           symbol: "✠", art: "fathers", height: 148) { nav.open(.fathers) }
             }
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 16).padding(.vertical, 8)
 
-            ChurchTile(title: theme.t("church_saints"), subtitle: theme.t("saints_count", content.sectionSaints.count), symbol: "✧") {
-                nav.open(.saints)
-            }
-            .padding(.horizontal, 16).padding(.vertical, 4)
+            ChurchTile(title: theme.t("church_saints"), subtitle: theme.t("saints_count", content.sectionSaints.count),
+                       symbol: "✧", art: "saints", height: 128) { nav.open(.saints) }
+                .padding(.horizontal, 16).padding(.vertical, 4)
 
-            AgapeCard(action: { nav.open(.leaders) }) {
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(theme.t("leaders_title")).textRole(theme.type.titleLarge).foregroundStyle(c.ink)
-                        Text(String(content.leaders(tradition).map(\.current).joined(separator: " · ").prefix(80)))
-                            .textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right").foregroundStyle(c.inkFaint)
-                }
-            }
-            .padding(.horizontal, 16).padding(.vertical, 4)
+            card(badge: "☨", title: theme.t("leaders_title"), summary: theme.t("leaders_hint"), summaryRole: theme.type.bodySmall,
+                 to: .leaders)
+                .padding(.top, 6)
 
-            Kicker(theme.t("church_your_tradition")).padding(.horizontal, 20).padding(.top, 22).padding(.bottom, 4)
+            Kicker(theme.t("church_your_tradition")).padding(.horizontal, 20).padding(.top, 22).padding(.bottom, 6)
             ForEach(content.articles(tradition, .TRADITION)) { a in
-                AgapeCard(action: { nav.open(.article(a.id)) }) {
-                    Text(a.title[lang]).textRole(theme.type.titleLarge).foregroundStyle(c.ink)
-                    Text(a.summary[lang]).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted).padding(.top, 4)
-                }
-                .padding(.horizontal, 16).padding(.vertical, 5)
+                card(badge: ArticleBadge.of(a.id, title: a.title[lang]), title: a.title[lang], summary: a.summary[lang],
+                     summaryRole: theme.type.bodyMedium, to: .article(a.id))
             }
 
             Kicker(theme.t("church_history")).padding(.horizontal, 20).padding(.top, 22).padding(.bottom, 4)
             ForEach(content.articles(tradition, .HISTORY)) { a in
                 Button { nav.open(.article(a.id)) } label: {
-                    HStack {
+                    HStack(spacing: 14) {
+                        Monogram(name: ArticleBadge.of(a.id, title: a.title[lang]), size: 40)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(a.title[lang]).textRole(theme.type.titleMedium).foregroundStyle(c.ink)
                             Text(a.summary[lang]).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted).lineLimit(2)
                         }
-                        Spacer()
+                        .multilineTextAlignment(.leading)
+                        Spacer(minLength: 0)
                         Image(systemName: "chevron.right").foregroundStyle(c.inkFaint)
                     }
                     .padding(.horizontal, 20).padding(.vertical, 12)
@@ -69,36 +59,83 @@ struct ChurchSectionView: View {
             }
         }
     }
+
+    /** A page of the Church: a golden round with its mark, the title and what it is about. */
+    private func card(badge: String, title: String, summary: String, summaryRole: TextRole, to route: Route) -> some View {
+        let c = theme.colors
+        return AgapeCard(padding: 16, action: { nav.open(route) }, glow: true) {
+            HStack(spacing: 14) {
+                Monogram(name: badge)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).textRole(theme.type.titleLarge).foregroundStyle(c.ink)
+                    Text(summary).textRole(summaryRole).foregroundStyle(c.inkMuted)
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").foregroundStyle(c.inkFaint)
+            }
+        }
+        .padding(.horizontal, 16).padding(.vertical, 6)
+    }
 }
 
-/** A tile in the primary colour with a gold symbol: councils, Fathers. */
+/** The mark in the golden round before an article, by what it is about (articleBadge in BibleChurchTab.kt). */
+enum ArticleBadge {
+    static func of(_ id: String, title: String) -> String {
+        func names(_ words: String...) -> Bool { words.contains { id.contains($0) } }
+        if names("sacrament", "mysteries") { return "7" }
+        if names("mass", "liturgy") { return "☩" }
+        if names("fasting") { return "☽" }
+        if names("feast", "year") { return "✦" }
+        if names("icon", "art") { return "✠" }
+        if names("prayer", "agpeya") { return "✧" }
+        if id.hasPrefix("tradition-") { return "✟" }
+        return String(title.trimmingCharacters(in: .whitespaces).prefix(1))
+    }
+}
+
+/** A tile with its own painting under a calm veil and a gold symbol: councils, Fathers, saints. */
 private struct ChurchTile: View {
     @Environment(\.agape) private var theme
     let title: String
     let subtitle: String
     let symbol: String
+    /** The painting in Content/church_art. */
+    let art: String
+    let height: CGFloat
     let action: () -> Void
 
     var body: some View {
         let c = theme.colors
         Button(action: action) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(symbol).textRole(theme.type.headlineMedium).foregroundStyle(c.accentText)
-                Spacer(minLength: 18)
-                Text(title).textRole(theme.type.titleLarge).foregroundStyle(c.onPrimary).multilineTextAlignment(.leading)
-                Text(subtitle).textRole(theme.type.bodySmall).foregroundStyle(c.onPrimary.opacity(0.75))
+                Text(symbol).textRole(theme.type.headlineMedium).foregroundStyle(Color(argb: 0xFFE7C98B)).accessibilityHidden(true)
+                Spacer(minLength: 12)
+                Text(title).textRole(theme.type.titleLarge).foregroundStyle(Color(argb: 0xFFFBF7EE))
+                    .lineLimit(2).minimumScaleFactor(0.8)
+                Text(subtitle).textRole(theme.type.bodySmall).foregroundStyle(Color(argb: 0xFFEAE0CE).opacity(0.9))
             }
-            .padding(18)
-            .frame(maxWidth: .infinity, minHeight: 140, alignment: .topLeading)
-            .background(LinearGradient(colors: [c.primary, c.primary.opacity(0.78)], startPoint: .topLeading, endPoint: .bottomTrailing),
-                        in: theme.cardShape)
+            .multilineTextAlignment(.leading)
+            .padding(16)
+            .frame(maxWidth: .infinity, minHeight: height, maxHeight: .infinity, alignment: .topLeading)
+            .background { veil }
+            .background { BundledImage(path: "church_art/\(art).jpg") }
+            // The style's own colour until the painting is there.
+            .background(LinearGradient(colors: [c.primary, c.primary.opacity(0.78)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            .clipShape(theme.cardShape)
+            .overlay(theme.cardShape.strokeBorder(Gold.pale.opacity(0.22), lineWidth: 1))
             .contentShape(theme.cardShape)
         }
         .buttonStyle(PressableStyle())
     }
+
+    private var veil: some View {
+        LinearGradient(stops: [.init(color: .black.opacity(0.28), location: 0), .init(color: .black.opacity(0.22), location: 0.45),
+                               .init(color: .black.opacity(0.76), location: 1)], startPoint: .top, endPoint: .bottom)
+    }
 }
 
-/** A reading column with a title, used by every Church page. */
+/** A reading column with a title, used by every Church page and the struggles. */
 struct ChurchPage<Content: View>: View {
     @Environment(\.agape) private var theme
     var title: String = ""
@@ -106,47 +143,16 @@ struct ChurchPage<Content: View>: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) { content }
+            VStack(alignment: .leading, spacing: 16) { content }
                 .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 40)
                 .frame(maxWidth: 680, alignment: .leading)
                 .frame(maxWidth: .infinity)
         }
+        .defaultScrollAnchor(LaunchArguments.pageAt)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .hidesTabBar()
-    }
-}
-
-struct Paragraph: View {
-    @Environment(\.agape) private var theme
-    let text: String
-    var italic = false
-
-    var body: some View {
-        let s = theme.type.scripture
-        Text(text)
-            .font(s.family.font(size: s.size * 0.9, weight: s.weight))
-            .italic(italic)
-            .lineSpacing(s.lineSpacing * 0.9)
-            .foregroundStyle(theme.colors.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.bottom, 4)
-    }
-}
-
-/** A card with a small title over it. */
-struct TitledCard<Content: View>: View {
-    @Environment(\.agape) private var theme
-    let title: String
-    var tonal = false
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        AgapeCard(tonal: tonal) {
-            Kicker(title).padding(.bottom, 10)
-            content
-        }
     }
 }
 
@@ -157,8 +163,10 @@ private struct Numbered: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text(number.map(String.init) ?? "✦").textRole(theme.type.titleMedium).foregroundStyle(theme.colors.accentText).frame(width: 28, alignment: .leading)
-            Text(text).textRole(theme.type.bodyLarge).foregroundStyle(theme.colors.ink).fixedSize(horizontal: false, vertical: true)
+            Text(number.map(String.init) ?? "✦").textRole(theme.type.titleMedium).foregroundStyle(theme.colors.accentText)
+                .frame(width: 28, alignment: .leading).accessibilityHidden(number == nil)
+            Text(boldMarks(text, theme.type.bodyLarge)).textRole(theme.type.bodyLarge).foregroundStyle(theme.colors.ink)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.vertical, 6)
     }
@@ -188,7 +196,12 @@ struct ArticleView: View {
                 Text(article.title[lang]).textRole(theme.type.displaySmall).foregroundStyle(c.ink)
                 Text(article.summary[lang]).textRole(theme.type.titleMedium).foregroundStyle(c.inkMuted)
                 Ornament().padding(.vertical, 6)
-                ForEach(Array(article.body[lang].enumerated()), id: \.offset) { _, p in Paragraph(text: p) }
+                let opening = article.body?[lang] ?? []
+                if !opening.isEmpty { AgapeCard(glow: true) { LessonTexts(opening) } }
+                // One card for each heading of the article.
+                ForEach(Array((article.parts ?? []).enumerated()), id: \.offset) { _, part in
+                    TitledCard(title: part.title[lang]) { LessonTexts(part.body[lang]) }
+                }
             }
         }
     }
@@ -238,25 +251,27 @@ struct CouncilsView: View {
                     Rectangle().fill(c.line).frame(width: 1).frame(maxHeight: .infinity)
                 }
                 .frame(width: 56)
-                AgapeCard(padding: 16, tonal: !received) {
+                AgapeCard(padding: 16, tonal: !received, glow: true) {
                     Text(council.name[lang]).textRole(theme.type.titleLarge).foregroundStyle(received ? c.ink : c.inkMuted)
                         .multilineTextAlignment(.leading)
                     if let place = council.place?[lang], !place.isEmpty {
                         Text(place).textRole(theme.type.bodySmall).foregroundStyle(c.inkFaint)
                     }
+                    // The question it answered, in one line.
                     Text(council.heresy?[lang] ?? council.summary[lang]).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
                         .lineLimit(3).multilineTextAlignment(.leading).padding(.top, 6)
                     if council.local == true {
                         Text(theme.t("council_local_received", council.recognizedBy.map { theme.t($0.nameKey) }.joined(separator: ", ")))
                             .textRole(theme.type.labelSmall).foregroundStyle(c.accentText).padding(.top, 6)
-                    } else if council.afterSchism == true {
+                    }
+                    if council.afterSchism == true {
                         Text(theme.t("council_after_schism")).textRole(theme.type.labelSmall).foregroundStyle(c.accentText).padding(.top, 6)
                     }
-                    if !received && council.local != true {
+                    if !received {
                         Text(theme.t("council_not_received")).textRole(theme.type.labelSmall).foregroundStyle(c.accentText).padding(.top, 6)
                     }
                 }
-                .padding(.bottom, 8)
+                .padding(.bottom, 14)
             }
             .contentShape(Rectangle())
         }
@@ -292,13 +307,24 @@ struct CouncilView: View {
         if let council = model.content.council(councilId) {
             let texts = model.content.councilTexts(councilId)
             ChurchPage(title: council.name[lang]) {
-                Kicker(theme.t("council_number", council.number, council.year), color: c.accent)
+                Kicker(council.kicker(theme), color: c.accentText)
                 Text(council.name[lang]).textRole(theme.type.displaySmall).foregroundStyle(c.ink)
                 VStack(alignment: .leading, spacing: 2) {
                     Fact(label: theme.t("council_place"), value: council.place?[lang] ?? "")
                     Fact(label: theme.t("council_convoked_label"), value: council.convokedBy?[lang] ?? "")
                     Fact(label: theme.t("council_bishops"), value: council.participants ?? "")
-                    Fact(label: theme.t("council_figures"), value: (council.keyFigures ?? []).joined(separator: ", "))
+                    Fact(label: theme.t("council_figures"), value: council.figures(lang).joined(separator: ", "))
+                }
+                // Key figures who have a Father page open it.
+                let fathers = model.content.fathers(of: council)
+                if !fathers.isEmpty {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(fathers) { f in ChoicePill(text: f.name[lang], selected: false) { nav.open(.father(f.id)) } }
+                        }
+                        .padding(.vertical, 4)
+                    }
+                    .scrollClipDisabled()
                 }
                 Picker("", selection: $tab) {
                     ForEach(CouncilTab.allCases, id: \.self) { Text(theme.t($0.labelKey)).tag($0) }
@@ -310,7 +336,7 @@ struct CouncilView: View {
                 case .story: story(council)
                 case .decisions: decisions(council)
                 case .canons: canons(council, texts)
-                case .texts: documents(texts)
+                case .texts: documents(council, texts)
                 }
             }
         }
@@ -321,20 +347,19 @@ struct CouncilView: View {
         let c = theme.colors
         let lang = theme.language
         let tradition = model.tradition
-        if let heresy = council.heresy?[lang], !heresy.isEmpty {
-            TitledCard(title: theme.t("council_heresy")) { Paragraph(text: heresy, italic: true) }
-        }
+        CouncilInShort(council: council)
         lines(theme.t("council_why"), council.background)
         lines(theme.t("council_events"), council.events)
         lines(theme.t("council_outcome"), council.outcome)
         if let note = council.note(tradition) {
-            TitledCard(title: theme.t("council_your_church"), tonal: true) { Paragraph(text: note[lang]) }
+            TitledCard(title: theme.t("council_your_church"), tonal: true) { LessonText(note[lang]) }
         }
         ForEach(Tradition.allCases.filter { $0 != tradition }) { t in
             if let note = council.note(t) {
                 AgapeCard(tonal: true) {
                     Kicker(theme.t(t.nameKey), color: c.inkMuted)
-                    Text(note[lang]).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted).padding(.top, 6)
+                    Text(boldMarks(note[lang], theme.type.bodyMedium)).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
+                        .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
                 }
             }
         }
@@ -344,34 +369,14 @@ struct CouncilView: View {
 
     @ViewBuilder
     private func lines(_ title: String, _ text: L10nLines?) -> some View {
-        let paragraphs = text?[theme.language] ?? []
-        if !paragraphs.isEmpty {
-            TitledCard(title: title) {
-                ForEach(Array(paragraphs.enumerated()), id: \.offset) { _, p in Paragraph(text: p) }
-            }
-        }
+        LinesCard(title: title, lines: text?[theme.language] ?? [])
     }
 
     @ViewBuilder
     private func decisions(_ council: Council) -> some View {
         let lang = theme.language
-        let decided = council.decisions ?? []
-        if !decided.isEmpty {
-            TitledCard(title: theme.t("council_decided")) {
-                ForEach(Array(decided.enumerated()), id: \.offset) { i, d in Numbered(number: i + 1, text: d[lang]) }
-            }
-        }
-        let passages = council.passages.compactMap(Passage.parse)
-        if !passages.isEmpty {
-            TitledCard(title: theme.t("council_scripture")) {
-                ForEach(passages, id: \.self) { p in
-                    Button(model.content.passageLabel(p, lang)) {
-                        nav.open(.reader(book: p.book, chapter: p.chapter, verse: p.startVerse ?? 0))
-                    }
-                    .buttonStyle(.borderless).tint(theme.colors.primary).padding(.vertical, 4)
-                }
-            }
-        }
+        NumberedCard(title: theme.t("council_decided"), lines: (council.decisions ?? []).map { $0[lang] })
+        CouncilScripture(council: council)
         if !(council.quiz ?? []).isEmpty {
             PrimaryButton(title: theme.t("reader_take_quiz")) {
                 nav.open(.quiz(key: "council:\(council.id)", title: council.name[lang]))
@@ -383,18 +388,10 @@ struct CouncilView: View {
     private func canons(_ council: Council, _ texts: CouncilTexts) -> some View {
         let c = theme.colors
         let lang = theme.language
-        let summary = council.canons ?? []
         let full = texts.canons ?? []
-        if !summary.isEmpty {
-            TitledCard(title: theme.t("council_canons_summary")) {
-                ForEach(Array(summary.enumerated()), id: \.offset) { _, s in Numbered(number: nil, text: s[lang]) }
-            }
-        }
+        NumberedCard(title: theme.t("council_canons_summary"), lines: (council.canons ?? []).map { $0[lang] }, starred: true)
         if full.isEmpty {
-            // The bundled full canons cover the first councils; for later ones the key decrees are under Texts.
-            let note = council.number <= 8 ? "council_no_canons"
-                : !(texts.documents ?? []).isEmpty ? "council_canons_in_texts" : "council_texts_later"
-            Text(theme.t(note)).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
+            Text(theme.t(noCanonsKey(council, texts))).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
         } else {
             Kicker(theme.t("council_canons_full", full.count), color: c.inkMuted)
             if full.contains(where: { ($0.textNl ?? "").isEmpty }) { EnglishOnlyNote() }
@@ -402,26 +399,135 @@ struct CouncilView: View {
         }
     }
 
+    /** The bundled full canons cover the first councils; for the later ones the key decrees are under Texts. */
+    private func noCanonsKey(_ council: Council, _ texts: CouncilTexts) -> String {
+        let local = council.local == true
+        if !local && council.number <= 8 { return "council_no_canons" }
+        if !(texts.documents ?? []).isEmpty { return "council_canons_in_texts" }
+        return local ? "council_texts_local_none" : "council_texts_later"
+    }
+
     @ViewBuilder
-    private func documents(_ texts: CouncilTexts) -> some View {
+    private func documents(_ council: Council, _ texts: CouncilTexts) -> some View {
         let c = theme.colors
         let lang = theme.language
         let docs = texts.documents ?? []
         if docs.isEmpty {
-            Text(theme.t("council_texts_later")).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
+            Text(theme.t(council.local == true ? "council_texts_local_none" : "council_texts_later"))
+                .textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
+        }
+        if texts.publicDomainEnglish == true {
+            Text(theme.t("council_texts_public_domain")).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
         }
         if texts.provisional == true {
             Text(theme.t("council_texts_provisional")).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
         }
         ForEach(Array(docs.enumerated()), id: \.offset) { _, doc in
-            AgapeCard {
-                Kicker(doc.title(lang)).padding(.bottom, 10)
-                if !doc.hasDutch { EnglishOnlyNote().padding(.bottom, 6) }
-                ForEach(Array(doc.paragraphs(lang).enumerated()), id: \.offset) { _, p in Paragraph(text: p) }
+            TitledCard(title: doc.title(lang)) {
+                if !doc.hasDutch { EnglishOnlyNote().padding(.bottom, 8) }
+                LessonTexts(doc.paragraphs(lang))
             }
         }
         if let source = texts.source, !source.isEmpty {
             Text(source).textRole(theme.type.labelSmall).foregroundStyle(c.inkFaint)
+        }
+    }
+}
+
+extension Council {
+    /** "Council 4 · 451" for an ecumenical council; "Local council · 692" for the rest, which have no number. */
+    func kicker(_ theme: AgapeTheme) -> String {
+        local == true ? theme.t("council_local", year) : theme.t("council_number", number, year)
+    }
+
+    /** Who took part, in the reader's language. */
+    func figures(_ language: AppLanguage) -> [String] {
+        if language == .dutch, let nl = keyFiguresNl, !nl.isEmpty { return nl }
+        return keyFigures ?? []
+    }
+}
+
+/** Who met, the question, the answer and why it matters: what a council's page and its plan day open with. */
+private struct CouncilInShort: View {
+    @Environment(\.agape) private var theme
+    let council: Council
+
+    var body: some View {
+        let lang = theme.language
+        InShortCard(summary: council.summary[lang], points: [
+            .init(label: theme.t("council_heresy"), text: council.heresy?[lang]),
+            .init(label: theme.t("council_answer"), text: council.answer?[lang]),
+            .init(label: theme.t("council_matters"), text: council.whyItMatters?[lang]),
+        ])
+    }
+}
+
+/** The passages a council leaned on, each opening the reader. */
+private struct CouncilScripture: View {
+    @Environment(AppModel.self) private var model
+    @Environment(Navigation.self) private var nav
+    @Environment(\.agape) private var theme
+    let council: Council
+
+    var body: some View {
+        let passages = council.passages.compactMap(Passage.parse)
+        if !passages.isEmpty {
+            TitledCard(title: theme.t("council_scripture")) {
+                ForEach(passages, id: \.self) { p in
+                    Button(model.content.passageLabel(p, theme.language)) {
+                        nav.open(.reader(book: p.book, chapter: p.chapter, verse: p.startVerse ?? 0))
+                    }
+                    .buttonStyle(.borderless).tint(theme.colors.primary).textRole(theme.type.labelLarge).padding(.vertical, 6)
+                }
+            }
+        }
+    }
+}
+
+/** A council told on one page, for a day of the councils plan (CouncilBody in ChurchScreens.kt). */
+struct CouncilBody: View {
+    @Environment(\.agape) private var theme
+    let council: Council
+
+    var body: some View {
+        let lang = theme.language
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 8) {
+                Kicker(council.kicker(theme))
+                Text(council.name[lang]).textRole(theme.type.headlineMedium).foregroundStyle(theme.colors.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            CouncilInShort(council: council)
+            CouncilScripture(council: council)
+            LinesCard(title: theme.t("council_why"), lines: council.background?[lang] ?? [])
+            NumberedCard(title: theme.t("council_decided"), lines: (council.decisions ?? []).map { $0[lang] })
+            NumberedCard(title: theme.t("council_canons_summary"), lines: (council.canons ?? []).map { $0[lang] }, starred: true)
+            LinesCard(title: theme.t("council_outcome"), lines: council.outcome?[lang] ?? [])
+        }
+    }
+}
+
+/** A titled card of paragraphs; nothing when there are none. */
+private struct LinesCard: View {
+    let title: String
+    let lines: [String]
+
+    var body: some View {
+        if !lines.isEmpty { TitledCard(title: title) { LessonTexts(lines) } }
+    }
+}
+
+/** A titled card of numbered lines, or of points with a gold star; nothing when there are none. */
+private struct NumberedCard: View {
+    let title: String
+    let lines: [String]
+    var starred = false
+
+    var body: some View {
+        if !lines.isEmpty {
+            TitledCard(title: title) {
+                ForEach(Array(lines.enumerated()), id: \.offset) { i, line in Numbered(number: starred ? nil : i + 1, text: line) }
+            }
         }
     }
 }
@@ -481,6 +587,7 @@ private let fatherGroups = [
     FatherGroup(id: "NICENE", key: "fathers_nicene"), FatherGroup(id: "DESERT", key: "fathers_desert"),
     FatherGroup(id: "CAPPADOCIAN", key: "fathers_cappadocian"), FatherGroup(id: "ALEXANDRIAN", key: "fathers_alexandrian"),
     FatherGroup(id: "ANTIOCHENE", key: "fathers_antiochene"), FatherGroup(id: "SYRIAC", key: "fathers_syriac"),
+    FatherGroup(id: "ARMENIAN", key: "fathers_armenian"),
     FatherGroup(id: "LATIN", key: "fathers_latin"), FatherGroup(id: "BYZANTINE", key: "fathers_byzantine"),
 ]
 
@@ -502,13 +609,13 @@ struct FathersView: View {
                 if !list.isEmpty {
                     Kicker(theme.t(group.key)).padding(.top, 14)
                     ForEach(list) { f in
-                        AgapeCard(padding: 14, action: { nav.open(.father(f.id)) }) {
+                        AgapeCard(padding: 14, action: { nav.open(.father(f.id)) }, glow: true) {
                             HStack(spacing: 14) {
                                 Monogram(name: f.name[lang])
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(f.name[lang]).textRole(theme.type.titleLarge).foregroundStyle(c.ink)
-                                    Text(f.era).textRole(theme.type.labelMedium).foregroundStyle(c.accentText)
-                                    Text(f.summary[lang]).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted).lineLimit(2)
+                                    Text(yearsLabel(f.era, lang)).textRole(theme.type.labelMedium).foregroundStyle(c.accentText)
+                                    Text(f.summary[lang]).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
                                 }
                                 .multilineTextAlignment(.leading)
                             }
@@ -538,7 +645,7 @@ struct FatherView: View {
                 VStack(spacing: 4) {
                     Monogram(name: father.name[lang], size: 84)
                     Text(father.name[lang]).textRole(theme.type.displaySmall).foregroundStyle(c.ink).padding(.top, 10)
-                    Text(father.era).textRole(theme.type.titleMedium).foregroundStyle(c.accentText)
+                    Text(yearsLabel(father.era, lang)).textRole(theme.type.titleMedium).foregroundStyle(c.accentText)
                     if let place = father.place?[lang], !place.isEmpty {
                         Text(place).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
                     }
@@ -553,18 +660,15 @@ struct FatherView: View {
                 if let quote = father.quote?[lang], !quote.isEmpty {
                     AgapeCard(tonal: true) {
                         Text("“\(quote)”").textRole(theme.type.scripture).foregroundStyle(c.ink)
-                        if let source = father.quoteSource {
+                        if let source = father.quoteSource?[lang], !source.isEmpty {
                             Text("— \(source)").textRole(theme.type.labelMedium).foregroundStyle(c.inkMuted).padding(.top, 8)
                         }
                     }
                 }
-                section(theme.t("father_life"), father.life?[lang] ?? [])
-                section(theme.t("father_teaching"), father.teaching?[lang] ?? [])
-                if let works = father.works, !works.isEmpty {
-                    TitledCard(title: theme.t("father_works")) {
-                        ForEach(Array(works.enumerated()), id: \.offset) { _, w in Numbered(number: nil, text: w[lang]) }
-                    }
-                }
+                InShortCard(summary: father.summary[lang], points: [.init(label: theme.t("father_lesson"), text: father.lesson?[lang])])
+                LinesCard(title: theme.t("father_life"), lines: father.life?[lang] ?? [])
+                LinesCard(title: theme.t("father_teaching"), lines: father.teaching?[lang] ?? [])
+                NumberedCard(title: theme.t("father_works"), lines: (father.works ?? []).map { $0[lang] }, starred: true)
                 Text(theme.t("council_recognized_by", father.traditions.map { theme.t($0.nameKey) }.joined(separator: ", ")))
                     .textRole(theme.type.bodySmall).foregroundStyle(c.inkFaint)
 
@@ -572,7 +676,7 @@ struct FatherView: View {
                     Kicker(theme.t("father_on_scripture")).padding(.top, 10)
                     EnglishOnlyNote()
                     ForEach(Array(quotes.prefix(shown).enumerated()), id: \.offset) { _, q in
-                        AgapeCard(action: { nav.open(.reader(book: q.book, chapter: q.chapter, verse: q.verse)) }) {
+                        AgapeCard(action: { nav.open(.reader(book: q.book, chapter: q.chapter, verse: q.verse)) }, glow: true) {
                             Text(model.content.passageLabel(Passage(q.book, q.chapter, q.verse, endVerse: q.verseEnd > q.verse ? q.verseEnd : nil), lang))
                                 .textRole(theme.type.labelLarge).foregroundStyle(c.primary)
                             Text(q.text).textRole(theme.type.bodyMedium).foregroundStyle(c.ink).lineLimit(8)
@@ -594,50 +698,64 @@ struct FatherView: View {
         }
     }
 
-    @ViewBuilder
-    private func section(_ title: String, _ paragraphs: [String]) -> some View {
-        if !paragraphs.isEmpty {
-            TitledCard(title: title) {
-                ForEach(Array(paragraphs.enumerated()), id: \.offset) { _, p in Paragraph(text: p) }
-            }
-        }
-    }
 }
 
 // MARK: Leaders
 
-/** The heads of the churches of the user's tradition, today and in history. */
+/** The heads of the churches of the user's tradition, today and in history (LeadersScreen.kt). */
 struct LeadersView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
     @Environment(\.openURL) private var openURL
 
+    private var shortKey: String {
+        switch model.tradition {
+        case .easternOrthodox: "leaders_short_eo"
+        case .orientalOrthodox: "leaders_short_oo"
+        case .catholic: "leaders_short_ca"
+        }
+    }
+
     var body: some View {
         let c = theme.colors
-        let lang = theme.language
         ChurchPage(title: theme.t("leaders_title")) {
             Kicker(theme.t(model.tradition.nameKey), color: c.inkMuted)
             Text(theme.t("leaders_title")).textRole(theme.type.displaySmall).foregroundStyle(c.ink)
-            ForEach(Array(model.content.leaders(model.tradition).enumerated()), id: \.offset) { _, l in
-                AgapeCard {
+            InShortCard(summary: theme.t(shortKey))
+            ForEach(Array(model.content.leaders(model.tradition).enumerated()), id: \.offset) { _, l in leader(l) }
+        }
+    }
+
+    private func leader(_ l: ChurchLeader) -> some View {
+        let c = theme.colors
+        let lang = theme.language
+        let current = l.current[lang]
+        return AgapeCard(glow: true) {
+            HStack(spacing: 14) {
+                Monogram(name: l.church[lang])
+                VStack(alignment: .leading, spacing: 2) {
                     Text(l.church[lang]).textRole(theme.type.titleLarge).foregroundStyle(c.ink)
                     Text(l.title[lang]).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
-                    if !l.current.isEmpty {
-                        Kicker(theme.t("leaders_current")).padding(.top, 12)
-                        Text(l.current + (l.since.isEmpty ? "" : " · \(l.since)")).textRole(theme.type.headlineSmall).foregroundStyle(c.primary)
-                    }
-                    if let notable = l.notable, !notable.isEmpty {
-                        Kicker(theme.t("leaders_notable")).padding(.top, 12)
-                        ForEach(notable, id: \.self) { n in
-                            Text("\(n.name) · \(n.years)").textRole(theme.type.titleSmall).foregroundStyle(c.ink).padding(.top, 8)
-                            Text(n.note[lang]).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
-                        }
-                    }
-                    if let url = URL(string: l.wiki) {
-                        Button(theme.t("leaders_full_list")) { openURL(url) }
-                            .buttonStyle(.borderless).tint(c.primary).padding(.top, 10)
-                    }
                 }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            if !current.isEmpty {
+                Kicker(theme.t("leaders_current")).padding(.top, 14)
+                Text(l.since.isEmpty ? current : theme.t("leaders_since", current, l.since))
+                    .textRole(theme.type.headlineSmall).foregroundStyle(c.primary)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
+            }
+            if let notable = l.notable, !notable.isEmpty {
+                Kicker(theme.t("leaders_notable")).padding(.top, 14)
+                ForEach(notable, id: \.self) { n in
+                    Text("\(n.name[lang]) · \(yearsLabel(n.years, lang))").textRole(theme.type.titleSmall).foregroundStyle(c.ink).padding(.top, 8)
+                    Text(n.note[lang]).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            if let url = URL(string: l.wiki[lang]) {
+                Button(theme.t("leaders_full_list")) { openURL(url) }
+                    .buttonStyle(.borderless).tint(c.primary).textRole(theme.type.labelLarge).padding(.top, 12)
             }
         }
     }

@@ -100,11 +100,11 @@ struct ChotkiView: View {
                             .foregroundStyle(c.ink).padding(.top, 10)
                         if tradition == .easternOrthodox {
                             Text("Κύριε Ἰησοῦ Χριστέ, Υἱὲ τοῦ Θεοῦ, ἐλέησόν με τὸν ἁμαρτωλόν.")
-                                .textRole(theme.type.bodySmall).italic().foregroundStyle(c.inkMuted).padding(.top, 8)
+                                .textRole(theme.type.bodySmall.italic).foregroundStyle(c.inkMuted).padding(.top, 8)
                         }
                         if isMarker(knot), let markerPrayer {
                             Ornament(width: 72).padding(.top, 12)
-                            Text(markerPrayer).textRole(theme.type.titleSmall).italic().foregroundStyle(c.accentText).padding(.top, 8)
+                            Text(markerPrayer).textRole(theme.type.titleSmall.italic).foregroundStyle(c.accentText).padding(.top, 8)
                                 .transition(.opacity)
                         }
                     }

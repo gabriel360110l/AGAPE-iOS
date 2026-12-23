@@ -142,6 +142,7 @@ struct SearchView: View {
         case let .council(id): nav.open(.council(id))
         case let .father(id): nav.open(.father(id))
         case let .article(id): nav.open(.article(id))
+        case let .struggle(id): nav.open(.struggle(id))
         }
     }
 }

@@ -8,9 +8,9 @@ import SwiftUI
 struct MainTabView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
-    @State private var nav = Navigation()
 
     var body: some View {
+        @Bindable var nav = model.nav
         TabView(selection: $nav.tab) {
             Tab(theme.t("tab_home"), systemImage: "house", value: AppTab.home) {
                 TabStack(path: $nav.home) { HomeView() }
@@ -35,23 +35,30 @@ struct MainTabView: View {
             }
         }
         .environment(nav)
-        .onOpenURL { nav.handle($0) }
-        .onChange(of: model.pendingLink) { _, link in
-            if let link { nav.handle(link); model.pendingLink = nil }
+        // Every page opened or closed is written down, so the next launch opens here again.
+        .onChange(of: nav.place) { _, place in model.places.save(place) }
+        .onOpenURL { open($0) }
+        .onChange(of: model.pendingLink, initial: true) { _, link in
+            if let link { open(link); model.pendingLink = nil }
         }
         .onAppear {
-            if let link = model.pendingLink { nav.handle(link); model.pendingLink = nil }
-            if let link = LaunchArguments.openLink {
-                Task {
-                    try? await Task.sleep(for: .seconds(LaunchArguments.openLinkDelay))
-                    nav.handle(link)
-                }
+            guard let link = LaunchArguments.openLink else { return }
+            if LaunchArguments.openLinkDelay == 0 { return open(link) }
+            Task {
+                try? await Task.sleep(for: .seconds(LaunchArguments.openLinkDelay))
+                open(link)
             }
         }
         // A plan paused for another, finished or stopped takes its daily reminder with it.
         .onChange(of: model.progress.plans) { _, _ in
             Reminders.syncPlanReminder(settings: model.settings, content: model.content)
         }
+    }
+
+    /** A link from a reminder, a widget or another app goes before the pages that were open last time. */
+    private func open(_ link: URL) {
+        model.nav.handle(link)
+        model.placed = true
     }
 }
 
@@ -70,8 +77,8 @@ private struct TabStack<Root: View>: View {
                 .translucentTabBar()
                 .navigationDestination(for: Route.self) { route in
                     switch route {
-                    case let .reader(book, chapter, verse):
-                        ReaderView(book: book, chapter: chapter, focusVerse: verse)
+                    case let .reader(book, chapter, verse, at):
+                        ReaderView(book: book, chapter: chapter, focusVerse: verse, at: at)
                     case let .hour(id):
                         // The Catholic prayer book's Rosary opens bead by bead instead of as plain text.
                         Group { if id == RosaryView.id { RosaryView() } else { HourView(hourId: id) } }.prayerPage()
@@ -83,6 +90,10 @@ private struct TabStack<Root: View>: View {
                         ReminderSettingsView()
                     case .intentions:
                         IntentionsView()
+                    case .struggles:
+                        StrugglesView()
+                    case let .struggle(id):
+                        StruggleView(struggleId: id)
                     case let .article(id):
                         ArticleView(articleId: id)
                     case .councils:
@@ -125,8 +136,9 @@ extension View {
 }
 
 /**
- * Hidden only once the opening is gone. A page opened under the opening (from a reminder or a link) that hides the tab
- * bar at once gets it back when the opening leaves, and it would then stay over the page.
+ * Hidden only once the first screen is whole and no opening covers it. A page opened together with the app (reopened, or
+ * from a reminder or a link) that hides the tab bar at once gets it back a moment later, and it would then stay over the
+ * page.
  */
 private struct HiddenTabBar: ViewModifier {
     @Environment(\.openingDone) private var openingDone

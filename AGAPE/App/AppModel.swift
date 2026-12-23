@@ -21,41 +21,74 @@ final class AppModel {
     let saints: SaintsRepository
     /** The verses of the day kept with a heart, on this phone only. */
     let verseLikes = VerseLikes()
+    /** The open pages, starting where the app was closed. */
+    let nav: Navigation
+    let places: LastPlaceStore
+    /** The page reopened at the start stands as it was left: a chapter first has to be read and scrolled to its place. */
+    var placed: Bool
+    /** Home has everything it shows on opening; the logo at the start waits for this (RootView). */
+    private(set) var homeReady = false
+    private var homeDays: [HomeKey: HomeDay] = [:]
+    /** Two callers may ask for the same day at the same moment: the work is done once. */
+    @ObservationIgnored private var homeWork: [HomeKey: Task<HomeDay, Never>] = [:]
+
+    private struct HomeKey: Hashable {
+        let tradition: Tradition
+        let language: AppLanguage
+        let date: CivilDate
+    }
 
     init() {
         // Built as locals first, so nothing reads `self` before every stored property is set.
         let content = ContentRepository()
         let progress = ProgressStore()
         let auth = AuthStore()
+        let places = LastPlaceStore()
+        let place = places.restore()
         self.content = content
         self.progress = progress
         self.auth = auth
+        self.places = places
+        nav = Navigation(place)
+        placed = if case .reader = place?.pages.last { false } else { true }
         saints = SaintsRepository(content: content)
         sync = SyncService(auth: auth, progress: progress)
     }
 
-    /**
-     * What Home needs, read off the main thread while the opening plays: the progress, the chosen Church's prayer
-     * book (the other two are only read when switching) and today's saints. Nothing here blocks a frame.
-     */
-    func warmUp() async {
-        let tradition = settings.currentTradition, lang = settings.language
-        let saints = self.saints, content = self.content, progress = self.progress
+    /** What Home needs at the start, made ready behind the logo: the progress, the day and the plan being followed. */
+    func prepareHome() async {
         async let readProgress: Void = progress.load()
-        async let readBook: Void = content.preloadPrayerBook(tradition)
-        async let readSaints: Void = Task.detached(priority: .utility) { _ = saints.forDate(tradition, lang, CivilDate()) }.value
-        _ = await (readProgress, readBook, readSaints)
+        if let tradition = settings.tradition {
+            await loadHome(tradition, settings.language, CivilDate())
+            await readProgress
+            if let active = progress.activePlan {
+                let content = self.content, language = settings.language
+                await Task.detached(priority: .userInitiated) {
+                    if let plan = content.plan(active.planId) { _ = content.planDays(plan, tradition, language) }
+                }.value
+            }
+        }
+        await readProgress
+        homeReady = true
     }
 
+    /** What Home shows on `date`, for the chosen Church and language; nil until it has been prepared. */
+    func homeDay(_ date: CivilDate) -> HomeDay? { homeDays[HomeKey(tradition: tradition, language: language, date: date)] }
+
     /**
-     * What a Church switch needs before the new Church shows, read off the main thread: its prayer book (kept per
-     * Church, so switching back is instant) and today's saints for it. (ContentRepository.warmUp on Android)
+     * Prepares Home for one Church, language and day off the main thread, and keeps it, so Home draws everything at once,
+     * also after a switch of Church (HomeRepository on Android).
      */
-    func prepareSwitch(to tradition: Tradition) async {
-        let lang = settings.language, saints = self.saints, content = self.content
-        async let readBook: Void = content.preloadPrayerBook(tradition)
-        async let readSaints: Void = Task.detached(priority: .userInitiated) { _ = saints.forDate(tradition, lang, CivilDate()) }.value
-        _ = await (readBook, readSaints)
+    func loadHome(_ tradition: Tradition, _ language: AppLanguage, _ date: CivilDate) async {
+        let key = HomeKey(tradition: tradition, language: language, date: date)
+        guard homeDays[key] == nil else { return }
+        let content = self.content, saints = self.saints, bible = self.bible
+        let work = homeWork[key] ?? Task.detached(priority: .userInitiated) {
+            await HomeDay.prepare(tradition, language, date, content: content, saints: saints, bible: bible)
+        }
+        homeWork[key] = work
+        homeDays[key] = await work.value
+        homeWork[key] = nil
     }
 
     var tradition: Tradition { settings.currentTradition }

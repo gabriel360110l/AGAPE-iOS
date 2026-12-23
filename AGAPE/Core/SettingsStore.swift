@@ -27,8 +27,8 @@ final class SettingsStore {
     var openingSeen: Bool { didSet { defaults.set(openingSeen, forKey: "opening_seen") } }
     /** The reader asked in Settings to see the opening once more (SettingsRepository.openingReplay). */
     var openingReplay: Bool { didSet { defaults.set(openingReplay, forKey: "opening_replay") } }
-    /** The Julian day the long opening last played, so a Sunday or feast has it once (SettingsRepository.lastLongOpening). */
-    var lastLongOpening: Int? { didSet { defaults.set(lastLongOpening, forKey: "last_long_opening") } }
+    /** The account step of the first launch is behind us: the person signed in once, or chose to go on without an account. */
+    var accountStepDone: Bool { didSet { defaults.set(accountStepDone, forKey: "account_step_done") } }
     var prayerIntroSeen: Bool { didSet { defaults.set(prayerIntroSeen, forKey: "prayer_intro_seen") } }
     /** Real black behind the prayer screens in dark mode. */
     var prayerTrueBlack: Bool { didSet { defaults.set(prayerTrueBlack, forKey: "prayer_true_black") } }
@@ -82,7 +82,7 @@ final class SettingsStore {
         welcomeSeen = defaults.bool(forKey: "welcome_seen")
         openingSeen = defaults.bool(forKey: "opening_seen")
         openingReplay = defaults.bool(forKey: "opening_replay")
-        lastLongOpening = defaults.object(forKey: "last_long_opening") as? Int
+        accountStepDone = defaults.bool(forKey: "account_step_done")
         termsAccepted = defaults.bool(forKey: "terms_accepted")
         tradition = defaults.string(forKey: "tradition").flatMap(Tradition.init(rawValue:))
         style = defaults.string(forKey: "style").flatMap(VisualStyle.init(rawValue:))
@@ -120,7 +120,6 @@ final class SettingsStore {
         lastPosition = defaults.data(forKey: "last_position").flatMap { try? JSONDecoder().decode(ReadingPosition.self, from: $0) }
     }
 
-    /** Onboarding is complete up to (but not including) sign-in. */
     /** The time of an hour today (or on `date`) in minutes after midnight, following the sun when that is chosen. */
     func hourTime(_ hourId: String, fixed: Int, on date: CivilDate = CivilDate()) -> Int {
         SunSchedule.timeOn(hourId, fixed: fixed, place: place, sunTimes: sunTimes, tradition: currentTradition, date: date)
@@ -132,7 +131,19 @@ final class SettingsStore {
     /** Whether to play the opening animation: for someone who has never opened the app before, or on request. */
     var showsOpening: Bool { openingReplay || (!openingSeen && !welcomeSeen) }
 
+    /** Onboarding is complete up to (but not including) the account step. */
     var readyForSignIn: Bool { welcomeSeen && termsAccepted && tradition != nil && style != nil }
+
+    /** Whether the app itself opens. An account is optional: it only keeps progress in sync between devices. */
+    func opensApp(signedIn: Bool) -> Bool { readyForSignIn && (signedIn || accountStepDone) }
+
+    /** Clears everything tied to the signed-in person, keeping the device's choices (style, language, Church). */
+    func clearPersonal() {
+        lastPosition = nil
+        tourSeen = []
+        prayerIntroSeen = false
+        prayerIntentions = []
+    }
 
     /** Screens after onboarding can rely on these being set. */
     var currentTradition: Tradition { tradition ?? .easternOrthodox }

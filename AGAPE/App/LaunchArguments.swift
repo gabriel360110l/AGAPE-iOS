@@ -1,10 +1,12 @@
-import Foundation
+import SwiftUI
 
 /**
  * Launch arguments for the screenshots of the CI run (tools/ci_screenshots.sh): they hold an animation at one moment or
  * open a page, which `simctl` cannot do otherwise. Read only from the process's own arguments, and only in debug builds.
  */
 enum LaunchArguments {
+    /** `-agape_hold_splash_ms 300`: the logo at the start stands still there and never gives way to the app. */
+    static let holdSplashMs: Double? = number("agape_hold_splash_ms")
     /** `-agape_hold_opening_ms 1500`: the opening stands still there. */
     static let holdOpeningMs: Double? = number("agape_hold_opening_ms")
     /** `-agape_hold_church CATHOLIC -agape_hold_church_ms 2600`: that Church's transition stands still there. */
@@ -14,6 +16,10 @@ enum LaunchArguments {
     static let openLink: URL? = text("agape_open_link").flatMap(URL.init(string:))
     /** `-agape_open_link_delay 5`: the link is opened after that many seconds, as if tapped once the opening is gone. */
     static let openLinkDelay: Double = number("agape_open_link_delay") ?? 0
+    /** `-agape_bible_church YES`: the Bible tab starts on its Church half. */
+    static let bibleChurch: Bool = text("agape_bible_church") == "YES"
+    /** `-agape_page_at 1`: a Church page, a struggle or the Prayer tab starts at its foot (0.5: half way). */
+    static let pageAt: UnitPoint? = number("agape_page_at").map { UnitPoint(x: 0.5, y: $0) }
     /** `-agape_reader_folded YES`: the reader's bars start folded. */
     static let readerFolded: Bool = text("agape_reader_folded") == "YES"
     /** `-agape_short_hour YES`: an hour of the Agpeya opens in its short version; `ASK` shows the notice first. */

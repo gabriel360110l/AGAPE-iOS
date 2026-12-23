@@ -4,13 +4,17 @@ import SwiftUI
 import UIKit
 
 /**
- * Step 3 of 4: create an account or sign in with e-mail, Google or Apple. With no Supabase keys in the build a local
- * test account is used, as on Android.
+ * Create an account or sign in with e-mail, Google or Apple. On the first launch it is the last step and can be passed
+ * over (`onWithoutAccount`): the app works fully without an account. From the profile it is opened to switch on sync
+ * later (`showStep` false, nothing to pass over). With no Supabase keys in the build a local test account is used, as on
+ * Android (AccountForm).
  */
 struct AccountStep: View {
     @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
     @Environment(\.webAuthenticationSession) private var webAuth
+    var showStep = true
+    var onWithoutAccount: (() -> Void)?
 
     private enum Field { case email, password }
 
@@ -29,8 +33,10 @@ struct AccountStep: View {
         let auth = model.auth
         ScrollView {
             VStack(spacing: 0) {
-                Kicker(theme.t("onboarding_step", 3, 4)).frame(maxWidth: .infinity, alignment: .leading)
-                Ornament(width: 140).padding(.top, 16)
+                if showStep {
+                    Kicker(theme.t("onboarding_step", 3, 4)).frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 16)
+                }
+                Ornament(width: 140)
                 Text(theme.t(createMode ? "auth_title_create" : "auth_title_signin"))
                     .textRole(theme.type.headlineLarge).foregroundStyle(c.ink).multilineTextAlignment(.center).padding(.top, 16)
                 Text(theme.t("auth_subtitle")).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
@@ -115,9 +121,31 @@ struct AccountStep: View {
                 }
                 .buttonStyle(.borderless).tint(c.primary).padding(.top, 16)
             }
-            .padding(.horizontal, 24).padding(.top, 60).padding(.bottom, 24)
+            .padding(.horizontal, 24).padding(.top, showStep ? 60 : 24).padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.interactively)
+        // Always in view on the first launch; out of the way while typing.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if let onWithoutAccount, focus == nil { withoutAccount(onWithoutAccount) }
+        }
+    }
+
+    private func withoutAccount(_ action: @escaping () -> Void) -> some View {
+        let c = theme.colors
+        return VStack(alignment: .leading, spacing: 10) {
+            Text(theme.t("auth_without_hint")).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(action: action) {
+                Text(theme.t("auth_without_account")).textRole(theme.type.labelLarge).foregroundStyle(c.ink)
+                    .frame(maxWidth: .infinity).frame(height: 50)
+                    .agapeGlass(.surface, in: Capsule(), interactive: true)
+            }
+            .buttonStyle(PressableStyle())
+            .disabled(busy)
+        }
+        .padding(.horizontal, 24).padding(.vertical, 12)
+        .background { c.surfaceSunken.ignoresSafeArea(edges: .bottom) }
+        .overlay(alignment: .top) { Hairline() }
     }
 
     private var devNotice: String {

@@ -1,28 +1,75 @@
 import Foundation
 
-/** Bundled, offline content from `Content/content`. Everything is parsed once and kept in memory. */
+/** A value made once, by whichever thread asks for it first; the others wait for it. */
+final class Once<Value> {
+    private let lock = NSRecursiveLock()
+    private var made: Value?
+    private let make: () -> Value
+
+    init(_ make: @escaping () -> Value) { self.make = make }
+
+    var value: Value {
+        lock.lock(); defer { lock.unlock() }
+        if let made { return made }
+        let value = make()
+        made = value
+        return value
+    }
+}
+
+/**
+ * Bundled, offline content from `Content/content`. Every file is parsed once, by whichever thread needs it first, and
+ * kept in memory, so the app can read it in the background before a page asks for it (`readTheRest`).
+ */
 final class ContentRepository {
     private let decoder = JSONDecoder()
     private let lock = NSLock()
-    /** Guards the saints and icons, which Home reads off the main thread so the app opens without a hitch. */
-    private let saintsLock = NSRecursiveLock()
 
-    private func load<T: Decodable>(_ name: String, as type: T.Type = T.self) -> T? {
+    private var kept: [String: Any] = [:]
+
+    /** What `make` works out, done once per `key` and kept (the days of a reading plan). */
+    func keep<Value>(_ key: String, _ make: () -> Value) -> Value {
+        lock.lock()
+        let found = kept[key] as? Value
+        lock.unlock()
+        if let found { return found }
+        let value = make()
+        lock.lock(); defer { lock.unlock() }
+        kept[key] = value
+        return value
+    }
+
+    private static func load<T: Decodable>(_ name: String, as type: T.Type = T.self) -> T? {
         guard let data = ContentFiles.data("content/\(name)") else {
             assertionFailure("Missing content file \(name)")
             return nil
         }
-        // A decoder of its own, so files can be read from more than one thread.
         do { return try JSONDecoder().decode(T.self, from: data) } catch {
             assertionFailure("Could not read \(name): \(error)")
             return nil
         }
     }
 
-    lazy var books: [Book] = (load("books.json", as: [Book].self) ?? []).sorted { $0.order < $1.order }
-    private lazy var booksById: [String: Book] = Dictionary(books.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+    /**
+     * Everything the pages other than Home read, off the main thread shortly after the start: the Church pages, the
+     * councils and their texts, the saints, the prayers and the verse notes. No page then parses a file when it opens
+     * (ContentRepository.warmUp on Android).
+     */
+    func readTheRest() async {
+        await Task.detached(priority: .utility) { [self] in
+            _ = (books.count, church.fathers.count, allCouncils.count, councilTextFile.value.count, sectionSaints.count)
+            _ = (saintsUnified.commemorations.count, verseOfDayFile.value != nil, prayers.count, verseNoteTable.value.count)
+            _ = (struggles.count, plans.count, quizPassMark, icons.count)
+        }.value
+    }
 
-    func book(_ id: String) -> Book? { booksById[id] }
+    private let bookFile = Once { () -> (all: [Book], byId: [String: Book]) in
+        let all = (ContentRepository.load("books.json", as: [Book].self) ?? []).sorted { $0.order < $1.order }
+        return (all, Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a }))
+    }
+    var books: [Book] { bookFile.value.all }
+
+    func book(_ id: String) -> Book? { bookFile.value.byId[id] }
 
     func bookName(_ id: String, _ language: AppLanguage) -> String { book(id)?.name[language] ?? id }
 
@@ -53,16 +100,10 @@ final class ContentRepository {
         return commentaries[book]?[chapter]
     }
 
-    private var filtersCache: TraditionFilters?
+    private let filterFile = Once { ContentRepository.load("tradition_filters.json", as: TraditionFilters.self) ?? TraditionFilters() }
 
     /** What each Church sees of the shared commentary and Fathers (see TraditionView). */
-    var traditionFilters: TraditionFilters {
-        lock.lock(); defer { lock.unlock() }
-        if let filtersCache { return filtersCache }
-        let filters = load("tradition_filters.json", as: TraditionFilters.self) ?? TraditionFilters()
-        filtersCache = filters
-        return filters
-    }
+    var traditionFilters: TraditionFilters { filterFile.value }
 
     /**
      * The chapter's commentary as `tradition` sees it: sentences resting on councils or writers that Church does not
@@ -74,15 +115,14 @@ final class ContentRepository {
     }
 
     /** Per-verse notes: "all" for every Church, then the tradition's own (`verse_notes.json`, keys "BOOK.CHAPTER.VERSE"). */
-    private lazy var verseNoteTable: [String: Any] = {
+    private let verseNoteTable = Once { () -> [String: Any] in
         guard let data = ContentFiles.data("content/verse_notes.json"),
               let table = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return [:] }
         return table
-    }()
+    }
 
     func verseNotes(_ key: String, _ tradition: Tradition, _ language: AppLanguage) -> [String] {
-        lock.lock(); defer { lock.unlock() }
-        guard let entry = verseNoteTable[key] as? [String: Any] else { return [] }
+        guard let entry = verseNoteTable.value[key] as? [String: Any] else { return [] }
         return ["all", tradition.rawValue].compactMap { k in
             guard let text = (entry[k] as? [String: Any])?[language.tag] as? String, !text.isEmpty else { return nil }
             return text
@@ -97,7 +137,8 @@ final class ContentRepository {
      */
     private var prayerBooks: [Tradition: PrayerBook] = [:]
     private let prayerLock = NSLock()
-    private lazy var prayers: [Prayer] = load("prayers_extra.json") ?? []
+    private let prayerFile = Once { ContentRepository.load("prayers_extra.json", as: [Prayer].self) ?? [] }
+    private var prayers: [Prayer] { prayerFile.value }
 
     static func prayerBookFile(_ tradition: Tradition) -> String {
         switch tradition {
@@ -110,7 +151,7 @@ final class ContentRepository {
     /** The Church's prayer book; read now if it was not read yet (preloadPrayerBook avoids that on the main thread). */
     func prayerBook(_ tradition: Tradition) -> PrayerBook? {
         if let book = loadedPrayerBook(tradition) { return book }
-        guard let book = load(Self.prayerBookFile(tradition), as: PrayerBook.self) else { return nil }
+        guard let book = Self.load(Self.prayerBookFile(tradition), as: PrayerBook.self) else { return nil }
         prayerLock.lock(); defer { prayerLock.unlock() }
         if let other = prayerBooks[tradition] { return other }
         prayerBooks[tradition] = book
@@ -142,11 +183,11 @@ final class ContentRepository {
     }
 
     /** Only the Agpeya has short hours so far. */
-    private lazy var agpeyaShort: ShortHoursFile? = load("short_hours/oo_short.json")
+    private let agpeyaShort = Once { ContentRepository.load("short_hours/oo_short.json", as: ShortHoursFile.self) }
 
     /** The short version of an hour, where the tradition has one. */
     func shortHour(_ tradition: Tradition, _ hourId: String) -> ShortHourRule? {
-        tradition == .orientalOrthodox ? agpeyaShort?.hours[hourId] : nil
+        tradition == .orientalOrthodox ? agpeyaShort.value?.hours[hourId] : nil
     }
 
     func prayer(_ id: String) -> Prayer? { prayers.first { $0.id == id } }
@@ -157,15 +198,17 @@ final class ContentRepository {
 
     // MARK: Plans, quizzes and councils
 
-    lazy var plans: [PlanDefinition] = load("plans.json") ?? []
+    private let planFile = Once { ContentRepository.load("plans.json", as: [PlanDefinition].self) ?? [] }
+    var plans: [PlanDefinition] { planFile.value }
     /** The pass mark and the quizzes that belong to no single book (plans); chapter quizzes are per book. */
-    private lazy var quizIndex: QuizFile = load("quizzes/index.json") ?? QuizFile(passMark: 0.7, quizzes: [:])
+    private let quizIndex = Once { ContentRepository.load("quizzes/index.json", as: QuizFile.self) ?? QuizFile(passMark: 0.7, quizzes: [:]) }
     private var bookQuizzes: [String: [String: [QuizQuestion]]] = [:]
-    private lazy var allCouncils: [Council] = load("councils.json") ?? []
+    private let councilFile = Once { ContentRepository.load("councils.json", as: [Council].self) ?? [] }
+    private var allCouncils: [Council] { councilFile.value }
 
     func plan(_ id: String) -> PlanDefinition? { plans.first { $0.id == id } }
 
-    var quizPassMark: Double { quizIndex.passMark }
+    var quizPassMark: Double { quizIndex.value.passMark }
 
     /** Written questions for a key (`chapter:MAT.1`, `plan:<id>:<day>`, `council:<id>`), when they exist. */
     func quiz(_ key: String) -> [QuizQuestion]? {
@@ -179,7 +222,7 @@ final class ContentRepository {
             }
             return bookQuizzes[book]?[key]
         }
-        if let written = quizIndex.quizzes[key] { return written }
+        if let written = quizIndex.value.quizzes[key] { return written }
         guard key.hasPrefix("council:") else { return nil }
         let id = String(key.dropFirst("council:".count))
         return council(id)?.quiz.flatMap { $0.isEmpty ? nil : $0 }
@@ -205,12 +248,15 @@ final class ContentRepository {
     /** Every council, ecumenical and local, for search. */
     var allCouncilsAndSynods: [Council] { allCouncils }
 
-    private lazy var councilTextFile: [String: CouncilTexts] = load("council_texts.json") ?? [:]
-    func councilTexts(_ id: String) -> CouncilTexts { councilTextFile[id] ?? CouncilTexts() }
+    private let councilTextFile = Once { ContentRepository.load("council_texts.json", as: [String: CouncilTexts].self) ?? [:] }
+    func councilTexts(_ id: String) -> CouncilTexts { councilTextFile.value[id] ?? CouncilTexts() }
 
     // MARK: The Church: articles, Fathers, leaders
 
-    private lazy var church: ChurchFile = load("church.json") ?? ChurchFile(articles: [], fathers: [], leaders: [])
+    private let churchFile = Once {
+        ContentRepository.load("church.json", as: ChurchFile.self) ?? ChurchFile(articles: [], fathers: [], leaders: [])
+    }
+    private var church: ChurchFile { churchFile.value }
 
     func articles(_ tradition: Tradition, _ section: ChurchSection) -> [ChurchArticle] {
         church.articles.filter { $0.section == section && $0.traditions.contains(tradition) }
@@ -224,22 +270,48 @@ final class ContentRepository {
     func father(_ id: String) -> ChurchFather? { church.fathers.first { $0.id == id } }
     func leaders(_ tradition: Tradition) -> [ChurchLeader] { (church.leaders ?? []).filter { $0.tradition == tradition } }
 
+    /**
+     * The Father whose life a council's key figure names ("Gregory of Nyssa", "Athanasius (then a deacon)", "Pope Leo I"),
+     * or nil when that person has no page.
+     */
+    func father(named figure: String) -> ChurchFather? {
+        let name = (figure.components(separatedBy: " (").first ?? figure).trimmingCharacters(in: .whitespaces)
+        if let id = Self.fatherAliases[name] { return father(id) }
+        return church.fathers.first { name == $0.name.en || name == $0.name.nl || name == $0.dbName }
+    }
+
+    /** The key figures of a council who have a Father page, each once, in their order. */
+    func fathers(of council: Council) -> [ChurchFather] {
+        var seen = Set<String>()
+        return (council.keyFigures ?? []).compactMap { father(named: $0) }.filter { seen.insert($0.id).inserted }
+    }
+
+    private static let fatherAliases = ["Athanasius": "athanasius", "Pope Leo I": "leo"]
+
+    // MARK: What are you struggling with? (struggles.json)
+
+    private let struggleFile = Once { ContentRepository.load("struggles.json", as: [Struggle].self) ?? [] }
+
+    /** The seven capital sins, then the other struggles, in the order they are listed. */
+    var struggles: [Struggle] { struggleFile.value }
+    func struggle(_ id: String) -> Struggle? { struggles.first { $0.id == id } }
+
     // MARK: The Saints section (saints.json)
 
-    private lazy var saintsFile: SaintsFile = load("saints.json") ?? SaintsFile(saints: [])
+    private let saintsFile = Once { ContentRepository.load("saints.json", as: SaintsFile.self) ?? SaintsFile(saints: []) }
 
     /** All saints of the Saints section, in the generated order (by group). */
-    var sectionSaints: [SectionSaint] { saintsFile.saints }
-    func sectionSaints(_ tradition: Tradition) -> [SectionSaint] { saintsFile.saints.filter { $0.traditions.contains(tradition) } }
-    func sectionSaint(_ id: String) -> SectionSaint? { saintsFile.saints.first { $0.id == id } }
+    var sectionSaints: [SectionSaint] { saintsFile.value.saints }
+    func sectionSaints(_ tradition: Tradition) -> [SectionSaint] { sectionSaints.filter { $0.traditions.contains(tradition) } }
+    func sectionSaint(_ id: String) -> SectionSaint? { sectionSaints.first { $0.id == id } }
 
     // MARK: Verse of the day
 
-    private lazy var verseOfDayFile: VerseOfDayFile? = load("verse_of_day.json")
+    private let verseOfDayFile = Once { ContentRepository.load("verse_of_day.json", as: VerseOfDayFile.self) }
 
     /** A stable verse for the day, mixing shared and tradition-specific verses. */
     func verseOfDay(_ tradition: Tradition, _ date: Date) -> String? {
-        guard let file = verseOfDayFile else { return nil }
+        guard let file = verseOfDayFile.value else { return nil }
         let own: [String] = switch tradition {
         case .easternOrthodox: file.easternOrthodox
         case .orientalOrthodox: file.orientalOrthodox
@@ -252,34 +324,20 @@ final class ContentRepository {
 
     // MARK: Icons and saints
 
-    private var loadedIcons: [IconEntry]?
-    private var loadedIconPatterns: [(IconEntry, [NSRegularExpression])]?
-    private var loadedSaints: UnifiedSaints?
-
-    var icons: [IconEntry] {
-        saintsLock.lock(); defer { saintsLock.unlock() }
-        if let loadedIcons { return loadedIcons }
-        let all: [IconEntry] = load("icons.json") ?? []
-        loadedIcons = all
-        return all
-    }
-
-    private var iconPatterns: [(IconEntry, [NSRegularExpression])] {
-        saintsLock.lock(); defer { saintsLock.unlock() }
-        if let loadedIconPatterns { return loadedIconPatterns }
-        let all = icons.map { icon in
+    /** Each icon with the names it stands for. */
+    private let iconPatterns = Once { () -> [(IconEntry, [NSRegularExpression])] in
+        (ContentRepository.load("icons.json", as: [IconEntry].self) ?? []).map { icon in
             (icon, icon.match.compactMap { try? NSRegularExpression(pattern: $0, options: .caseInsensitive) })
         }
-        loadedIconPatterns = all
-        return all
     }
+    var icons: [IconEntry] { iconPatterns.value.map { $0.0 } }
 
     /**
      * The icon for a day's commemorations, given their English names in order: the first name with an icon of its own
      * wins; the general icons of Christ and the Mother of God are tried only after that.
      */
     func iconFor(_ names: [String], _ tradition: Tradition) -> IconEntry? {
-        let iconPatterns = self.iconPatterns
+        let iconPatterns = self.iconPatterns.value
         func match(fallback: Bool) -> IconEntry? {
             for name in names {
                 let range = NSRange(name.startIndex..., in: name)
@@ -293,21 +351,18 @@ final class ContentRepository {
     }
 
     /** All commemorations of the three traditions in one schema, for Home, the calendar and the saint screens. */
-    var saintsUnified: UnifiedSaints {
-        saintsLock.lock(); defer { saintsLock.unlock() }
-        if let loadedSaints { return loadedSaints }
-        let all = load("saints_unified.json") ?? UnifiedSaints(icons: [], commemorations: [], datedReadings: nil)
-        loadedSaints = all
-        return all
+    var saintsUnified: UnifiedSaints { unifiedFile.value }
+    private let unifiedFile = Once {
+        ContentRepository.load("saints_unified.json", as: UnifiedSaints.self) ?? UnifiedSaints(icons: [], commemorations: [], datedReadings: nil)
     }
 
     // MARK: Backgrounds
 
-    lazy var backgrounds: [BackgroundEntry] = ContentFiles.data("backgrounds/backgrounds.json")
-        .flatMap { try? decoder.decode([BackgroundEntry].self, from: $0) } ?? []
+    private let backgroundFile = Once {
+        ContentFiles.data("backgrounds/backgrounds.json").flatMap { try? JSONDecoder().decode([BackgroundEntry].self, from: $0) } ?? []
+    }
+    var backgrounds: [BackgroundEntry] { backgroundFile.value }
 
-    /** One background per day, the same all day, cycling through all of them. */
-    /** One background per day from the church's own places, so switching tradition changes the backdrop at once. */
     /** The pictures for Home and for verse pictures; all of them if none is marked (an old manifest). */
     var homeBackgrounds: [BackgroundEntry] {
         let home = backgrounds.filter { $0.home ?? true }

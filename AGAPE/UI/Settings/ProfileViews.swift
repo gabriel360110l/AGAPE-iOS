@@ -323,10 +323,11 @@ struct HelpView: View {
                             .padding(.vertical, 12)
                     }
                 }
-                HStack(spacing: 20) {
+                FlowLayout(spacing: 20) {
                     Button(theme.t("legal_terms")) { openDoc = "terms" }
                     Button(theme.t("legal_fonts")) { openDoc = "fonts" }
                     Button(theme.t("legal_privacy")) { openDoc = "privacy" }
+                    Button(theme.t("legal_credits")) { openDoc = "credits" }
                 }
                 .textRole(theme.type.labelMedium).tint(c.inkMuted)
             }

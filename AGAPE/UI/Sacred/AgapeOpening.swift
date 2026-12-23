@@ -2,27 +2,22 @@ import SwiftUI
 import UIKit
 
 /**
- * The AGAPE opening (AgapeOpening.kt): a page of warm parchment, the same colour as the launch screen, with a double
- * gold hairline and corner scrolls as in an illuminated manuscript, the brushed-gold cross of the reader's own Church (a
- * plain one before a Church is chosen), and below it the logo with AGAPE sliding out from behind it. Home loads
- * beneath: it waits for `ready` at most `EmblemTimeline.maxWaitMs`, and a tap anywhere skips it. With Reduce Motion the
- * finished page stands still.
+ * The AGAPE opening (AgapeOpening.kt), on the very first launch and on request from Settings: a page of warm parchment,
+ * the same colour as the launch screen, with a double gold hairline and corner scrolls as in an illuminated manuscript,
+ * the brushed-gold cross of the reader's own Church (a plain one before a Church is chosen), and below it the logo with
+ * AGAPE sliding out from behind it. A tap anywhere skips it. With Reduce Motion the finished page stands still.
  */
 struct AgapeOpening: View {
     @Environment(\.agape) private var theme
     @Environment(\.accessibilityReduceMotion) private var still
-    let version: OpeningVersion
     let tradition: Tradition?
-    let ready: Bool
     /** Called once the opening has faded away completely; the caller removes it. */
     let onDone: () -> Void
 
     @State private var start = Date()
-    /** When the fade to Home began, in ms since `start`, and how long it lasts. */
+    /** When the fade into the app began, in ms since `start`, and how long it lasts. */
     @State private var leaveAt: Double?
-    @State private var leaveMs = 450.0
-    /** `ready` as last seen, readable from the running task (which keeps the view value it started with). */
-    @State private var isReady = false
+    @State private var leaveMs = 400.0
     @State private var finished = false
 
     private typealias T = EmblemTimeline
@@ -32,7 +27,7 @@ struct AgapeOpening: View {
             let insets = geo.safeAreaInsets
             TimelineView(.animation(paused: finished)) { context in
                 let ms = LaunchArguments.holdOpeningMs ?? context.date.timeIntervalSince(start) * 1000
-                let progress = T.progress(version, ms, still: still)
+                let progress = T.progress(ms, still: still)
                 ZStack(alignment: .bottom) {
                     Canvas { ctx, size in
                         ParchmentArt.draw(ctx, size, tradition: tradition, subtitle: subtitle, progress: progress,
@@ -40,7 +35,7 @@ struct AgapeOpening: View {
                     }
                     BrandLockup(logo: T.logo(progress), word: T.word(progress))
                         .padding(.bottom, insets.bottom + 52)
-                    hint(T.hint(version, ms, leaving: leaveAt != nil, still: still))
+                    hint(T.hint(ms, leaving: leaveAt != nil, still: still))
                         .padding(.bottom, insets.bottom + 22)
                 }
                 .opacity(T.overlayAlpha(ms, leaveAt: leaveAt, leaveMs: leaveMs))
@@ -54,8 +49,6 @@ struct AgapeOpening: View {
         .accessibilityHint(theme.t("opening_skip"))
         .accessibilityAddTraits(.isButton)
         .task { await run() }
-        .onAppear { isReady = ready }
-        .onChange(of: ready) { _, now in isReady = now }
     }
 
     private var subtitle: String? { tradition.map { theme.t($0.nameKey) } }
@@ -73,23 +66,23 @@ struct AgapeOpening: View {
 
     private func run() async {
         start = Date()
-        var clicked = version != .long || still
+        var clicked = still
         while !Task.isCancelled && leaveAt == nil {
             let ms = elapsed
-            if !clicked && ms >= T.playMs(version, still: false) * 0.45 {
+            if !clicked && ms >= T.playMs(still: false) * 0.45 {
                 // The cross has settled: one firm click.
                 clicked = true
                 UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
             }
-            if LaunchArguments.holdOpeningMs == nil, T.mayLeave(version, ms, homeReady: isReady, still: still) {
-                leave(T.leaveMs(version, still: still))
+            if LaunchArguments.holdOpeningMs == nil, ms >= T.playMs(still: still) {
+                leave(T.leaveMs(still: still))
                 break
             }
             try? await Task.sleep(for: .milliseconds(30))
         }
     }
 
-    /** Starts the fade to Home (once), and hands over when it has run. */
+    /** Starts the fade into the app (once), and hands over when it has run. */
     private func leave(_ duration: Double) {
         guard leaveAt == nil else { return }
         leaveMs = duration

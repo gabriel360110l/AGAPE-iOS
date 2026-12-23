@@ -33,6 +33,8 @@ final class PrayerHoursTests: XCTestCase {
             let counters = short.filter { $0.kind == .counter }
             XCTAssertFalse(counters.isEmpty, hour.id)
             XCTAssertTrue(counters.allSatisfy { $0.count == 12 }, hour.id)
+            // The title names the shortened number too: "(12 times)", "(12 keer)".
+            XCTAssertTrue(counters.allSatisfy { $0.title?.en.contains("(12 ") == true && $0.title?.nl.contains("(12 ") == true }, hour.id)
         }
         XCTAssertNil(content.shortHour(.catholic, "vespers"))
     }

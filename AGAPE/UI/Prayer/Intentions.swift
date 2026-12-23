@@ -92,7 +92,7 @@ private struct IntentionKindCard: View {
         let items = PrayerIntention.all(model.settings).filter { $0.category == kind }
         AgapeCard {
             Kicker(theme.t(kind.titleKey))
-            Text(theme.t(kind.prayerKey)).textRole(theme.type.bodyMedium).italic().foregroundStyle(c.inkMuted)
+            Text(theme.t(kind.prayerKey)).textRole(theme.type.bodyMedium.italic).foregroundStyle(c.inkMuted)
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
             ForEach(items) { item in
                 HStack(spacing: 8) {
@@ -154,7 +154,7 @@ struct IntentionsInHour: View {
                 ForEach(IntentionCategory.allCases, id: \.self) { kind in
                     let items = intentions.filter { $0.category == kind }
                     if !items.isEmpty {
-                        Text(theme.t(kind.prayerKey)).textRole(theme.type.bodyMedium).italic().foregroundStyle(c.inkMuted)
+                        Text(theme.t(kind.prayerKey)).textRole(theme.type.bodyMedium.italic).foregroundStyle(c.inkMuted)
                             .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
                         Text(items.map(\.text).joined(separator: ", ")).textRole(theme.type.scripture).foregroundStyle(c.ink)
                             .fixedSize(horizontal: false, vertical: true).padding(.top, 4)

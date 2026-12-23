@@ -321,7 +321,7 @@ private struct PrayerSectionView: View {
             }
         case .rubric:
             Text((section.body?[lang] ?? []).joined(separator: "\n"))
-                .textRole(theme.type.bodyMedium).italic().foregroundStyle(c.accentText)
+                .textRole(theme.type.bodyMedium.italic).foregroundStyle(c.accentText)
         case .heading:
             VStack(spacing: 8) {
                 Ornament(width: 90)
@@ -469,7 +469,7 @@ private struct PrayerCounter: View {
             if !phrase.isEmpty {
                 Text(phrase).textRole(theme.type.titleLarge).foregroundStyle(c.ink)
                 if phrase.contains("Κύριε") {
-                    Text(theme.t("kyrie_translation")).textRole(theme.type.bodyMedium).italic().foregroundStyle(c.inkMuted)
+                    Text(theme.t("kyrie_translation")).textRole(theme.type.bodyMedium.italic).foregroundStyle(c.inkMuted)
                 }
             }
             Text(theme.t(complete ? "counter_done" : "counter_hint")).textRole(theme.type.bodySmall).foregroundStyle(c.inkFaint)

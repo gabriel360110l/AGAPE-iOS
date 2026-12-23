@@ -93,24 +93,38 @@ struct AgapeCard<Content: View>: View {
     var action: (() -> Void)? = nil
     /** A quieter card, sunk into the page: for notes and context rather than the main content. */
     var tonal = false
+    /** A soft gold light around the card, for the pages that explain something. Tonal cards never glow. */
+    var glow = false
+    /** As tall as the room it is given, for cards of one height side by side. */
+    var fillsHeight = false
     @ViewBuilder var content: Content
 
     var body: some View {
+        let glows = glow && !tonal
         let card = VStack(alignment: .leading, spacing: 0) { content }
             .padding(padding)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: fillsHeight ? .infinity : nil, alignment: .topLeading)
             .background(tonal ? theme.colors.surfaceSunken.opacity(0.7) : .clear, in: theme.cardShape)
             .contentShape(theme.cardShape)
             .agapeGlass(tonal ? .clear : .surface, in: theme.cardShape, interactive: action != nil)
+            .overlay { if glows { theme.cardShape.strokeBorder(goldEdge, lineWidth: 0.9).allowsHitTesting(false) } }
+            .background { if glows { GoldGlow(radius: theme.cardRadius) } }
         if let action {
             Button(action: action) { card }.buttonStyle(PressableStyle())
         } else {
             card
         }
     }
+
+    /** The gold edge of a card with a glow, a little stronger than the others; it catches the light at the top left. */
+    private var goldEdge: LinearGradient {
+        let strength = theme.goldEdge + 0.12
+        return LinearGradient(colors: [Gold.pale.opacity(min(strength * 1.6, 0.8)), theme.colors.accent.opacity(strength),
+                                       Gold.deep.opacity(strength * 0.8)], startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
 }
 
-/** The first letter of a name in a soft round of gold and the primary colour, for the Fathers. */
+/** A round initial or symbol in a soft golden ring, for the Fathers, the saints and the pages of the Church. */
 struct Monogram: View {
     @Environment(\.agape) private var theme
     let name: String
@@ -122,8 +136,10 @@ struct Monogram: View {
             .font(theme.type.headlineSmall.family.font(size: size * 0.46, weight: 600))
             .foregroundStyle(c.ink)
             .frame(width: size, height: size)
-            .background(LinearGradient(colors: [c.accent.opacity(0.35), c.primary.opacity(0.25)], startPoint: .topLeading, endPoint: .bottomTrailing),
+            .background(LinearGradient(colors: [c.accent.opacity(0.28), c.primary.opacity(0.18)], startPoint: .topLeading, endPoint: .bottomTrailing),
                         in: Circle())
+            .overlay(Circle().strokeBorder(LinearGradient(colors: [c.accent, c.accent.opacity(0.55), c.accent],
+                                                          startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.5))
             .accessibilityHidden(true)
     }
 }
@@ -184,7 +200,7 @@ final class BundledImages {
     }
 }
 
-/** A bundled image that fades in once decoded. */
+/** A bundled image: there from the first frame when it is in memory already, otherwise it fades in once decoded. */
 struct BundledImage: View {
     let path: String?
     var contentMode: ContentMode = .fill
@@ -192,14 +208,15 @@ struct BundledImage: View {
     @State private var image: UIImage?
 
     var body: some View {
+        let shown = path.flatMap { BundledImages.shared.cached($0) } ?? image
         ZStack {
-            if let image {
-                Image(uiImage: image).resizable().aspectRatio(contentMode: contentMode)
+            if let shown {
+                Image(uiImage: shown).resizable().aspectRatio(contentMode: contentMode)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
                     .transition(.opacity)
             }
         }
-        .animation(.easeInOut(duration: 0.6), value: image != nil)
+        .animation(.easeInOut(duration: 0.6), value: shown != nil)
         .task(id: path) {
             guard let path else { image = nil; return }
             image = BundledImages.shared.cached(path)

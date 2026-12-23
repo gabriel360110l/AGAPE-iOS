@@ -14,16 +14,20 @@ enum AgapeFont: String {
     case cinzel = "Cinzel-Regular"
     case lora = "Lora-Regular"
 
-    func font(size: CGFloat, weight: CGFloat) -> Font {
-        Font(uiFont(size: size, weight: weight))
+    func font(size: CGFloat, weight: CGFloat, slanted: Bool = false) -> Font {
+        Font(uiFont(size: size, weight: weight, slanted: slanted))
     }
 
-    /** The same face as a UIFont, for measuring text (the drop cap). */
-    func uiFont(size: CGFloat, weight: CGFloat) -> UIFont {
+    /**
+     * The same face as a UIFont, for measuring text (the drop cap). None of the bundled faces has an italic, and
+     * SwiftUI's `italic()` then changes nothing, so `slanted` leans the upright letters, as Android does by itself.
+     */
+    func uiFont(size: CGFloat, weight: CGFloat, slanted: Bool = false) -> UIFont {
         Fonts.ensure(self)
         let wghtAxis = 0x7767_6874 // 'wght'
-        let descriptor = UIFontDescriptor(name: rawValue, size: size)
+        var descriptor = UIFontDescriptor(name: rawValue, size: size)
             .addingAttributes([UIFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String): [wghtAxis: weight]])
+        if slanted { descriptor = descriptor.withMatrix(CGAffineTransform(a: 1, b: 0, c: 0.21, d: 1, tx: 0, ty: 0)) }
         return UIFont(descriptor: descriptor, size: size)
     }
 }
@@ -36,13 +40,15 @@ struct TextRole {
     let lineHeight: CGFloat
     var tracking: CGFloat = 0
     var uppercase = false
+    var slanted = false
 
-    var font: Font { family.font(size: size, weight: weight) }
-    var uiFont: UIFont { family.uiFont(size: size, weight: weight) }
+    var font: Font { family.font(size: size, weight: weight, slanted: slanted) }
+    var uiFont: UIFont { family.uiFont(size: size, weight: weight, slanted: slanted) }
     var lineSpacing: CGFloat { max(0, lineHeight - size * 1.2) }
 
     func scaled(_ factor: CGFloat) -> TextRole {
-        TextRole(family: family, size: size * factor, weight: weight, lineHeight: lineHeight * factor, tracking: tracking, uppercase: uppercase)
+        TextRole(family: family, size: size * factor, weight: weight, lineHeight: lineHeight * factor, tracking: tracking,
+                 uppercase: uppercase, slanted: slanted)
     }
 }
 
@@ -104,6 +110,11 @@ extension View {
 extension TextRole {
     /** The same role at another weight on the font's `wght` axis (400 regular, 600 semibold, 700 bold). */
     func weight(_ weight: CGFloat) -> TextRole {
-        TextRole(family: family, size: size, weight: weight, lineHeight: lineHeight, tracking: tracking, uppercase: uppercase)
+        TextRole(family: family, size: size, weight: weight, lineHeight: lineHeight, tracking: tracking, uppercase: uppercase, slanted: slanted)
+    }
+
+    /** The same role in italics: `Text("…").textRole(theme.type.bodyMedium.italic)`, never `.italic()` (see AgapeFont). */
+    var italic: TextRole {
+        TextRole(family: family, size: size, weight: weight, lineHeight: lineHeight, tracking: tracking, uppercase: uppercase, slanted: true)
     }
 }
