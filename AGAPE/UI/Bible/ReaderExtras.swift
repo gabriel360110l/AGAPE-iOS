@@ -143,7 +143,8 @@ struct BookChapterPicker: View {
         NavigationStack {
             ScrollViewReader { proxy in
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 8) {
+                    // Not lazy, so the page can be brought to any book at once (see ReaderView).
+                    VStack(alignment: .leading, spacing: 8) {
                         Kicker(dutch ? "SNEL NAVIGEREN" : "QUICK JUMP")
                         Text(dutch ? "Kies boek en hoofdstuk" : "Select book & chapter")
                             .textRole(theme.type.headlineSmall).foregroundStyle(c.ink)

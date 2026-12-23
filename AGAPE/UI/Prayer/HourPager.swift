@@ -99,28 +99,9 @@ struct HourPager: View {
     }
 
     private var pager: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 12) {
-                ForEach(hours) { hour in
-                    HourCard(hour: hour, minutes: time(hour), now: now, isNow: hour.id == nowId,
-                             prayed: prayedToday.contains(hour.id)) { open(hour.id) }
-                        .containerRelativeFrame(.horizontal)
-                        .scrollTransition(.interactive, axis: .horizontal) { [reduceMotion] content, phase in
-                            // The next card rises into place while this one sinks away.
-                            let off = reduceMotion ? 0 : abs(phase.value)
-                            return content
-                                .scaleEffect(1 - off * 0.08)
-                                .opacity(1 - off * 0.55)
-                                .offset(y: off * 46)
-                        }
-                }
-            }
-            .scrollTargetLayout()
+        CardRow(items: hours, page: $page) { hour in
+            HourCard(hour: hour, minutes: time(hour), now: now, isNow: hour.id == nowId, prayed: prayedToday.contains(hour.id)) { open(hour.id) }
         }
-        .contentMargins(.horizontal, 16, for: .scrollContent)
-        .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
-        .scrollPosition(id: $page, anchor: .center)
-        .scrollClipDisabled()
     }
 }
 

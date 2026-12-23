@@ -172,7 +172,7 @@ private struct WelcomeStep: View {
             .padding(16)
             ScrollView {
                 VStack(spacing: 0) {
-                    Ornament(width: 160).padding(.top, 40)
+                    LogoBadge(size: 84).padding(.top, 32)
                     Text("AGAPE")
                         .font(theme.type.display.font(size: 44 * (theme.style == .navyCream ? 1.12 : 1), weight: 600))
                         .tracking(10)

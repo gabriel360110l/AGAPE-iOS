@@ -22,7 +22,9 @@ struct ReminderSettingsView: View {
         let book = model.content.prayerBook(model.tradition)
         Form {
             Section {
-                Toggle(isOn: Binding(get: { s.prayerNotifications }, set: { on in Task { await setNotifications(on) } })) {
+                Toggle(isOn: Binding(get: { s.prayerNotifications }, set: { on in
+                    Task { await Reminders.setHours(on, settings: s, content: model.content) }
+                })) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(theme.t("settings_notify_hours"))
                         Text(theme.t("day_reminders_hint")).font(.footnote).foregroundStyle(c.inkMuted)
@@ -196,18 +198,6 @@ struct ReminderSettingsView: View {
         if on { guard await Reminders.requestPermission() else { return } }
         apply(on)
         Reminders.reschedule(settings: model.settings, content: model.content)
-    }
-
-    private func setNotifications(_ on: Bool) async {
-        let s = model.settings
-        if on {
-            guard await Reminders.requestPermission() else { return }
-            if s.hourReminders.isEmpty, let book = model.content.prayerBook(model.tradition) {
-                s.hourReminders = HourReminder.defaults(book.hours)
-            }
-        }
-        s.prayerNotifications = on
-        Reminders.reschedule(settings: s, content: model.content)
     }
 }
 

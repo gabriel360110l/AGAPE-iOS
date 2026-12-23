@@ -71,12 +71,11 @@ struct SaintsView: View {
     }
 }
 
-/** One saint: the feast days per tradition, the life, patronage, a note, and the sources the dates were checked in. */
+/** One saint: the feast days per tradition, the life, patronage and a note. */
 struct SaintView: View {
     @Environment(AppModel.self) private var model
     @Environment(Navigation.self) private var nav
     @Environment(\.agape) private var theme
-    @Environment(\.openURL) private var openURL
     let saintId: String
 
     var body: some View {
@@ -107,7 +106,7 @@ struct SaintView: View {
                                     if let name = f.name?[lang], !name.isEmpty {
                                         Text(name).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
                                     }
-                                    if let note = f.note?[lang], !note.isEmpty {
+                                    if let note = f.shownNote(lang) {
                                         Text(note).textRole(theme.type.bodySmall).foregroundStyle(c.inkFaint)
                                     }
                                 }
@@ -138,18 +137,30 @@ struct SaintView: View {
                         Text(note).textRole(theme.type.bodyMedium).foregroundStyle(c.ink).fixedSize(horizontal: false, vertical: true)
                     }
                 }
-
-                Kicker(theme.t("saints_sources")).padding(.top, 10)
-                ForEach(saint.sources, id: \.self) { source in
-                    Button {
-                        if let url = URL(string: source.url) { openURL(url) }
-                    } label: {
-                        Text(source.name).textRole(theme.type.bodySmall).foregroundStyle(c.primary).multilineTextAlignment(.leading)
-                    }
-                    .buttonStyle(.plain)
-                    .padding(.vertical, 2)
-                }
             }
         }
+    }
+}
+
+extension SaintFeast {
+    private static let calendarOnly: Set<String> = [
+        "Roman Martyrology.",
+        "Malankara Orthodox Syrian Church calendar.",
+        "Syriac Orthodox calendar.",
+        "Maronite Church calendar.",
+        "Date in the Greek Orthodox synaxarion.",
+    ]
+
+    /**
+     * What the reader needs to know about a feast's date. A note that only names the calendar it was checked in is left
+     * out (the calendars are under Settings, About AGAPE); of "General Roman Calendar (memorial)." only the rank is kept.
+     */
+    func shownNote(_ language: AppLanguage) -> String? {
+        guard let note, !note[language].isEmpty, !Self.calendarOnly.contains(note.en) else { return nil }
+        let text = note[language]
+        guard note.en.range(of: #"^General Roman Calendar \([a-z ]+\)\.$"#, options: .regularExpression) != nil,
+              let open = text.firstIndex(of: "("), let close = text.lastIndex(of: ")"), open < close else { return text }
+        let rank = String(text[text.index(after: open)..<close])
+        return rank.prefix(1).uppercased() + rank.dropFirst()
     }
 }

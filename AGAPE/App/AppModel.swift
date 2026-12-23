@@ -5,7 +5,7 @@ import Observation
 @MainActor
 @Observable
 final class AppModel {
-    let settings = SettingsStore()
+    let settings: SettingsStore
     let progress: ProgressStore
     let auth: AuthStore
     /** Keeps progress in the Supabase account. */
@@ -38,15 +38,16 @@ final class AppModel {
         let date: CivilDate
     }
 
-    init() {
+    /** Everything is kept in the phone's own places; a test brings others. */
+    init(defaults: UserDefaults = .standard, progress: ProgressStore = ProgressStore()) {
         // Built as locals first, so nothing reads `self` before every stored property is set.
         let content = ContentRepository()
-        let progress = ProgressStore()
         let auth = AuthStore()
-        let places = LastPlaceStore()
+        let places = LastPlaceStore(defaults: defaults)
         let place = places.restore()
         self.content = content
         self.progress = progress
+        settings = SettingsStore(defaults: defaults)
         self.auth = auth
         self.places = places
         nav = Navigation(place)

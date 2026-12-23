@@ -12,7 +12,7 @@ An account is optional: the app works without one, and you only need an account 
 
 ## 3. Content
 
-The Scripture texts are in the public domain: the World English Bible and the Statenvertaling (1637), each with the deuterocanonical books. Cross-references come from OpenBible.info (CC BY). Council texts and Church Father quotations come from public-domain translations. Icons come from Wikimedia Commons and are used only when they are in the public domain or released under CC0; each is listed with its source. Commentary, quizzes, prayers, translations and articles written for AGAPE are our own work. Some of them are still marked in the app as provisional.
+The Scripture texts are in the public domain: the World English Bible and the Statenvertaling (1637), each with the deuterocanonical books. Cross-references come from OpenBible.info (CC BY). Council texts and Church Father quotations come from public-domain translations. Icons come from Wikimedia Commons and are used only when they are in the public domain or released under CC0; each is listed with its source. Commentary, quizzes, prayers, translations and articles written for AGAPE are our own work. Some of them are still provisional; Settings → About AGAPE says which.
 
 ## 4. Not a replacement for your Church
 

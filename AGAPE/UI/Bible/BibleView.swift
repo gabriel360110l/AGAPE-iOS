@@ -357,7 +357,7 @@ private struct ChapterPickerSheet: View {
     }
 }
 
-/** What used to stand on the page itself: plans and the translations used. */
+/** What used to stand on the page itself: how the books are marked, and the plans. */
 private struct BibleInfoSheet: View {
     @Environment(\.agape) private var theme
 
@@ -365,7 +365,6 @@ private struct BibleInfoSheet: View {
         InfoSheet(title: theme.t("bible_info_title")) {
             InfoSection(theme.t("bible_info_grid_heading"), theme.t("bible_info_grid"))
             InfoSection(theme.t("plans_title"), theme.t("bible_plans_hint"))
-            InfoSection(theme.t("bible_info_sources"), theme.t("bible_translation_note"))
         }
     }
 }

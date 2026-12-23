@@ -12,7 +12,7 @@ Een account is optioneel: de app werkt ook zonder, en je hebt alleen een account
 
 ## 3. Inhoud
 
-De Bijbelteksten zijn publiek domein: de World English Bible en de Statenvertaling (1637), elk met de deuterocanonieke boeken. Kruisverwijzingen komen van OpenBible.info (CC BY). Concilieteksten en citaten van kerkvaders komen uit vertalingen in het publiek domein. Iconen komen van Wikimedia Commons en worden alleen gebruikt als ze publiek domein zijn of onder CC0 vrijgegeven; bij elk icoon staat de bron. Uitleg, quizzen, gebeden, vertalingen en artikelen die voor AGAPE zijn geschreven, zijn ons eigen werk. Een deel daarvan is in de app nog als voorlopig gemarkeerd.
+De Bijbelteksten zijn publiek domein: de World English Bible en de Statenvertaling (1637), elk met de deuterocanonieke boeken. Kruisverwijzingen komen van OpenBible.info (CC BY). Concilieteksten en citaten van kerkvaders komen uit vertalingen in het publiek domein. Iconen komen van Wikimedia Commons en worden alleen gebruikt als ze publiek domein zijn of onder CC0 vrijgegeven; de bron van elk icoon staat onder Instellingen → Over AGAPE. Uitleg, quizzen, gebeden, vertalingen en artikelen die voor AGAPE zijn geschreven, zijn ons eigen werk. Een deel daarvan is nog voorlopig; welk deel dat is, staat onder Instellingen → Over AGAPE.
 
 ## 4. Geen vervanging van je Kerk
 

@@ -72,6 +72,7 @@
 				Data/Saints.swift,
 				Data/Streaks.swift,
 				Data/TraditionView.swift,
+				Data/VerseMap.swift,
 				UI/Components/CrossMark.swift,
 				UI/Theme/Palette.swift,
 			);

@@ -26,9 +26,12 @@ struct HomeView: View {
     @State private var prepared: HomeDay?
     /** Today's verse on today's picture, ready to share as an image. */
     @State private var versePicture: UIImage?
-    @State private var showSettings = false
+    @State private var showSettings = LaunchArguments.settings
     @State private var showHelp = false
     @State private var showDayStatus = false
+    /** The photograph runs on behind the clock, until Home is scrolled past it. */
+    @State private var photoBehindClock = true
+    @State private var heroHeight: CGFloat = 600
     /** The Byzantine readings from orthocal.info, for Orthodox days the bundled calendar has none for. */
     @State private var onlineReadings: [Passage] = []
 
@@ -41,10 +44,9 @@ struct HomeView: View {
     private var readings: [Passage] { day?.readings ?? [] }
 
     var body: some View {
-        let c = theme.colors
         ScrollView {
             VStack(spacing: 0) {
-                hero
+                hero.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heroHeight = $0 }
                 mainActions
                     .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 6)
                 ReadingsCard(readings: readings.isEmpty ? onlineReadings : readings) { p in
@@ -56,29 +58,21 @@ struct HomeView: View {
                     .padding(.horizontal, 16).padding(.vertical, 6)
 
                 progress
-
-                if let icon = saint?.icon {
-                    Text(theme.t("icon_credit", icon.title, icon.licence))
-                        .textRole(theme.type.labelSmall).foregroundStyle(c.inkFaint).lineLimit(2)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 24).padding(.top, 12)
-                }
-                if let b = model.content.background(for: today.date, tradition: model.tradition) {
-                    // CC BY and CC BY-SA ask for the author's name with the licence.
-                    let artist = b.artist ?? ""
-                    Text(artist.isEmpty || !b.licence.hasPrefix("CC BY")
-                         ? theme.t("home_background_credit", b.title, b.licence)
-                         : theme.t("home_background_credit_by", b.title, artist, b.licence))
-                        .textRole(theme.type.labelSmall).foregroundStyle(c.inkFaint).lineLimit(2)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 24).padding(.vertical, 12)
-                }
             }
             .padding(.bottom, 28)
         }
+        .onScrollGeometryChange(for: Bool.self) { [heroHeight] geo in
+            geo.contentOffset.y + geo.contentInsets.top < heroHeight - 100
+        } action: { _, behind in
+            photoBehindClock = behind
+        }
+        .defaultScrollAnchor(LaunchArguments.pageAt)
         .ignoresSafeArea(edges: .top)
-        .toolbarBackground(.hidden, for: .navigationBar)
-        .toolbarColorScheme(.dark, for: .navigationBar)
+        // The clock is light on the photograph, in every style. A bar only keeps its own colours while its background is
+        // visible, so it has a clear one.
+        .toolbarBackground(Color.clear, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarColorScheme(photoBehindClock ? .dark : nil, for: .navigationBar)
         .sheet(isPresented: $showSettings) { QuickSettingsView() }
         .sheet(isPresented: $showHelp) {
             NavigationStack {
@@ -89,7 +83,7 @@ struct HomeView: View {
             .agapeSheetBackground()
         }
         .sheet(isPresented: $showDayStatus) {
-            DayStatusSheet(status: dayStatus, tradition: tradition) { showDayStatus = false; nav.tab = .calendar }
+            DayStatusSheet(day: today, tradition: tradition) { showDayStatus = false; nav.tab = .calendar }
         }
         .task(id: "picture|\(quoted ?? "")|\(today)|\(lang.tag)") {
             // Drawing it takes a moment on the main thread, so not while the app opens.
@@ -420,72 +414,6 @@ private struct BackdropPill: View {
             .contentShape(Capsule())
         }
         .buttonStyle(PressableStyle())
-    }
-}
-
-/** What today's feast or fast means, with the way to the calendar. */
-private struct DayStatusSheet: View {
-    @Environment(\.agape) private var theme
-    let status: LiturgicalDayStatus
-    let tradition: Tradition
-    let openCalendar: () -> Void
-
-    private var rule: FastRule { Fasting.rule(tradition, CivilDate()) }
-
-    /** The explanation of a day's fast, the same texts as Android's DayStatusDialog. */
-    static func fastInfoKey(_ level: FastLevel, _ tradition: Tradition) -> String {
-        switch level {
-        case .none: "fast_info_none"
-        case .fastFree: "fast_info_free"
-        case .abstinence: tradition == .catholic ? "fast_info_abstinence" : "fast_info_cheesefare"
-        case .fish, .wineOil:
-            switch tradition {
-            case .easternOrthodox: "fast_info_fast_eo"
-            case .orientalOrthodox: "fast_info_fast_oo"
-            case .catholic: "fast_info_abstinence"
-            }
-        case .strict, .total:
-            switch tradition {
-            case .easternOrthodox: "fast_info_strict"
-            case .orientalOrthodox: "fast_info_strict_oo"
-            case .catholic: "fast_info_strict_rc"
-            }
-        }
-    }
-
-    var body: some View {
-        let c = theme.colors
-        let lang = theme.language
-        ScrollView {
-        VStack(alignment: .leading, spacing: 10) {
-            DayStatusMark(kind: status.kind, tradition: tradition, size: 28, color: c.accent)
-            Text(status.title[lang]).textRole(theme.type.headlineSmall).foregroundStyle(c.primary)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(status.badge[lang]).textRole(theme.type.labelLarge).foregroundStyle(c.accentText)
-            Text(status.description[lang]).textRole(theme.type.bodyMedium).foregroundStyle(c.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            // What the fast of the day asks, and the general guideline (DayStatusDialog on Android).
-            Text(theme.t(Self.fastInfoKey(rule.level, tradition))).textRole(theme.type.bodyMedium).foregroundStyle(c.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            if rule.level == .fish {
-                Text(theme.t("fast_info_fish")).textRole(theme.type.bodyMedium).foregroundStyle(c.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Text(theme.t(tradition == .catholic ? "fast_guideline_rc" : "fast_guideline"))
-                .textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted).fixedSize(horizontal: false, vertical: true)
-            if tradition == .easternOrthodox {
-                Text(theme.t("fast_new_calendar")).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 8)
-            PrimaryButton(title: theme.t("home_open_calendar"), action: openCalendar)
-        }
-        .padding(24)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
-        .presentationBackground(c.background)
     }
 }
 

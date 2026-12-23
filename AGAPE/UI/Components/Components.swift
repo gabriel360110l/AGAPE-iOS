@@ -181,6 +181,21 @@ struct Hairline: View {
     var body: some View { Rectangle().fill(theme.colors.line).frame(height: 0.5) }
 }
 
+/** The AGAPE mark on a rounded black tile, as on the app's icon (AgapeLogoBadge). */
+struct LogoBadge: View {
+    var size: CGFloat = 64
+
+    var body: some View {
+        let tile = RoundedRectangle(cornerRadius: size * 0.24, style: .continuous)
+        Image("AgapeLogo").resizable().scaledToFit()
+            .frame(width: size * 0.72, height: size * 0.72)
+            .frame(width: size, height: size)
+            .background(.black, in: tile)
+            .overlay(tile.strokeBorder(Gold.gold.opacity(0.45), lineWidth: 0.9))
+            .accessibilityHidden(true)
+    }
+}
+
 /** Images from the bundled Content folder (icons, backgrounds), decoded off the main thread and kept in memory. */
 @MainActor
 final class BundledImages {

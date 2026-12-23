@@ -309,12 +309,12 @@ struct CouncilView: View {
             ChurchPage(title: council.name[lang]) {
                 Kicker(council.kicker(theme), color: c.accentText)
                 Text(council.name[lang]).textRole(theme.type.displaySmall).foregroundStyle(c.ink)
-                VStack(alignment: .leading, spacing: 2) {
-                    Fact(label: theme.t("council_place"), value: council.place?[lang] ?? "")
-                    Fact(label: theme.t("council_convoked_label"), value: council.convokedBy?[lang] ?? "")
-                    Fact(label: theme.t("council_bishops"), value: council.participants ?? "")
-                    Fact(label: theme.t("council_figures"), value: council.figures(lang).joined(separator: ", "))
-                }
+                Facts(rows: [
+                    Fact(label: theme.t("council_place"), value: council.place?[lang] ?? ""),
+                    Fact(label: theme.t("council_convoked_label"), value: council.convokedBy?[lang] ?? ""),
+                    Fact(label: theme.t("council_bishops"), value: council.participants ?? ""),
+                    Fact(label: theme.t("council_figures"), value: council.figures(lang).joined(separator: ", ")),
+                ])
                 // Key figures who have a Father page open it.
                 let fathers = model.content.fathers(of: council)
                 if !fathers.isEmpty {
@@ -391,7 +391,9 @@ struct CouncilView: View {
         let full = texts.canons ?? []
         NumberedCard(title: theme.t("council_canons_summary"), lines: (council.canons ?? []).map { $0[lang] }, starred: true)
         if full.isEmpty {
-            Text(theme.t(noCanonsKey(council, texts))).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
+            if let key = noCanonsKey(council, texts) {
+                Text(theme.t(key)).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
+            }
         } else {
             Kicker(theme.t("council_canons_full", full.count), color: c.inkMuted)
             if full.contains(where: { ($0.textNl ?? "").isEmpty }) { EnglishOnlyNote() }
@@ -400,11 +402,9 @@ struct CouncilView: View {
     }
 
     /** The bundled full canons cover the first councils; for the later ones the key decrees are under Texts. */
-    private func noCanonsKey(_ council: Council, _ texts: CouncilTexts) -> String {
-        let local = council.local == true
-        if !local && council.number <= 8 { return "council_no_canons" }
-        if !(texts.documents ?? []).isEmpty { return "council_canons_in_texts" }
-        return local ? "council_texts_local_none" : "council_texts_later"
+    private func noCanonsKey(_ council: Council, _ texts: CouncilTexts) -> String? {
+        if council.local != true && council.number <= 8 { return "council_no_canons" }
+        return (texts.documents ?? []).isEmpty ? nil : "council_canons_in_texts"
     }
 
     @ViewBuilder
@@ -412,24 +412,19 @@ struct CouncilView: View {
         let c = theme.colors
         let lang = theme.language
         let docs = texts.documents ?? []
+        let provisional = texts.provisional == true
         if docs.isEmpty {
-            Text(theme.t(council.local == true ? "council_texts_local_none" : "council_texts_later"))
-                .textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
-        }
-        if texts.publicDomainEnglish == true {
-            Text(theme.t("council_texts_public_domain")).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
-        }
-        if texts.provisional == true {
-            Text(theme.t("council_texts_provisional")).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
+            Text(theme.t("council_texts_none")).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
+        } else if provisional || lang == .dutch {
+            // Never let our own wording pass for the council's; the rest is under Settings, About AGAPE.
+            Text(theme.t(provisional ? "council_texts_own" : "council_texts_own_translation"))
+                .textRole(theme.type.labelMedium).foregroundStyle(c.inkMuted)
         }
         ForEach(Array(docs.enumerated()), id: \.offset) { _, doc in
             TitledCard(title: doc.title(lang)) {
                 if !doc.hasDutch { EnglishOnlyNote().padding(.bottom, 8) }
                 LessonTexts(doc.paragraphs(lang))
             }
-        }
-        if let source = texts.source, !source.isEmpty {
-            Text(source).textRole(theme.type.labelSmall).foregroundStyle(c.inkFaint)
         }
     }
 }
@@ -532,18 +527,27 @@ private struct NumberedCard: View {
     }
 }
 
-private struct Fact: View {
-    @Environment(\.agape) private var theme
+private struct Fact: Identifiable {
     let label: String
     let value: String
+    var id: String { label }
+}
+
+/** What is known of a council, a line for each fact; the names stand in a column as wide as the longest of them. */
+private struct Facts: View {
+    @Environment(\.agape) private var theme
+    let rows: [Fact]
 
     var body: some View {
-        if !value.isEmpty {
-            HStack(alignment: .firstTextBaseline, spacing: 0) {
-                Text(label).textRole(theme.type.labelMedium).foregroundStyle(theme.colors.inkFaint).frame(width: 96, alignment: .leading)
-                Text(value).textRole(theme.type.bodyMedium).foregroundStyle(theme.colors.ink)
+        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 14, verticalSpacing: 6) {
+            ForEach(rows.filter { !$0.value.isEmpty }) { row in
+                GridRow {
+                    Text(row.label).textRole(theme.type.labelMedium).foregroundStyle(theme.colors.inkFaint).fixedSize()
+                    Text(row.value).textRole(theme.type.bodyMedium).foregroundStyle(theme.colors.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
-            .padding(.vertical, 2)
         }
     }
 }
@@ -675,17 +679,7 @@ struct FatherView: View {
                 if !quotes.isEmpty {
                     Kicker(theme.t("father_on_scripture")).padding(.top, 10)
                     EnglishOnlyNote()
-                    ForEach(Array(quotes.prefix(shown).enumerated()), id: \.offset) { _, q in
-                        AgapeCard(action: { nav.open(.reader(book: q.book, chapter: q.chapter, verse: q.verse)) }, glow: true) {
-                            Text(model.content.passageLabel(Passage(q.book, q.chapter, q.verse, endVerse: q.verseEnd > q.verse ? q.verseEnd : nil), lang))
-                                .textRole(theme.type.labelLarge).foregroundStyle(c.primary)
-                            Text(q.text).textRole(theme.type.bodyMedium).foregroundStyle(c.ink).lineLimit(8)
-                                .multilineTextAlignment(.leading).padding(.top, 6)
-                            if !q.source.isEmpty {
-                                Text(q.source).textRole(theme.type.labelSmall).foregroundStyle(c.inkFaint).padding(.top, 6)
-                            }
-                        }
-                    }
+                    ForEach(Array(quotes.prefix(shown).enumerated()), id: \.offset) { _, q in quoteCard(q) }
                     if quotes.count > shown {
                         Button(theme.t("show_more")) { shown += 10 }.buttonStyle(.borderless).tint(c.primary)
                     }
@@ -698,6 +692,20 @@ struct FatherView: View {
         }
     }
 
+    /** What he wrote on a passage, under the chapter and verse of the reader's own Bible; a tap opens it there. */
+    private func quoteCard(_ q: FatherQuote) -> some View {
+        let c = theme.colors
+        let at = VerseMap.toLanguage(CrossRef(book: q.book, chapter: q.chapter, verse: q.verse, verseEnd: q.verseEnd), theme.language)
+        let passage = Passage(at.book, at.chapter, at.verse, endVerse: at.verseEnd > at.verse ? at.verseEnd : nil)
+        return AgapeCard(action: { nav.open(.reader(book: at.book, chapter: at.chapter, verse: at.verse)) }, glow: true) {
+            Text(model.content.passageLabel(passage, theme.language)).textRole(theme.type.labelLarge).foregroundStyle(c.primary)
+            Text(q.text).textRole(theme.type.bodyMedium).foregroundStyle(c.ink).lineLimit(8)
+                .multilineTextAlignment(.leading).padding(.top, 6)
+            if !q.source.isEmpty {
+                Text(q.source).textRole(theme.type.labelSmall).foregroundStyle(c.inkFaint).padding(.top, 6)
+            }
+        }
+    }
 }
 
 // MARK: Leaders

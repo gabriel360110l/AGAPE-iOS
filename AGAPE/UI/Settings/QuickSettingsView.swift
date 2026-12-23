@@ -13,7 +13,7 @@ struct QuickSettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var confirmDelete = false
     @State private var confirmSignOut = false
-    @State private var openDoc: String?
+    @State private var showsAbout = LaunchArguments.about != nil
     /** The Church picked in the list, waiting for the reader to confirm the change (as on Android). */
     @State private var pendingChurch: Tradition?
 
@@ -87,10 +87,40 @@ struct QuickSettingsView: View {
                     }
                 }
                 Section(theme.t("settings_notifications")) {
+                    Toggle(isOn: Binding(get: { settings.prayerNotifications }, set: { on in
+                        Task { await Reminders.setHours(on, settings: settings, content: model.content) }
+                    })) {
+                        Text(theme.t("settings_notify_hours"))
+                        Text(theme.t("settings_notify_hours_hint"))
+                    }
+                    Toggle(isOn: Binding(get: { settings.inactivityReminders }, set: { on in
+                        settings.inactivityReminders = on
+                        Reminders.reschedule(settings: settings, content: model.content)
+                    })) {
+                        Text(theme.t("settings_notify_inactive"))
+                        Text(theme.t("settings_notify_inactive_hint"))
+                    }
                     NavigationLink {
                         ReminderSettingsView()
                     } label: {
                         Label(theme.t("day_title"), systemImage: "bell")
+                    }
+                }
+                Section {
+                    Button { showsAbout = true } label: {
+                        HStack {
+                            Label {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(theme.t("about_title")).foregroundStyle(theme.colors.ink)
+                                    Text(theme.t("about_hint")).font(.footnote).foregroundStyle(theme.colors.inkMuted)
+                                }
+                                .multilineTextAlignment(.leading)
+                            } icon: {
+                                Image(systemName: "info.circle")
+                            }
+                            Spacer(minLength: 8)
+                            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(.tertiary)
+                        }
                     }
                 }
                 Section(theme.t("settings_more")) {
@@ -103,10 +133,6 @@ struct QuickSettingsView: View {
                             model.settings.openingReplay = true
                         }
                     }
-                    Button(theme.t("legal_terms")) { openDoc = "terms" }
-                    Button(theme.t("legal_fonts")) { openDoc = "fonts" }
-                    Button(theme.t("legal_privacy")) { openDoc = "privacy" }
-                    Button(theme.t("legal_credits")) { openDoc = "credits" }
                 }
                 Section {
                     if case let .signedIn(_, email, _) = model.auth.state {
@@ -128,10 +154,12 @@ struct QuickSettingsView: View {
                     }
                 }
             }
+            .defaultScrollAnchor(LaunchArguments.pageAt)
             .scrollContentBackground(.hidden)
             .background(AmbientBackground())
             .navigationTitle(theme.t("home_profile"))
             .navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(isPresented: $showsAbout) { AboutView() }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button { dismiss() } label: { Image(systemName: "checkmark") }
@@ -182,10 +210,7 @@ struct QuickSettingsView: View {
         } message: {
             Text(theme.t("settings_delete_text"))
         }
-        .sheet(item: Binding(get: { openDoc.map(LegalDoc.init) }, set: { openDoc = $0?.id })) { LegalSheet(doc: $0.id) }
     }
-
-    private struct LegalDoc: Identifiable { let id: String }
 
     /** From a saved item: close the profile, then open the page on the tab underneath. */
     private func openRoute(_ route: Route) {

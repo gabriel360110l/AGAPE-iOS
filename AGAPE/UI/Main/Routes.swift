@@ -8,6 +8,8 @@ enum Route: Hashable, Codable {
      * page when the app closed: the chapter opens there again, and nothing lights up. Deep link: agape://bible/JHN/3?verse=16
      */
     case reader(book: String, chapter: Int, verse: Int = 0, at: Int = 0)
+    /** "Meaning & Church Fathers" of a chapter, opened at one of its three parts. */
+    case meaning(book: String, chapter: Int, part: MeaningPart = .short)
     /** An hour or service of the prayer book. Deep link: agape://prayer/vespers */
     case hour(String)
     /** One prayer from prayers_extra.json. */

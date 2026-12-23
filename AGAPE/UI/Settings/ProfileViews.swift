@@ -300,8 +300,6 @@ struct SavedView: View {
 /** Answers to the common questions. */
 struct HelpView: View {
     @Environment(\.agape) private var theme
-    @State private var openDoc: String?
-    private struct LegalDoc: Identifiable { let id: String }
 
     private static let faq = ["offline", "translation", "quiz", "notifications", "church"]
 
@@ -324,10 +322,9 @@ struct HelpView: View {
                     }
                 }
                 FlowLayout(spacing: 20) {
-                    Button(theme.t("legal_terms")) { openDoc = "terms" }
-                    Button(theme.t("legal_fonts")) { openDoc = "fonts" }
-                    Button(theme.t("legal_privacy")) { openDoc = "privacy" }
-                    Button(theme.t("legal_credits")) { openDoc = "credits" }
+                    NavigationLink(theme.t("legal_privacy")) { LegalView(doc: "privacy").background(AmbientBackground()) }
+                    NavigationLink(theme.t("legal_terms")) { LegalView(doc: "terms").background(AmbientBackground()) }
+                    NavigationLink(theme.t("about_title")) { AboutView() }
                 }
                 .textRole(theme.type.labelMedium).tint(c.inkMuted)
             }
@@ -336,7 +333,6 @@ struct HelpView: View {
         .background(AmbientBackground())
         .navigationTitle(theme.t("me_help"))
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: Binding(get: { openDoc.map(LegalDoc.init) }, set: { openDoc = $0?.id })) { LegalSheet(doc: $0.id) }
     }
 }
 

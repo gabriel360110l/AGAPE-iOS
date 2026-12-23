@@ -106,6 +106,18 @@ enum Reminders {
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
     }
 
+    /** Turns the bells of the hours on or off. On asks permission, and the first time picks a few hours (HourReminder.defaults). */
+    static func setHours(_ on: Bool, settings: SettingsStore, content: ContentRepository) async {
+        if on {
+            guard await requestPermission() else { return }
+            if settings.hourReminders.isEmpty, let book = content.prayerBook(settings.currentTradition) {
+                settings.hourReminders = HourReminder.defaults(book.hours)
+            }
+        }
+        settings.prayerNotifications = on
+        reschedule(settings: settings, content: content)
+    }
+
     static func attach(bible: BibleRepository, progress: ProgressStore) {
         self.bible = bible
         self.progress = progress

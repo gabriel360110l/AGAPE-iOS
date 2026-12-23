@@ -22,10 +22,19 @@ jobs:
       - run: python3 tools/check_content_schema.py
 
   build:
-    name: Build and test (simulator)
+    name: Build and test (${{ matrix.name }})
     needs: content
-    runs-on: macos-26
-    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: simulator
+            runner: macos-26
+          # The newest iOS: pages scroll and bars behave a little differently there.
+          - name: iOS 27
+            runner: xcode-27
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Newest Xcode
@@ -36,8 +45,10 @@ jobs:
       - name: Pick an iPhone simulator
         id: sim
         run: |
+          xcrun simctl list runtimes
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')))")
           echo "id=$ID" >> "$GITHUB_OUTPUT"
+          xcrun simctl list devices | grep "$ID"
       - name: Build and test
         run: |
           mkdir -p build
@@ -54,16 +65,17 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: xcodebuild-log
+          name: xcodebuild-log-${{ matrix.runner }}
           path: build/xcodebuild.log
-      # Screenshots of the app just built. Small copies go in the log too, for readers that cannot fetch artifacts.
+      # Screenshots of the app just built, also when a test failed. Small copies go in the log too, for readers that
+      # cannot fetch artifacts.
       - name: Screenshots
-        if: success()
+        if: ${{ !cancelled() }}
         continue-on-error: true
-        timeout-minutes: 12
+        timeout-minutes: 25
         run: tools/ci_screenshots.sh "${{ steps.sim.outputs.id }}" build/dd/Build/Products/Debug-iphonesimulator/AGAPE.app build/screenshots
       - name: Screenshot previews in the log
-        if: success()
+        if: ${{ !cancelled() }}
         continue-on-error: true
         run: |
           for f in build/screenshots/*.png; do
@@ -74,8 +86,8 @@ jobs:
             echo
           done
       - uses: actions/upload-artifact@v4
-        if: success()
+        if: ${{ !cancelled() }}
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.runner }}
           path: build/screenshots
           if-no-files-found: ignore

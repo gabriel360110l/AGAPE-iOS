@@ -34,16 +34,9 @@ struct PrayerView: View {
                         HourPager(hours: book.hours, nowId: current?.id, now: minutes, prayedToday: prayedToday) { nav.open(.hour($0)) }
                     }
 
-                    // Both ropes for everyone, as on Android; the user's own Church's first.
                     heading(theme.t("ropes_title"))
-                    if model.tradition == .catholic {
-                        RosaryCard().padding(.horizontal, 16).padding(.vertical, 6)
-                        ChotkiCard().padding(.horizontal, 16).padding(.vertical, 6)
-                    } else {
-                        ChotkiCard().padding(.horizontal, 16).padding(.vertical, 6)
-                        RosaryCard().padding(.horizontal, 16).padding(.vertical, 6)
-                    }
-                    StrugglesCard().padding(.horizontal, 16).padding(.vertical, 14)
+                    RopePager().padding(.top, 4)
+                    StrugglesCard().padding(.horizontal, 16).padding(.top, 24).padding(.bottom, 10)
                     HStack(alignment: .top, spacing: 12) {
                         ShortcutCard(icon: "clock", title: theme.t("day_title"), hint: theme.t("day_card_hint")) { nav.open(.prayerDay) }
                         ShortcutCard(icon: "heart", title: theme.t("intentions_title"), hint: theme.t("intentions_card_hint")) { nav.open(.intentions) }
@@ -70,32 +63,13 @@ struct PrayerView: View {
 
                     if let extras = book.extras, !extras.isEmpty {
                         heading(theme.t("prayer_services")).padding(.top, 4)
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 12) {
-                                ForEach(extras) { e in
-                                    AgapeCard(padding: 16, action: { nav.open(.hour(e.id)) }) {
-                                        // Two lines kept for both, so every card is the same size side by side.
-                                        Text(e.name[lang]).textRole(theme.type.titleMedium).foregroundStyle(c.ink)
-                                            .lineLimit(2, reservesSpace: true)
-                                        Text(e.subtitle?[lang] ?? "").textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
-                                            .lineLimit(2, reservesSpace: true).padding(.top, 4)
-                                    }
-                                    .frame(width: 200)
-                                }
-                            }
-                            .padding(.horizontal, 16).padding(.vertical, 4)
-                        }
+                        ServicePager(services: extras) { nav.open(.hour($0)) }.padding(.top, 4)
                     }
 
                     heading(theme.t("prayer_more")).padding(.top, 4)
                     ForEach(prayers) { p in row(p.title[lang], subtitle: p.subtitle?[lang]) { nav.open(.prayerText(p.id)) } }
 
-                    VStack(spacing: 10) {
-                        Ornament()
-                        Text(book.intro[lang]).textRole(theme.type.bodySmall).foregroundStyle(c.inkFaint)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(20)
+                    Ornament().frame(maxWidth: .infinity).padding(20)
                 }
                 .padding(.bottom, 24)
             }
@@ -188,52 +162,6 @@ private struct ShortcutCard: View {
     }
 }
 
-/** The way to the prayer rope, on the Prayer tab and on Home. */
-struct ChotkiCard: View {
-    @Environment(Navigation.self) private var nav
-    @Environment(\.agape) private var theme
-
-    var body: some View {
-        let c = theme.colors
-        let dutch = theme.language == .dutch
-        AgapeCard(action: { nav.open(.chotki) }) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Kicker(dutch ? "Jezusgebed · Chotki" : "Jesus Prayer · Chotki")
-                    Text(dutch ? "Interactief Gebedssnoer (33, 50 of 100 knopen)" : "Interactive Prayer Rope (33, 50 or 100 knots)")
-                        .textRole(theme.type.headlineSmall).foregroundStyle(c.ink).padding(.top, 6)
-                    Text(dutch ? "Heer Jezus Christus, Zoon van God, ontferm U over mij, zondaar."
-                         : "Lord Jesus Christ, Son of God, have mercy on me, a sinner.")
-                        .textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
-                }
-                Spacer(minLength: 0)
-                ChotkiMark().frame(width: 52, height: 52)
-            }
-        }
-    }
-}
-
-/** The way to the Rosary with today's mysteries; Catholic only, on the Prayer tab and on Home. */
-struct RosaryCard: View {
-    @Environment(Navigation.self) private var nav
-    @Environment(\.agape) private var theme
-
-    var body: some View {
-        let c = theme.colors
-        AgapeCard(action: { nav.open(.hour(RosaryView.id)) }) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Kicker(theme.t("rosary_title"))
-                    Text(MysterySet.today.title[theme.language]).textRole(theme.type.headlineSmall).foregroundStyle(c.ink).padding(.top, 6)
-                    Text(theme.t("rosary_card_body")).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
-                }
-                Spacer(minLength: 0)
-                RosaryMark().frame(width: 56, height: 56)
-            }
-        }
-    }
-}
-
 /** First visit: what the hours are, and an invitation to turn on reminders. */
 private struct PrayerIntroSheet: View {
     @Environment(\.agape) private var theme
@@ -250,7 +178,7 @@ private struct PrayerIntroSheet: View {
                 Kicker(theme.t("tour_kicker_prayer"))
                 Text(theme.t("prayer_intro_title", title)).textRole(theme.type.headlineSmall).foregroundStyle(c.ink).multilineTextAlignment(.center)
                 Text(theme.t("tour_prayer_body")).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted).multilineTextAlignment(.center)
-                Text(intro).textRole(theme.type.bodySmall).foregroundStyle(c.inkFaint).multilineTextAlignment(.center)
+                Text(intro).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted).multilineTextAlignment(.center)
                 Ornament().padding(.vertical, 8)
                 Text(theme.t("prayer_notify_title")).textRole(theme.type.titleLarge).foregroundStyle(c.ink)
                 Text(theme.t("prayer_notify_body")).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted).multilineTextAlignment(.center)

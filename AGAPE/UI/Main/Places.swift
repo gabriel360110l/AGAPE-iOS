@@ -19,33 +19,46 @@ struct LastPlace: Codable, Equatable {
 
     /**
      * How it opens again. A quiz half done is not reopened, nor anything opened from it, and a verse picture comes back
-     * without asking for a photo again. The chapter on top opens where it was left, not at the verse it was first opened
-     * on, so no verse lights up again.
+     * without asking for a photo again. A chapter opens where it was left, not at the verse it was first opened on, so no
+     * verse lights up again: the one on top, and the ones below it that a cross-reference was followed from.
      */
-    func reopened(_ reading: ReaderPlace?) -> LastPlace {
-        var pages = self.pages.prefix { if case .quiz = $0 { false } else { true } }.map { page -> Route in
-            if case let .verseDay(date, _) = page { .verseDay(date: date, pick: false) } else { page }
-        }
-        let top = pages.lastIndex { if case .reader = $0 { true } else { false } }
-        if let top, let reading, case let .reader(book, chapter, _, _) = pages[top],
-           book == reading.openedBook, chapter == reading.openedChapter {
-            pages[top] = .reader(book: reading.book, chapter: reading.chapter, at: reading.verse)
+    func reopened(_ readings: [ReaderPlace]) -> LastPlace {
+        let kept = pages.prefix { if case .quiz = $0 { false } else { true } }
+        let pages = kept.map { page -> Route in
+            switch page {
+            case let .verseDay(date, _):
+                return .verseDay(date: date, pick: false)
+            case let .reader(book, chapter, _, _):
+                let left = readings.first { $0.openedBook == book && $0.openedChapter == chapter }
+                return left.map { .reader(book: $0.book, chapter: $0.chapter, at: $0.verse) } ?? page
+            default:
+                return page
+            }
         }
         return LastPlace(tab: tab, pages: pages)
     }
 }
 
-/** Keeps the last place on this phone, for the next launch: the open pages, and the place in the chapter. */
+/** Keeps the last place on this phone, for the next launch: the open pages, and the place in the chapters read last. */
 final class LastPlaceStore {
     private let defaults: UserDefaults
+    /** Newest first, one for each chapter a page was opened with. */
+    private lazy var readings: [ReaderPlace] = read("last_reading", as: [ReaderPlace].self) ?? []
 
     init(defaults: UserDefaults = .standard) { self.defaults = defaults }
 
     /** The pages to open again; nil when nothing was kept or it can no longer be read (a page renamed or removed). */
-    func restore() -> LastPlace? { read("last_place", as: LastPlace.self)?.reopened(read("last_reading", as: ReaderPlace.self)) }
+    func restore() -> LastPlace? { read("last_place", as: LastPlace.self)?.reopened(readings) }
 
     func save(_ place: LastPlace) { write(place, "last_place") }
-    func save(_ reading: ReaderPlace) { write(reading, "last_reading") }
+
+    /** Asked for again and again while a chapter is on screen; written only when the place changed. */
+    func save(_ reading: ReaderPlace) {
+        guard reading != readings.first else { return }
+        let others = readings.filter { $0.openedBook != reading.openedBook || $0.openedChapter != reading.openedChapter }
+        readings = [reading] + others.prefix(7)
+        write(readings, "last_reading")
+    }
 
     private func read<T: Decodable>(_ key: String, as type: T.Type) -> T? {
         defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(T.self, from: $0) }

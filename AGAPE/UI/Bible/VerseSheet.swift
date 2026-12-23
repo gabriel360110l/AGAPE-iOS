@@ -72,11 +72,12 @@ struct VerseSheet: View {
                     if lang == .dutch {
                         Text(theme.t("info_quotes_english")).textRole(theme.type.labelSmall).foregroundStyle(c.inkFaint)
                     }
-                    ForEach(quotes.prefix(6), id: \.self) { q in
+                    ForEach(quotes, id: \.self) { q in
                         VStack(alignment: .leading, spacing: 4) {
                             Text(q.year > 0 ? "\(q.father) · \(q.year)" : q.father).textRole(theme.type.titleSmall).foregroundStyle(c.primary)
                             FatherStatus(quote: q)
-                            Text(q.text).textRole(theme.type.bodyMedium).foregroundStyle(c.ink).lineLimit(10)
+                            Text(q.text).textRole(theme.type.scripture.scaled(0.82)).foregroundStyle(c.ink)
+                                .fixedSize(horizontal: false, vertical: true)
                             if !q.source.isEmpty { Text(q.source).textRole(theme.type.labelSmall).foregroundStyle(c.inkFaint) }
                         }
                     }
@@ -125,12 +126,12 @@ struct VerseSheet: View {
             let filters = model.content.traditionFilters
             let tradition = model.tradition
             let chapterRef = "\(verse.book).\(verse.chapter)"
-            quotes = await bible.fatherQuotes(verse.ref).filter { TraditionView.sees(filters, $0, tradition) }
+            quotes = await bible.fatherQuotes(verse.ref, lang).filter { TraditionView.sees(filters, $0, tradition) }
             let v = verse.verse
             fathers = await bible.fatherNotes(verse.book, verse.chapter, lang)
                 .filter { $0.verseFrom <= v && v <= $0.verseTo && TraditionView.seesNote(filters, chapterRef, $0, tradition) }
             var previews: [RefPreview] = []
-            for r in await bible.crossRefs(verse.ref, limit: 8) {
+            for r in await bible.crossRefs(verse.ref, lang) {
                 let p = Passage(r.book, r.chapter, r.verse, endVerse: r.verseEnd)
                 let text = await bible.passageText(p, lang)
                 if !text.isEmpty { previews.append(RefPreview(passage: p, text: text)) }

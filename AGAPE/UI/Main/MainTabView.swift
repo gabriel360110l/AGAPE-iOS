@@ -75,57 +75,62 @@ private struct TabStack<Root: View>: View {
                 // books) fade out instead of showing through the bar's labels (MainShell.kt).
                 .overlay(alignment: .bottom) { TabBarVeil() }
                 .translucentTabBar()
-                .navigationDestination(for: Route.self) { route in
-                    switch route {
-                    case let .reader(book, chapter, verse, at):
-                        ReaderView(book: book, chapter: chapter, focusVerse: verse, at: at)
-                    case let .hour(id):
-                        // The Catholic prayer book's Rosary opens bead by bead instead of as plain text.
-                        Group { if id == RosaryView.id { RosaryView() } else { HourView(hourId: id) } }.prayerPage()
-                    case .chotki:
-                        ChotkiView().prayerPage()
-                    case .fasting:
-                        FastingView()
-                    case .prayerDay:
-                        ReminderSettingsView()
-                    case .intentions:
-                        IntentionsView()
-                    case .struggles:
-                        StrugglesView()
-                    case let .struggle(id):
-                        StruggleView(struggleId: id)
-                    case let .article(id):
-                        ArticleView(articleId: id)
-                    case .councils:
-                        CouncilsView()
-                    case let .council(id):
-                        CouncilView(councilId: id)
-                    case .fathers:
-                        FathersView()
-                    case let .father(id):
-                        FatherView(fatherId: id)
-                    case .leaders:
-                        LeadersView()
-                    case .saints:
-                        SaintsView()
-                    case let .saint(id):
-                        SaintView(saintId: id)
-                    case let .prayerText(id):
-                        PrayerTextView(prayerId: id).prayerPage()
-                    case .plans:
-                        PlansView()
-                    case let .plan(id):
-                        PlanView(planId: id)
-                    case let .planDay(plan, day):
-                        PlanDayView(planId: plan, day: day)
-                    case let .quiz(key, title, plan, day):
-                        QuizView(quizKey: key, title: title, planId: plan, day: day)
-                    case let .verseDay(date, pick):
-                        VerseDayView(date: date, pick: pick)
-                    case .verseArchive:
-                        VerseArchiveView()
-                    }
-                }
+                // Every page stands on the same background as the tabs; some lay their own colour over it.
+                .navigationDestination(for: Route.self) { route in page(route).background(AmbientBackground()) }
+        }
+    }
+
+    @ViewBuilder private func page(_ route: Route) -> some View {
+        switch route {
+        case let .reader(book, chapter, verse, at):
+            ReaderView(book: book, chapter: chapter, focusVerse: verse, at: at)
+        case let .meaning(book, chapter, part):
+            ChapterMeaningView(book: book, chapter: chapter, start: part)
+        case let .hour(id):
+            // The Catholic prayer book's Rosary opens bead by bead instead of as plain text.
+            Group { if id == RosaryView.id { RosaryView() } else { HourView(hourId: id) } }.prayerPage()
+        case .chotki:
+            ChotkiView().prayerPage()
+        case .fasting:
+            FastingView()
+        case .prayerDay:
+            ReminderSettingsView()
+        case .intentions:
+            IntentionsView()
+        case .struggles:
+            StrugglesView()
+        case let .struggle(id):
+            StruggleView(struggleId: id)
+        case let .article(id):
+            ArticleView(articleId: id)
+        case .councils:
+            CouncilsView()
+        case let .council(id):
+            CouncilView(councilId: id)
+        case .fathers:
+            FathersView()
+        case let .father(id):
+            FatherView(fatherId: id)
+        case .leaders:
+            LeadersView()
+        case .saints:
+            SaintsView()
+        case let .saint(id):
+            SaintView(saintId: id)
+        case let .prayerText(id):
+            PrayerTextView(prayerId: id).prayerPage()
+        case .plans:
+            PlansView()
+        case let .plan(id):
+            PlanView(planId: id)
+        case let .planDay(plan, day):
+            PlanDayView(planId: plan, day: day)
+        case let .quiz(key, title, plan, day):
+            QuizView(quizKey: key, title: title, planId: plan, day: day)
+        case let .verseDay(date, pick):
+            VerseDayView(date: date, pick: pick)
+        case .verseArchive:
+            VerseArchiveView()
         }
     }
 }

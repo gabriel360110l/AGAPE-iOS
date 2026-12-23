@@ -370,11 +370,6 @@ struct PlanView: View {
                         Button(theme.t("plan_stop")) { confirmStop = true }
                             .buttonStyle(.borderless).tint(theme.colors.inkMuted).frame(maxWidth: .infinity).padding(.top, 12)
                     }
-                    if let cover = model.content.planCover(planId) {
-                        Text(theme.t("plan_cover_credit", cover.title, cover.licence))
-                            .textRole(theme.type.labelSmall).foregroundStyle(theme.colors.inkFaint).lineLimit(2)
-                            .padding(.horizontal, 20).padding(.top, 16)
-                    }
                 }
                 .padding(.bottom, 24)
             }
@@ -759,7 +754,8 @@ private struct WeekStrip: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(spacing: 8) {
+                // Not lazy, so the strip can be brought to any week at once (see ReaderView).
+                HStack(spacing: 8) {
                     ForEach(Array(weeks.enumerated()), id: \.offset) { i, range in
                         WeekChip(number: i + 1, book: books[safe: i] ?? nil,
                                  count: range.filter { done.contains($0) }.count, size: range.count,
@@ -895,7 +891,11 @@ private struct DayRow: View {
                     Text(title).textRole(theme.type.titleSmall).foregroundStyle(c.ink).lineLimit(2).multilineTextAlignment(.leading)
                     Text(subtitle).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted).lineLimit(2).multilineTextAlignment(.leading)
                     if let note, !note.isEmpty {
-                        Label(note, systemImage: "square.and.pencil").textRole(theme.type.bodySmall).foregroundStyle(c.accentText).lineLimit(1)
+                        HStack(spacing: 4) {
+                            Image(systemName: "square.and.pencil").font(.system(size: 12)).foregroundStyle(c.accent)
+                                .accessibilityLabel(theme.t("plan_note_has"))
+                            Text(note).textRole(theme.type.bodySmall.italic).foregroundStyle(c.inkMuted).lineLimit(1)
+                        }
                     }
                 }
                 Spacer(minLength: 8)

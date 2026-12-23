@@ -18,7 +18,13 @@ enum LaunchArguments {
     static let openLinkDelay: Double = number("agape_open_link_delay") ?? 0
     /** `-agape_bible_church YES`: the Bible tab starts on its Church half. */
     static let bibleChurch: Bool = text("agape_bible_church") == "YES"
-    /** `-agape_page_at 1`: a Church page, a struggle or the Prayer tab starts at its foot (0.5: half way). */
+    /** `-agape_settings YES`: Settings is open. */
+    static let settings: Bool = text("agape_settings") == "YES" || about != nil
+    /** `-agape_about pictures`: Settings opens at that page of About AGAPE (`YES`: at its buttons). */
+    static let about: String? = text("agape_about")
+    /** `-agape_search bread`: the Search tab starts with those words. */
+    static let search: String = text("agape_search") ?? ""
+    /** `-agape_page_at 1`: Home, Prayer, Settings, a Church page or a struggle starts at its foot (0.5: half way). */
     static let pageAt: UnitPoint? = number("agape_page_at").map { UnitPoint(x: 0.5, y: $0) }
     /** `-agape_reader_folded YES`: the reader's bars start folded. */
     static let readerFolded: Bool = text("agape_reader_folded") == "YES"

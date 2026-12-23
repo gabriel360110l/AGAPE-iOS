@@ -30,13 +30,9 @@ struct ReaderView: View {
     /** Verse numbers selected in this chapter. */
     @State private var selection: Set<Int> = []
     @State private var detail: Verse?
-    @State private var meaning: ChapterMeaning?
-    /** Bumped to scroll down to the Meaning section (from a verse without its own note). */
-    @State private var meaningJump = 0
     @State private var showPicker = false
     @State private var showCard = false
     @State private var copied = false
-    @State private var showMeaning = false
 
     // All bars fold as one while reading on (ScrollFold) and open at the top, at the end, or on scrolling back.
     @State private var folded = false
@@ -75,15 +71,19 @@ struct ReaderView: View {
         let c = theme.colors
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 2) {
+                // Not a lazy stack: that only guesses where the verses further on stand, and since iOS 27 it no longer
+                // scrolls to them. Here each verse has its place at once, so the page can open at any of them.
+                VStack(alignment: .leading, spacing: 2) {
                     header.id("top")
                     if let verses {
                         let highlights = model.progress.highlightsIn(book, chapter)
                         ForEach(verses) { v in
                             VerseRow(verse: v, selected: selection.contains(v.verse),
-                                     background: verseBackground(v.verse, highlights, nil), mark: mark(v)) { toggle(v.verse) }
-                                .id(v.verse)
+                                     background: verseBackground(v.verse, highlights), mark: mark(v)) { toggle(v.verse) }
+                                .equatable()
                                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("chapter")).minY } action: { track.tops[v.verse] = $0 }
+                                // On the outside: a modifier around it would hide the id from the page.
+                                .id(v.verse)
                         }
                         // Once most of it is on screen, the last verse stands clear of the bars: the chapter is read.
                         endCard.padding(.top, 28)
@@ -98,13 +98,6 @@ struct ReaderView: View {
             }
             .onScrollGeometryChange(for: CGFloat.self) { geo in geo.contentOffset.y + geo.contentInsets.top } action: { _, y in
                 onScroll(y)
-            }
-            .onChange(of: meaningJump) { _, _ in showMeaning = true }
-            .task(id: "meaning.\(book).\(chapter).\(lang.tag).\(model.tradition.rawValue)") {
-                // Start empty on every new key, so a switch of Church never shows the previous Church's reading meanwhile.
-                meaning = nil
-                let loaded = await ChapterMeaning.load(model, book: book, chapter: chapter, lang: lang, tradition: model.tradition)
-                if !Task.isCancelled { meaning = loaded }
             }
             .task(id: "\(pageKey).\(turn)") { await show(proxy) }
         }
@@ -150,7 +143,7 @@ struct ReaderView: View {
             if !folded {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     if model.content.commentary(book, chapter) != nil {
-                        Button { showMeaning = true } label: { Image(systemName: "info.circle") }
+                        Button(action: openMeaning) { Image(systemName: "info.circle") }
                             .tint(c.accentText)
                             .accessibilityLabel(theme.t("meaning_title"))
                             .accessibilityHint(theme.t("meaning_open"))
@@ -165,23 +158,23 @@ struct ReaderView: View {
         .sheet(isPresented: $showCard) {
             VerseCardSheet(verses: selectedVerses, reference: selectionReference)
         }
-        .sheet(isPresented: $showMeaning) {
-            ChapterMeaningSheet(title: title, book: book, chapter: chapter, meaning: meaning) { b, ch, v in open(b, ch, v) }
-        }
         .sheet(item: $detail) { v in
-            VerseSheet(verse: v, openReference: { b, ch, verse in open(b, ch, verse) },
+            VerseSheet(verse: v, openReference: { b, ch, verse in follow(b, ch, verse) },
                        openMeaning: model.content.commentary(book, chapter) == nil ? nil : openMeaning)
         }
     }
 
-    /** From a verse without its own note to what the chapter means: the verse sheet closes, the Meaning page opens. */
+    /** What the chapter means has its own page; from a verse, its sheet closes first. */
     private func openMeaning() {
         detail = nil
-        Task {
-            // Let the verse sheet slide away before the page moves.
-            try? await Task.sleep(for: .milliseconds(350))
-            meaningJump += 1
-        }
+        nav.open(.meaning(book: book, chapter: chapter))
+    }
+
+    /** A cross-reference opens on top of this chapter, so going back comes out at the same verse. */
+    private func follow(_ b: String, _ ch: Int, _ v: Int) {
+        detail = nil
+        selection = []
+        nav.open(.reader(book: b, chapter: ch, verse: v))
     }
 
     // MARK: The chapter on the page
@@ -199,21 +192,23 @@ struct ReaderView: View {
         let read = await model.bible.chapter(book, chapter, lang)
         guard !Task.isCancelled else { return }
         verses = read
-        shown = key
+        // The same chapter can be shorter in another language (the Psalms).
+        let last = read.last?.verse ?? 0
+        track.tops = track.tops.filter { $0.key <= last }
         model.settings.lastPosition = ReadingPosition(book: book, chapter: chapter, verse: max(flash, 1))
-        if flash > 0 {
-            try? await Task.sleep(for: .milliseconds(150))
-            withAnimation { proxy.scrollTo(flash, anchor: .center) }
+        let lit = flash
+        await laidOut(lit > 0 ? lit : at, after: lit > 0 ? 150 : 30)
+        // Left before it stood at its verse: it starts again when it comes back.
+        guard !Task.isCancelled else { return }
+        shown = key
+        if lit > 0 {
+            withAnimation { proxy.scrollTo(lit, anchor: .center) }
             try? await Task.sleep(for: .milliseconds(600))
             placing = false
             try? await Task.sleep(for: .milliseconds(1000))
             withAnimation(.easeOut(duration: 0.6)) { flash = 0 }
         } else {
-            // Twice: the first time the page still guesses how tall the verses above are.
-            for _ in 0..<(at > 0 ? 2 : 1) {
-                try? await Task.sleep(for: .milliseconds(30))
-                if at > 0 { proxy.scrollTo(at, anchor: .top) } else { proxy.scrollTo("top", anchor: .top) }
-            }
+            if at > 0 { proxy.scrollTo(at, anchor: .top) } else { proxy.scrollTo("top", anchor: .top) }
             at = 0
             placing = false
         }
@@ -221,13 +216,18 @@ struct ReaderView: View {
         if LaunchArguments.readerFolded { folded = true }
     }
 
+    /** Waits a moment, and then until that verse has its place on the page (half a second at most; 0 is the title). */
+    private func laidOut(_ verse: Int, after ms: Int) async {
+        try? await Task.sleep(for: .milliseconds(ms))
+        for _ in 0..<50 where verse > 0 && track.tops[verse] == nil {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+    }
+
     /** Written down once the page stands still and when it is left, so the next launch opens the chapter at this verse. */
     private func savePlace() {
         guard shown == pageKey, !placing else { return }
-        let place = ReaderPlace(openedBook: opened.book, openedChapter: opened.chapter, book: book, chapter: chapter, verse: track.topVerse)
-        guard place != track.saved else { return }
-        track.saved = place
-        model.places.save(place)
+        model.places.save(ReaderPlace(openedBook: opened.book, openedChapter: opened.chapter, book: book, chapter: chapter, verse: track.topVerse))
     }
 
     // MARK: Folding and the read gate
@@ -310,11 +310,11 @@ struct ReaderView: View {
         if selection.contains(verse) { selection.remove(verse) } else { selection.insert(verse) }
     }
 
-    /** Selection first, then the verse being read or just jumped to, then the verse's own highlight. */
-    private func verseBackground(_ verse: Int, _ highlights: [Int: Int], _ spoken: Int?) -> Color {
+    /** Selection first, then the verse just jumped to, then the verse's own highlight. */
+    private func verseBackground(_ verse: Int, _ highlights: [Int: Int]) -> Color {
         let c = theme.colors
         if selection.contains(verse) { return c.accent.opacity(0.22) }
-        if spoken == verse || flash == verse { return c.primary.opacity(0.14) }
+        if flash == verse { return c.primary.opacity(0.14) }
         if let i = highlights[verse], c.highlights.indices.contains(i) { return c.highlights[i] }
         return .clear
     }
@@ -497,12 +497,10 @@ struct ReaderView: View {
 
 /** Where the page and its verses stand, to know which verse is at the top. Not observed: it changes with every scroll. */
 private final class ReaderTrack {
-    /** The top of every verse drawn so far, measured from the top of the chapter. */
+    /** The top of every verse, measured from the top of the chapter. */
     var tops: [Int: CGFloat] = [:]
     var offset: CGFloat = 0
     var movedAt = Date.distantPast
-    /** What was written down last. */
-    var saved: ReaderPlace?
 
     /** The verse at the top of the page; 0 while the title still stands above the first. */
     var topVerse: Int { tops.filter { $0.value <= offset + 12 }.keys.max() ?? 0 }
@@ -528,13 +526,18 @@ private struct ReaderVeil: View {
  * One verse: a small gold number, then the text in the reading face, on its highlight colour. Selected verses are
  * underlined and outlined; a bookmark or a note shows as a small gold mark. Tapping selects or deselects.
  */
-private struct VerseRow: View {
+private struct VerseRow: View, Equatable {
     @Environment(\.agape) private var theme
     let verse: Verse
     let selected: Bool
     let background: Color
     let mark: String?
     let onTap: () -> Void
+
+    /** The same verse in the same state is not drawn again when something else on the page changes. */
+    nonisolated static func == (a: VerseRow, b: VerseRow) -> Bool {
+        a.verse == b.verse && a.selected == b.selected && a.background == b.background && a.mark == b.mark
+    }
 
     var body: some View {
         let c = theme.colors
