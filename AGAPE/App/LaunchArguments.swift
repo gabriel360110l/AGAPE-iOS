@@ -24,7 +24,7 @@ enum LaunchArguments {
     static let about: String? = text("agape_about")
     /** `-agape_search bread`: the Search tab starts with those words. */
     static let search: String = text("agape_search") ?? ""
-    /** `-agape_page_at 1`: Home, Prayer, Settings, a Church page or a struggle starts at its foot (0.5: half way). */
+    /** `-agape_page_at 1`: Home, Prayer, a Church page, a struggle or About AGAPE starts at its foot (0.5: half way). */
     static let pageAt: UnitPoint? = number("agape_page_at").map { UnitPoint(x: 0.5, y: $0) }
     /** `-agape_reader_folded YES`: the reader's bars start folded. */
     static let readerFolded: Bool = text("agape_reader_folded") == "YES"

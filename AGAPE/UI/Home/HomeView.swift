@@ -33,7 +33,8 @@ struct HomeView: View {
     @State private var photoBehindClock = true
     @State private var heroHeight: CGFloat = 600
     /** The Byzantine readings from orthocal.info, for Orthodox days the bundled calendar has none for. */
-    @State private var onlineReadings: [Passage] = []
+    @State private var onlineReadings: [DailyReading] = []
+    @Environment(\.covered) private var covered
 
     private var tradition: Tradition { model.tradition }
     private var lang: AppLanguage { model.language }
@@ -41,7 +42,9 @@ struct HomeView: View {
     private var day: HomeDay? { model.homeDay(today) ?? prepared }
     private var verseRef: Passage? { day?.verse }
     private var saint: SaintOfDay? { day?.saint }
-    private var readings: [Passage] { day?.readings ?? [] }
+    private var readings: [DailyReading] { day?.readings ?? [] }
+    /** Home itself is what is on the screen: no other tab, no page over it, no logo or opening. */
+    private var onScreen: Bool { nav.tab == .home && nav.home.isEmpty && !covered }
 
     var body: some View {
         ScrollView {
@@ -68,11 +71,10 @@ struct HomeView: View {
         }
         .defaultScrollAnchor(LaunchArguments.pageAt)
         .ignoresSafeArea(edges: .top)
-        // The clock is light on the photograph, in every style. A bar only keeps its own colours while its background is
-        // visible, so it has a clear one.
-        .toolbarBackground(Color.clear, for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
-        .toolbarColorScheme(photoBehindClock ? .dark : nil, for: .navigationBar)
+        .toolbar(.hidden, for: .navigationBar)
+        // The photograph is dark in every style, so the clock is light on it; past it, the page fades out behind the clock.
+        .background(LightClock(on: photoBehindClock && onScreen))
+        .overlay { ClockVeil().opacity(photoBehindClock ? 0 : 1).animation(.easeInOut(duration: 0.2), value: photoBehindClock) }
         .sheet(isPresented: $showSettings) { QuickSettingsView() }
         .sheet(isPresented: $showHelp) {
             NavigationStack {
@@ -103,8 +105,7 @@ struct HomeView: View {
             guard readings.isEmpty, tradition != .catholic else { return }
             let found = await OnlineReadings.forDay(tradition, today, books: model.content.books) ?? []
             guard !Task.isCancelled else { return }
-            var seen = Set<String>()
-            onlineReadings = found.map(\.passage).filter { seen.insert($0.description).inserted }
+            onlineReadings = found
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
             today = CivilDate()
@@ -165,43 +166,30 @@ struct HomeView: View {
             ZStack {
                 c.isDark ? backdropInk : c.background
                 BundledImage(path: model.content.background(for: today.date, tradition: model.tradition)?.file)
-                heroFade(page: c.background, dark: c.isDark)
+                heroScrim(dark: c.isDark)
             }
-            .clipped()
+            // At its foot the picture dissolves into the page itself, with all that glows there, instead of ending in an edge.
+            .mask {
+                VStack(spacing: 0) {
+                    Color.black
+                    LinearGradient(colors: [.black, .black.opacity(0.3), .clear], startPoint: .top, endPoint: .bottom).frame(height: 84)
+                }
+            }
         }
         .environment(\.colorScheme, .dark)
     }
 
     /**
-     * Dark mode keeps a deep scrim so the cream type stays readable.
-     * Light mode only warms the type, then lets the photograph dissolve into the page colour
-     * instead of ending in a near-black band.
+     * Keeps the cream type readable on every picture: a deep scrim in dark mode; in light mode only a warm one, all the
+     * way down past the saint of the day.
      */
-    private func heroFade(page: Color, dark: Bool) -> some View {
-        ZStack {
-            if dark {
-                LinearGradient(stops: [
-                    .init(color: backdropInk.opacity(0.55), location: 0),
-                    .init(color: backdropInk.opacity(0.42), location: 0.42),
-                    .init(color: backdropInk.opacity(0.42), location: 0.68),
-                    .init(color: backdropInk.opacity(0.72), location: 0.88),
-                    .init(color: page, location: 1),
-                ], startPoint: .top, endPoint: .bottom)
-            } else {
-                // Warm all the way down past the saint of the day, so its cream type stays readable on a light picture.
-                LinearGradient(stops: [
-                    .init(color: backdropWarm.opacity(0.52), location: 0),
-                    .init(color: backdropWarm.opacity(0.40), location: 0.35),
-                    .init(color: backdropWarm.opacity(0.58), location: 0.80),
-                    .init(color: backdropWarm.opacity(0.30), location: 1),
-                ], startPoint: .top, endPoint: .bottom)
-                VStack(spacing: 0) {
-                    Spacer(minLength: 0)
-                    LinearGradient(colors: [page.opacity(0), page.opacity(0.7), page], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 84)
-                }
-            }
-        }
+    private func heroScrim(dark: Bool) -> some View {
+        let veil = dark ? backdropInk : backdropWarm
+        let strengths: [(strength: Double, at: CGFloat)] = dark
+            ? [(0.55, 0), (0.42, 0.42), (0.42, 0.68), (0.72, 0.88), (0.86, 1)]
+            : [(0.52, 0), (0.40, 0.35), (0.58, 0.80), (0.30, 1)]
+        let stops = strengths.map { Gradient.Stop(color: veil.opacity($0.strength), location: $0.at) }
+        return LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
     }
 
     // MARK: The day
@@ -265,15 +253,7 @@ struct HomeView: View {
     private func timeLine(_ hour: PrayerHour) -> String? {
         let own = model.settings.hourReminders.compactMap(HourReminder.decode).first { $0.hourId == hour.id }
         guard let fixed = own.map({ $0.hour * 60 + $0.minute }) ?? hour.minutes else { return nil }
-        let minutes = model.settings.hourTime(hour.id, fixed: fixed, on: today)
-        var parts = DateComponents()
-        parts.hour = minutes / 60
-        parts.minute = minutes % 60
-        guard let date = Calendar.current.date(from: parts) else { return nil }
-        let f = DateFormatter()
-        f.locale = lang.locale
-        f.timeStyle = .short
-        return f.string(from: date)
+        return clockText(model.settings.hourTime(hour.id, fixed: fixed, on: today))
     }
 
     private var mainActions: some View {
@@ -441,7 +421,7 @@ private struct RoundGlassButton: View {
 private struct ReadingsCard: View {
     @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
-    let readings: [Passage]
+    let readings: [DailyReading]
     let onOpen: (Passage) -> Void
     @State private var open = true
 
@@ -467,13 +447,13 @@ private struct ReadingsCard: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, 20).padding(.bottom, 14)
                     }
-                    ForEach(Array(readings.enumerated()), id: \.element) { i, p in
+                    ForEach(Array(readings.enumerated()), id: \.offset) { i, r in
                         if i > 0 { Hairline().padding(.horizontal, 20) }
-                        Button { onOpen(p) } label: {
+                        Button { onOpen(r.passage) } label: {
                             HStack {
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Kicker(theme.t(label(for: p)), color: c.inkMuted)
-                                    Text(model.content.passageLabel(p, theme.language))
+                                    Kicker(theme.t(label(for: r)), color: c.inkMuted)
+                                    Text(model.content.passageLabel(r.passage, theme.language))
                                         .textRole(theme.type.headlineSmall.weight(600)).foregroundStyle(c.ink)
                                 }
                                 Spacer()
@@ -492,13 +472,15 @@ private struct ReadingsCard: View {
         .clipShape(theme.cardShape)
     }
 
-    private static let gospels: Set<String> = ["MAT", "MRK", "LUK", "JHN"]
-
-    private func label(for p: Passage) -> String {
-        if p.book == "PSA" { return "home_reading_psalm" }
-        if Self.gospels.contains(p.book) { return "home_reading_gospel" }
-        if model.content.book(p.book)?.testament == .NT { return "home_reading_apostle" }
-        return "home_reading_law"
+    /** Its place in the service where the source names it; orthocal.info does not, so there the book decides. */
+    private func label(for reading: DailyReading) -> String {
+        if model.tradition != .easternOrthodox { return CalendarText.roleKey(reading.role) }
+        switch reading.role {
+        case "psalm": return "home_reading_psalm"
+        case "gospel": return "home_reading_gospel"
+        case "apostle": return "home_reading_apostle"
+        default: return "home_reading_law"
+        }
     }
 }
 

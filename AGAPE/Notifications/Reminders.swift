@@ -45,7 +45,6 @@ struct CustomReminder: Hashable, Identifiable {
     let label: String
 
     var encoded: String { String(format: "%@|%02d:%02d|%@", id, hour, minute, label.replacingOccurrences(of: "|", with: " ")) }
-    var time: String { String(format: "%02d:%02d", hour, minute) }
 
     static func decode(_ value: String) -> CustomReminder? {
         let parts = value.split(separator: "|", omittingEmptySubsequences: false).map(String.init)

@@ -4,8 +4,8 @@ import XCTest
 @testable import AGAPE
 
 /**
- * The tabs of the app in a window of their own, with nothing kept from before, so a test can open a page as a reader
- * does and look at what stands on it.
+ * The app in a window of its own, with nothing kept from before, so a test can open a page as a reader does and look at
+ * what stands on it: the tabs with their pages, or one page or sheet by itself.
  */
 @MainActor
 final class Stage {
@@ -13,24 +13,35 @@ final class Stage {
     private let defaults: UserDefaults
     private let window: UIWindow
 
-    init(_ tradition: Tradition = .easternOrthodox, language: AppLanguage = .dutch, dark: Bool = false, glass: Bool = true) throws {
-        defaults = try XCTUnwrap(UserDefaults(suiteName: "stage-\(UUID().uuidString)"))
-        model = AppModel(defaults: defaults, progress: ProgressStore(file: nil))
+    convenience init(_ tradition: Tradition = .easternOrthodox, language: AppLanguage = .dutch, dark: Bool = false, glass: Bool = true) throws {
+        try self.init(tradition, language: language, dark: dark, glass: glass) { _ in MainTabView() }
+    }
+
+    /** `page` may still change the settings it is shown with. */
+    init<Page: View>(_ tradition: Tradition = .easternOrthodox, language: AppLanguage = .dutch, dark: Bool = false, glass: Bool = true,
+                     page: (AppModel) -> Page) throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "stage-\(UUID().uuidString)"))
+        let model = AppModel(defaults: defaults, progress: ProgressStore(file: nil))
         model.settings.tradition = tradition
         model.settings.language = language
         model.settings.prayerIntroSeen = true
         model.settings.tourSeen = Set(TourStop.allCases.map(\.rawValue))
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let theme = AgapeTheme(style: .navyCream, dark: dark, fontScale: 1, language: language, glass: glass)
-        window = UIWindow(windowScene: scene)
+        let window = UIWindow(windowScene: scene)
         window.overrideUserInterfaceStyle = dark ? .dark : .light
-        window.rootViewController = UIHostingController(rootView: MainTabView()
+        window.rootViewController = UIHostingController(rootView: page(model)
             .environment(model)
+            .environment(model.nav)
             .environment(\.agape, theme)
             .environment(\.openingDone, true)
             .environment(\.scenePhase, .active)
-            .environment(\.locale, language.locale))
+            .environment(\.locale, language.locale)
+            .tint(theme.colors.primary))
         window.makeKeyAndVisible()
+        self.defaults = defaults
+        self.model = model
+        self.window = window
     }
 
     func close() {
@@ -51,6 +62,38 @@ final class Stage {
     /** Where the app wrote down that the reader is in the Bible. */
     var reading: ReaderPlace? {
         defaults.data(forKey: "last_reading").flatMap { try? JSONDecoder().decode([ReaderPlace].self, from: $0) }?.first
+    }
+
+    /** The colour of the clock at the top of the screen: light, or dark by default. */
+    var clock: UIStatusBarStyle? { window.windowScene?.statusBarManager?.statusBarStyle }
+
+    /** Scrolls the longest list on the page down, 0 to its top and 1 to its foot. */
+    func scroll(to share: CGFloat) async {
+        // Rows are measured as they come by, so a long list only knows its real length after a few times.
+        for _ in 0..<5 {
+            guard let list = Self.lists(in: window).max(by: { $0.contentSize.height < $1.contentSize.height }) else { return }
+            let top = -list.adjustedContentInset.top
+            let foot = max(list.contentSize.height + list.adjustedContentInset.bottom - list.bounds.height, top)
+            list.setContentOffset(CGPoint(x: list.contentOffset.x, y: top + (foot - top) * share), animated: false)
+            try? await Task.sleep(for: .milliseconds(150))
+        }
+    }
+
+    private static func lists(in view: UIView) -> [UIScrollView] {
+        view.subviews.flatMap { lists(in: $0) } + [view as? UIScrollView].compactMap { $0 }
+    }
+
+    /** Keeps a picture of the window to look at, in the folder the CI run asks for them in (`TEST_RUNNER_SHOTS`). */
+    func picture(_ name: String) {
+        guard let folder = ProcessInfo.processInfo.environment["SHOTS"] else { return }
+        let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+            window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+        }
+        do {
+            try image.pngData()?.write(to: URL(fileURLWithPath: folder).appendingPathComponent("\(name).png"))
+        } catch {
+            print("no picture of \(name): \(error)")
+        }
     }
 
     /**
@@ -81,4 +124,7 @@ final class Stage {
         }
         return count
     }
+
+    /** Fewer edges than this is an empty page. */
+    static let something = 80
 }

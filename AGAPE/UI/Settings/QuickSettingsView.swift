@@ -154,7 +154,6 @@ struct QuickSettingsView: View {
                     }
                 }
             }
-            .defaultScrollAnchor(LaunchArguments.pageAt)
             .scrollContentBackground(.hidden)
             .background(AmbientBackground())
             .navigationTitle(theme.t("home_profile"))

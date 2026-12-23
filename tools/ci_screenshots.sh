@@ -1,6 +1,7 @@
 #!/bin/bash
 # Screenshots of the app in the simulator after the CI build (no UI test target needed). The app is started with its
-# settings as launch arguments; AGAPE/App/LaunchArguments.swift holds an animation still or opens a page.
+# settings as launch arguments; AGAPE/App/LaunchArguments.swift holds an animation still or opens a page. Every page and
+# sheet by itself is pictured by the tests (AGAPETests/Stage.swift).
 #
 #     tools/ci_screenshots.sh <simulator-udid> <path/to/AGAPE.app> <out-dir>
 set -u
@@ -80,7 +81,6 @@ page search search '[]' "${EO[@]}" -agape_search licht
 
 # Settings, About AGAPE.
 shot settings 7 "${EO[@]}" -agape_settings YES
-shot settings-reminders 7 "${CA[@]}" -agape_settings YES -agape_page_at 0.8
 shot about 7 "${EO[@]}" -agape_about YES
 shot about-app 7 "${EO[@]}" -agape_about app
 shot about-pictures-end 7 "${OO[@]}" "${DARK[@]}" -agape_about pictures -agape_page_at 1
@@ -98,7 +98,7 @@ page article bible '[{"article":{"_0":"guide-how-to-pray-ca"}}]' "${CA[@]}"
 # Prayer, with "What are you struggling with?".
 shot prayer 8 "${EO[@]}" -agape_open_link agape://prayer
 page prayer-ropes prayer '[]' "${EO[@]}" -agape_page_at 0.12
-page prayer-services prayer '[]' "${OO[@]}" "${DARK[@]}" -agape_page_at 0.26
+page prayer-services prayer '[]' "${OO[@]}" "${DARK[@]}" -agape_page_at 0.36
 page struggles prayer '[{"struggles":{}}]' "${EO[@]}"
 page struggles-dark prayer '[{"struggles":{}}]' "${CA[@]}" "${DARK[@]}" -agape_page_at 1
 page struggle prayer '[{"struggles":{}},{"struggle":{"_0":"depression"}}]' "${EO[@]}"

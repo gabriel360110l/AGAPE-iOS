@@ -57,7 +57,7 @@ struct PrayerView: View {
                     let favPrayers = prayers.filter { model.progress.isFavorite("prayer:\($0.id)") }
                     if !favHours.isEmpty || !favPrayers.isEmpty {
                         heading(theme.t("prayer_favorites"))
-                        ForEach(favHours) { h in row(h.name[lang], subtitle: h.time) { nav.open(.hour(h.id)) } }
+                        ForEach(favHours) { h in row(h.name[lang], subtitle: h.minutes.map(clockText)) { nav.open(.hour(h.id)) } }
                         ForEach(favPrayers) { p in row(p.title[lang], subtitle: p.subtitle?[lang]) { nav.open(.prayerText(p.id)) } }
                     }
 

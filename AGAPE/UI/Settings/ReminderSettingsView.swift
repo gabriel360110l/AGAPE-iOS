@@ -90,7 +90,7 @@ struct ReminderSettingsView: View {
                         HStack {
                             Text(r.label.isEmpty ? theme.t("moment_default") : r.label).foregroundStyle(c.ink)
                             Spacer()
-                            Text(r.time).monospacedDigit().foregroundStyle(c.primary)
+                            Text(clockText(r.hour * 60 + r.minute)).monospacedDigit().foregroundStyle(c.primary)
                         }
                     }
                 }

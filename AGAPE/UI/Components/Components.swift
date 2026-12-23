@@ -215,28 +215,33 @@ final class BundledImages {
     }
 }
 
-/** A bundled image: there from the first frame when it is in memory already, otherwise it fades in once decoded. */
+/**
+ * A bundled image that fills the place it is given and no more: a tall photograph in a low card is cut off instead of
+ * making the card higher than it is. There from the first frame when it is in memory already, otherwise it fades in once
+ * decoded.
+ */
 struct BundledImage: View {
     let path: String?
-    var contentMode: ContentMode = .fill
     var alignment: Alignment = .center
     @State private var image: UIImage?
 
     var body: some View {
         let shown = path.flatMap { BundledImages.shared.cached($0) } ?? image
-        ZStack {
-            if let shown {
-                Image(uiImage: shown).resizable().aspectRatio(contentMode: contentMode)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
-                    .transition(.opacity)
+        Color.clear
+            .overlay(alignment: alignment) {
+                if let shown {
+                    // The part that is cut off would still catch the taps meant for what lies there.
+                    Image(uiImage: shown).resizable().aspectRatio(contentMode: .fill).allowsHitTesting(false)
+                        .transition(.opacity)
+                }
             }
-        }
-        .animation(.easeInOut(duration: 0.6), value: shown != nil)
-        .task(id: path) {
-            guard let path else { image = nil; return }
-            image = BundledImages.shared.cached(path)
-            if image == nil { image = await BundledImages.shared.load(path) }
-        }
+            .clipped()
+            .animation(.easeInOut(duration: 0.6), value: shown != nil)
+            .task(id: path) {
+                guard let path else { image = nil; return }
+                image = BundledImages.shared.cached(path)
+                if image == nil { image = await BundledImages.shared.load(path) }
+            }
     }
 }
 

@@ -39,21 +39,26 @@ jobs:
       - uses: actions/checkout@v4
       - name: Newest Xcode
         run: |
-          XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          # By the version written in each, as the names differ (Xcode_27.app, Xcode_27.2.app); no release candidates.
+          XCODE=$(for x in /Applications/Xcode_*.app; do
+            [ -L "$x" ] || echo "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$x/Contents/Info.plist") $x"
+          done | grep -vi candidate | sort -V | tail -1 | cut -d' ' -f2-)
           sudo xcode-select -s "$XCODE"
           xcodebuild -version
+      # An ordinary iPhone (17, 18 …) with the newest iOS there is.
       - name: Pick an iPhone simulator
         id: sim
         run: |
           xcrun simctl list runtimes
-          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')))")
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone 1')))")
           echo "id=$ID" >> "$GITHUB_OUTPUT"
           xcrun simctl list devices | grep "$ID"
       - name: Build and test
         run: |
-          mkdir -p build
+          mkdir -p build/screenshots
           status=0
-          xcodebuild test \
+          # The tests leave a picture of every page and sheet there.
+          TEST_RUNNER_SHOTS="$PWD/build/screenshots" xcodebuild test \
             -project AGAPE.xcodeproj -scheme AGAPE \
             -destination "id=${{ steps.sim.outputs.id }}" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \

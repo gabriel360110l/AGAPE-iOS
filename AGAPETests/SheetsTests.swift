@@ -1,0 +1,85 @@
+import SwiftUI
+import XCTest
+@testable import AGAPE
+
+/**
+ * What opens over a page, or before the app itself: the sheets and the first steps, each in a window of its own. None
+ * stays empty, and the CI run keeps a picture of each to look at, as nobody taps them open there.
+ */
+@MainActor
+final class SheetsTests: XCTestCase {
+    func testSettings() async throws {
+        let stage = try Stage { _ in QuickSettingsView() }
+        defer { stage.close() }
+        try await look(at: stage, "sheet-settings")
+        await stage.scroll(to: 0.6)
+        try await look(at: stage, "sheet-settings-further")
+        await stage.scroll(to: 1)
+        try await look(at: stage, "sheet-settings-end")
+    }
+
+    func testHelp() async throws {
+        let stage = try Stage(dark: true) { _ in NavigationStack { HelpView() } }
+        defer { stage.close() }
+        try await look(at: stage, "sheet-help")
+    }
+
+    func testTheFeastOrFastOfADay() async throws {
+        let stage = try Stage { _ in DayStatusSheet(day: CivilDate(), tradition: .easternOrthodox) {} }
+        defer { stage.close() }
+        try await look(at: stage, "sheet-day")
+    }
+
+    func testAVerse() async throws {
+        let verse = try await john316()
+        let stage = try Stage { _ in VerseSheet(verse: verse, openReference: { _, _, _ in }, openMeaning: {}) }
+        defer { stage.close() }
+        try await look(at: stage, "sheet-verse")
+        await stage.scroll(to: 1)
+        try await look(at: stage, "sheet-verse-end")
+    }
+
+    func testAVerseAsAPicture() async throws {
+        let verse = try await john316()
+        let stage = try Stage { _ in VerseCardSheet(verses: [verse], reference: "Johannes 3:16") }
+        defer { stage.close() }
+        try await look(at: stage, "sheet-picture")
+    }
+
+    func testBooksAndChapters() async throws {
+        let stage = try Stage(.orientalOrthodox) { _ in BookChapterPicker(currentBook: "JHN", currentChapter: 3) { _, _ in } }
+        defer { stage.close() }
+        try await look(at: stage, "sheet-books")
+    }
+
+    func testTheFirstSteps() async throws {
+        let steps: [(name: String, done: (SettingsStore) -> Void)] = [
+            ("first-welcome", { _ in }),
+            ("first-terms", { $0.welcomeSeen = true }),
+            ("first-church", { $0.welcomeSeen = true; $0.termsAccepted = true }),
+            ("first-style", { $0.welcomeSeen = true; $0.termsAccepted = true; $0.tradition = .easternOrthodox }),
+        ]
+        for step in steps {
+            let stage = try Stage { model in
+                model.settings.tradition = nil
+                step.done(model.settings)
+                return OnboardingView()
+            }
+            defer { stage.close() }
+            try await look(at: stage, step.name)
+        }
+    }
+
+    private func look(at stage: Stage, _ name: String) async throws {
+        let seen = await stage.wait({ stage.edges() }, until: { $0 > Stage.something })
+        XCTAssertGreaterThan(seen, Stage.something, "\(name) stays empty")
+        // What fades or slides in has come to rest.
+        try await Task.sleep(for: .milliseconds(700))
+        stage.picture(name)
+    }
+
+    private func john316() async throws -> Verse {
+        let chapter = await BibleRepository().chapter("JHN", 3, .dutch)
+        return try XCTUnwrap(chapter.first { $0.verse == 16 })
+    }
+}

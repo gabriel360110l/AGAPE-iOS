@@ -1,7 +1,7 @@
 import XCTest
 @testable import AGAPE
 
-/** The app's pages themselves, opened in a window: a chapter stands at its verse, and no page stays empty. */
+/** The app's pages themselves, opened in a window: a chapter stands at its verse, no page stays empty, the clock is legible. */
 @MainActor
 final class PagesTests: XCTestCase {
     // MARK: The reader
@@ -52,6 +52,30 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(stage.reading?.verse, 20)
     }
 
+    // MARK: The clock
+
+    func testTheClockIsOnlyLightOverThePhotographOnHome() async throws {
+        let stage = try Stage()
+        defer { stage.close() }
+        let nav = stage.model.nav
+        nav.tab = .home
+        let home = await stage.wait({ stage.clock }, until: { $0 == .lightContent })
+        XCTAssertEqual(home, .lightContent, "at the top of Home")
+        await stage.scroll(to: 1)
+        let past = await stage.wait({ stage.clock }, until: { $0 != .lightContent })
+        XCTAssertNotEqual(past, .lightContent, "past the photograph")
+        await stage.scroll(to: 0)
+        let back = await stage.wait({ stage.clock }, until: { $0 == .lightContent })
+        XCTAssertEqual(back, .lightContent, "back at the top")
+        nav.open(.councils)
+        let page = await stage.wait({ stage.clock }, until: { $0 != .lightContent })
+        XCTAssertNotEqual(page, .lightContent, "on a page over Home")
+        nav.popToRoot()
+        nav.tab = .prayer
+        let prayer = await stage.wait({ stage.clock }, until: { $0 != .lightContent })
+        XCTAssertNotEqual(prayer, .lightContent, "on another tab")
+    }
+
     // MARK: Every page
 
     func testEveryPageOpensForTheEasternOrthodox() async throws { try await openAll(.easternOrthodox) }
@@ -64,22 +88,21 @@ final class PagesTests: XCTestCase {
         let nav = stage.model.nav
         for tab in [AppTab.home, .bible, .prayer, .calendar] {
             nav.tab = tab
-            let seen = await stage.wait({ stage.edges() }, until: { $0 > Self.something })
-            XCTAssertGreaterThan(seen, Self.something, "\(tradition): the \(tab) tab stays empty")
+            let seen = await stage.wait({ stage.edges() }, until: { $0 > Stage.something })
+            XCTAssertGreaterThan(seen, Stage.something, "\(tradition): the \(tab) tab stays empty")
         }
-        for page in try pages(tradition, stage.model.content) {
+        for (i, page) in try pages(tradition, stage.model.content).enumerated() {
             nav.open(page)
             // The page slides in over the one before.
             try await Task.sleep(for: .milliseconds(600))
-            let seen = await stage.wait({ stage.edges() }, until: { $0 > Self.something })
-            XCTAssertGreaterThan(seen, Self.something, "\(tradition): \(page) stays empty")
+            let seen = await stage.wait({ stage.edges() }, until: { $0 > Stage.something })
+            XCTAssertGreaterThan(seen, Stage.something, "\(tradition): \(page) stays empty")
+            let name = String(describing: page).prefix { $0 != "(" }
+            stage.picture("page-\(tradition)-\(i + 10)-\(name)")
             nav.popToRoot()
             try await Task.sleep(for: .milliseconds(500))
         }
     }
-
-    /** Fewer edges than this is an empty page. */
-    private static let something = 80
 
     private func pages(_ tradition: Tradition, _ content: ContentRepository) throws -> [Route] {
         let book = try XCTUnwrap(content.prayerBook(tradition))

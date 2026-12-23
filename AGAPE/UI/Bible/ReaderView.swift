@@ -102,7 +102,10 @@ struct ReaderView: View {
             .task(id: "\(pageKey).\(turn)") { await show(proxy) }
         }
         .background(c.background.ignoresSafeArea())
-        .overlay(alignment: .bottom) { ReaderVeil(height: (folded ? BarGeometry.tabBar : BarGeometry.openHeight) + 24) }
+        .overlay {
+            BottomVeil(reach: (folded ? BarGeometry.tabBar : BarGeometry.openHeight) + 24,
+                       half: theme.glass ? 0.81 : 0.86, foot: theme.glass ? 0.90 : 0.96)
+        }
         .overlay(alignment: .bottom) { footer }
         .task(id: "gate.\(book).\(chapter).\(scenePhase == .active)") { await runGate() }
         .onChange(of: scenePhase) { _, phase in if phase != .active { savePlace() } }
@@ -209,6 +212,7 @@ struct ReaderView: View {
             withAnimation(.easeOut(duration: 0.6)) { flash = 0 }
         } else {
             if at > 0 { proxy.scrollTo(at, anchor: .top) } else { proxy.scrollTo("top", anchor: .top) }
+            await arrived(at)
             at = 0
             placing = false
         }
@@ -222,6 +226,15 @@ struct ReaderView: View {
         for _ in 0..<50 where verse > 0 && track.tops[verse] == nil {
             try? await Task.sleep(for: .milliseconds(10))
         }
+    }
+
+    /**
+     * The page only moves a moment after it was told to. Until it stands at that verse (half a second at most; a verse near
+     * the end cannot come all the way up), the jump neither folds the bars nor counts as the place that was read.
+     */
+    private func arrived(_ verse: Int) async {
+        try? await Task.sleep(for: .milliseconds(50))
+        for _ in 0..<45 where track.topVerse != verse { try? await Task.sleep(for: .milliseconds(10)) }
     }
 
     /** Written down once the page stands still and when it is left, so the next launch opens the chapter at this verse. */
@@ -504,22 +517,6 @@ private final class ReaderTrack {
 
     /** The verse at the top of the page; 0 while the title still stands above the first. */
     var topVerse: Int { tops.filter { $0.value <= offset + 12 }.keys.max() ?? 0 }
-}
-
-/** The fade of the page behind the reader's bars, so the verses beneath them do not show through the labels. */
-private struct ReaderVeil: View {
-    @Environment(\.agape) private var theme
-    let height: CGFloat
-
-    var body: some View {
-        let bg = theme.colors.background
-        let foot = theme.glass ? 0.90 : 0.96
-        LinearGradient(colors: [bg.opacity(0), bg.opacity(foot * 0.9), bg.opacity(foot)], startPoint: .top, endPoint: .bottom)
-            .frame(height: height)
-            .ignoresSafeArea(edges: .bottom)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-    }
 }
 
 /**

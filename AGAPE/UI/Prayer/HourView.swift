@@ -216,7 +216,7 @@ private struct HourBanner: View {
         // A service without a set time is shown in the light of midday, as on Android.
         let minutes = hour.minutes ?? 12 * 60
         VStack(spacing: 2) {
-            Kicker(hour.time.isEmpty ? theme.t("prayer_services") : hour.time, color: Gold.pale)
+            Kicker(hour.minutes.map(clockText) ?? theme.t("prayer_services"), color: Gold.pale)
             Text(hour.name[theme.language]).textRole(theme.type.headlineMedium).foregroundStyle(Gold.ivory)
         }
         .multilineTextAlignment(.center)

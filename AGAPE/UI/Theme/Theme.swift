@@ -75,11 +75,21 @@ private struct OpeningDoneKey: EnvironmentKey {
     static let defaultValue = true
 }
 
+private struct CoveredKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
 extension EnvironmentValues {
     /** Whether the first screen is whole and no opening covers it (RootView). */
     var openingDone: Bool {
         get { self[OpeningDoneKey.self] }
         set { self[OpeningDoneKey.self] = newValue }
+    }
+
+    /** Whether the logo, the opening or the transition to another Church lies over the app right now (RootView). */
+    var covered: Bool {
+        get { self[CoveredKey.self] }
+        set { self[CoveredKey.self] = newValue }
     }
 }
 

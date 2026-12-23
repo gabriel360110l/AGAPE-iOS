@@ -19,10 +19,10 @@ struct MainTabView: View {
                 TabStack(path: $nav.bible) { BibleView() }
             }
             Tab(theme.t("tab_prayer"), systemImage: "flame", value: AppTab.prayer) {
-                TabStack(path: $nav.prayer) { PrayerView() }
+                TabStack(path: $nav.prayer, veilsClock: true) { PrayerView() }
             }
             Tab(theme.t("calendar_title"), systemImage: "calendar", value: AppTab.calendar) {
-                TabStack(path: $nav.calendar) { CalendarView() }
+                TabStack(path: $nav.calendar, veilsClock: true) { CalendarView() }
             }
             Tab(theme.t("tab_search"), systemImage: "magnifyingglass", value: AppTab.search, role: .search) {
                 TabStack(path: $nav.search) { SearchView() }
@@ -65,18 +65,19 @@ struct MainTabView: View {
 /** One tab's navigation stack over the ambient background, with the shared destinations. */
 private struct TabStack<Root: View>: View {
     @Binding var path: [Route]
+    /** For a tab that scrolls up behind the clock. Home sees to that itself; the Bible and Search have a header there. */
+    var veilsClock = false
     @ViewBuilder var root: Root
 
     var body: some View {
         NavigationStack(path: $path) {
             root
                 .background(AmbientBackground())
-                // A soft veil under the floating tab bar, so cards scrolling beneath it (a saint's life, the last
-                // books) fade out instead of showing through the bar's labels (MainShell.kt).
-                .overlay(alignment: .bottom) { TabBarVeil() }
+                .overlay { if veilsClock { ClockVeil() } }
+                .tabBarVeil()
                 .translucentTabBar()
                 // Every page stands on the same background as the tabs; some lay their own colour over it.
-                .navigationDestination(for: Route.self) { route in page(route).background(AmbientBackground()) }
+                .navigationDestination(for: Route.self) { route in page(route).background(AmbientBackground()).tabBarVeil() }
         }
     }
 
@@ -147,7 +148,15 @@ extension View {
  */
 private struct HiddenTabBar: ViewModifier {
     @Environment(\.openingDone) private var openingDone
-    func body(content: Content) -> some View { content.toolbar(openingDone ? .hidden : .automatic, for: .tabBar) }
+    func body(content: Content) -> some View {
+        content.toolbar(openingDone ? .hidden : .automatic, for: .tabBar).preference(key: NoTabBarKey.self, value: true)
+    }
+}
+
+/** Set by a page without the tab bar, which then needs no veil at its foot. */
+private struct NoTabBarKey: PreferenceKey {
+    static let defaultValue = false
+    static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
 }
 
 private extension View {
@@ -162,23 +171,29 @@ private struct PrayerGround: ViewModifier {
     func body(content: Content) -> some View { content.background(theme.colors.background.ignoresSafeArea()) }
 }
 
-/** The fade of the page's background colour behind the tab bar; it lets every touch through. */
+/**
+ * The veil under the tab bar. Since iOS 26 the system lets a page fade under its glass bar too, so there it only has to
+ * help. With Liquid Glass off the bar stands on the plain colour of the page: the system's own bar stays see-through,
+ * whatever background it is given.
+ */
 private struct TabBarVeil: View {
     @Environment(\.agape) private var theme
 
     var body: some View {
-        let bg = theme.colors.background
-        LinearGradient(stops: [.init(color: bg.opacity(0), location: 0), .init(color: bg.opacity(0.88), location: 0.55),
-                               .init(color: bg.opacity(0.96), location: 1)],
-                       startPoint: .top, endPoint: .bottom)
-            .frame(height: 44)
-            .ignoresSafeArea(edges: .bottom)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+        if theme.glass {
+            BottomVeil(reach: 36, half: 0.3, foot: 0.7)
+        } else {
+            BottomVeil(reach: 24, half: 0.6, foot: 1)
+        }
     }
 }
 
 private extension View {
+    /** Fades the page out under the tab bar, on every page that has one. */
+    func tabBarVeil() -> some View {
+        overlayPreferenceValue(NoTabBarKey.self) { hidden in if !hidden { TabBarVeil() } }
+    }
+
     /**
      * Before iOS 26: the tab bar is a thin frosted strip that stays see-through all the time, so the page keeps running
      * beneath it (as the see-through bar on Android). iOS 26 has its own Liquid Glass bar, which is left as it is.
