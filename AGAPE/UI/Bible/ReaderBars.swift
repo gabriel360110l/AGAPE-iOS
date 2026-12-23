@@ -146,14 +146,9 @@ struct ReaderBottomBar: View, Animatable {
     /** The spring may shoot past its end; the bars may not. */
     private var t: CGFloat { min(max(fold, 0), 1) }
 
-    /** The flat colours of the bars with glass off: dark ink on light pages, a raised surface on dark ones. */
-    private var bar: Color { theme.colors.isDark ? theme.colors.surfaceRaised : theme.colors.ink }
-    private var on: Color {
-        if theme.glass { return theme.colors.ink }
-        return theme.colors.isDark ? theme.colors.ink : theme.colors.background
-    }
-    /** The colour of the chosen tab, legible on glass over the page as well as on the flat bar. */
-    private var chosen: Color { theme.glass ? theme.colors.accentText : theme.colors.accent }
+    /** What stands on the bars, and the chosen tab: legible on glass over the page as well as on the flat bar. */
+    private var on: Color { theme.colors.ink }
+    private var chosen: Color { theme.colors.accentText }
 
     var body: some View {
         GeometryReader { geo in
@@ -180,7 +175,9 @@ struct ReaderBottomBar: View, Animatable {
         if theme.glass {
             content.agapeGlass(.clear, in: Capsule(), interactive: true)
         } else {
-            content.background(Capsule().fill(bar).overlay(Capsule().stroke(on.opacity(0.12), lineWidth: 0.8)))
+            // The surface of the solid tab bar on the other pages, a little raised on dark ones.
+            content.background(Capsule().fill(theme.colors.isDark ? theme.colors.surfaceRaised : theme.colors.surface)
+                .overlay(Capsule().stroke(theme.colors.line, lineWidth: 0.8)))
         }
     }
 
@@ -237,7 +234,7 @@ struct ReaderBottomBar: View, Animatable {
             }
             .foregroundStyle(selected ? chosen : on.opacity(0.78))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Capsule().fill(selected ? theme.colors.accent.opacity(theme.glass ? 0.18 : 0.30) : .clear))
+            .background(Capsule().fill(selected ? theme.colors.accent.opacity(0.18) : .clear))
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)

@@ -77,7 +77,9 @@ struct ReaderView: View {
                     header.id("top")
                     if let verses {
                         let highlights = model.progress.highlightsIn(book, chapter)
-                        ForEach(verses) { v in
+                        // By the verse's number, the very id each row is given below: since iOS 27 the page only finds a row
+                        // by the id it has in ForEach.
+                        ForEach(verses, id: \.verse) { v in
                             VerseRow(verse: v, selected: selection.contains(v.verse),
                                      background: verseBackground(v.verse, highlights), mark: mark(v)) { toggle(v.verse) }
                                 .equatable()
@@ -103,13 +105,12 @@ struct ReaderView: View {
         }
         .background(c.background.ignoresSafeArea())
         .overlay {
-            BottomVeil(reach: (folded ? BarGeometry.tabBar : BarGeometry.openHeight) + 24,
-                       half: theme.glass ? 0.81 : 0.86, foot: theme.glass ? 0.90 : 0.96)
+            BottomVeil(reach: (folded ? BarGeometry.tabBar : BarGeometry.openHeight) + 24, half: 0.86, foot: 1)
         }
         .overlay(alignment: .bottom) { footer }
         .task(id: "gate.\(book).\(chapter).\(scenePhase == .active)") { await runGate() }
         .onChange(of: scenePhase) { _, phase in if phase != .active { savePlace() } }
-        .onDisappear { ReaderProbe.log("disappears"); savePlace() }
+        .onDisappear { savePlace() }
         .onChange(of: atEnd) { _, end in if end { openBars() } }
         .onChange(of: nav.tab) { openBars() }
         .overlay(alignment: .top) {
@@ -187,7 +188,6 @@ struct ReaderView: View {
     /** Reads the chapter and brings it to its verse: the one asked for, the one it was left at, or the title. */
     private func show(_ proxy: ScrollViewProxy) async {
         let key = pageKey
-        ReaderProbe.log("show \(key), shown \(shown), flash \(flash), at \(at), track \(ObjectIdentifier(track).hashValue % 9973)")
         guard shown != key else { return }
         // Another language of the same chapter opens at the verse being read.
         if shown.hasPrefix("\(book).\(chapter).") { at = track.topVerse }
@@ -202,7 +202,6 @@ struct ReaderView: View {
         model.settings.lastPosition = ReadingPosition(book: book, chapter: chapter, verse: max(flash, 1))
         let lit = flash
         await laidOut(lit > 0 ? lit : at, after: lit > 0 ? 150 : 30)
-        ReaderProbe.log("laid out: \(verses?.count ?? 0) verses, \(track.tops.count) tops, \(track.tops[max(lit, at)] ?? -1), cancelled \(Task.isCancelled)")
         // Left before it stood at its verse: it starts again when it comes back.
         guard !Task.isCancelled else { return }
         shown = key
@@ -210,28 +209,16 @@ struct ReaderView: View {
             withAnimation { proxy.scrollTo(lit, anchor: .center) }
             try? await Task.sleep(for: .milliseconds(600))
             placing = false
-            ReaderProbe.log("placed at \(track.offset), cancelled \(Task.isCancelled)")
             try? await Task.sleep(for: .milliseconds(1000))
             withAnimation(.easeOut(duration: 0.6)) { flash = 0 }
         } else {
             if at > 0 { proxy.scrollTo(at, anchor: .top) } else { proxy.scrollTo("top", anchor: .top) }
             await arrived(at)
-            ReaderProbe.log("arrived at \(track.offset), cancelled \(Task.isCancelled)")
             at = 0
             placing = false
         }
         model.placed = true
         if LaunchArguments.readerFolded { folded = true }
-        if ReaderProbe.on {
-            let verse = max(lit, 16)
-            proxy.scrollTo(verse, anchor: .top)
-            try? await Task.sleep(for: .milliseconds(500))
-            ReaderProbe.log("once more by its own id: \(track.offset)")
-            proxy.scrollTo(chapter * 1000 + verse, anchor: .top)
-            try? await Task.sleep(for: .milliseconds(500))
-            ReaderProbe.log("once more by the id of ForEach: \(track.offset)")
-        }
-        ReaderProbe.log("done at \(track.offset)")
     }
 
     /** Waits a moment, and then until that verse has its place on the page (half a second at most; 0 is the title). */
@@ -261,7 +248,6 @@ struct ReaderView: View {
 
     private func onScroll(_ y: CGFloat) {
         let dy = y - lastOffset
-        ReaderProbe.log("offset \(y)")
         lastOffset = y
         track.offset = y
         track.movedAt = Date()
@@ -281,7 +267,6 @@ struct ReaderView: View {
 
     /** One spring for every bar, so they can never disagree. */
     private func setFolded(_ value: Bool) {
-        ReaderProbe.log("folded \(value)")
         withAnimation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.82)) { folded = value }
     }
 
@@ -521,17 +506,6 @@ struct ReaderView: View {
             Image(systemName: "textformat.size")
         }
         .accessibilityLabel(theme.t("settings_font_size"))
-    }
-}
-
-/** Temporary: what the reader does, for the probe of scrolling on iOS 27. */
-@MainActor enum ReaderProbe {
-    static var on = false
-    static var lines: [String] = []
-    private static let start = Date()
-    static func log(_ what: String) {
-        guard lines.count < 200 else { return }
-        lines.append("\(Int(Date().timeIntervalSince(start) * 1000)) \(what)")
     }
 }
 

@@ -52,6 +52,35 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(stage.reading?.verse, 20)
     }
 
+    func testAnotherPartOfTheMeaningStartsAtItsTop() async throws {
+        let stage = try Stage()
+        defer { stage.close() }
+        stage.model.nav.tab = .bible
+        stage.model.nav.open(.meaning(book: "GEN", chapter: 1, part: .full))
+        await stage.rest()
+        await stage.scroll(to: 0.6)
+        XCTAssertGreaterThan(stage.scrolled, 200)
+        try stage.choose(part: 2)
+        let after = await stage.wait({ stage.scrolled }, until: { abs($0) < 1 })
+        XCTAssertEqual(after, 0, accuracy: 1)
+    }
+
+    // MARK: Titles
+
+    func testTheBarTakesATitleOverOnceItHasScrolledAway() async throws {
+        let stage = try Stage()
+        defer { stage.close() }
+        stage.model.nav.tab = .bible
+        stage.model.nav.open(.council("nicaea-1"))
+        await stage.rest()
+        stage.picture("title-on-the-page")
+        XCTAssertLessThan(stage.edges(in: Stage.barTitle), 5, "it stands large on the page")
+        await stage.scroll(to: 0.2)
+        await stage.rest()
+        stage.picture("title-in-the-bar")
+        XCTAssertGreaterThan(stage.edges(in: Stage.barTitle), 10, "it has scrolled away")
+    }
+
     // MARK: The clock
 
     func testTheClockIsOnlyLightOverThePhotographOnHome() async throws {
@@ -97,6 +126,7 @@ final class PagesTests: XCTestCase {
             try await Task.sleep(for: .milliseconds(600))
             let seen = await stage.wait({ stage.edges() }, until: { $0 > Stage.something })
             XCTAssertGreaterThan(seen, Stage.something, "\(tradition): \(page) stays empty")
+            await stage.rest()
             let name = String(describing: page).prefix { $0 != "(" }
             stage.picture("page-\(tradition)-\(i + 10)-\(name)")
             nav.popToRoot()

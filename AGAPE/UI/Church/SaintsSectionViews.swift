@@ -16,7 +16,7 @@ struct SaintsView: View {
         let saints = shownFilter.map { model.content.sectionSaints($0) } ?? model.content.sectionSaints
         let groups = Dictionary(grouping: saints, by: \.group)
         ChurchPage(title: theme.t("church_saints")) {
-            Text(theme.t("church_saints")).textRole(theme.type.displaySmall).foregroundStyle(c.ink)
+            Text(theme.t("church_saints")).textRole(theme.type.displaySmall).foregroundStyle(c.ink).largeTitle()
             Text(theme.t("saints_intro")).textRole(theme.type.bodyLarge).foregroundStyle(c.inkMuted)
                 .fixedSize(horizontal: false, vertical: true)
             ScrollView(.horizontal, showsIndicators: false) {
@@ -85,7 +85,7 @@ struct SaintView: View {
             ChurchPage(title: saint.name[lang]) {
                 VStack(spacing: 4) {
                     Monogram(name: saint.name[lang], size: 84)
-                    Text(saint.name[lang]).textRole(theme.type.displaySmall).foregroundStyle(c.ink).padding(.top, 10)
+                    Text(saint.name[lang]).textRole(theme.type.displaySmall).foregroundStyle(c.ink).largeTitle().padding(.top, 10)
                     Text(saint.title[lang]).textRole(theme.type.titleMedium).foregroundStyle(c.accentText)
                     if let lived = saint.lived?[lang], !lived.isEmpty {
                         Text(lived).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)

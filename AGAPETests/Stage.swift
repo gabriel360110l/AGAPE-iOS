@@ -67,11 +67,17 @@ final class Stage {
     /** The colour of the clock at the top of the screen: light, or dark by default. */
     var clock: UIStatusBarStyle? { window.windowScene?.statusBarManager?.statusBarStyle }
 
+    /** The longest list on the page. */
+    private var list: UIScrollView? { Self.all(UIScrollView.self, in: window).max { $0.contentSize.height < $1.contentSize.height } }
+
+    /** How far that list stands from its top. */
+    var scrolled: CGFloat { list.map { $0.contentOffset.y + $0.adjustedContentInset.top } ?? 0 }
+
     /** Scrolls the longest list on the page down, 0 to its top and 1 to its foot. */
     func scroll(to share: CGFloat) async {
         // Rows are measured as they come by, so a long list only knows its real length after a few times.
         for _ in 0..<5 {
-            guard let list = Self.lists(in: window).max(by: { $0.contentSize.height < $1.contentSize.height }) else { return }
+            guard let list else { return }
             let top = -list.adjustedContentInset.top
             let foot = max(list.contentSize.height + list.adjustedContentInset.bottom - list.bounds.height, top)
             list.setContentOffset(CGPoint(x: list.contentOffset.x, y: top + (foot - top) * share), animated: false)
@@ -79,27 +85,15 @@ final class Stage {
         }
     }
 
-    /** Temporary, for the probe: how far every list in the window stands scrolled. */
-    var offsets: String {
-        Self.lists(in: window).map { list -> String in
-            let x = Int(list.contentOffset.x + list.adjustedContentInset.left)
-            let y = Int(list.contentOffset.y + list.adjustedContentInset.top)
-            let size = list.contentSize
-            return "\(x),\(y) of \(Int(size.width))x\(Int(size.height))"
-        }.joined(separator: " | ")
+    /** Chooses that part of the page's first row of parts, as a tap does. */
+    func choose(part: Int) throws {
+        let parts = try XCTUnwrap(Self.all(UISegmentedControl.self, in: window).first)
+        parts.selectedSegmentIndex = part
+        parts.sendActions(for: .valueChanged)
     }
 
-    /** Temporary, for the probe: moves the first list that is wider than the window sideways, as a finger would. */
-    func sweep(by x: CGFloat) {
-        guard let list = Self.lists(in: window).first(where: { $0.contentSize.width > window.bounds.width + 1 }) else { return }
-        list.delegate?.scrollViewWillBeginDragging?(list)
-        list.setContentOffset(CGPoint(x: list.contentOffset.x + x, y: list.contentOffset.y), animated: false)
-        list.delegate?.scrollViewDidEndDragging?(list, willDecelerate: false)
-        list.delegate?.scrollViewDidEndDecelerating?(list)
-    }
-
-    private static func lists(in view: UIView) -> [UIScrollView] {
-        view.subviews.flatMap { lists(in: $0) } + [view as? UIScrollView].compactMap { $0 }
+    private static func all<Kind: UIView>(_ kind: Kind.Type, in view: UIView) -> [Kind] {
+        view.subviews.flatMap { all(kind, in: $0) } + [view as? Kind].compactMap { $0 }
     }
 
     /** Keeps a picture of the window to look at, in the folder the CI run asks for them in (`TEST_RUNNER_SHOTS`). */
@@ -116,32 +110,61 @@ final class Stage {
     }
 
     /**
-     * How much there is to see on the page, below its bar and above the tabs: the sharp edges of letters, lines and
-     * pictures. An empty page has none, whatever its background.
+     * Until the page has come to rest: what slides or fades in is there, and so are the texts and pictures read in the
+     * meantime. Five seconds at most, as some things never stand still (the bead being prayed on the Rosary).
      */
-    func edges() -> Int {
-        let width = 240, height = Int(240 * window.bounds.height / window.bounds.width)
+    func rest() async {
+        let end = Date().addingTimeInterval(5)
+        var before = glance(), still = 0
+        while still < 8, Date() < end {
+            try? await Task.sleep(for: .milliseconds(100))
+            let now = glance()
+            still = now == before ? still + 1 : 0
+            before = now
+        }
+    }
+
+    /** The page below its bar and above the tabs, and in the bar the place of its title, as parts of the window. */
+    static let page = CGRect(x: 0, y: 0.16, width: 1, height: 0.70)
+    static let barTitle = CGRect(x: 0.25, y: 0.075, width: 0.5, height: 0.035)
+
+    /**
+     * How much there is to see in that part of the window: the sharp edges of letters, lines and pictures. An empty page
+     * has none, whatever its background.
+     */
+    func edges(in part: CGRect = Stage.page) -> Int {
+        let gray = glance(), width = Self.glanceWidth, height = gray.count / width
+        let rows = Int(part.minY * CGFloat(height))..<Int(part.maxY * CGFloat(height))
+        let columns = max(Int(part.minX * CGFloat(width)), 1)..<Int(part.maxX * CGFloat(width))
+        var count = 0
+        for y in rows {
+            for x in columns {
+                let here = Int(gray[y * width + x]), before = Int(gray[y * width + x - 1])
+                if abs(here - before) > 36 { count += 1 }
+            }
+        }
+        return count
+    }
+
+    private static let glanceWidth = 240
+
+    /** The window as it stands now, small and in shades of grey. */
+    private func glance() -> [UInt8] {
+        let width = Self.glanceWidth, height = Int(CGFloat(width) * window.bounds.height / window.bounds.width)
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         let frame = CGRect(x: 0, y: 0, width: width, height: height)
         let picture = UIGraphicsImageRenderer(bounds: frame, format: format).image { _ in
             window.drawHierarchy(in: frame, afterScreenUpdates: false)
         }
-        guard let image = picture.cgImage else { return 0 }
         var gray = [UInt8](repeating: 0, count: width * height)
+        guard let image = picture.cgImage else { return gray }
         gray.withUnsafeMutableBytes { bytes in
             let context = CGContext(data: bytes.baseAddress, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
                                     space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue)
             context?.draw(image, in: frame)
         }
-        var count = 0
-        for y in (height * 16 / 100)..<(height * 86 / 100) {
-            for x in 1..<width {
-                let here = Int(gray[y * width + x]), before = Int(gray[y * width + x - 1])
-                if abs(here - before) > 36 { count += 1 }
-            }
-        }
-        return count
+        return gray
     }
 
     /** Fewer edges than this is an empty page. */

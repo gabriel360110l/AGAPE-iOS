@@ -135,13 +135,22 @@ private struct ChurchTile: View {
     }
 }
 
-/** A reading column with a title, used by every Church page and the struggles. */
+/** A reading column with a title at its top, used by every Church page, the struggles and About AGAPE. */
 struct ChurchPage<Content: View>: View {
-    @Environment(\.agape) private var theme
-    var title: String = ""
+    let title: String
+    /** Whether the page itself has that title large at its top; the bar then only takes it over once it has scrolled away. */
+    var large = true
     @ViewBuilder let content: Content
 
     var body: some View {
+        if large {
+            page.titleInBar(title)
+        } else {
+            page.navigationTitle(title).navigationBarTitleDisplayMode(.inline)
+        }
+    }
+
+    private var page: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) { content }
                 .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 40)
@@ -149,8 +158,6 @@ struct ChurchPage<Content: View>: View {
                 .frame(maxWidth: .infinity)
         }
         .defaultScrollAnchor(LaunchArguments.pageAt)
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .hidesTabBar()
     }
@@ -192,8 +199,8 @@ struct ArticleView: View {
         let c = theme.colors
         let lang = theme.language
         if let article = model.content.article(articleId) {
-            ChurchPage {
-                Text(article.title[lang]).textRole(theme.type.displaySmall).foregroundStyle(c.ink)
+            ChurchPage(title: article.title[lang]) {
+                Text(article.title[lang]).textRole(theme.type.displaySmall).foregroundStyle(c.ink).largeTitle()
                 Text(article.summary[lang]).textRole(theme.type.titleMedium).foregroundStyle(c.inkMuted)
                 Ornament().padding(.vertical, 6)
                 let opening = article.body?[lang] ?? []
@@ -220,7 +227,7 @@ struct CouncilsView: View {
         let tradition = model.tradition
         ChurchPage(title: theme.t("church_councils")) {
             Kicker(theme.t(tradition.nameKey), color: c.inkMuted)
-            Text(theme.t("church_councils")).textRole(theme.type.displaySmall).foregroundStyle(c.ink)
+            Text(theme.t("church_councils")).textRole(theme.type.displaySmall).foregroundStyle(c.ink).largeTitle()
             Text(theme.t("councils_intro")).textRole(theme.type.bodyLarge).foregroundStyle(c.inkMuted).padding(.bottom, 8)
             VStack(spacing: 0) {
                 ForEach(model.content.everyCouncil) { council in row(council) }
@@ -308,7 +315,7 @@ struct CouncilView: View {
             let texts = model.content.councilTexts(councilId)
             ChurchPage(title: council.name[lang]) {
                 Kicker(council.kicker(theme), color: c.accentText)
-                Text(council.name[lang]).textRole(theme.type.displaySmall).foregroundStyle(c.ink)
+                Text(council.name[lang]).textRole(theme.type.displaySmall).foregroundStyle(c.ink).largeTitle()
                 Facts(rows: [
                     Fact(label: theme.t("council_place"), value: council.place?[lang] ?? ""),
                     Fact(label: theme.t("council_convoked_label"), value: council.convokedBy?[lang] ?? ""),
@@ -606,7 +613,7 @@ struct FathersView: View {
         let fathers = model.content.fathers(model.tradition)
         ChurchPage(title: theme.t("church_fathers")) {
             Kicker(theme.t(model.tradition.nameKey), color: c.inkMuted)
-            Text(theme.t("church_fathers")).textRole(theme.type.displaySmall).foregroundStyle(c.ink)
+            Text(theme.t("church_fathers")).textRole(theme.type.displaySmall).foregroundStyle(c.ink).largeTitle()
             Text(theme.t("fathers_intro")).textRole(theme.type.bodyLarge).foregroundStyle(c.inkMuted)
             ForEach(fatherGroups, id: \.self) { group in
                 let list = fathers.filter { ($0.group ?? "BYZANTINE") == group.id }
@@ -648,7 +655,7 @@ struct FatherView: View {
             ChurchPage(title: father.name[lang]) {
                 VStack(spacing: 4) {
                     Monogram(name: father.name[lang], size: 84)
-                    Text(father.name[lang]).textRole(theme.type.displaySmall).foregroundStyle(c.ink).padding(.top, 10)
+                    Text(father.name[lang]).textRole(theme.type.displaySmall).foregroundStyle(c.ink).largeTitle().padding(.top, 10)
                     Text(yearsLabel(father.era, lang)).textRole(theme.type.titleMedium).foregroundStyle(c.accentText)
                     if let place = father.place?[lang], !place.isEmpty {
                         Text(place).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
@@ -728,7 +735,7 @@ struct LeadersView: View {
         let c = theme.colors
         ChurchPage(title: theme.t("leaders_title")) {
             Kicker(theme.t(model.tradition.nameKey), color: c.inkMuted)
-            Text(theme.t("leaders_title")).textRole(theme.type.displaySmall).foregroundStyle(c.ink)
+            Text(theme.t("leaders_title")).textRole(theme.type.displaySmall).foregroundStyle(c.ink).largeTitle()
             InShortCard(summary: theme.t(shortKey))
             ForEach(Array(model.content.leaders(model.tradition).enumerated()), id: \.offset) { _, l in leader(l) }
         }

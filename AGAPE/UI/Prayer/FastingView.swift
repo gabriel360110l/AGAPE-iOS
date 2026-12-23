@@ -23,7 +23,7 @@ struct FastingView: View {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 4) {
                     Kicker(theme.t(tradition.nameKey))
-                    Text(dutch ? "Vasten" : "Fasting").textRole(theme.type.displaySmall).foregroundStyle(c.ink)
+                    Text(dutch ? "Vasten" : "Fasting").textRole(theme.type.displaySmall).foregroundStyle(c.ink).largeTitle()
                     Text(dutch ? "Hoe je kerk vast: vandaag, de komende dagen en door het jaar."
                          : "How your Church fasts: today, the coming days and through the year.")
                         .textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
@@ -65,8 +65,7 @@ struct FastingView: View {
             .frame(maxWidth: 640)
             .frame(maxWidth: .infinity)
         }
-        .navigationTitle(dutch ? "Vasten" : "Fasting")
-        .navigationBarTitleDisplayMode(.inline)
+        .titleInBar(dutch ? "Vasten" : "Fasting")
         .toolbar(.visible, for: .navigationBar)
         .onAppear {
             let now = CivilDate()

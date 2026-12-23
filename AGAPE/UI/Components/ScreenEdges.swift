@@ -32,6 +32,38 @@ struct BottomVeil: View {
     }
 }
 
+extension View {
+    /**
+     * What scrolls up behind the bar at the top fades away there. iOS 27 by itself lays a grey band with a hard edge under
+     * a bar that has a title. Its soft edge shows only since iOS 27.2: before that there was nothing behind the bar at all.
+     */
+    func softTopEdge() -> some View { modifier(SoftTopEdge()) }
+
+    /** The page's main buttons, fixed at its foot. What scrolls behind them fades into the page instead of stopping at an edge. */
+    func footBar<Bar: View>(side: CGFloat = 16, shown: Bool = true, @ViewBuilder _ bar: () -> Bar) -> some View {
+        let bar = bar()
+        return safeAreaInset(edge: .bottom, spacing: 0) {
+            if shown {
+                bar
+                    .padding(.horizontal, side).padding(.vertical, 10)
+                    .frame(maxWidth: 640)
+                    .frame(maxWidth: .infinity)
+                    .background { GeometryReader { geo in BottomVeil(reach: geo.size.height + 28, half: 0.86, foot: 1) } }
+            }
+        }
+    }
+}
+
+private struct SoftTopEdge: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 27.2, *) {
+            content.scrollEdgeEffectStyle(.soft, for: .top)
+        } else {
+            content
+        }
+    }
+}
+
 /**
  * The page's own background laid over what scrolls up behind the clock, so the two do not run through each other (the
  * veil under the status bar in MainShell.kt). While the page stands at its top there is nothing to see of it.
@@ -89,6 +121,7 @@ struct LightClock: UIViewRepresentable {
             let pane = UIWindow(windowScene: scene)
             pane.windowLevel = UIWindow.Level.normal + 1
             pane.isUserInteractionEnabled = false
+            pane.accessibilityElementsHidden = true
             pane.rootViewController = WhiteClock()
             pane.isHidden = false
             self.pane = pane

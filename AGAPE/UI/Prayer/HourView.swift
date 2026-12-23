@@ -20,21 +20,22 @@ struct HourView: View {
             let sections = kept(hour, rule)
             // The short version counts on its own: its Kyrie is another number of times.
             let countKey = short ? "hour:\(hour.id):short" : "hour:\(hour.id)"
-            PrayerPage(favoriteId: "hour:\(hour.id)", title: hour.name[lang], englishOnly: englishOnly(sections), version: short ? 1 : 0) {
+            PrayerPage(favoriteId: "hour:\(hour.id)", title: hour.name[lang], version: short ? 1 : 0) {
                 if rule != nil { HourModeSwitch(short: short, select: select) }
             } content: {
                 VStack(spacing: 6) {
-                    HourBanner(hour: hour)
+                    HourBanner(hour: hour).largeTitle()
                     if let subtitle = hour.subtitle?[lang], !subtitle.isEmpty {
                         Text(subtitle).textRole(theme.type.titleMedium).foregroundStyle(theme.colors.accentText).padding(.top, 8)
-                    }
-                    if let text = hour.theme?[lang], !text.isEmpty {
-                        Text(text).textRole(theme.type.bodyMedium).foregroundStyle(theme.colors.inkMuted).padding(.top, 4)
                     }
                     Ornament().padding(.top, 10)
                     if short {
                         Text(theme.t("prayer_short_banner")).textRole(theme.type.bodySmall).foregroundStyle(theme.colors.accentText)
                             .padding(.top, 6)
+                    }
+                    if lang == .dutch && sections.contains(where: \.onlyInEnglish) {
+                        Text(theme.t("english_only_note")).textRole(theme.type.bodySmall).foregroundStyle(theme.colors.inkFaint)
+                            .padding(.top, 10)
                     }
                 }
                 .multilineTextAlignment(.center)
@@ -69,17 +70,13 @@ struct HourView: View {
         guard wantShort != short else { return }
         if wantShort && !model.settings.hideShortPrayerNotice { askShort = true } else { short = wantShort }
     }
+}
 
-    /** True when reading in Dutch and part of this hour exists only in English. */
-    private func englishOnly(_ sections: [PrayerSection]) -> Bool {
-        guard theme.language == .dutch else { return false }
-        return sections.contains { section in
-            if let body = section.body, body.nl.isEmpty, !body.en.isEmpty { return true }
-            if section.kind == .prayer, let id = section.prayerId, let prayer = model.content.prayer(id) {
-                return prayer.body.nl.isEmpty && !prayer.body.en.isEmpty
-            }
-            return false
-        }
+extension PrayerSection {
+    /** A text of the hour itself without a Dutch one; a psalm or reading then comes from the Dutch Bible instead. */
+    var onlyInEnglish: Bool {
+        guard kind == .text || kind == .rubric, let body else { return false }
+        return body.nl.isEmpty && !body.en.isEmpty
     }
 }
 
@@ -93,14 +90,13 @@ struct PrayerTextView: View {
         let lang = theme.language
         let c = theme.colors
         if let prayer = model.content.prayer(prayerId) {
-            let englishOnly = lang == .dutch && prayer.body.nl.isEmpty && !prayer.body.en.isEmpty
-            PrayerPage(favoriteId: "prayer:\(prayer.id)", title: prayer.title[lang], englishOnly: englishOnly) {
+            PrayerPage(favoriteId: "prayer:\(prayer.id)", title: prayer.title[lang]) {
                 EmptyView()
             } content: {
                 VStack(spacing: 6) {
-                    Text(prayer.title[lang]).textRole(theme.type.displaySmall).foregroundStyle(c.primary)
+                    Text(prayer.title[lang]).textRole(theme.type.displaySmall).foregroundStyle(c.primary).largeTitle()
                     if let subtitle = prayer.subtitle?[lang], !subtitle.isEmpty {
-                        Text(subtitle).textRole(theme.type.titleMedium).foregroundStyle(c.inkMuted)
+                        Text(subtitle).textRole(theme.type.titleMedium).foregroundStyle(c.accentText)
                     }
                     Ornament().padding(.top, 10)
                 }
@@ -121,7 +117,6 @@ private struct PrayerPage<Header: View, Content: View>: View {
     @Environment(\.agape) private var theme
     let favoriteId: String
     let title: String
-    let englishOnly: Bool
     /** Another version of the same page starts again at the top. */
     var version = 0
     @ViewBuilder let header: Header
@@ -135,19 +130,21 @@ private struct PrayerPage<Header: View, Content: View>: View {
         let favorite = model.progress.isFavorite(favoriteId)
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                if englishOnly {
-                    Text(theme.t("english_only_note")).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
-                        .padding(12)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .agapeGlass(.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                }
                 content
-                VStack(spacing: 10) {
+                VStack(spacing: 16) {
                     Ornament()
-                    PrimaryButton(title: theme.t(prayed ? "prayer_prayed" : "prayer_amen"), enabled: !prayed) {
-                        model.progress.markHourPrayed(ref: favoriteId, title: title)
-                        withAnimation(.easeOut(duration: 0.3)) { prayed = true }
+                    ZStack {
+                        if prayed {
+                            Text(theme.t("prayer_prayed")).textRole(theme.type.titleMedium).foregroundStyle(c.primary)
+                                .multilineTextAlignment(.center)
+                        } else {
+                            PrimaryButton(title: theme.t("prayer_amen")) {
+                                model.progress.markHourPrayed(ref: favoriteId, title: title)
+                                withAnimation(.easeOut(duration: 0.3)) { prayed = true }
+                            }
+                        }
                     }
+                    .frame(minHeight: 52)
                     .sensoryFeedback(.success, trigger: prayed)
                 }
                 .frame(maxWidth: .infinity)
@@ -159,6 +156,7 @@ private struct PrayerPage<Header: View, Content: View>: View {
             .frame(maxWidth: 640)
             .frame(maxWidth: .infinity)
         }
+        .defaultScrollAnchor(LaunchArguments.pageAt)
         .onScrollGeometryChange(for: Double.self) { geo in
             let room = geo.contentSize.height + geo.contentInsets.top + geo.contentInsets.bottom - geo.containerSize.height
             guard room > 1 else { return 0 }
@@ -167,6 +165,7 @@ private struct PrayerPage<Header: View, Content: View>: View {
             progress.value = value
         }
         .id(version)
+        .titleInBar(title)
         .onChange(of: version) { progress.value = 0 }
         .safeAreaInset(edge: .top, spacing: 0) {
             VStack(spacing: 10) {
@@ -179,8 +178,7 @@ private struct PrayerPage<Header: View, Content: View>: View {
             .background(c.background)
         }
         .background(c.background.ignoresSafeArea())
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
+        .keepsScreenOn()
         .toolbar(.visible, for: .navigationBar)
         .hidesTabBar()
         .toolbar {
@@ -216,7 +214,7 @@ private struct HourBanner: View {
         // A service without a set time is shown in the light of midday, as on Android.
         let minutes = hour.minutes ?? 12 * 60
         VStack(spacing: 2) {
-            Kicker(hour.minutes.map(clockText) ?? theme.t("prayer_services"), color: Gold.pale)
+            if let time = hour.minutes { Kicker(clockText(time), color: Gold.pale) }
             Text(hour.name[theme.language]).textRole(theme.type.headlineMedium).foregroundStyle(Gold.ivory)
         }
         .multilineTextAlignment(.center)
@@ -232,7 +230,6 @@ private struct HourBanner: View {
         .background { PrayerArtImage(scene: .of(hour.id, minutes: minutes), minutes: minutes) }
         .clipShape(theme.cardShape)
         .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -345,8 +342,8 @@ private struct PrayerSectionView: View {
                 }
             }
         case .counter:
-            PrayerCounter(phrase: (section.body?[lang] ?? []).joined(separator: "\n"), count: max(section.count ?? 1, 1), key: key)
-                .frame(maxWidth: .infinity)
+            PrayerCounter(title: section.title?[lang] ?? "", phrase: section.body?[lang].first ?? "",
+                          total: max(section.count ?? 1, 1), key: key)
         }
     }
 }
@@ -423,88 +420,71 @@ private struct SectionTitle: View {
 }
 
 /**
- * Lord, have mercy, counted on a ring with the same counter as the prayer rope and the Rosary (PrayerCount): a tap
- * says one prayer, the same feel, one back by VoiceOver, and the count kept for the day under `key`. When the ring is
- * full, a tap begins again (PrayerCounter in HourScreen.kt).
+ * Lord, have mercy, counted on a ring with the same counter as the prayer rope and the Rosary (CounterState): a tap
+ * says one prayer, with the same feel, VoiceOver goes one back, and the count is kept for the day under `key`. When the
+ * ring is full, a tap begins again (PrayerCounter in HourScreen.kt).
  */
 private struct PrayerCounter: View {
     @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let title: String
     let phrase: String
-    let count: Int
+    let total: Int
     let key: String
 
-    @State private var state = PrayerCount(1)
+    @State private var counter: CounterState
+
+    init(title: String, phrase: String, total: Int, key: String) {
+        self.title = title
+        self.phrase = phrase
+        self.total = total
+        self.key = key
+        _counter = State(initialValue: CounterState(total, .restart))
+    }
 
     var body: some View {
         let c = theme.colors
-        let done = state.done
-        let complete = state.complete
+        let count = counter.count
         VStack(spacing: 14) {
-            Button(action: tap) {
+            if !title.isEmpty { SectionTitle(title) }
+            Button { counter.tap() } label: {
                 ZStack {
                     Circle().stroke(c.line, lineWidth: 6)
                     Circle()
-                        .trim(from: 0, to: CGFloat(done) / CGFloat(count))
+                        .trim(from: 0, to: CGFloat(count.done) / CGFloat(total))
                         .stroke(c.accent, style: StrokeStyle(lineWidth: 6, lineCap: .round))
                         .rotationEffect(.degrees(-90))
-                        .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: done)
                     VStack(spacing: 2) {
-                        Text("\(done)").textRole(theme.type.displayMedium).foregroundStyle(c.primary)
+                        Text("\(count.done)").textRole(theme.type.displayMedium).foregroundStyle(c.primary)
                             .contentTransition(.numericText())
-                        Text("/ \(count)").textRole(theme.type.labelMedium).foregroundStyle(c.inkMuted)
+                        Text("/ \(total)").textRole(theme.type.labelMedium).foregroundStyle(c.inkMuted)
                     }
                 }
                 .frame(width: 176, height: 176)
                 .padding(4)
                 .agapeGlass(.clear, in: Circle(), interactive: true)
                 .contentShape(Circle())
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: count)
             }
             .buttonStyle(PressableStyle())
-            .accessibilityLabel(theme.t("counter_a11y", phrase, done, count))
-            .accessibilityHint(theme.t("counter_tap"))
-            .accessibilityAction(named: theme.t("counter_back")) { set(state.back()) }
+            .countsPrayers(counter, theme.t("counter_a11y", phrase, count.done, total))
 
             if !phrase.isEmpty {
                 Text(phrase).textRole(theme.type.titleLarge).foregroundStyle(c.ink)
+                // The Kyrie is prayed in Greek; its meaning is given once, quietly, beneath it.
                 if phrase.contains("Κύριε") {
                     Text(theme.t("kyrie_translation")).textRole(theme.type.bodyMedium.italic).foregroundStyle(c.inkMuted)
                 }
             }
-            Text(theme.t(complete ? "counter_done" : "counter_hint")).textRole(theme.type.bodySmall).foregroundStyle(c.inkFaint)
+            Text(theme.t(count.complete ? "counter_done" : "counter_hint")).textRole(theme.type.bodySmall).foregroundStyle(c.inkFaint)
         }
         .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
         .padding(.vertical, 8)
         .onAppear {
-            state = DailyCounts.load(key).flatMap { $0.total == count ? $0 : nil } ?? PrayerCount(count)
+            counter.open(model.settings, kept: DailyCounts.load(key).flatMap { $0.total == total ? $0 : nil }, seconds: 0,
+                         marker: { $0.complete }, save: { DailyCounts.save(key, $0) }, onComplete: {})
         }
-    }
-
-    private func tap() {
-        let next = state.next(.restart)
-        withAnimation(reduceMotion ? nil : .default) { set(next) }
-        CounterHaptics.buzz(buzzFor(marker: next.complete, vibration: true, quiet: false, quietMarkers: true))
-    }
-
-    private func set(_ new: PrayerCount) {
-        state = new
-        DailyCounts.save(key, new)
-    }
-}
-
-/** The counts of the hours' counters, kept for the day they were prayed on (prayerProgress.saveCount on Android). */
-enum DailyCounts {
-    private static func storageKey(_ key: String) -> String { "count.\(key)" }
-
-    static func load(_ key: String, today: CivilDate = CivilDate(), defaults: UserDefaults = .standard) -> PrayerCount? {
-        guard let value = defaults.string(forKey: storageKey(key)) else { return nil }
-        let parts = value.split(separator: "@", maxSplits: 1)
-        guard parts.count == 2, String(parts[0]) == today.description else { return nil }
-        return PrayerCount.decode(String(parts[1]))
-    }
-
-    static func save(_ key: String, _ count: PrayerCount, today: CivilDate = CivilDate(), defaults: UserDefaults = .standard) {
-        defaults.set("\(today.description)@\(count.encode())", forKey: storageKey(key))
     }
 }

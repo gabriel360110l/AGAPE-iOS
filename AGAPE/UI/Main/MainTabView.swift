@@ -76,8 +76,11 @@ private struct TabStack<Root: View>: View {
                 .overlay { if veilsClock { ClockVeil() } }
                 .tabBarVeil()
                 .translucentTabBar()
+                .softTopEdge()
                 // Every page stands on the same background as the tabs; some lay their own colour over it.
-                .navigationDestination(for: Route.self) { route in page(route).background(AmbientBackground()).tabBarVeil() }
+                .navigationDestination(for: Route.self) { route in
+                    page(route).background(AmbientBackground()).tabBarVeil().softTopEdge()
+                }
         }
     }
 

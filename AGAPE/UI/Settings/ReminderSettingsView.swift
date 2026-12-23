@@ -21,143 +21,146 @@ struct ReminderSettingsView: View {
         let dutch = lang == .dutch
         let book = model.content.prayerBook(model.tradition)
         Form {
-            Section {
-                Toggle(isOn: Binding(get: { s.prayerNotifications }, set: { on in
-                    Task { await Reminders.setHours(on, settings: s, content: model.content) }
-                })) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(theme.t("settings_notify_hours"))
-                        Text(theme.t("day_reminders_hint")).font(.footnote).foregroundStyle(c.inkMuted)
-                    }
-                }
-                Button {
-                    Task { await Reminders.sendTest(lang) }
-                    rang = true
-                } label: {
-                    Label(theme.t("day_test_bell"), systemImage: rang ? "bell.and.waves.left.and.right.fill" : "bell.and.waves.left.and.right")
-                }
-            } header: {
-                Text(theme.t("day_reminders"))
-            }
-
-            if let book {
+            Group {
                 Section {
-                    ForEach(book.hours) { hour in
-                        HourReminderRow(hour: hour)
+                    Toggle(isOn: Binding(get: { s.prayerNotifications }, set: { on in
+                        Task { await Reminders.setHours(on, settings: s, content: model.content) }
+                    })) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(theme.t("settings_notify_hours"))
+                            Text(theme.t("day_reminders_hint")).font(.footnote).foregroundStyle(c.inkMuted)
+                        }
+                    }
+                    Button {
+                        Task { await Reminders.sendTest(lang) }
+                        rang = true
+                    } label: {
+                        Label(theme.t("day_test_bell"), systemImage: rang ? "bell.and.waves.left.and.right.fill" : "bell.and.waves.left.and.right")
                     }
                 } header: {
-                    Text("\(theme.t("day_hours")) · \(book.book[lang])")
-                } footer: {
-                    Text(theme.t(s.sunTimes && s.place != nil ? "day_hours_sun_hint" : "day_hours_hint"))
+                    Text(theme.t("day_reminders"))
                 }
-            }
 
-            Section {
-                Toggle(isOn: Binding(get: { s.sunTimes }, set: { on in
-                    s.sunTimes = on
-                    if on && s.place == nil { choosePlace = true }
-                    Reminders.reschedule(settings: s, content: model.content)
-                })) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(theme.t("day_sun_toggle"))
-                        Text(theme.t("day_sun_hint")).font(.footnote).foregroundStyle(c.inkMuted)
+                if let book {
+                    Section {
+                        ForEach(book.hours) { hour in
+                            HourReminderRow(hour: hour)
+                        }
+                    } header: {
+                        Text("\(theme.t("day_hours")) · \(book.book[lang])")
+                    } footer: {
+                        Text(theme.t(s.sunTimes && s.place != nil ? "day_hours_sun_hint" : "day_hours_hint"))
                     }
                 }
-                if let place = s.place {
-                    Button { choosePlace = true } label: {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(place.label).foregroundStyle(c.ink)
-                                let sun = SunTimes.of(CivilDate(), latitude: place.latitude, longitude: place.longitude)
-                                Text(theme.t("day_sun_today", clock(sun.sunrise), clock(sun.sunset)))
-                                    .font(.footnote).foregroundStyle(c.inkMuted)
+
+                Section {
+                    Toggle(isOn: Binding(get: { s.sunTimes }, set: { on in
+                        s.sunTimes = on
+                        if on && s.place == nil { choosePlace = true }
+                        Reminders.reschedule(settings: s, content: model.content)
+                    })) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(theme.t("day_sun_toggle"))
+                            Text(theme.t("day_sun_hint")).font(.footnote).foregroundStyle(c.inkMuted)
+                        }
+                    }
+                    if let place = s.place {
+                        Button { choosePlace = true } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(place.label).foregroundStyle(c.ink)
+                                    let sun = SunTimes.of(CivilDate(), latitude: place.latitude, longitude: place.longitude)
+                                    Text(theme.t("day_sun_today", clock(sun.sunrise), clock(sun.sunset)))
+                                        .font(.footnote).foregroundStyle(c.inkMuted)
+                                }
+                                Spacer()
+                                Text(theme.t("day_place_change")).foregroundStyle(c.primary)
                             }
-                            Spacer()
-                            Text(theme.t("day_place_change")).foregroundStyle(c.primary)
+                        }
+                    } else if s.sunTimes {
+                        Button(theme.t("day_place_choose")) { choosePlace = true }
+                    }
+                } header: {
+                    Text(theme.t("day_sun"))
+                }
+
+                Section {
+                    let custom = CustomReminder.all(s)
+                    ForEach(custom) { r in
+                        Button { editing = r } label: {
+                            HStack {
+                                Text(r.label.isEmpty ? theme.t("moment_default") : r.label).foregroundStyle(c.ink)
+                                Spacer()
+                                Text(clockText(r.hour * 60 + r.minute)).monospacedDigit().foregroundStyle(c.primary)
+                            }
                         }
                     }
-                } else if s.sunTimes {
-                    Button(theme.t("day_place_choose")) { choosePlace = true }
+                    .onDelete { offsets in
+                        let ids = Set(offsets.map { custom[$0].id })
+                        s.customReminders = s.customReminders.filter { v in !ids.contains { v.hasPrefix($0 + "|") } }
+                        Reminders.reschedule(settings: s, content: model.content)
+                    }
+                    Button { adding = true } label: {
+                        Label(theme.t("day_moment_add"), systemImage: "plus")
+                    }
+                } header: {
+                    Text(theme.t("day_moments"))
+                } footer: {
+                    Text(theme.t("day_moments_hint"))
                 }
-            } header: {
-                Text(theme.t("day_sun"))
-            }
 
-            Section {
-                let custom = CustomReminder.all(s)
-                ForEach(custom) { r in
-                    Button { editing = r } label: {
-                        HStack {
-                            Text(r.label.isEmpty ? theme.t("moment_default") : r.label).foregroundStyle(c.ink)
-                            Spacer()
-                            Text(clockText(r.hour * 60 + r.minute)).monospacedDigit().foregroundStyle(c.primary)
+                Section {
+                    Toggle(isOn: Binding(get: { s.dailyVerse }, set: { on in Task { await setDaily(on) { s.dailyVerse = $0 } } })) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(dutch ? "Vers van de dag" : "Verse of the day")
+                            Text(dutch ? "Elke ochtend het vers van vandaag, helemaal uitgeschreven." : "Today's verse every morning, written out in full.")
+                                .font(.footnote).foregroundStyle(c.inkMuted)
+                        }
+                    }
+                    if s.dailyVerse {
+                        timePicker(dutch ? "Tijdstip" : "Time", minutes: s.verseMinutes) { s.verseMinutes = $0 }
+                    }
+                    Toggle(isOn: Binding(get: { s.streakReminder }, set: { on in Task { await setDaily(on) { s.streakReminder = $0 } } })) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(dutch ? "Reeks vasthouden" : "Keep your streak")
+                            Text(dutch ? "Een herinnering 's avonds, alleen op dagen dat je nog niet gelezen of gebeden hebt."
+                                 : "An evening reminder, only on days you have not read or prayed yet.")
+                                .font(.footnote).foregroundStyle(c.inkMuted)
+                        }
+                    }
+                    if s.streakReminder {
+                        timePicker(dutch ? "Tijdstip" : "Time", minutes: s.streakMinutes) { s.streakMinutes = $0 }
+                    }
+                } header: {
+                    Text(dutch ? "Elke dag" : "Every day")
+                }
+
+                Section {
+                    Toggle(isOn: Binding(get: { s.inactivityReminders }, set: { on in
+                        s.inactivityReminders = on
+                        Reminders.reschedule(settings: s, content: model.content)
+                    })) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(theme.t("settings_notify_inactive"))
+                            Text(theme.t("settings_notify_inactive_hint")).font(.footnote).foregroundStyle(c.inkMuted)
                         }
                     }
                 }
-                .onDelete { offsets in
-                    let ids = Set(offsets.map { custom[$0].id })
-                    s.customReminders = s.customReminders.filter { v in !ids.contains { v.hasPrefix($0 + "|") } }
-                    Reminders.reschedule(settings: s, content: model.content)
-                }
-                Button { adding = true } label: {
-                    Label(theme.t("day_moment_add"), systemImage: "plus")
-                }
-            } header: {
-                Text(theme.t("day_moments"))
-            } footer: {
-                Text(theme.t("day_moments_hint"))
-            }
 
-            Section {
-                Toggle(isOn: Binding(get: { s.dailyVerse }, set: { on in Task { await setDaily(on) { s.dailyVerse = $0 } } })) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(dutch ? "Vers van de dag" : "Verse of the day")
-                        Text(dutch ? "Elke ochtend het vers van vandaag, helemaal uitgeschreven." : "Today's verse every morning, written out in full.")
-                            .font(.footnote).foregroundStyle(c.inkMuted)
+                Section {
+                    toggle("day_pace_toggle", "day_pace_hint", Binding(get: { s.paceWait }, set: { s.paceWait = $0 }))
+                    toggle("day_vibrate_toggle", "day_vibrate_hint", Binding(get: { s.prayerVibration }, set: { s.prayerVibration = $0 }))
+                    if s.prayerVibration {
+                        toggle("day_quiet_markers_toggle", "day_quiet_markers_hint", Binding(get: { s.quietMarkers }, set: { s.quietMarkers = $0 }))
                     }
-                }
-                if s.dailyVerse {
-                    timePicker(dutch ? "Tijdstip" : "Time", minutes: s.verseMinutes) { s.verseMinutes = $0 }
-                }
-                Toggle(isOn: Binding(get: { s.streakReminder }, set: { on in Task { await setDaily(on) { s.streakReminder = $0 } } })) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(dutch ? "Reeks vasthouden" : "Keep your streak")
-                        Text(dutch ? "Een herinnering 's avonds, alleen op dagen dat u nog niet gelezen of gebeden hebt."
-                             : "An evening reminder, only on days you have not read or prayed yet.")
-                            .font(.footnote).foregroundStyle(c.inkMuted)
+                    if model.tradition == .catholic {
+                        toggle("day_fatima_toggle", "day_fatima_hint", Binding(get: { s.rosaryFatima }, set: { s.rosaryFatima = $0 }))
                     }
-                }
-                if s.streakReminder {
-                    timePicker(dutch ? "Tijdstip" : "Time", minutes: s.streakMinutes) { s.streakMinutes = $0 }
-                }
-            } header: {
-                Text(dutch ? "Elke dag" : "Every day")
-            }
-
-            Section {
-                Toggle(isOn: Binding(get: { s.inactivityReminders }, set: { on in
-                    s.inactivityReminders = on
-                    Reminders.reschedule(settings: s, content: model.content)
-                })) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(theme.t("settings_notify_inactive"))
-                        Text(theme.t("settings_notify_inactive_hint")).font(.footnote).foregroundStyle(c.inkMuted)
-                    }
+                } header: {
+                    Text(theme.t("day_beads"))
                 }
             }
-
-            Section {
-                toggle("day_pace_toggle", "day_pace_hint", Binding(get: { s.paceWait }, set: { s.paceWait = $0 }))
-                toggle("day_vibrate_toggle", "day_vibrate_hint", Binding(get: { s.prayerVibration }, set: { s.prayerVibration = $0 }))
-                if s.prayerVibration {
-                    toggle("day_quiet_markers_toggle", "day_quiet_markers_hint", Binding(get: { s.quietMarkers }, set: { s.quietMarkers = $0 }))
-                }
-                if model.tradition == .catholic {
-                    toggle("day_fatima_toggle", "day_fatima_hint", Binding(get: { s.rosaryFatima }, set: { s.rosaryFatima = $0 }))
-                }
-            } header: {
-                Text(theme.t("day_beads"))
-            }
+            .listRowBackground(c.surface)
         }
         .tint(c.primary)
         .scrollContentBackground(.hidden)
@@ -272,10 +275,14 @@ private struct CustomReminderSheet: View {
         let dutch = theme.language == .dutch
         NavigationStack {
             Form {
-                TextField(theme.t("day_moment_name"), text: $label)
-                DatePicker(dutch ? "Tijdstip" : "Time", selection: $time, displayedComponents: .hourAndMinute)
-                    .datePickerStyle(.wheel)
+                Group {
+                    TextField(theme.t("day_moment_name"), text: $label)
+                    DatePicker(dutch ? "Tijdstip" : "Time", selection: $time, displayedComponents: .hourAndMinute)
+                        .datePickerStyle(.wheel)
+                }
+                .listRowBackground(theme.colors.surface)
             }
+            .scrollContentBackground(.hidden)
             .tint(theme.colors.primary)
             .navigationTitle(theme.t(existing == nil ? "day_moment_add" : "day_moment"))
             .navigationBarTitleDisplayMode(.inline)
@@ -285,6 +292,7 @@ private struct CustomReminderSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .agapeSheetBackground()
         .onAppear {
             label = existing?.label ?? ""
             let h = existing?.hour ?? 8, m = existing?.minute ?? 0
@@ -347,12 +355,16 @@ private struct PlaceSheet: View {
                     }
                 }
                 .disabled(locating)
+                .listRowBackground(c.surface)
                 Section {
                     ForEach(Place.cities, id: \.label) { place in
                         Button { pick(place) } label: { Text(place.label).foregroundStyle(c.ink) }
                     }
                 }
+                .listRowBackground(c.surface)
             }
+            .scrollContentBackground(.hidden)
+            .background(AmbientBackground())
             .tint(c.primary)
             .navigationTitle(theme.t("day_place_choose"))
             .navigationBarTitleDisplayMode(.inline)

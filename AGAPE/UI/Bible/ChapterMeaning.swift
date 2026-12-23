@@ -80,6 +80,7 @@ struct ChapterMeaningView: View {
     @State private var meaning: ChapterMeaning?
     @State private var longOpen = false
     @State private var othersOpen = false
+    @State private var place = ScrollPosition()
 
     init(book: String, chapter: Int, start: MeaningPart = .short) {
         self.book = book
@@ -91,37 +92,35 @@ struct ChapterMeaningView: View {
 
     var body: some View {
         let c = theme.colors
-        ScrollViewReader { proxy in
-            ChurchPage(title: theme.t("meaning_title")) {
-                VStack(spacing: 0) {
-                    Text("\(model.content.bookName(book, lang)) \(chapter)").textRole(theme.type.headlineMedium).foregroundStyle(c.ink)
-                        .multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
-                    CrossDivider().padding(.vertical, 8)
-                    Picker(theme.t("meaning_parts"), selection: $part) {
-                        ForEach(MeaningPart.allCases, id: \.self) { Text(theme.t($0.tabKey)).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                    .accessibilityLabel(theme.t("meaning_parts"))
+        ChurchPage(title: theme.t("meaning_title"), large: false) {
+            VStack(spacing: 0) {
+                Text("\(model.content.bookName(book, lang)) \(chapter)").textRole(theme.type.headlineMedium).foregroundStyle(c.ink)
+                    .multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
+                CrossDivider().padding(.vertical, 8)
+                Picker(theme.t("meaning_parts"), selection: $part) {
+                    ForEach(MeaningPart.allCases, id: \.self) { Text(theme.t($0.tabKey)).tag($0) }
                 }
-                .frame(maxWidth: .infinity)
-                .id("top")
-
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(theme.t(part.titleKey)).textRole(theme.type.titleMedium).foregroundStyle(c.accentText)
-                        .accessibilityAddTraits(.isHeader)
-                    if let meaning { shown(meaning) }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                // Below the parts, never inside one: how the other Churches read this chapter, folded shut and under
-                // their own names, so the three parts above stay the reader's own Church only.
-                if let meaning, !meaning.others.isEmpty { otherChurches(meaning.others) }
+                .pickerStyle(.segmented)
+                .accessibilityLabel(theme.t("meaning_parts"))
             }
-            // A new part starts at its top; coming back to this page from a cross-reference keeps the place.
-            .onChange(of: part) { _, _ in proxy.scrollTo("top", anchor: .top) }
-            // The colour of the chapter it belongs to.
-            .background(c.background.ignoresSafeArea())
+            .frame(maxWidth: .infinity)
+
+            VStack(alignment: .leading, spacing: 12) {
+                Text(theme.t(part.titleKey)).textRole(theme.type.titleMedium).foregroundStyle(c.accentText)
+                    .accessibilityAddTraits(.isHeader)
+                if let meaning { shown(meaning) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            // Below the parts, never inside one: how the other Churches read this chapter, folded shut and under
+            // their own names, so the three parts above stay the reader's own Church only.
+            if let meaning, !meaning.others.isEmpty { otherChurches(meaning.others) }
         }
+        // A new part starts at its top; coming back to this page from a cross-reference keeps the place.
+        .scrollPosition($place)
+        .onChange(of: part) { _, _ in place.scrollTo(edge: .top) }
+        // The colour of the chapter it belongs to.
+        .background(c.background.ignoresSafeArea())
         .task(id: "\(book).\(chapter).\(lang.tag).\(model.tradition.rawValue)") {
             // Start empty on every new key, so a switch of Church never shows the previous Church's reading meanwhile.
             meaning = nil

@@ -30,9 +30,10 @@ struct StrugglesView: View {
     var body: some View {
         let c = theme.colors
         let all = model.content.struggles
-        ChurchPage {
+        ChurchPage(title: theme.t("struggles_title")) {
             Text(theme.t("struggles_title")).textRole(theme.type.displaySmall).foregroundStyle(c.ink)
                 .fixedSize(horizontal: false, vertical: true)
+                .largeTitle()
             Text(theme.t("struggles_intro")).textRole(theme.type.bodyLarge).foregroundStyle(c.inkMuted)
                 .fixedSize(horizontal: false, vertical: true)
             Kicker(theme.t("struggles_sins")).padding(.top, 8)
@@ -103,10 +104,10 @@ struct StruggleView: View {
         let c = theme.colors
         let lang = theme.language
         if let struggle = model.content.struggle(struggleId) {
-            ChurchPage {
+            ChurchPage(title: struggle.title[lang]) {
                 VStack(alignment: .leading, spacing: 8) {
                     Kicker(theme.t(struggle.kind == .SIN ? "struggle_sin" : "struggle_other"))
-                    Text(struggle.title[lang]).textRole(theme.type.displaySmall).foregroundStyle(c.ink)
+                    Text(struggle.title[lang]).textRole(theme.type.displaySmall).foregroundStyle(c.ink).largeTitle()
                     Text(struggle.summary[lang]).textRole(theme.type.titleMedium).foregroundStyle(c.inkMuted)
                 }
                 .fixedSize(horizontal: false, vertical: true)

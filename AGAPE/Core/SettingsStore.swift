@@ -44,6 +44,8 @@ final class SettingsStore {
     var prayerVibration: Bool { didSet { defaults.set(prayerVibration, forKey: "prayer_vibration") } }
     /** The Fatima prayer after the Glory Be of every decade of the Rosary. */
     var rosaryFatima: Bool { didSet { defaults.set(rosaryFatima, forKey: "rosary_fatima") } }
+    /** After how many knots the prayer rope has a larger one, felt as a double pulse; 0 for none. */
+    var ropeMarkers: Int { didSet { defaults.set(ropeMarkers, forKey: "rope_markers") } }
     /** The prayer rope as a bare counter, without the prayer text. */
     var ropeCounterOnly: Bool { didSet { defaults.set(ropeCounterOnly, forKey: "rope_counter_only") } }
     /** Switches an hour of the Agpeya to its short version without explaining it first. */
@@ -98,6 +100,8 @@ final class SettingsStore {
         paceWait = defaults.bool(forKey: "pace_wait")
         prayerVibration = defaults.object(forKey: "prayer_vibration") as? Bool ?? true
         rosaryFatima = defaults.object(forKey: "rosary_fatima") as? Bool ?? true
+        // Earlier builds kept this one under another name.
+        ropeMarkers = (defaults.object(forKey: "rope_markers") ?? defaults.object(forKey: "rope.markers")) as? Int ?? 10
         ropeCounterOnly = defaults.bool(forKey: "rope_counter_only")
         hideShortPrayerNotice = defaults.bool(forKey: "hide_short_prayer_notice")
         sunTimes = defaults.bool(forKey: "sun_times")

@@ -39,6 +39,17 @@ final class PrayerHoursTests: XCTestCase {
         XCTAssertNil(content.shortHour(.catholic, "vespers"))
     }
 
+    func testAPsalmWithoutADutchTextOfItsOwnIsNotCalledEnglish() throws {
+        func section(_ kind: String, nl: String) throws -> PrayerSection {
+            try JSONDecoder().decode(PrayerSection.self, from: Data(#"{"kind":"\#(kind)","body":{"en":["Amen."],"nl":[\#(nl)]}}"#.utf8))
+        }
+        XCTAssertTrue(try section("text", nl: "").onlyInEnglish)
+        XCTAssertTrue(try section("rubric", nl: "").onlyInEnglish)
+        XCTAssertFalse(try section("text", nl: "\"Amen.\"").onlyInEnglish)
+        // That one is read from the Dutch Bible.
+        XCTAssertFalse(try section("scripture", nl: "").onlyInEnglish)
+    }
+
     func testTheRopeRunsAnticlockwiseFromTheCross() {
         XCTAssertEqual(RopeGeometry.startDegrees, 90)
         XCTAssertEqual(RopeGeometry.sweep(0, 33), 0, accuracy: 0.001)

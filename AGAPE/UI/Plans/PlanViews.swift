@@ -373,8 +373,7 @@ struct PlanView: View {
                 }
                 .padding(.bottom, 24)
             }
-            .navigationTitle(plan.title[lang])
-            .navigationBarTitleDisplayMode(.inline)
+            .titleInBar(plan.title[lang])
             .toolbar(.visible, for: .navigationBar)
             .alert(theme.t("plan_stop_title"), isPresented: $confirmStop) {
                 Button(theme.t("plan_stop"), role: .destructive) { model.progress.stopPlan(planId) }
@@ -399,7 +398,7 @@ private struct PlanHeader: View {
                 Spacer()
                 Kicker(theme.t(plan.category.nameKey), color: onCover.opacity(0.85))
                 Text(plan.title[lang]).textRole(theme.type.headlineLarge).foregroundStyle(onCover)
-                    .accessibilityAddTraits(.isHeader)
+                    .largeTitle()
                 HStack(spacing: 8) {
                     CoverBadge(text: theme.t("plan_length", length))
                     if plan.locked { CoverBadge(text: theme.t("plans_badge_quiz"), systemImage: "lock.fill") }

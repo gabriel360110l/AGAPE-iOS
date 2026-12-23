@@ -119,7 +119,7 @@ private struct GlassButton: ViewModifier {
 extension View {
     /** Sheets: the system's Liquid Glass on iOS 26; the style's surface, softly frosted, before that; solid with glass off. */
     func agapeSheetBackground() -> some View {
-        modifier(SheetSurface())
+        modifier(SheetSurface()).softTopEdge()
     }
 }
 

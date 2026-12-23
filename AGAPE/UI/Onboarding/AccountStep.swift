@@ -125,17 +125,15 @@ struct AccountStep: View {
         }
         .scrollDismissesKeyboard(.interactively)
         // Always in view on the first launch; out of the way while typing.
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if let onWithoutAccount, focus == nil { withoutAccount(onWithoutAccount) }
-        }
+        .footBar(side: 24, shown: onWithoutAccount != nil && focus == nil) { withoutAccount }
     }
 
-    private func withoutAccount(_ action: @escaping () -> Void) -> some View {
+    private var withoutAccount: some View {
         let c = theme.colors
         return VStack(alignment: .leading, spacing: 10) {
             Text(theme.t("auth_without_hint")).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
                 .fixedSize(horizontal: false, vertical: true)
-            Button(action: action) {
+            Button { onWithoutAccount?() } label: {
                 Text(theme.t("auth_without_account")).textRole(theme.type.labelLarge).foregroundStyle(c.ink)
                     .frame(maxWidth: .infinity).frame(height: 50)
                     .agapeGlass(.surface, in: Capsule(), interactive: true)
@@ -143,9 +141,6 @@ struct AccountStep: View {
             .buttonStyle(PressableStyle())
             .disabled(busy)
         }
-        .padding(.horizontal, 24).padding(.vertical, 12)
-        .background { c.surfaceSunken.ignoresSafeArea(edges: .bottom) }
-        .overlay(alignment: .top) { Hairline() }
     }
 
     private var devNotice: String {

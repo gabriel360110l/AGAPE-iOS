@@ -279,12 +279,12 @@ enum Reminders {
             if offset == 0 && streak > 0 {
                 note.title = lang == .dutch ? "🔥 \(streak) dagen op rij" : "🔥 \(streak) days in a row"
                 note.body = lang == .dutch
-                    ? "Lees vandaag nog een hoofdstuk of bid een getijde, dan blijft uw reeks staan."
+                    ? "Lees vandaag nog een hoofdstuk of bid een getijde, dan blijft je reeks staan."
                     : "Read a chapter or pray an hour today to keep your streak."
             } else {
                 note.title = lang == .dutch ? "Nog een moment voor God vandaag?" : "A moment with God today?"
                 note.body = lang == .dutch
-                    ? "Eén hoofdstuk of één getijde is genoeg om uw reeks door te zetten."
+                    ? "Eén hoofdstuk of één getijde is genoeg om je reeks door te zetten."
                     : "One chapter or one hour of prayer is enough to carry your streak on."
             }
             note.sound = .default
@@ -350,10 +350,8 @@ enum Reminders {
         ringBell()
         guard await requestPermission() else { return }
         let note = UNMutableNotificationContent()
-        note.title = language == .dutch ? "☦ Gebedsherinnering" : "☦ Prayer Reminder"
-        note.body = language == .dutch
-            ? "De kerkklok luidt: een stil moment voor uw dagelijks gebed in AGAPE."
-            : "The church bell rings: a quiet moment for your daily prayer in AGAPE."
+        note.title = L("notif_test_title", language)
+        note.body = L("notif_test_text", language)
         note.sound = bell
         note.userInfo = ["link": "agape://home"]
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 3, repeats: false)

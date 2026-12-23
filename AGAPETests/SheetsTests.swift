@@ -73,8 +73,7 @@ final class SheetsTests: XCTestCase {
     private func look(at stage: Stage, _ name: String) async throws {
         let seen = await stage.wait({ stage.edges() }, until: { $0 > Stage.something })
         XCTAssertGreaterThan(seen, Stage.something, "\(name) stays empty")
-        // What fades or slides in has come to rest.
-        try await Task.sleep(for: .milliseconds(700))
+        await stage.rest()
         stage.picture(name)
     }
 

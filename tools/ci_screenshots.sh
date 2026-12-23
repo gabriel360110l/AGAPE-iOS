@@ -67,7 +67,7 @@ DARK=(-theme_mode DARK)
 shot splash 14 "${EO[@]}" -agape_hold_splash_ms 260
 shot splash-done 6 "${EO[@]}" -agape_hold_splash_ms 519
 shot opening-first 6 -opening_seen "<false/>" -welcome_seen "<false/>" -agape_hold_opening_ms 1600
-shot opening-replay 6 "${OO[@]}" -opening_replay "<true/>" -agape_hold_opening_ms 1500
+shot opening-replay 9 "${OO[@]}" -opening_replay "<true/>" -agape_hold_opening_ms 1500
 start account 7 "${EO[@]}" -last_place none -account_step_done "<false/>"
 
 # Home, the calendar and search.
@@ -103,6 +103,9 @@ page struggles prayer '[{"struggles":{}}]' "${EO[@]}"
 page struggles-dark prayer '[{"struggles":{}}]' "${CA[@]}" "${DARK[@]}" -agape_page_at 1
 page struggle prayer '[{"struggles":{}},{"struggle":{"_0":"depression"}}]' "${EO[@]}"
 shot hour-full 7 "${OO[@]}" -agape_open_link agape://prayer/vespers
+shot hour-counter 7 "${EO[@]}" -agape_open_link agape://prayer/third -agape_page_at 0.81
+page rosary prayer '[{"hour":{"_0":"rosary"}}]' "${CA[@]}" -agape_rosary_step 20
+page chotki-dark prayer '[{"chotki":{}}]' "${EO[@]}" "${DARK[@]}"
 
 # Reading plans.
 page plan home '[{"plans":{}},{"plan":{"_0":"bible-1y"}}]' "${EO[@]}"
@@ -110,7 +113,7 @@ page plan home '[{"plans":{}},{"plan":{"_0":"bible-1y"}}]' "${EO[@]}"
 # The reader, what a chapter means, and closing the app in a chapter and opening it again: the same verse on top,
 # nothing lit.
 shot reader-open 7 "${EO[@]}" -agape_open_link agape://bible/GEN/1
-shot reader-folded 7 "${EO[@]}" -agape_open_link "agape://bible/GEN/1?verse=12" -agape_reader_folded YES
+shot reader-folded 10 "${EO[@]}" -agape_open_link "agape://bible/GEN/1?verse=12" -agape_reader_folded YES
 shot reader-end 7 "${EO[@]}" -agape_open_link "agape://bible/PSA/117?verse=2"
 page meaning bible '[{"reader":{"book":"GEN","chapter":1,"verse":0,"at":0}},{"meaning":{"book":"GEN","chapter":1,"part":0}}]' "${EO[@]}"
 page meaning-fathers bible '[{"meaning":{"book":"JHN","chapter":1,"part":1}}]' "${OO[@]}" "${DARK[@]}"

@@ -115,6 +115,7 @@ struct ActivityView: View {
                             Text(a.title).textRole(theme.type.bodyLarge).foregroundStyle(c.ink)
                             Text(theme.t(Self.labelKey(a.type))).textRole(theme.type.labelSmall).foregroundStyle(c.inkMuted)
                         }
+                        .listRowBackground(c.surface)
                     }
                 } header: {
                     Text(dayTitle(group.id))
@@ -294,6 +295,7 @@ struct SavedView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .listRowBackground(c.surface)
     }
 }
 

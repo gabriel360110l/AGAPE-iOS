@@ -62,7 +62,7 @@ struct OnboardingView: View {
 
 // MARK: - Shared layout
 
-/** A step: kicker, title, subtitle, content, and the main button fixed at the foot on glass. */
+/** A step: kicker, title, subtitle, content, and the main button fixed at the foot. */
 private struct StepScaffold<Content: View>: View {
     @Environment(\.agape) private var theme
     let stepNumber: Int?
@@ -86,10 +86,7 @@ private struct StepScaffold<Content: View>: View {
             }
             .padding(.horizontal, 24).padding(.top, 60).padding(.bottom, 24)
         }
-        .safeAreaInset(edge: .bottom) {
-            PrimaryButton(title: primary, enabled: primaryEnabled, action: onPrimary)
-                .padding(.horizontal, 24).padding(.vertical, 12)
-        }
+        .footBar(side: 24) { PrimaryButton(title: primary, enabled: primaryEnabled, action: onPrimary) }
     }
 }
 
@@ -196,9 +193,7 @@ private struct WelcomeStep: View {
                 .padding(.horizontal, 32)
             }
         }
-        .safeAreaInset(edge: .bottom) {
-            PrimaryButton(title: theme.t("welcome_begin"), action: onContinue).padding(.horizontal, 24).padding(.vertical, 12)
-        }
+        .footBar(side: 24) { PrimaryButton(title: theme.t("welcome_begin"), action: onContinue) }
     }
 }
 
