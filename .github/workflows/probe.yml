@@ -1,4 +1,4 @@
-# TEMPORARY: why the app stays on its logo in the first minutes after the simulator has started. To be removed.
+# TEMPORARY: does the start of the app wait for the system's services? To be removed.
 name: Probe
 
 on:
@@ -10,7 +10,7 @@ concurrency:
 
 jobs:
   probe:
-    name: Why the logo stays (iOS 27)
+    name: What the start waits for (iOS 27)
     runs-on: xcode-27
     timeout-minutes: 40
     steps:
