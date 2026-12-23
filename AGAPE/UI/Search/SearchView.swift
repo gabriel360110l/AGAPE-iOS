@@ -49,8 +49,8 @@ struct SearchView: View {
             // Let the user finish typing; a newer query cancels this one and takes over the progress bar.
             try? await Task.sleep(for: .milliseconds(250))
             guard !Task.isCancelled else { return }
-            let result = await SearchEngine.run(model, query: q, language: theme.language, tradition: model.tradition,
-                                                scope: scope, wholeWord: wholeWord)
+            let result = await SearchEngine.run(model.content, model.bible, query: q, language: theme.language,
+                                                tradition: model.tradition, scope: scope, wholeWord: wholeWord)
             guard !Task.isCancelled else { return }
             hits = result
             found = q

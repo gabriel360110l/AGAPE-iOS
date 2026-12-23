@@ -146,9 +146,8 @@ actor SearchIndex {
 enum SearchEngine {
     private static let index = SearchIndex()
 
-    static func run(_ model: AppModel, query q: String, language lang: AppLanguage, tradition: Tradition,
-                    scope: BibleScope = .whole, wholeWord: Bool = false) async -> [SearchHit] {
-        let content = model.content
+    static func run(_ content: ContentRepository, _ bible: BibleRepository, query q: String, language lang: AppLanguage,
+                    tradition: Tradition, scope: BibleScope = .whole, wholeWord: Bool = false) async -> [SearchHit] {
         var out: [SearchHit] = []
         let canon = content.canon(tradition, lang)
         // Whole word: the query may not run on into letters or digits on either side.
@@ -177,8 +176,8 @@ enum SearchEngine {
             let order = BookMatch.gospels + canon.map(\.id).filter { !BookMatch.gospels.contains($0) }
             // Catholics have no Psalm 151, although the database holds it.
             let lastChapter = Dictionary(canon.map { ($0.id, $0.chapterCount(lang)) }, uniquingKeysWith: { a, _ in a })
-            let candidates = await model.bible.searchVerses(q, lang, order: order, limit: wholeWord ? 1000 : 300,
-                                                            books: scope == .whole ? nil : books)
+            let candidates = await bible.searchVerses(q, lang, order: order, limit: wholeWord ? 1000 : 300,
+                                                      books: scope == .whole ? nil : books)
                 .filter { $0.chapter <= (lastChapter[$0.book] ?? .max) }
             for v in candidates.filter({ matches(fold($0.text)) }).prefix(200) {
                 out.append(SearchHit(kind: .bible, title: content.passageLabel(Passage(v.book, v.chapter, v.verse), lang), subtitle: v.text,
@@ -193,7 +192,7 @@ enum SearchEngine {
         if q.count >= 3 {
             // The tradition filter runs after the query, so fetch more and keep the first 30 this Church sees.
             let filters = content.traditionFilters
-            let found = await model.bible.searchQuotes(q, limit: 120)
+            let found = await bible.searchQuotes(q, limit: 120)
                 .filter { TraditionView.sees(filters, $0, tradition) }
                 .filter { scope == .whole || books.contains($0.book) }
             for f in found.prefix(30) {
