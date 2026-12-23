@@ -109,8 +109,9 @@ struct RootView: View {
         .task { await reveal() }
         // The widgets follow the Church, language and style of the app when the App Group is set up.
         .task(id: "\(s.currentTradition.rawValue)|\(s.language.rawValue)|\(s.currentStyle.rawValue)") {
-            WidgetShare.save(tradition: s.currentTradition, language: s.language, style: s.currentStyle)
-            WidgetCenter.shared.reloadAllTimelines()
+            guard WidgetShare.save(tradition: s.currentTradition, language: s.language, style: s.currentStyle) else { return }
+            // Off the main thread: it can wait on the system's widget service, and the first screen must not.
+            DispatchQueue.global(qos: .utility).async { WidgetCenter.shared.reloadAllTimelines() }
         }
         .onChange(of: s.tradition) { old, new in
             // The first Church picked during onboarding: Home is prepared for it while the rest of onboarding runs.

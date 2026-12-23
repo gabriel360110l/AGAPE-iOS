@@ -100,6 +100,18 @@ enum Reminders {
     static let bellFile = "church_bell.wav"
     private static var bellPlayer: AVAudioPlayer?
 
+    /**
+     * Everything for the system's notification service goes through here, in order and off the main thread: some of its
+     * calls only return once that service has time, and a page, the first one above all, must never wait for that.
+     */
+    private static let outbox = DispatchQueue(label: "agape.reminders", qos: .utility)
+
+    private static func tell(_ work: @escaping @Sendable (UNUserNotificationCenter) -> Void) {
+        outbox.async { work(UNUserNotificationCenter.current()) }
+    }
+
+    private static func add(_ request: UNNotificationRequest) { tell { $0.add(request) } }
+
     /** Asks for permission once; returns whether notifications may be shown. */
     static func requestPermission() async -> Bool {
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
@@ -136,8 +148,7 @@ enum Reminders {
             }
             return
         }
-        let center = UNUserNotificationCenter.current()
-        center.removeAllPendingNotificationRequests()
+        tell { $0.removeAllPendingNotificationRequests() }
         generation += 1
         let run = generation
         if settings.streakReminder { scheduleStreak(settings: settings) }
@@ -165,11 +176,11 @@ enum Reminders {
                         guard let fire = Calendar.current.date(bySettingHour: t / 60, minute: t % 60, second: 0, of: day.date), fire > now else { continue }
                         let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
                         let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
-                        center.add(UNNotificationRequest(identifier: hourPrefix + hour.id + "." + day.description, content: note, trigger: trigger))
+                        add(UNNotificationRequest(identifier: hourPrefix + hour.id + "." + day.description, content: note, trigger: trigger))
                     }
                 } else {
                     let trigger = UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: reminder.hour, minute: reminder.minute), repeats: true)
-                    center.add(UNNotificationRequest(identifier: hourPrefix + hour.id, content: note, trigger: trigger))
+                    add(UNNotificationRequest(identifier: hourPrefix + hour.id, content: note, trigger: trigger))
                 }
             }
         }
@@ -187,7 +198,7 @@ enum Reminders {
                 note.sound = bell
                 note.userInfo = ["link": "agape://home"]
                 let trigger = UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: reminder.hour, minute: reminder.minute), repeats: true)
-                center.add(UNNotificationRequest(identifier: customPrefix + reminder.id, content: note, trigger: trigger))
+                add(UNNotificationRequest(identifier: customPrefix + reminder.id, content: note, trigger: trigger))
             }
         }
         scheduleInvitations(settings: settings, content: content)
@@ -199,14 +210,14 @@ enum Reminders {
      * app opens and only ever arrives after an absence.
      */
     static func scheduleInvitations(settings: SettingsStore, content: ContentRepository) {
-        let center = UNUserNotificationCenter.current()
         let defaults = UserDefaults.standard
         let now = Date()
         let calendar = Calendar.current
         let earlier = (defaults.array(forKey: plannedKey) as? [Double] ?? []).map { Date(timeIntervalSince1970: $0) }
         // What was planned for earlier today has gone out.
         let sentToday = earlier.filter { $0 <= now && calendar.isDate($0, inSameDayAs: now) }
-        center.removePendingNotificationRequests(withIdentifiers: [inactiveId] + (0..<5).map { oldJourneyPrefix + "\($0)" })
+        let old = [inactiveId] + (0..<5).map { oldJourneyPrefix + "\($0)" }
+        tell { $0.removePendingNotificationRequests(withIdentifiers: old) }
         let lang = settings.language
         var planned = sentToday
         if let at = DailyInvitation.plan(now: now, calendar: calendar, lastOpened: now, sentToday: !sentToday.isEmpty,
@@ -216,7 +227,7 @@ enum Reminders {
             note.body = L("notif_inactive_text", lang)
             note.userInfo = ["link": "agape://home"]
             let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: at)
-            center.add(UNNotificationRequest(identifier: inactiveId, content: note, trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)))
+            add(UNNotificationRequest(identifier: inactiveId, content: note, trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)))
             planned.append(at)
         }
         defaults.set(planned.map(\.timeIntervalSince1970), forKey: plannedKey)
@@ -248,14 +259,14 @@ enum Reminders {
         }
         // A newer reschedule has started meanwhile and will add its own.
         guard run == generation else { return }
-        for request in requests { try? await UNUserNotificationCenter.current().add(request) }
+        for request in requests { add(request) }
     }
 
     /** Replaces only the streak nudges, for when the app goes to the background after a day's reading or prayer. */
     static func refreshStreak(settings: SettingsStore) {
         let today = CivilDate()
         let ids = (0..<streakDays).map { streakPrefix + today.plusDays($0).description }
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids)
+        tell { $0.removePendingNotificationRequests(withIdentifiers: ids) }
         if settings.streakReminder { scheduleStreak(settings: settings) }
     }
 
@@ -291,7 +302,7 @@ enum Reminders {
             note.userInfo = ["link": "agape://home"]
             let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
             let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
-            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: streakPrefix + day.description, content: note, trigger: trigger))
+            add(UNNotificationRequest(identifier: streakPrefix + day.description, content: note, trigger: trigger))
         }
     }
 
@@ -300,9 +311,10 @@ enum Reminders {
      * off once the plan is paused (another plan started), finished or stopped. As Notifications.syncPlanReminder on Android.
      */
     static func syncPlanReminder(settings: SettingsStore, content: ContentRepository) {
-        let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: [PlanReminder.identifier])
-        center.removeDeliveredNotifications(withIdentifiers: [PlanReminder.identifier])
+        tell { center in
+            center.removePendingNotificationRequests(withIdentifiers: [PlanReminder.identifier])
+            center.removeDeliveredNotifications(withIdentifiers: [PlanReminder.identifier])
+        }
         schedulePlan(settings: settings, content: content)
     }
 
@@ -324,7 +336,7 @@ enum Reminders {
         note.userInfo = ["link": PlanReminder.deepLink(planId)]
         let minutes = settings.planReminderMinutes
         let trigger = UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: minutes / 60, minute: minutes % 60), repeats: true)
-        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: PlanReminder.identifier, content: note, trigger: trigger))
+        add(UNNotificationRequest(identifier: PlanReminder.identifier, content: note, trigger: trigger))
     }
 
     private static var bell: UNNotificationSound { UNNotificationSound(named: UNNotificationSoundName(bellFile)) }

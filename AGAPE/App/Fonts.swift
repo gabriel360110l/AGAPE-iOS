@@ -34,9 +34,9 @@ enum Fonts {
         CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
     }
 
-    /** Registers the families not asked for yet, off the main thread. */
+    /** Registers the families not asked for yet, off the main thread and off the few threads that all tasks share. */
     static func registerRestInBackground() {
-        Task.detached(priority: .utility) {
+        DispatchQueue.global(qos: .utility).async {
             for font in [AgapeFont.sourceSans, .literata, .cormorant, .ebGaramond, .cinzel, .lora] { Fonts.ensure(font) }
         }
     }

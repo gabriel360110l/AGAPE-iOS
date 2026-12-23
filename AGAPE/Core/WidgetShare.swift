@@ -10,10 +10,13 @@ enum WidgetShare {
 
     private static var defaults: UserDefaults? { UserDefaults(suiteName: suite) }
 
-    static func save(tradition: Tradition, language: AppLanguage, style: VisualStyle) {
-        defaults?.set(tradition.rawValue, forKey: "tradition")
-        defaults?.set(language.rawValue, forKey: "language")
-        defaults?.set(style.rawValue, forKey: "style")
+    /** Keeps the choices for the widgets. True when one of them is new, so the widgets have to be drawn again. */
+    static func save(tradition: Tradition, language: AppLanguage, style: VisualStyle) -> Bool {
+        guard let defaults else { return false }
+        let choices = ["tradition": tradition.rawValue, "language": language.rawValue, "style": style.rawValue]
+        guard choices.contains(where: { defaults.string(forKey: $0.key) != $0.value }) else { return false }
+        for (key, value) in choices { defaults.set(value, forKey: key) }
+        return true
     }
 
     static var tradition: Tradition? { defaults?.string(forKey: "tradition").flatMap(Tradition.init(rawValue:)) }
