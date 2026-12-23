@@ -209,7 +209,7 @@ private struct WelcomeStep: View {
             .padding(16)
             ScrollView {
                 VStack(spacing: 0) {
-                    LogoBadge(size: 84).padding(.top, 32)
+                    LogoBadge(size: 84)
                     Text("AGAPE")
                         .font(theme.type.display.font(size: 44 * (theme.style == .navyCream ? 1.12 : 1), weight: 600))
                         .tracking(10)
@@ -230,8 +230,10 @@ private struct WelcomeStep: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 28)
                 }
-                .padding(.horizontal, 32)
+                .padding(.horizontal, 32).padding(.vertical, 16)
             }
+            // In the middle of the room there is, as on Android; it scrolls when the letters are too large for that.
+            .defaultScrollAnchor(.center, for: .alignment)
         }
         .footBar(side: 24) { PrimaryButton(title: theme.t("welcome_begin"), action: onContinue) }
     }
@@ -263,7 +265,7 @@ private struct TermsStep: View {
         StepScaffold(stepNumber: nil, title: theme.t("terms_title"), subtitle: theme.t("terms_subtitle"),
                      primary: theme.t("terms_accept_continue"), primaryEnabled: checked, onPrimary: onAccept) {
             VStack(alignment: .leading, spacing: 12) {
-                AgapeCard {
+                AgapeCard(tonal: true) {
                     VStack(alignment: .leading, spacing: 10) {
                         ForEach(["terms_point_1", "terms_point_2", "terms_point_3", "terms_point_4"], id: \.self) { key in
                             HStack(alignment: .firstTextBaseline, spacing: 10) {
