@@ -159,10 +159,12 @@ start reader-left 7 "${ACCOUNT[@]}" "${EO[@]}" -agape_open_link "agape://bible/J
 start reader-again 5 "${ACCOUNT[@]}" "${EO[@]}"
 
 # With "Reduce Transparency" on, iOS 26 leaves the strip of a hidden tab bar lying over the page (TabBarStrip in
-# MainTabView.swift): a page without the tabs, the reader, and the tabs again once the page is closed.
+# MainTabView.swift): a page without the tabs that was still open, one opened from Home, the reader, and the tabs again
+# once the page is closed.
 SOLID=(spawn "$SIM" defaults write com.apple.Accessibility EnhancedBackgroundContrastEnabled -bool)
 xcrun simctl "${SOLID[@]}" true
 page solid-page bible '[{"council":{"_0":"nicaea-1"}}]' "${EO[@]}"
+shot solid-pushed 6 "${EO[@]}" -agape_open_link agape://rope -agape_open_link_delay 3
 shot solid-reader 5 "${EO[@]}" -agape_open_link agape://bible/GEN/1
 page solid-back home '[{"councils":{}}]' "${EO[@]}" -agape_open_link agape://home -agape_open_link_delay 3
 xcrun simctl "${SOLID[@]}" false

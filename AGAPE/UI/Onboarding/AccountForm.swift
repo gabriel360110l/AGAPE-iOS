@@ -81,15 +81,7 @@ struct AccountForm: View {
         let c = theme.colors
         ScrollView {
             VStack(spacing: 0) {
-                if showStep {
-                    Kicker(theme.t("onboarding_step", 3, 4)).frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 16)
-                }
-                Ornament(width: 140)
-                Text(theme.t(step.titleKey))
-                    .textRole(theme.type.headlineLarge).foregroundStyle(c.ink).multilineTextAlignment(.center).padding(.top, 16)
-                Text(step.asksCode ? theme.t("auth_code_subtitle", email.trimmingCharacters(in: .whitespacesAndNewlines)) : theme.t("auth_subtitle"))
-                    .textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
-                    .multilineTextAlignment(.center).padding(.top, 8)
+                heading
                 if !model.auth.isConfigured {
                     AgapeCard {
                         Text(devNotice).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
@@ -104,8 +96,14 @@ struct AccountForm: View {
                 if !step.asksCode { otherWays }
                 Button(theme.t(otherStepKey)) { if !busy { go(step == .signIn ? .create : .signIn) } }
                     .quietButton().padding(.top, 16)
+                // On Android this stands with the button at the foot; here that would hide the button of Apple.
+                if onWithoutAccount != nil {
+                    Text(theme.t("auth_without_hint")).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 24)
+                }
             }
-            .padding(.horizontal, 24).padding(.top, showStep ? 60 : 24).padding(.bottom, 24)
+            .padding(.horizontal, 24).padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.interactively)
         // Always in view on the first launch; out of the way while typing.
@@ -124,6 +122,23 @@ struct AccountForm: View {
     }
 
     // MARK: Parts
+
+    /** On the first launch as at every other step, else with an ornament over it. */
+    @ViewBuilder
+    private var heading: some View {
+        let title = theme.t(step.titleKey)
+        let subtitle = step.asksCode
+            ? theme.t("auth_code_subtitle", email.trimmingCharacters(in: .whitespacesAndNewlines)) : theme.t("auth_subtitle")
+        if showStep {
+            StepHeading(step: 3, title: title, subtitle: subtitle)
+        } else {
+            Ornament(width: 140).padding(.top, 24)
+            Text(title).textRole(theme.type.headlineLarge).foregroundStyle(theme.colors.ink)
+                .multilineTextAlignment(.center).accessibilityAddTraits(.isHeader).padding(.top, 16)
+            Text(subtitle).textRole(theme.type.bodyMedium).foregroundStyle(theme.colors.inkMuted)
+                .multilineTextAlignment(.center).padding(.top, 8)
+        }
+    }
 
     private var otherStepKey: String {
         switch step {
@@ -255,18 +270,13 @@ struct AccountForm: View {
     }
 
     private var withoutAccount: some View {
-        let c = theme.colors
-        return VStack(alignment: .leading, spacing: 10) {
-            Text(theme.t("auth_without_hint")).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
-                .fixedSize(horizontal: false, vertical: true)
-            Button { onWithoutAccount?() } label: {
-                Text(theme.t("auth_without_account")).textRole(theme.type.labelLarge).foregroundStyle(c.ink)
-                    .frame(maxWidth: .infinity).frame(height: 50)
-                    .agapeGlass(.surface, in: Capsule(), interactive: true)
-            }
-            .buttonStyle(PressableStyle())
-            .disabled(busy)
+        Button { onWithoutAccount?() } label: {
+            Text(theme.t("auth_without_account")).textRole(theme.type.labelLarge).foregroundStyle(theme.colors.ink)
+                .frame(maxWidth: .infinity).frame(height: 50)
+                .agapeGlass(.surface, in: Capsule(), interactive: true)
         }
+        .buttonStyle(PressableStyle())
+        .disabled(busy)
     }
 
     private var devNotice: String {

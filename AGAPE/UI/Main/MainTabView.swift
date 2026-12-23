@@ -184,7 +184,7 @@ private struct HiddenTabBar: ViewModifier {
 /**
  * iOS 26 with "Reduce Transparency" switched on: the tab bar goes, but its solid strip stays lying over the foot of the
  * page and takes every tap there (Apple's FB22913365, solved in iOS 27). It goes too once the tabs are told again that
- * their bar is hidden.
+ * their bar is hidden, after SwiftUI has hidden it.
  */
 private struct TabBarStrip: UIViewControllerRepresentable {
     static var stays: Bool {
@@ -198,6 +198,8 @@ private struct TabBarStrip: UIViewControllerRepresentable {
 
     /** Only as the page comes in, so that the bar can come back when it is left. */
     final class Remover: UIViewController {
+        private var again: Task<Void, Never>?
+
         override func viewDidLoad() {
             super.viewDidLoad()
             view.isUserInteractionEnabled = false
@@ -205,13 +207,27 @@ private struct TabBarStrip: UIViewControllerRepresentable {
 
         override func viewIsAppearing(_ animated: Bool) {
             super.viewIsAppearing(animated)
-            tabBarController?.setTabBarHidden(true, animated: false)
+            tell()
         }
 
+        /** On a page that opens together with the app, SwiftUI hides the bar some time after this, and nothing says when. */
         override func viewDidAppear(_ animated: Bool) {
             super.viewDidAppear(animated)
-            tabBarController?.setTabBarHidden(true, animated: false)
+            tell()
+            again = Task { [weak self] in
+                for wait in [100, 300, 600, 1000] {
+                    do { try await Task.sleep(for: .milliseconds(wait)) } catch { return }
+                    self?.tell()
+                }
+            }
         }
+
+        override func viewWillDisappear(_ animated: Bool) {
+            super.viewWillDisappear(animated)
+            again?.cancel()
+        }
+
+        private func tell() { tabBarController?.setTabBarHidden(true, animated: false) }
     }
 }
 
@@ -238,7 +254,7 @@ private struct TabBarVeil: View {
 
     var body: some View {
         if theme.glass {
-            BottomVeil(reach: 36, half: 0.5, foot: 0.92)
+            BottomVeil(reach: 36, half: 0.5, foot: 0.97)
         } else {
             BottomVeil(reach: 24, half: 0.6, foot: 1)
         }

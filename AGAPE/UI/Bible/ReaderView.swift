@@ -108,7 +108,7 @@ struct ReaderView: View {
         .overlay {
             let fade: CGFloat = 24
             let reach = (folded ? BarGeometry.tabBar : BarGeometry.openHeight) + fade
-            BottomVeil(reach: reach, knee: fade / reach, half: 0.94, foot: 1)
+            BottomVeil(reach: reach, knee: fade / reach, half: 1, foot: 1)
         }
         .overlay(alignment: .bottom) { footer }
         .task(id: "gate.\(book).\(chapter).\(scenePhase == .active)") { await runGate() }

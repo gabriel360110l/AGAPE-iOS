@@ -105,8 +105,9 @@ final class PagesTests: XCTestCase {
         for plain in [false, true] {
             let stage = try Stage { _ in
                 NavigationStack {
+                    // A title of its own: without one the system gives a bar no height.
                     let page = ScrollView { Color.black.frame(height: 3000) }.defaultScrollAnchor(.center)
-                        .navigationTitle("").navigationBarTitleDisplayMode(.inline)
+                        .navigationTitle("AGAPE").navigationBarTitleDisplayMode(.inline)
                     if plain { page.plainGround().softTopEdge() } else { page.glowGround().softTopEdge() }
                 }
             }
@@ -159,21 +160,42 @@ final class PagesTests: XCTestCase {
             XCTAssertGreaterThan(seen, Stage.something, "\(tradition): the \(tab) tab stays empty")
         }
         for (i, page) in try pages(tradition, stage.model.content).enumerated() {
-            nav.open(page)
-            // The page slides in over the one before.
-            try await Task.sleep(for: .milliseconds(600))
-            _ = await stage.wait({ stage.edges() }, until: { $0 > Stage.something })
-            await stage.rest()
-            // Not only on its way in: it is still there once it stands still.
-            let seen = await stage.wait({ stage.edges() }, until: { $0 > Stage.something })
-            XCTAssertGreaterThan(seen, Stage.something, "\(tradition): \(page) stays empty")
-            let name = String(describing: page).prefix { $0 != "(" }
-            stage.picture("page-\(tradition)-\(i + 10)-\(name)")
-            nav.popToRoot()
-            // The next page waits until this one has slid away.
-            await stage.rest()
+            try await open(page, on: stage, picture: "page-\(tradition)-\(i + 10)-\(shortName(page))")
         }
     }
+
+    /** On the smallest phone, the tabs and the pages that have the least room to spare there. */
+    func testTheFullestPagesOnASmallPhone() async throws {
+        let stage = try Stage(.catholic, size: Stage.smallPhone)
+        defer { stage.close() }
+        for tab in [AppTab.home, .bible, .prayer, .calendar] {
+            stage.model.nav.tab = tab
+            await stage.rest()
+            stage.picture("small-\(tab)")
+        }
+        for page in [Route.reader(book: "GEN", chapter: 1), .quiz(key: "chapter:GEN.1", title: "Genesis 1"), .hour(RosaryView.id), .chotki,
+                     .plan("bible-1y"), .verseDay(date: CivilDate().description, pick: false)] {
+            try await open(page, on: stage, picture: "small-\(shortName(page))")
+        }
+    }
+
+    /** Opens that page, waits until it stands there whole, and goes back. */
+    private func open(_ page: Route, on stage: Stage, picture: String) async throws {
+        stage.model.nav.open(page)
+        // The page slides in over the one before.
+        try await Task.sleep(for: .milliseconds(600))
+        _ = await stage.wait({ stage.edges() }, until: { $0 > Stage.something })
+        await stage.rest()
+        // Not only on its way in: it is still there once it stands still.
+        let seen = await stage.wait({ stage.edges() }, until: { $0 > Stage.something })
+        XCTAssertGreaterThan(seen, Stage.something, "\(picture) stays empty")
+        stage.picture(picture)
+        stage.model.nav.popToRoot()
+        // The next page waits until this one has slid away.
+        await stage.rest()
+    }
+
+    private func shortName(_ page: Route) -> Substring { String(describing: page).prefix { $0 != "(" } }
 
     private func pages(_ tradition: Tradition, _ content: ContentRepository) throws -> [Route] {
         let book = try XCTUnwrap(content.prayerBook(tradition))

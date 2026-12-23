@@ -13,15 +13,19 @@ final class Stage {
     private let defaults: UserDefaults
     private let window: UIWindow
 
-    convenience init(_ tradition: Tradition = .easternOrthodox, language: AppLanguage = .dutch, dark: Bool = false, glass: Bool = true) throws {
-        try self.init(tradition, language: language, dark: dark, glass: glass) { _ in MainTabView() }
+    /** The room an iPhone SE has below its clock, the smallest phone the app runs on, under the higher clock of this one. */
+    nonisolated static let smallPhone = CGSize(width: 375, height: 709)
+
+    convenience init(_ tradition: Tradition = .easternOrthodox, language: AppLanguage = .dutch, dark: Bool = false, glass: Bool = true,
+                     size: CGSize? = nil) throws {
+        try self.init(tradition, language: language, dark: dark, glass: glass, size: size) { _ in MainTabView() }
     }
 
     /** `page` may still change the settings it is shown with. */
     init<Page: View>(_ tradition: Tradition = .easternOrthodox, language: AppLanguage = .dutch, dark: Bool = false, glass: Bool = true,
-                     page: (AppModel) -> Page) throws {
+                     size: CGSize? = nil, auth: AuthStore = AuthStore(), page: (AppModel) -> Page) throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "stage-\(UUID().uuidString)"))
-        let model = AppModel(defaults: defaults, progress: ProgressStore(file: nil))
+        let model = AppModel(defaults: defaults, progress: ProgressStore(file: nil), auth: auth)
         model.settings.tradition = tradition
         model.settings.language = language
         model.settings.prayerIntroSeen = true
@@ -29,6 +33,7 @@ final class Stage {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let theme = AgapeTheme(style: .navyCream, dark: dark, fontScale: 1, language: language, glass: glass)
         let window = UIWindow(windowScene: scene)
+        if let size { window.frame = CGRect(origin: .zero, size: size) }
         window.overrideUserInterfaceStyle = dark ? .dark : .light
         window.rootViewController = UIHostingController(rootView: page(model)
             .environment(model)

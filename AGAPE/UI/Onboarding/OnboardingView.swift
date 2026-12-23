@@ -73,7 +73,7 @@ struct OnboardingView: View {
 
 // MARK: - Shared layout
 
-/** A step: kicker, title, subtitle, content, and the main button fixed at the foot. */
+/** A step: its heading, what it asks, and the main button fixed at the foot. */
 private struct StepScaffold<Content: View>: View {
     @Environment(\.agape) private var theme
     let stepNumber: Int?
@@ -85,19 +85,34 @@ private struct StepScaffold<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
-        let c = theme.colors
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                if let stepNumber { Kicker(theme.t("onboarding_step", stepNumber, 4)) }
-                Text(title).textRole(theme.type.headlineLarge).foregroundStyle(c.ink).padding(.top, 8)
-                if let subtitle {
-                    Text(subtitle).textRole(theme.type.bodyLarge).foregroundStyle(c.inkMuted).padding(.top, 8)
-                }
-                content.padding(.top, 24)
+            VStack(alignment: .leading, spacing: 24) {
+                StepHeading(step: stepNumber, title: title, subtitle: subtitle)
+                content
             }
-            .padding(.horizontal, 24).padding(.top, 60).padding(.bottom, 24)
+            .padding(.horizontal, 24).padding(.bottom, 24)
         }
         .footBar(side: 24) { PrimaryButton(title: primary, enabled: primaryEnabled, action: onPrimary) }
+    }
+}
+
+/** The top of a step: which of the four it is, beside the arrow back, then its title and what it is about. */
+struct StepHeading: View {
+    @Environment(\.agape) private var theme
+    let step: Int?
+    let title: String
+    let subtitle: String?
+
+    var body: some View {
+        let c = theme.colors
+        VStack(alignment: .leading, spacing: 8) {
+            // As high as the arrow, which keeps its place at the top while the page scrolls.
+            ZStack { if let step { Kicker(theme.t("onboarding_step", step, 4)) } }
+                .frame(maxWidth: .infinity, minHeight: 44)
+            Text(title).textRole(theme.type.headlineLarge).foregroundStyle(c.ink).accessibilityAddTraits(.isHeader)
+            if let subtitle { Text(subtitle).textRole(theme.type.bodyLarge).foregroundStyle(c.inkMuted) }
+        }
+        .padding(.top, 4)
     }
 }
 

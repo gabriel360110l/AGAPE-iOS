@@ -72,21 +72,32 @@ final class SheetsTests: XCTestCase {
             ("first-terms", { $0.welcomeSeen = true }),
             ("first-church", { $0.welcomeSeen = true; $0.termsAccepted = true }),
             ("first-style", { $0.welcomeSeen = true; $0.termsAccepted = true; $0.tradition = .easternOrthodox }),
+            ("first-account", { $0.welcomeSeen = true; $0.termsAccepted = true; $0.tradition = .easternOrthodox; $0.style = .navyCream }),
         ]
         for step in steps {
-            let stage = try Stage { model in
-                model.settings.tradition = nil
-                step.done(model.settings)
-                return OnboardingView()
+            for small in [false, true] {
+                let stage = try Stage(size: small ? Stage.smallPhone : nil, auth: realAccounts()) { model in
+                    model.settings.tradition = nil
+                    step.done(model.settings)
+                    return OnboardingView()
+                }
+                defer { stage.close() }
+                try await look(at: stage, small ? "small-" + step.name : step.name)
             }
-            defer { stage.close() }
-            try await look(at: stage, step.name)
         }
+    }
+
+    func testTheOpeningOnASmallPhone() async throws {
+        let stage = try Stage(size: Stage.smallPhone) { _ in AgapeOpening(tradition: .catholic) {} }
+        defer { stage.close() }
+        try await Task.sleep(for: .seconds(1.6))
+        stage.picture("small-opening")
+        XCTAssertGreaterThan(stage.edges(), Stage.something)
     }
 
     func testTheAccountAtEachStep() async throws {
         for step in AccountStep.allCases {
-            let stage = try Stage(dark: step == .signIn || step == .reset) { _ in
+            let stage = try Stage(dark: step == .signIn || step == .reset, auth: realAccounts()) { _ in
                 ZStack {
                     AmbientBackground()
                     AccountForm(step: .constant(step)) {}
@@ -95,6 +106,12 @@ final class SheetsTests: XCTestCase {
             defer { stage.close() }
             try await look(at: stage, "account-\(step)")
         }
+    }
+
+    /** Accounts as in the App Store, without the card that says there is no server. */
+    private func realAccounts() throws -> AuthStore {
+        AuthStore(config: SupabaseConfig(url: try XCTUnwrap(URL(string: "https://project.example.org/")), anonKey: "key"),
+                  keychain: Keychain(service: "agape.app.auth.test"))
     }
 
     private func look(at stage: Stage, _ name: String) async throws {

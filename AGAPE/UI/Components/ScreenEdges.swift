@@ -64,7 +64,7 @@ extension View {
                         GeometryReader { geo in
                             let fade: CGFloat = 28
                             let reach = geo.size.height + fade
-                            BottomVeil(reach: reach, knee: fade / reach, half: 0.96, foot: 1)
+                            BottomVeil(reach: reach, knee: fade / reach, half: 1, foot: 1)
                         }
                     }
             }
@@ -93,7 +93,7 @@ struct Ground: View {
         switch kind {
         case .glow: AmbientBackground()
         case .plain: theme.colors.background.ignoresSafeArea()
-        case .photograph: Color.black.opacity(0.78).ignoresSafeArea()
+        case .photograph: Color.black.opacity(0.94).ignoresSafeArea()
         }
     }
 }
