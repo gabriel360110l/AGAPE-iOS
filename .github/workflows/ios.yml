@@ -33,6 +33,11 @@ jobs:
           # The newest iOS: pages scroll and bars behave a little differently there.
           - name: iOS 27
             runner: xcode-27
+          # Whether it builds, and the tests that draw no screens: a change can wait hours for one of the other Macs, while
+          # there is still an Intel one free.
+          - name: Intel, no screens
+            runner: macos-26-intel
+            skip: -skip-testing:AGAPETests/PagesTests -skip-testing:AGAPETests/SheetsTests
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     steps:
@@ -60,7 +65,7 @@ jobs:
           # The tests leave a picture of every page and sheet there.
           TEST_RUNNER_SHOTS="$PWD/build/screenshots" xcodebuild test \
             -project AGAPE.xcodeproj -scheme AGAPE \
-            -destination "id=${{ steps.sim.outputs.id }}" \
+            -destination "id=${{ steps.sim.outputs.id }}" ${{ matrix.skip }} \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             -derivedDataPath build/dd \
             -resultBundlePath build/AGAPE.xcresult > build/xcodebuild.log 2>&1 || status=$?
@@ -77,12 +82,12 @@ jobs:
       # Screenshots of the app just built, also when a test failed. Small copies go in the log too, for readers that
       # cannot fetch artifacts.
       - name: Screenshots
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && !matrix.skip }}
         continue-on-error: true
         timeout-minutes: 25
         run: tools/ci_screenshots.sh "${{ steps.sim.outputs.id }}" build/dd/Build/Products/Debug-iphonesimulator/AGAPE.app build/screenshots
       - name: Screenshot previews in the log
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && !matrix.skip }}
         continue-on-error: true
         run: |
           for f in build/screenshots/*.png; do

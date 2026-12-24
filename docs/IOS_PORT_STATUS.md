@@ -24,7 +24,7 @@ Legend: ✅ done · 🟡 partly · ❌ not yet · ➖ different on iOS on purpos
 | Content shared with Android | ✅ via sync (last on 23-12-2026, from PR #303, 465e3c5) |
 | Supabase keys out of git, example file committed | ✅ `Supabase.example.plist` |
 | All JSON decodes in a Swift test | ✅ `AGAPETests/ContentDecodeTests.swift` (+ `tools/check_content_schema.py` without Xcode) |
-| Build and tests in the cloud on a Mac | ✅ `.github/workflows/ios.yml` (GitHub Actions, on iOS 26 with `macos-26` and on iOS 27 with `xcode-27`), with screenshots of the main pages |
+| Build and tests in the cloud on a Mac | ✅ `.github/workflows/ios.yml` (GitHub Actions, on iOS 26 with `macos-26` and on iOS 27 with `xcode-27`, both with screenshots of the main pages; `macos-26-intel` runs the tests that need no screens) |
 | Info.plist: 120 Hz, export compliance, en/nl | ✅ no ATS exception: every address the app calls is https |
 | Privacy manifest | ✅ `AGAPE/PrivacyInfo.xcprivacy` (to re-check once location and more SDKs come in) |
 | Location text in Info.plist | ✅ NSLocationWhenInUseUsageDescription, for the sun times |
