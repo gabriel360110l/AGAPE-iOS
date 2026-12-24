@@ -53,11 +53,13 @@ extension View {
     func noTopEdge() -> some View { modifier(NoTopEdge()) }
 
     /**
-     * iOS 26 turns its glass bar dark as soon as something dark scrolls beneath it, and knows nothing of the veil that lies
-     * over that: a long verse of the day left a murky bar on a light page. Above a hard edge the bar stays as light or as
-     * dark as the page itself, and the veil hides that edge. iOS 27 goes by what is really to be seen behind the bar.
+     * For a page with dark cards above the tab bar. iOS 26 turns its glass bar dark as soon as something dark scrolls
+     * beneath it, and knows nothing of the veil that lies over that: on Home a long verse of the day left a murky bar on a
+     * light page. So there the page ends just above the bar, where the veil already hides all of it. The system's own hard
+     * edge keeps the bar light too, but lies as a strip over the foot of every page without tabs. iOS 27 goes by what is
+     * really to be seen behind the bar.
      */
-    func hardFootEdge() -> some View { modifier(HardFootEdge()) }
+    func endsAboveTabBar() -> some View { modifier(EndsAboveTabBar()) }
 
     /**
      * The page's main buttons, fixed at its foot. What scrolls down to them fades into the page just above them, so no text
@@ -103,12 +105,13 @@ private struct NoTopEdge: ViewModifier {
     }
 }
 
-private struct HardFootEdge: ViewModifier {
+private struct EndsAboveTabBar: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 27.0, *) {
             content
         } else if #available(iOS 26.0, *) {
-            content.scrollEdgeEffectStyle(.hard, for: .bottom)
+            // Only what reaches the edge of the safe area runs on beneath the bar.
+            content.padding(.bottom, 1)
         } else {
             content
         }

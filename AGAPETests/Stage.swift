@@ -160,6 +160,8 @@ final class Stage {
     nonisolated static let barTitle = CGRect(x: 0.25, y: 0.075, width: 0.5, height: 0.035)
     /** The tab bar, and what is to be seen through its glass. */
     nonisolated static let tabs = CGRect(x: 0.07, y: 0.905, width: 0.66, height: 0.07)
+    /** The same strip on a page without tabs, where its text runs on. */
+    nonisolated static let foot = CGRect(x: 0, y: 0.91, width: 1, height: 0.055)
 
     /**
      * How much there is to see in that part of the window: the sharp edges of letters, lines and pictures. An empty page

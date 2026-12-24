@@ -138,7 +138,7 @@ final class PagesTests: XCTestCase {
 
     /** iOS 26 turns its glass bar dark for what scrolls beneath it, also where the page's own light veil lies over that. */
     func testTheTabBarStaysLightOverADarkPage() async throws {
-        let stage = try Stage { _ in FiveTabs { ScrollView { Color(white: 0.13).frame(height: 3000) }.tabBarVeil() } }
+        let stage = try Stage { _ in FiveTabs { ScrollView { Color(white: 0.13).frame(height: 3000) }.endsAboveTabBar().tabBarVeil() } }
         defer { stage.close() }
         await stage.rest()
         stage.picture("veil-tabs")
@@ -235,6 +235,9 @@ final class PagesTests: XCTestCase {
         let seen = await stage.wait({ stage.edges() }, until: { $0 > Stage.something })
         XCTAssertGreaterThan(seen, Stage.something, "\(picture) stays empty")
         stage.picture(picture)
+        if case .council = page {
+            XCTAssertGreaterThan(stage.edges(in: Stage.foot), 60, "\(picture): its text stops where the tab bar was")
+        }
         stage.model.nav.popToRoot()
         // The next page waits until this one has slid away.
         await stage.rest()
