@@ -3,7 +3,7 @@ import Observation
 
 /**
  * Reading and prayer progress, stored offline in a JSON file in Application Support. A first version of the Android
- * Room database: chapters read, active days, hours prayed, plans, quizzes, and the verses kept while reading
+ * Room database: chapters read, active days, plans, quizzes, and the verses kept while reading
  * (bookmarks, highlights in four colours and notes) with a log of what was done when. SyncService keeps a copy
  * in the account.
  */
@@ -73,7 +73,6 @@ final class ProgressStore {
     private struct Snapshot: Codable {
         var chaptersRead: [ChapterRead] = []
         var activeDays: Set<Int> = []
-        var hoursPrayed: Int = 0
         /** `hour:<id>` and `prayer:<id>`, as the Android favourites table. */
         var favorites: Set<String> = []
         var plans: [PlanProgress] = []
@@ -90,7 +89,6 @@ final class ProgressStore {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             chaptersRead = try c.decodeIfPresent([ChapterRead].self, forKey: .chaptersRead) ?? []
             activeDays = try c.decodeIfPresent(Set<Int>.self, forKey: .activeDays) ?? []
-            hoursPrayed = try c.decodeIfPresent(Int.self, forKey: .hoursPrayed) ?? 0
             favorites = try c.decodeIfPresent(Set<String>.self, forKey: .favorites) ?? []
             plans = try c.decodeIfPresent([PlanProgress].self, forKey: .plans) ?? []
             quizzes = try c.decodeIfPresent([String: QuizResult].self, forKey: .quizzes) ?? [:]
@@ -98,6 +96,8 @@ final class ProgressStore {
             highlights = try c.decodeIfPresent([Highlight].self, forKey: .highlights) ?? []
             notes = try c.decodeIfPresent([Note].self, forKey: .notes) ?? []
             activity = try c.decodeIfPresent([Activity].self, forKey: .activity) ?? []
+            // Older files leave out the days on which only a verse was kept.
+            activeDays.formUnion(activity.map(\.day))
         }
     }
 
@@ -148,18 +148,63 @@ final class ProgressStore {
     private func finishLoad(_ read: Snapshot?) {
         guard !isLoaded else { return }
         isLoaded = true
-        if let read { snapshot = read }
+        if let read {
+            snapshot = read
+            // Psalm 151 is now Psalms 151: what was kept under the old book moves over, once.
+            if Self.movePsalm151(&snapshot) { save() }
+        }
+    }
+
+    /** Moves everything under the old Psalm 151 book (PS2) to Psalms 151. Returns whether anything changed. */
+    private static func movePsalm151(_ s: inout Snapshot) -> Bool {
+        let old = Psalm151.oldBook
+        let touched = s.chaptersRead.contains { $0.book == old } || s.bookmarks.contains { $0.book == old }
+            || s.highlights.contains { $0.book == old } || s.notes.contains { $0.book == old }
+            || s.activity.contains { Psalm151.ref($0.ref) != $0.ref } || s.quizzes.keys.contains { Psalm151.ref($0) != $0 }
+        guard touched else { return false }
+        func moved<T>(_ items: [T], book: (T) -> String, chapter: (T) -> Int, verse: (T) -> Int,
+                      make: (T, String, Int) -> T) -> [T] {
+            var seen = Set<String>()
+            var out: [T] = []
+            for item in items {
+                let b = Psalm151.book(book(item)), c = Psalm151.chapter(book(item), chapter(item))
+                // A verse kept both under the old and the new name stays once.
+                guard seen.insert("\(b).\(c).\(verse(item))").inserted else { continue }
+                out.append(make(item, b, c))
+            }
+            return out
+        }
+        s.chaptersRead = moved(s.chaptersRead, book: \.book, chapter: \.chapter, verse: { _ in 0 }) { r, b, c in ChapterRead(book: b, chapter: c, at: r.at) }
+        s.bookmarks = moved(s.bookmarks, book: \.book, chapter: \.chapter, verse: \.verse) { r, b, c in Bookmark(book: b, chapter: c, verse: r.verse, at: r.at) }
+        s.highlights = moved(s.highlights, book: \.book, chapter: \.chapter, verse: \.verse) { r, b, c in
+            Highlight(book: b, chapter: c, verse: r.verse, color: r.color, at: r.at)
+        }
+        s.notes = moved(s.notes, book: \.book, chapter: \.chapter, verse: \.verse) { r, b, c in
+            Note(book: b, chapter: c, verse: r.verse, text: r.text, at: r.at)
+        }
+        s.activity = s.activity.map { a in Activity(type: a.type, ref: Psalm151.ref(a.ref), day: a.day, title: a.title, at: a.at) }
+        var quizzes: [String: QuizResult] = [:]
+        for (key, q) in s.quizzes {
+            let k = Psalm151.ref(key)
+            if let have = quizzes[k], have.passed { continue }
+            quizzes[k] = QuizResult(key: k, score: q.score, total: q.total, passed: q.passed, at: q.at)
+        }
+        s.quizzes = quizzes
+        return true
     }
 
     var chaptersRead: Int { snapshot.chaptersRead.count }
-    var hoursPrayed: Int { snapshot.hoursPrayed }
-    /** Days (as `Streaks.dayNumber`) on which something was read or prayed. */
+    /** The hours kept, each once a day; other prayers stand in the log but are no hours (UserRepository.stats on Android). */
+    var hoursPrayed: Int { snapshot.activity.filter { $0.type == .prayedHour }.count }
+    /** Days (as `Streaks.dayNumber`) on which something was read, prayed or kept. */
     var activeDays: Set<Int> { snapshot.activeDays }
 
-    /** The chapters read on one day, in the order they were read. */
-    func chaptersRead(onDay day: Int) -> [ChapterRead] {
-        snapshot.chaptersRead.filter { Streaks.dayNumber($0.at) == day }
+    /** What was done on one day, the last first: chapters, prayers, quizzes, plan days and verses kept, each named once. */
+    func done(onDay day: Int) -> [String] {
+        var seen = Set<String>()
+        return activity.filter { $0.day == day }.map(\.title).filter { seen.insert($0).inserted }
     }
+
     var currentStreak: Int { Streaks.current(snapshot.activeDays, today: Streaks.dayNumber(Date())) }
     var longestStreak: Int { Streaks.longest(snapshot.activeDays) }
 
@@ -176,7 +221,6 @@ final class ProgressStore {
         ensureLoaded()
         guard !isRead(book, chapter) else { return }
         snapshot.chaptersRead.append(ChapterRead(book: book, chapter: chapter, at: Date()))
-        snapshot.activeDays.insert(Streaks.dayNumber(Date()))
         log(.readChapter, "\(book).\(chapter)", title.isEmpty ? "\(book) \(chapter)" : title)
         save()
     }
@@ -188,12 +232,10 @@ final class ProgressStore {
         save()
     }
 
-    /** `ref` is `hour:<id>` or `prayer:<id>` (the favourite id); a prayer from the list counts as prayed, not as an hour. */
-    func markHourPrayed(ref: String = "", title: String = "") {
+    /** `ref` is `hour:<id>`, or `prayer:<id>` for any other prayer, the Rosary and the rope too: those are no hours. */
+    func markPrayed(_ ref: String, title: String) {
         ensureLoaded()
-        snapshot.hoursPrayed += 1
-        snapshot.activeDays.insert(Streaks.dayNumber(Date()))
-        if !title.isEmpty { log(ref.hasPrefix("prayer:") ? .prayed : .prayedHour, ref, title) }
+        log(ref.hasPrefix("hour:") ? .prayedHour : .prayed, ref, title)
         save()
     }
 
@@ -250,25 +292,18 @@ final class ProgressStore {
         // Reading on in a paused plan picks it up again; only one plan is the active one.
         if open { for j in snapshot.plans.indices where j != i { snapshot.plans[j].active = false } }
         snapshot.plans[i].active = open
-        snapshot.activeDays.insert(Streaks.dayNumber(Date()))
-        if !title.isEmpty { log(.planDay, "plan:\(id):\(day)", title) }
+        log(.planDay, "plan:\(id):\(day)", title)
         save()
     }
 
     func quizPassed(_ key: String) -> Bool { snapshot.quizzes[key]?.passed == true }
-
-    /** The best result saved for a quiz key, if any. */
-    func quizResult(_ key: String) -> QuizResult? { snapshot.quizzes[key] }
 
     func saveQuizResult(_ key: String, score: Int, total: Int, passed: Bool, title: String = "") {
         ensureLoaded()
         // A later, lower score never takes away a pass.
         if let old = snapshot.quizzes[key], old.passed, !passed { return }
         snapshot.quizzes[key] = QuizResult(key: key, score: score, total: total, passed: passed, at: Date())
-        if passed {
-            snapshot.activeDays.insert(Streaks.dayNumber(Date()))
-            log(.quizPassed, key, title.isEmpty ? key : title)
-        }
+        if passed { log(.quizPassed, key, title.isEmpty ? key : title) }
         save()
     }
 
@@ -351,8 +386,11 @@ final class ProgressStore {
         save()
     }
 
+    /** Writes down what was done; whatever it is, the day counts in the days in a row. */
     private func log(_ type: ActivityType, _ ref: String, _ title: String) {
         let day = Streaks.dayNumber(Date())
+        snapshot.activeDays.insert(day)
+        guard !title.isEmpty else { return }
         snapshot.activity.removeAll { $0.type == type && $0.ref == ref && $0.day == day }
         snapshot.activity.append(Activity(type: type, ref: ref, day: day, title: title, at: Date()))
     }
@@ -400,14 +438,15 @@ final class ProgressStore {
 
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
-            bookmarks = (try? c.decodeIfPresent([Bookmark].self, forKey: .bookmarks)) ?? []
-            highlights = (try? c.decodeIfPresent([Highlight].self, forKey: .highlights)) ?? []
-            notes = (try? c.decodeIfPresent([Note].self, forKey: .notes)) ?? []
-            chaptersRead = (try? c.decodeIfPresent([ChapterRead].self, forKey: .chaptersRead)) ?? []
-            activity = (try? c.decodeIfPresent([Activity].self, forKey: .activity)) ?? []
-            plans = (try? c.decodeIfPresent([Plan].self, forKey: .plans)) ?? []
-            quizResults = (try? c.decodeIfPresent([Quiz].self, forKey: .quizResults)) ?? []
-            favorites = (try? c.decodeIfPresent([Favorite].self, forKey: .favorites)) ?? []
+            // What cannot be read stops the sync: sent back without it, it would be gone from the account.
+            bookmarks = try c.decodeIfPresent([Bookmark].self, forKey: .bookmarks) ?? []
+            highlights = try c.decodeIfPresent([Highlight].self, forKey: .highlights) ?? []
+            notes = try c.decodeIfPresent([Note].self, forKey: .notes) ?? []
+            chaptersRead = try c.decodeIfPresent([ChapterRead].self, forKey: .chaptersRead) ?? []
+            activity = try c.decodeIfPresent([Activity].self, forKey: .activity) ?? []
+            plans = try c.decodeIfPresent([Plan].self, forKey: .plans) ?? []
+            quizResults = try c.decodeIfPresent([Quiz].self, forKey: .quizResults) ?? []
+            favorites = try c.decodeIfPresent([Favorite].self, forKey: .favorites) ?? []
         }
     }
 
@@ -438,6 +477,8 @@ final class ProgressStore {
     /** Merges the account's copy in, the same rules as Android's UserRepository.merge: nothing local is lost. */
     func merge(_ remote: Remote) {
         ensureLoaded()
+        // A copy saved before Psalm 151 became Psalms 151 still names the old book.
+        let remote = Psalm151.migrate(remote)
         func same(_ b: String, _ c: Int, _ v: Int) -> (String, Int, Int) -> Bool { { $0 == b && $1 == c && $2 == v } }
         for b in remote.bookmarks where !snapshot.bookmarks.contains(where: { same(b.book, b.chapter, b.verse)($0.book, $0.chapter, $0.verse) }) {
             snapshot.bookmarks.append(Bookmark(book: b.book, chapter: b.chapter, verse: b.verse, at: Self.date(b.createdAt)))
@@ -470,8 +511,6 @@ final class ProgressStore {
         }
         snapshot.activeDays.formUnion(snapshot.activity.map(\.day))
         snapshot.activeDays.formUnion(snapshot.chaptersRead.map { Streaks.dayNumber($0.at) })
-        // Android counts the hours prayed from the log; never fewer than this device already counted.
-        snapshot.hoursPrayed = max(snapshot.hoursPrayed, snapshot.activity.filter { $0.type == .prayedHour }.count)
         for p in remote.plans {
             if let i = snapshot.plans.firstIndex(where: { $0.planId == p.planId }) {
                 snapshot.plans[i].completedDays.formUnion(p.completedDays)
@@ -488,5 +527,21 @@ final class ProgressStore {
         }
         snapshot.favorites.formUnion(remote.favorites.map(\.id))
         save()
+    }
+}
+
+extension Psalm151 {
+    /** The account's copy with everything under the old book moved to Psalms 151. */
+    static func migrate(_ r: ProgressStore.Remote) -> ProgressStore.Remote {
+        var out = r
+        out.bookmarks = r.bookmarks.map { .init(book: book($0.book), chapter: chapter($0.book, $0.chapter), verse: $0.verse, createdAt: $0.createdAt) }
+        out.highlights = r.highlights.map {
+            .init(book: book($0.book), chapter: chapter($0.book, $0.chapter), verse: $0.verse, color: $0.color, createdAt: $0.createdAt)
+        }
+        out.notes = r.notes.map { .init(book: book($0.book), chapter: chapter($0.book, $0.chapter), verse: $0.verse, text: $0.text, updatedAt: $0.updatedAt) }
+        out.chaptersRead = r.chaptersRead.map { .init(book: book($0.book), chapter: chapter($0.book, $0.chapter), readAt: $0.readAt) }
+        out.activity = r.activity.map { .init(type: $0.type, ref: ref($0.ref), epochDay: $0.epochDay, title: $0.title, at: $0.at) }
+        out.quizResults = r.quizResults.map { .init(key: ref($0.key), score: $0.score, total: $0.total, passed: $0.passed, at: $0.at) }
+        return out
     }
 }

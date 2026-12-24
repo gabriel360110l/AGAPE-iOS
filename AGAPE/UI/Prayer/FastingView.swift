@@ -23,7 +23,7 @@ struct FastingView: View {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 4) {
                     Kicker(theme.t(tradition.nameKey))
-                    Text(dutch ? "Vasten" : "Fasting").textRole(theme.type.displaySmall).foregroundStyle(c.ink)
+                    Text(dutch ? "Vasten" : "Fasting").textRole(theme.type.displaySmall).foregroundStyle(c.ink).largeTitle()
                     Text(dutch ? "Hoe je kerk vast: vandaag, de komende dagen en door het jaar."
                          : "How your Church fasts: today, the coming days and through the year.")
                         .textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted)
@@ -65,8 +65,7 @@ struct FastingView: View {
             .frame(maxWidth: 640)
             .frame(maxWidth: .infinity)
         }
-        .navigationTitle(dutch ? "Vasten" : "Fasting")
-        .navigationBarTitleDisplayMode(.inline)
+        .titleInBar(dutch ? "Vasten" : "Fasting")
         .toolbar(.visible, for: .navigationBar)
         .onAppear {
             let now = CivilDate()
@@ -206,6 +205,7 @@ private struct DayStrip: View {
             }
             .padding(.vertical, 2)
         }
+        .scrollClipDisabled()
         .sensoryFeedback(.selection, trigger: selected)
     }
 }
@@ -221,14 +221,13 @@ private struct PeriodCard: View {
         let lang = theme.language
         let dutch = lang == .dutch
         let running = period.contains(today)
-        let status = running
-            ? (dutch ? "Nu bezig · nog \(today.days(until: period.end) + 1) dagen" : "Now · \(today.days(until: period.end) + 1) days left")
-            : (dutch ? "Begint over \(today.days(until: period.start)) dagen" : "Begins in \(today.days(until: period.start)) days")
+        let days = theme.plural("days", running ? today.days(until: period.end) + 1 : today.days(until: period.start))
+        let status = running ? (dutch ? "Nu bezig · nog \(days)" : "Now · \(days) left") : (dutch ? "Begint over \(days)" : "Begins in \(days)")
         AgapeCard(tonal: !running) {
             HStack(alignment: .firstTextBaseline) {
                 Text(period.name[lang]).textRole(theme.type.titleLarge).foregroundStyle(c.ink)
                 Spacer(minLength: 8)
-                Text(dutch ? "\(period.length) dagen" : "\(period.length) days").textRole(theme.type.labelSmall).foregroundStyle(c.inkFaint)
+                Text(theme.plural("days", period.length)).textRole(theme.type.labelSmall).foregroundStyle(c.inkFaint)
             }
             Text("\(Self.short(period.start, lang)) – \(Self.short(period.end, lang))")
                 .textRole(theme.type.labelMedium).foregroundStyle(c.accentText).padding(.top, 2)

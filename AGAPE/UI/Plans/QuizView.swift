@@ -42,7 +42,7 @@ struct QuizView: View {
         .navigationTitle(theme.t("quiz_title", title))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
-        .toolbar(.hidden, for: .tabBar)
+        .hidesTabBar()
         .sensoryFeedback(.selection, trigger: chosen)
         .task(id: "\(quizKey)|\(theme.language.rawValue)") { questions = await load() }
     }
@@ -108,7 +108,7 @@ struct QuizView: View {
                     withAnimation(.snappy) { answers = []; index = 0; chosen = nil; finished = false }
                 }
                 .padding(.top, 8)
-                Button(theme.t("quiz_reread")) { dismiss() }.buttonStyle(.borderless).tint(c.primary)
+                Button(theme.t("quiz_reread")) { dismiss() }.quietButton()
             }
         }
         .multilineTextAlignment(.center)
@@ -138,7 +138,7 @@ struct QuizView: View {
               !progress.completedDays.contains(day),
               PlanEngine.isUnlocked(plan, day, completed: progress.completedDays) else { return }
         let total = model.content.planDays(plan, model.tradition, theme.language).count
-        model.progress.completePlanDay(planId, day, totalDays: total, title: "\(plan.title[theme.language]) · \(theme.t("plan_day", day))")
+        model.progress.completePlanDay(planId, day, totalDays: total, title: "\(plan.title[theme.language]) · \(title)")
     }
 
     private func load() async -> [QuizQuestion] {

@@ -92,7 +92,7 @@ private struct IntentionKindCard: View {
         let items = PrayerIntention.all(model.settings).filter { $0.category == kind }
         AgapeCard {
             Kicker(theme.t(kind.titleKey))
-            Text(theme.t(kind.prayerKey)).textRole(theme.type.bodyMedium).italic().foregroundStyle(c.inkMuted)
+            Text(theme.t(kind.prayerKey)).textRole(theme.type.bodyMedium.italic).foregroundStyle(c.inkMuted)
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 6)
             ForEach(items) { item in
                 HStack(spacing: 8) {
@@ -114,13 +114,14 @@ private struct IntentionKindCard: View {
                     .padding(.horizontal, 12).padding(.vertical, 10)
                     .background(c.surfaceSunken, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .focused($focused)
+                    .textInputAutocapitalization(.words)
                     .submitLabel(.done)
                     .onSubmit(add)
                     .onChange(of: text) { _, new in
                         if new.count > PrayerIntention.maxLength { text = String(new.prefix(PrayerIntention.maxLength)) }
                     }
                 Button(theme.t("intentions_add"), action: add)
-                    .buttonStyle(.borderless).tint(c.primary)
+                    .quietButton()
                     .disabled(text.trimmingCharacters(in: .whitespaces).isEmpty)
             }
             .padding(.top, 10)
@@ -131,7 +132,7 @@ private struct IntentionKindCard: View {
         let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty else { return }
         let entry = PrayerIntention(id: String(UUID().uuidString.prefix(8)).lowercased(), category: kind, text: clean)
-        withAnimation(.snappy) { model.settings.prayerIntentions.insert(entry.encoded) }
+        withAnimation(.snappy) { _ = model.settings.prayerIntentions.insert(entry.encoded) }
         text = ""
     }
 
@@ -154,7 +155,7 @@ struct IntentionsInHour: View {
                 ForEach(IntentionCategory.allCases, id: \.self) { kind in
                     let items = intentions.filter { $0.category == kind }
                     if !items.isEmpty {
-                        Text(theme.t(kind.prayerKey)).textRole(theme.type.bodyMedium).italic().foregroundStyle(c.inkMuted)
+                        Text(theme.t(kind.prayerKey)).textRole(theme.type.bodyMedium.italic).foregroundStyle(c.inkMuted)
                             .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
                         Text(items.map(\.text).joined(separator: ", ")).textRole(theme.type.scripture).foregroundStyle(c.ink)
                             .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
@@ -168,6 +169,8 @@ struct IntentionsInHour: View {
 /** Lays its children out in rows, wrapping to the next row when one is full. */
 struct FlowLayout: Layout {
     var spacing: CGFloat = 8
+    /** Each row in the middle of the page instead of at its start. */
+    var centred = false
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let rows = arrange(proposal.width ?? .infinity, subviews)
@@ -179,7 +182,7 @@ struct FlowLayout: Layout {
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         var y = bounds.minY
         for row in arrange(bounds.width, subviews) {
-            var x = bounds.minX
+            var x = bounds.minX + (centred ? max(bounds.width - row.width, 0) / 2 : 0)
             for i in row.items {
                 let size = subviews[i].sizeThatFits(.unspecified)
                 subviews[i].place(at: CGPoint(x: x, y: y + (row.height - size.height) / 2), proposal: ProposedViewSize(size))

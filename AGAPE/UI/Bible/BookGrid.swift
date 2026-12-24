@@ -18,21 +18,27 @@ enum BookGrid {
         if index < 0 || index >= count - 1 || columns <= 0 { return .none }
         return index % columns == columns - 1 ? .wrap : .right
     }
+}
 
-    /** Where Tobias stands on the grid: the book and chapter of the reader's Journey stop. */
-    struct Mark: Equatable {
-        let book: String
-        let chapter: Int
-        let milestone: Bool
+/** Old Testament, New Testament or the Gospels; a search query looks through every book. */
+enum BookSection: CaseIterable, Hashable {
+    case ot, nt, gospels
+
+    var labelKey: String {
+        switch self {
+        case .ot: "bible_ot"
+        case .nt: "bible_nt"
+        case .gospels: "bible_gospels"
+        }
     }
 
-    /** A milestone has no chapter of its own, so Tobias waits at the last chapter it looks back on. */
-    static func mark(_ stop: Level?) -> Mark? {
-        guard let stop else { return nil }
-        if !stop.milestone { return stop.book.isEmpty ? nil : Mark(book: stop.book, chapter: stop.chapter, milestone: false) }
-        guard let last = stop.covers.last else { return nil }
-        let parts = last.split(separator: ".")
-        guard parts.count == 2, let chapter = Int(parts[1]) else { return nil }
-        return Mark(book: String(parts[0]), chapter: chapter, milestone: true)
+    /** The books a query or a section asks for (filterBooks in BookListComponents.kt). */
+    static func filter(_ books: [Book], query: String, section: BookSection, lang: AppLanguage) -> [Book] {
+        if !query.trimmingCharacters(in: .whitespaces).isEmpty { return BookMatch.books(query, in: books, lang) }
+        switch section {
+        case .gospels: return books.filter { BookMatch.gospels.contains($0.id) }
+        case .ot: return books.filter { $0.testament == .OT }
+        case .nt: return books.filter { $0.testament == .NT }
+        }
     }
 }

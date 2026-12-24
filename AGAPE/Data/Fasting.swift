@@ -293,6 +293,12 @@ enum Fasting {
                      t("From the Resurrection to Pentecost there is no fasting, not even on Wednesdays and Fridays.",
                        "Van de Verrijzenis tot Pinksteren wordt niet gevast, ook niet op woensdag en vrijdag."))
         }
+        if fromPascha == -1 {
+            // Joyous Saturday, the one Saturday of the year without food and drink (copticheritage.org, Fasting.kt).
+            return r(.total, t("Joyous Saturday · strict", "Sabbat van het Licht · streng"),
+                     t("The one Saturday of the year kept without food and drink, from Good Friday until the Paschal liturgy.",
+                       "De enige zaterdag van het jaar zonder eten en drinken, van Goede Vrijdag tot de paasliturgie."))
+        }
         if (-69 ... -67).contains(fromPascha) {
             return r(.strict, t("Fast of Nineveh · strict", "Vasten van Nineve · streng"),
                      t("A plant-based fast without fish; many eat nothing until the evening.", "Plantaardig en zonder vis; velen eten niets tot de avond."))
@@ -302,11 +308,16 @@ enum Fasting {
                      t("Plant-based, without fish, and nothing to eat until the afternoon (except on Saturdays and Sundays).",
                        "Plantaardig, zonder vis, en tot de middag niets eten (behalve op zaterdag en zondag)."))
         }
-        if md == (1, 6) || md == (1, 18) {
-            return r(.strict, t("Paramoun · strict", "Paramoun · streng"),
-                     t("The eve of the feast is kept with a strict fast until the evening.", "De vooravond van het feest wordt streng gevast tot de avond."))
+        if let strictDay = copticParamoun(d) {
+            if strictDay {
+                return r(.strict, t("Paramoun · strict", "Paramoun · streng"),
+                         t("The eve of the feast is kept with a strict fast until the evening.", "De vooravond van het feest wordt streng gevast tot de avond."))
+            }
+            return r(.wineOil, t("Paramoun · fast", "Paramoun · vasten"),
+                     t("The eve falls on a weekend, which is never a strict fast day: the Friday before is the strict day, and the days up to the feast are kept plant-based.",
+                       "De vooravond valt in het weekend, dat nooit een strenge vastendag is: de vrijdag ervoor is de strenge dag, en de dagen tot het feest blijven plantaardig."))
         }
-        if (md.0 == 1 && md.1 >= 7 && md.1 <= 19) {
+        if md.0 == 1 && md.1 >= 7 && d <= copticTheophany(d.year) {
             return r(.fastFree, t("From Nativity to Theophany · fast-free", "Van Kerstmis tot Theofanie · vastenvrij"),
                      t("Between the two feasts there is no fasting, apart from the Paramoun.", "Tussen de twee feesten wordt niet gevast, behalve op de Paramoun."))
         }
@@ -324,6 +335,33 @@ enum Fasting {
         }
         return r(.none, t("No fast today", "Vandaag geen vasten"),
                  t("An ordinary day: everything may be eaten, with thanksgiving.", "Een gewone dag: alles mag, met dankbaarheid."))
+    }
+
+    /**
+     * Theophany in the Coptic Church: 11 Tobi, which is 19 January, or 20 January in the year after a Coptic leap year
+     * (2024, 2028), the same date the liturgical calendar uses (Fasting.kt).
+     */
+    static func copticTheophany(_ year: Int) -> CivilDate {
+        (18...21).map { CivilDate(year, 1, $0) }.first { c in
+            let coptic = LiturgicalCalendar.coptic(c)
+            return coptic.month == 5 && coptic.day == 11
+        } ?? CivilDate(year, 1, 19)
+    }
+
+    /**
+     * The paramoun before the Nativity (7 January) and Theophany: nil outside it, true on the strict day, false on a
+     * weekend day of it. The eve is strict until sunset; when it falls on a Saturday or Sunday, which cannot be strict
+     * fast days, the Friday before is the strict day and the paramoun runs from that Friday to the eve
+     * (copticchurch.net synaxarium, 10 Tobi).
+     */
+    static func copticParamoun(_ d: CivilDate) -> Bool? {
+        for feast in [CivilDate(d.year, 1, 7), copticTheophany(d.year)] {
+            let eve = feast.plusDays(-1)
+            var first = eve
+            while first.isoWeekday >= 6 { first = first.plusDays(-1) }
+            if d >= first && d <= eve { return d.isoWeekday < 6 }
+        }
+        return nil
     }
 
     private static func catholic(_ d: CivilDate) -> FastRule {

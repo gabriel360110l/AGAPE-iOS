@@ -14,7 +14,7 @@ enum ChapterScenes {
         "JOS", "JDG", "RUT", "1SA", "2SA", "1KI", "2KI", "1CH", "2CH", "1ES", "EZR", "NEH",
         "TOB", "JDT", "EST", "ESG", "1MA", "2MA", "3MA", "4MA",
     ]
-    private static let psalms: Set<String> = ["PSA", "PS2", "MAN"]
+    private static let psalms: Set<String> = ["PSA", "MAN"]
     private static let wisdom: Set<String> = ["JOB", "PRO", "ECC", "SNG", "WIS", "SIR"]
     private static let prophets: Set<String> = [
         "ISA", "JER", "LAM", "BAR", "EZK", "DAN", "S3Y", "SUS", "BEL",

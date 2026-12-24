@@ -44,6 +44,10 @@ struct PortaSantaTransition: View {
                                 leaf(left: true, f, look, width: doorW / 2, height: doorH)
                                 leaf(left: false, f, look, width: doorW / 2, height: doorH)
                             }
+                            if f.lockRing > 0 || f.lockGlow > 0 {
+                                // The rings and the flare of both locks, over the whole door so they fade out freely.
+                                Canvas { ctx, size in Self.lockLight(ctx, size, f) }
+                            }
                             if f.seam > 0 {
                                 Canvas { ctx, size in Self.seam(ctx, size, alpha: f.seam, widen: f.seamWidth) }
                             }
@@ -80,8 +84,8 @@ struct PortaSantaTransition: View {
                             .opacity(f.cordAlpha)
                             .offset(y: 8)
                     }
-                    if f.silver.alpha > 0 { key(PortaSantaArt.silverKey, PortaSantaArt.silverKeyRubies, f.silver, silverLook, f.gems) }
-                    if f.goldKey.alpha > 0 { key(PortaSantaArt.goldKey, PortaSantaArt.goldKeyRubies, f.goldKey, goldLook, f.gems) }
+                    if f.silver.alpha > 0 { key(PortaSantaArt.silverKey, PortaSantaArt.silverKeyRubies, f.silver, silverLook, f.gems, shaftX: 62.0 / 120) }
+                    if f.goldKey.alpha > 0 { key(PortaSantaArt.goldKey, PortaSantaArt.goldKeyRubies, f.goldKey, goldLook, f.gems, shaftX: 58.0 / 120) }
 
                     // Full-screen golden bloom.
                     if f.flash > 0 {
@@ -115,7 +119,7 @@ struct PortaSantaTransition: View {
             }
             ZStack {
                 EngravedArt(art: PortaSantaArt.escutcheon, look: look)
-                Canvas { ctx, size in Self.keyhole(ctx, size, ink: look.ink, f) }
+                Canvas { ctx, size in Self.keyhole(ctx, size, ink: look.ink) }
             }
             .frame(width: 40, height: 64)
             .padding(.horizontal, 6)
@@ -131,24 +135,32 @@ struct PortaSantaTransition: View {
         .opacity(1 - min(max((angle - 76) / 14, 0), 1))
     }
 
-    private func key(_ art: SacredArt, _ rubies: SacredArt, _ pose: KeyPose, _ look: Engraving, _ gems: Double) -> some View {
-        ZStack {
+    /** One key, placed and turned by its collar (`shaftX` across the drawing, `P.collarY` down it). */
+    private func key(_ art: SacredArt, _ rubies: SacredArt, _ pose: KeyPose, _ look: Engraving, _ gems: Double, shaftX: Double) -> some View {
+        let w = 112.0, h = 240.0
+        let collar = UnitPoint(x: shaftX, y: P.collarY)
+        // As the blade slides up into the keyhole, everything above the keyhole's mouth is inside the door and out of
+        // sight, so only the bow is left turning in the lock.
+        let above = (pose.y - PortaSantaTimeline.keyholeY) / pose.scale
+        let mouth = pose.insert > 0.01 ? min(max(P.collarY * h - above, 0), P.collarY * h) : -60
+        let lean = pose.x <= 0 ? 20 * pose.insert : -20 * pose.insert
+        return ZStack {
             EngravedArt(art: art, look: look)
             EngravedArt(art: rubies, look: look.jewel(P.ruby, P.rubyGlow, gems))
         }
-        .frame(width: 112, height: 240)
-        // The turn in the lock is a real turn around the key's own shaft, so the bit flips over.
-        .rotation3DEffect(.degrees(pose.turn), axis: (x: 0, y: 1, z: 0), perspective: 240 / P.keyPerspective)
-        .scaleEffect(pose.scale)
-        .rotationEffect(.degrees(pose.rotation))
-        .offset(x: pose.x, y: pose.y)
+        .frame(width: w, height: h)
+        .clipShape(BelowLine(top: mouth))
+        .rotation3DEffect(.degrees(lean), axis: (x: 0, y: 1, z: 0), perspective: h / P.keyPerspective)
+        .scaleEffect(pose.scale, anchor: collar)
+        .rotationEffect(.degrees(pose.rotation + pose.turn), anchor: collar)
+        .offset(x: pose.x - (shaftX - 0.5) * w, y: pose.y - (P.collarY - 0.5) * h)
         .opacity(pose.alpha)
     }
 
     // MARK: - Drawing
 
-    /** The keyhole in its 40 × 64 plate, the ring of light that spreads from it as the lock turns, and its flare. */
-    private static func keyhole(_ ctx: GraphicsContext, _ size: CGSize, ink: SacredColor, _ f: PortaSantaFrame) {
+    /** The keyhole in its 40 × 64 plate. */
+    private static func keyhole(_ ctx: GraphicsContext, _ size: CGSize, ink: SacredColor) {
         let u = size.width / 40
         let cx = 20 * u, ringY = 26 * u
         func circle(_ c: CGPoint, _ r: Double) -> Path { Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)) }
@@ -165,7 +177,18 @@ struct PortaSantaTransition: View {
         slot.addLine(to: CGPoint(x: 22.25 * u, y: top))
         ctx.stroke(slot, with: .color(ink.color), lineWidth: 1.5 * u)
 
-        let c = CGPoint(x: cx, y: 32 * u)
+    }
+
+    /** The ring of light that spreads from each keyhole as the lock turns, and its flare. */
+    private static func lockLight(_ ctx: GraphicsContext, _ size: CGSize, _ f: PortaSantaFrame) {
+        for side in [-1.0, 1.0] {
+            lockLight(ctx, at: CGPoint(x: size.width / 2 + side * PortaSantaTimeline.keyholeX, y: size.height / 2 + PortaSantaTimeline.keyholeY), f)
+        }
+    }
+
+    private static func lockLight(_ ctx: GraphicsContext, at c: CGPoint, _ f: PortaSantaFrame) {
+        let u = 1.0
+        func circle(_ c: CGPoint, _ r: Double) -> Path { Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)) }
         if f.lockRing > 0 {
             let r = 17.25 * u * f.lockRingScale
             // The ring's shadow, then the crisp ring.
@@ -292,10 +315,20 @@ struct PortaSantaTransition: View {
     }
 }
 
+/** Everything below `top`, with room at the sides and the foot for the glow of the engraving. */
+private struct BelowLine: Shape {
+    let top: Double
+    func path(in rect: CGRect) -> Path {
+        Path(CGRect(x: rect.minX - 60, y: rect.minY + top, width: rect.width + 120, height: rect.height - top + 60))
+    }
+}
+
 /** The colours and fixed numbers of the Holy Door (the private values of PortaSantaTransition.kt). */
 private enum P {
     static let doorPerspective = 1450.0
     static let keyPerspective = 700.0
+    /** How far down the key its collar is. */
+    static let collarY = 163.0 / 260
 
     static let whiteDim = SacredColor(240 / 255, 235 / 255, 225 / 255, 0.34)
     static let silverInk = SacredColor(argb: 0xFFE8EEF5)

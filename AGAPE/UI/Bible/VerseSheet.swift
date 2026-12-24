@@ -72,11 +72,12 @@ struct VerseSheet: View {
                     if lang == .dutch {
                         Text(theme.t("info_quotes_english")).textRole(theme.type.labelSmall).foregroundStyle(c.inkFaint)
                     }
-                    ForEach(quotes.prefix(6), id: \.self) { q in
+                    ForEach(quotes, id: \.self) { q in
                         VStack(alignment: .leading, spacing: 4) {
                             Text(q.year > 0 ? "\(q.father) · \(q.year)" : q.father).textRole(theme.type.titleSmall).foregroundStyle(c.primary)
                             FatherStatus(quote: q)
-                            Text(q.text).textRole(theme.type.bodyMedium).foregroundStyle(c.ink).lineLimit(10)
+                            Text(q.text).textRole(theme.type.scripture.scaled(0.82)).foregroundStyle(c.ink)
+                                .fixedSize(horizontal: false, vertical: true)
                             if !q.source.isEmpty { Text(q.source).textRole(theme.type.labelSmall).foregroundStyle(c.inkFaint) }
                         }
                     }
@@ -125,12 +126,12 @@ struct VerseSheet: View {
             let filters = model.content.traditionFilters
             let tradition = model.tradition
             let chapterRef = "\(verse.book).\(verse.chapter)"
-            quotes = await bible.fatherQuotes(verse.ref).filter { TraditionView.sees(filters, $0, tradition) }
+            quotes = await bible.fatherQuotes(verse.ref, lang).filter { TraditionView.sees(filters, $0, tradition) }
             let v = verse.verse
             fathers = await bible.fatherNotes(verse.book, verse.chapter, lang)
                 .filter { $0.verseFrom <= v && v <= $0.verseTo && TraditionView.seesNote(filters, chapterRef, $0, tradition) }
             var previews: [RefPreview] = []
-            for r in await bible.crossRefs(verse.ref, limit: 8) {
+            for r in await bible.crossRefs(verse.ref, lang) {
                 let p = Passage(r.book, r.chapter, r.verse, endVerse: r.verseEnd)
                 let text = await bible.passageText(p, lang)
                 if !text.isEmpty { previews.append(RefPreview(passage: p, text: text)) }
@@ -143,37 +144,62 @@ struct VerseSheet: View {
 
     private var savedNote: String { model.progress.note(verse.ref) }
 
+    /**
+     * One row: the two that keep the verse with their word, and the three that send it on as signs in one shape, closer
+     * together on a small phone. In larger letters the row is wider than the screen and scrolls sideways, so no word is
+     * broken in two.
+     */
     private var actions: some View {
+        ViewThatFits(in: .horizontal) {
+            actionRow(sign: 44)
+            actionRow(sign: 37)
+            actionRow(sign: 31)
+            ScrollView(.horizontal, showsIndicators: false) { actionRow(sign: 44) }
+                .scrollClipDisabled()
+        }
+    }
+
+    private func actionRow(sign width: CGFloat) -> some View {
         let bookmarked = model.progress.isBookmarked(verse.ref)
-        return GlassGroup {
-            HStack(spacing: 10) {
+        return GlassGroup(spacing: 4) {
+            HStack(spacing: 8) {
                 Button {
                     withAnimation(.snappy) { model.progress.setBookmark(verse.ref, !bookmarked, title: label) }
                 } label: {
                     Label(theme.t(bookmarked ? "verse_bookmarked" : "verse_bookmark"), systemImage: bookmarked ? "bookmark.fill" : "bookmark")
                         .textRole(theme.type.labelLarge)
+                        .foregroundStyle(bookmarked ? theme.colors.onPrimary : theme.colors.primary)
                 }
                 .agapeGlassButton(prominent: bookmarked)
                 Button { withAnimation(.snappy) { editingNote.toggle() } } label: {
                     Label(theme.t("verse_note"), systemImage: "square.and.pencil").textRole(theme.type.labelLarge)
                 }
                 .agapeGlassButton()
-                ShareLink(item: "“\(verse.text)”\n— \(label)") {
-                    Image(systemName: "square.and.arrow.up").accessibilityLabel(theme.t("verse_share"))
+                HStack(spacing: 0) {
+                    ShareLink(item: "“\(verse.text)”\n— \(label)") { sign("square.and.arrow.up", theme.t("verse_share"), width) }
+                    Button { showImage = true } label: { sign("photo", theme.t("verse_image"), width) }
+                    Button {
+                        UIPasteboard.general.string = "“\(verse.text)” — \(label)"
+                    } label: {
+                        sign("doc.on.doc", lang == .dutch ? "Kopieer" : "Copy", width)
+                    }
                 }
-                .agapeGlassButton()
-                Button { showImage = true } label: {
-                    Image(systemName: "photo").accessibilityLabel(theme.t("verse_image"))
-                }
-                .agapeGlassButton()
-                Button {
-                    UIPasteboard.general.string = "“\(verse.text)” — \(label)"
-                } label: {
-                    Image(systemName: "doc.on.doc").accessibilityLabel(lang == .dutch ? "Kopieer" : "Copy")
-                }
-                .agapeGlassButton()
+                .buttonStyle(PressableStyle())
+                .agapeGlass(.clear, in: Capsule(), interactive: true)
             }
+            .lineLimit(1)
+            .fixedSize()
         }
+    }
+
+    /** One of the signs, as high as the buttons with a word beside it. */
+    private func sign(_ icon: String, _ name: String, _ width: CGFloat) -> some View {
+        Image(systemName: icon)
+            .font(.system(size: theme.type.labelLarge.size * 1.1, weight: .medium))
+            .foregroundStyle(theme.colors.primary)
+            .frame(minWidth: width * max(1, theme.fontScale), maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .accessibilityLabel(name)
     }
 
     private var highlightRow: some View {

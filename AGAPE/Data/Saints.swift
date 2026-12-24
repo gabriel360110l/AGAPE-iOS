@@ -164,6 +164,9 @@ final class SaintsRepository {
         return made
     }
 
+    /** The icon of All Saints, shown where a day has no icon of its own, so the frame is never empty. */
+    var generalIcon: IconEntry? { content.icons.first { $0.key == "all_saints" } }
+
     func day(_ tradition: Tradition, _ date: CivilDate) -> SaintDayView {
         lock.lock(); defer { lock.unlock() }
         let key = "\(tradition.rawValue)|\(date)"
@@ -197,8 +200,7 @@ final class SaintsRepository {
             return SaintOfDay(name: greatFeast.name[language], others: names, summary: feastSummary, icon: icon, isFeast: true)
         }
         guard let first = names.first else { return nil }
-        let icon = day.icon ?? content.iconFor(day.commemorations.map { $0.entry.name.en }, tradition)
-            ?? content.icons.first { $0.key == "all_saints" } ?? content.icons.first
+        let icon = day.icon ?? content.iconFor(day.commemorations.map { $0.entry.name.en }, tradition) ?? generalIcon
         return SaintOfDay(name: first, others: Array(names.dropFirst()), summary: summary, icon: icon, isFeast: false)
     }
 }

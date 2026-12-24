@@ -12,9 +12,29 @@ struct Book: Codable, Identifiable, Hashable {
     let name: L10n
     let intro: L10n?
     /** Chapter count per language code ("en" = WEB, "nl" = Statenvertaling); 0 when the translation lacks the book. */
-    let chapters: [String: Int]
+    var chapters: [String: Int]
+    /**
+     * A Church whose canon stops earlier in this book, by tradition id: the Psalms have 151 chapters for the Eastern
+     * and Oriental Orthodox (Psalm 151 is read as the last psalm) and 150 for Catholics.
+     */
+    var chaptersByTradition: [String: Int]? = nil
 
     func chapterCount(_ language: AppLanguage) -> Int { chapters[language.tag] ?? 0 }
+
+    /** The chapters `tradition` reads of this book in the translation of `language`. */
+    func chapterCount(_ language: AppLanguage, _ tradition: Tradition) -> Int {
+        let all = chapterCount(language)
+        guard let last = chaptersByTradition?[tradition.rawValue] else { return all }
+        return min(last, all)
+    }
+
+    /** This book as `tradition`'s canon holds it: the chapter counts end where that Church's canon ends. */
+    func forTradition(_ tradition: Tradition) -> Book {
+        guard let last = chaptersByTradition?[tradition.rawValue] else { return self }
+        var copy = self
+        copy.chapters = chapters.mapValues { min($0, last) }
+        return copy
+    }
 }
 
 /** Hand-written commentary on one chapter, in both languages (`content/commentary/<BOOK>.json`). */
@@ -90,6 +110,11 @@ struct BackgroundEntry: Codable, Hashable {
     let artist: String?
     let licence: String
     let source: String?
+    /**
+     * Shown on Home and offered for verse pictures. False for pictures kept only as plan covers: the painted ones and
+     * the busy mosaics and prints, on which the verse of the day did not read well (Backgrounds.kt).
+     */
+    var home: Bool? = nil
 }
 
 // MARK: - The uniform saints dataset (schema agape-saints/1, see tools/schema in the Android repository)
@@ -207,6 +232,39 @@ struct PrayerSection: Codable, Hashable {
     let count: Int?
     /** ISO day of week (1 = Monday) on which this section is prayed; nil for every day. */
     let weekday: Int?
+}
+
+/**
+ * Which sections of a full hour are kept in its short version (ShortHours.kt), from content/short_hours. Only the
+ * places of the sections are listed, so no prayer text is copied and the short rule can be adjusted in one file.
+ */
+struct ShortHourRule: Codable, Hashable {
+    let sections: [Int]
+    /** The count of a counter kept in the short hour (12 instead of 41 times Lord, have mercy). */
+    let counterCount: Int?
+
+    /** The sections kept, in their own order, with the counters shortened. */
+    func apply(_ full: [PrayerSection]) -> [PrayerSection] {
+        sections.compactMap { i in
+            guard full.indices.contains(i) else { return nil }
+            let s = full[i]
+            guard s.kind == .counter, let counterCount else { return s }
+            return PrayerSection(kind: s.kind, title: s.title.map { Self.title($0, from: s.count, to: counterCount) },
+                                 body: s.body, ref: s.ref, prayerId: s.prayerId, count: counterCount, weekday: s.weekday)
+        }
+    }
+
+    /** "Κύριε ἐλέησον (41 times)" names the number too, so the title follows the shortened count. */
+    private static func title(_ title: L10n, from: Int?, to: Int) -> L10n {
+        guard let from else { return title }
+        return L10n(en: title.en.replacingOccurrences(of: "(\(from) ", with: "(\(to) "),
+                    nl: title.nl.replacingOccurrences(of: "(\(from) ", with: "(\(to) "))
+    }
+}
+
+struct ShortHoursFile: Codable {
+    /** By hour id. */
+    let hours: [String: ShortHourRule]
 }
 
 struct Prayer: Codable, Identifiable, Hashable {
@@ -327,9 +385,14 @@ struct Council: Codable, Identifiable, Hashable {
     let place: L10n?
     let participants: String?
     let keyFigures: [String]?
-    /** The teaching the council answered. */
+    /** `keyFigures` in Dutch, in the same order; the English names are the ones that find a Father's page. */
+    let keyFiguresNl: [String]?
+    /** The question the council had to answer, in one line; also its subtitle in the list and in search. */
     let heresy: L10n?
-    /** One-paragraph summary of why the council met. */
+    /** What the council answered to `heresy`, and why that matters to a reader today: both on the "In short" card. */
+    let answer: L10n?
+    let whyItMatters: L10n?
+    /** Who met, when and where, in one or two sentences: the start of the "In short" card. */
     let summary: L10n
     let background: L10nLines?
     let events: L10nLines?
@@ -356,6 +419,8 @@ struct CouncilTexts: Codable, Hashable {
     var source: String? = nil
     /** The documents are AGAPE's own provisional renderings of key passages, not an official translation. */
     var provisional: Bool? = nil
+    /** The English is a public-domain translation, named in `source`; the Dutch is AGAPE's own rendering of it. */
+    var publicDomainEnglish: Bool? = nil
 }
 
 struct CouncilDocument: Codable, Hashable {
@@ -396,43 +461,107 @@ struct ChurchArticle: Codable, Identifiable, Hashable {
     let traditions: [Tradition]
     let title: L10n
     let summary: L10n
-    let body: L10nLines
+    /** The text before the first heading; often empty, since most articles are written in `parts`. */
+    let body: L10nLines?
+    /** The article under its headings, one card each. */
+    let parts: [ArticlePart]?
     /** Position among the articles shown under the Calendar; nil for the other articles. */
     let calendar: Int?
+}
+
+/** One heading of an article with the paragraphs under it. */
+struct ArticlePart: Codable, Hashable {
+    let title: L10n
+    let body: L10nLines
 }
 
 struct ChurchFather: Codable, Identifiable, Hashable {
     let id: String
     let name: L10n
+    /** Shown through `yearsLabel`. */
     let era: String
     let place: L10n?
     let feast: L10n?
     let traditions: [Tradition]
     let group: String?
+    /** Who he was, in one or two sentences: his subtitle in the list, and the start of the "In short" card. */
     let summary: L10n
+    /** What a reader can learn from him, on the "In short" card. */
+    let lesson: L10n?
     let life: L10nLines?
     let works: [L10n]?
     let teaching: L10nLines?
     let quote: L10n?
-    let quoteSource: String?
+    let quoteSource: L10n?
     /** The name used in the father_quotes table, when this Father has commentary there. */
     let dbName: String?
+}
+
+/** Years as each language writes them: "c. 347–407" is "ca. 347–407" in Dutch. */
+func yearsLabel(_ years: String, _ language: AppLanguage) -> String {
+    language == .dutch ? years.replacingOccurrences(of: "c. ", with: "ca. ") : years
 }
 
 struct ChurchLeader: Codable, Hashable {
     let tradition: Tradition
     let church: L10n
     let title: L10n
-    let current: String
+    /** Who leads it today; a card for several Churches has one name to a line. */
+    let current: L10n
     let since: String
-    let wiki: String
+    /** The page of each language's own Wikipedia. */
+    let wiki: L10n
     let notable: [NotableLeader]?
 }
 
 struct NotableLeader: Codable, Hashable {
-    let name: String
+    let name: L10n
     let years: String
     let note: L10n
+}
+
+// MARK: - What are you struggling with? (struggles.json)
+
+/** The seven capital sins, or another thing people struggle with. */
+enum StruggleKind: String, Codable { case SIN, STRUGGLE }
+
+/** The cards of a struggle page, in the order they are shown. */
+enum StrugglePartKind: String, Codable {
+    case WHAT, LIFE, GROWS, COST, BIBLE, FREE, HELP, PRAYER
+
+    var titleKey: String { "struggle_" + rawValue.lowercased() }
+}
+
+struct StrugglePart: Codable, Hashable {
+    let kind: StrugglePartKind
+    let body: L10nLines
+}
+
+/** A page under Prayer that explains a sin or struggle: what it is, what it does to a life, and the way out. */
+struct Struggle: Codable, Identifiable, Hashable {
+    let id: String
+    let kind: StruggleKind
+    let title: L10n
+    let summary: L10n
+    /** Passages shown under BIBLE, in the reader's own translation. */
+    let verses: [String]
+    let parts: [StrugglePart]
+    /** Helplines and sites of the reader's language, as buttons under HELP. */
+    let links: StruggleLinks?
+}
+
+/** No fallback to the other language: a helpline belongs to a country. */
+struct StruggleLinks: Codable, Hashable {
+    let en: [StruggleLink]?
+    let nl: [StruggleLink]?
+
+    subscript(_ language: AppLanguage) -> [StruggleLink] { (language == .dutch ? nl : en) ?? [] }
+}
+
+/** `url` is a tel: number to dial or an https page. */
+struct StruggleLink: Codable, Hashable {
+    let label: String
+    let url: String
 }
 
 // MARK: - The Saints section (saints.json)

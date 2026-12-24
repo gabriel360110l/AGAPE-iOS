@@ -56,7 +56,7 @@ enum QuizGenerator {
     private static func cloze(_ verse: Verse, _ pool: [Bool: [String]], _ label: (Verse) -> String, _ t: Templates,
                               _ random: inout SeededRandom, hard: Bool = false) -> QuizQuestion? {
         let options = candidates(verse.text)
-        // Easy: a name. Hard (later Bible Journey levels): a long key word, with look-alike words of about the same
+        // Easy: a name. Hard: a long key word, with look-alike words of about the same
         // length from the chapter.
         let names = options.filter(\.isName)
         let words = options.filter { !$0.isName }

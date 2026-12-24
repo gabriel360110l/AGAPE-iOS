@@ -88,11 +88,11 @@ final class EagleTimelineTests: XCTestCase {
         XCTAssertEqual(box.maxX, 256, accuracy: 0.5)
     }
 
-    /** It plays in 1.5 s at most (the design's EagleTimeline.totalMs, sped up); the Church swaps early under full cover. */
-    func testPlaysInOneAndAHalfSecondsAtMost() {
-        XCTAssertLessThanOrEqual(EagleTimeline.realMs(EagleTimeline.totalMs), 1500 + 0.01)
+    /** It plays at a calm pace (the design's EagleTimeline.totalMs, sped up a little); the Church swaps early under full cover. */
+    func testPlaysAtACalmPace() {
+        XCTAssert((3000.0...3400.0).contains(EagleTimeline.realMs(EagleTimeline.totalMs)))
         XCTAssertGreaterThan(EagleTimeline.speed, 1)
-        XCTAssertLessThan(EagleTimeline.realMs(EagleTimeline.swapMs), 250)
-        XCTAssertLessThanOrEqual(EagleTimeline.realMs(EagleTimeline.skipFadeMs), 150)
+        XCTAssertLessThan(EagleTimeline.realMs(EagleTimeline.swapMs), 500)
+        XCTAssertLessThanOrEqual(EagleTimeline.realMs(EagleTimeline.skipFadeMs), 250)
     }
 }

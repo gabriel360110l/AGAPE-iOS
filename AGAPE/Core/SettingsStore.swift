@@ -23,15 +23,21 @@ final class SettingsStore {
     var themeMode: ThemeMode { didSet { defaults.set(themeMode.rawValue, forKey: "theme_mode") } }
     var language: AppLanguage { didSet { defaults.set(language.rawValue, forKey: "language") } }
     var fontScale: Double { didSet { defaults.set(fontScale, forKey: "font_scale") } }
-    /** The opening animation (the dove rising from the tomb) has played: it plays once, on the very first launch. */
+    /** The smallest and the largest text size (FontSizeControl.kt); 1 is the usual one. */
+    static let fontScales = 0.85...1.6
+    /** The opening has played on the very first launch. */
     var openingSeen: Bool { didSet { defaults.set(openingSeen, forKey: "opening_seen") } }
     /** The reader asked in Settings to see the opening once more (SettingsRepository.openingReplay). */
     var openingReplay: Bool { didSet { defaults.set(openingReplay, forKey: "opening_replay") } }
+    /** The account step of the first launch is behind us: the person signed in once, or chose to go on without an account. */
+    var accountStepDone: Bool { didSet { defaults.set(accountStepDone, forKey: "account_step_done") } }
     var prayerIntroSeen: Bool { didSet { defaults.set(prayerIntroSeen, forKey: "prayer_intro_seen") } }
     /** Real black behind the prayer screens in dark mode. */
     var prayerTrueBlack: Bool { didSet { defaults.set(prayerTrueBlack, forKey: "prayer_true_black") } }
     /** The painted banner above each Bible chapter; readers who prefer plain text switch it off. */
     var readerIllustrations: Bool { didSet { defaults.set(readerIllustrations, forKey: "reader_illustrations") } }
+    /** Liquid Glass on buttons, cards, sheets and bars (iOS only); off gives calm solid surfaces, as on Android. On by default. */
+    var liquidGlass: Bool { didSet { defaults.set(liquidGlass, forKey: "liquid_glass") } }
     /** In quiet mode, whether the markers of the rope are still felt as a double pulse. */
     var quietMarkers: Bool { didSet { defaults.set(quietMarkers, forKey: "quiet_markers") } }
     /** Next opens only after a short wait on each bead (10 s on the Rosary, 2 s on a knot), so no prayer is rushed. */
@@ -40,15 +46,17 @@ final class SettingsStore {
     var prayerVibration: Bool { didSet { defaults.set(prayerVibration, forKey: "prayer_vibration") } }
     /** The Fatima prayer after the Glory Be of every decade of the Rosary. */
     var rosaryFatima: Bool { didSet { defaults.set(rosaryFatima, forKey: "rosary_fatima") } }
+    /** After how many knots the prayer rope has a larger one, felt as a double pulse; 0 for none. */
+    var ropeMarkers: Int { didSet { defaults.set(ropeMarkers, forKey: "rope_markers") } }
     /** The prayer rope as a bare counter, without the prayer text. */
     var ropeCounterOnly: Bool { didSet { defaults.set(ropeCounterOnly, forKey: "rope_counter_only") } }
+    /** Switches an hour of the Agpeya to its short version without explaining it first. */
+    var hideShortPrayerNotice: Bool { didSet { defaults.set(hideShortPrayerNotice, forKey: "hide_short_prayer_notice") } }
     /** Whether the hours follow sunrise and sunset at `place` instead of their fixed clock times. */
     var sunTimes: Bool { didSet { defaults.set(sunTimes, forKey: "sun_times") } }
     var place: Place? { didSet { defaults.set(place?.encoded, forKey: "place") } }
     var prayerNotifications: Bool { didSet { defaults.set(prayerNotifications, forKey: "prayer_notifications") } }
     var inactivityReminders: Bool { didSet { defaults.set(inactivityReminders, forKey: "inactivity_reminders") } }
-    /** The Bible Journey's invitation to the next stop (opt-in, at most one invitation a day, see `DailyInvitation`). */
-    var journeyReminders: Bool { didSet { defaults.set(journeyReminders, forKey: "journey_reminders") } }
     /** The verse of the day as a notification each morning, at `verseMinutes` after midnight. */
     var dailyVerse: Bool { didSet { defaults.set(dailyVerse, forKey: "daily_verse") } }
     var verseMinutes: Int { didSet { defaults.set(verseMinutes, forKey: "verse_minutes") } }
@@ -78,6 +86,7 @@ final class SettingsStore {
         welcomeSeen = defaults.bool(forKey: "welcome_seen")
         openingSeen = defaults.bool(forKey: "opening_seen")
         openingReplay = defaults.bool(forKey: "opening_replay")
+        accountStepDone = defaults.bool(forKey: "account_step_done")
         termsAccepted = defaults.bool(forKey: "terms_accepted")
         tradition = defaults.string(forKey: "tradition").flatMap(Tradition.init(rawValue:))
         style = defaults.string(forKey: "style").flatMap(VisualStyle.init(rawValue:))
@@ -88,16 +97,19 @@ final class SettingsStore {
         prayerIntroSeen = defaults.bool(forKey: "prayer_intro_seen")
         prayerTrueBlack = defaults.bool(forKey: "prayer_true_black")
         readerIllustrations = defaults.object(forKey: "reader_illustrations") as? Bool ?? true
+        liquidGlass = defaults.object(forKey: "liquid_glass") as? Bool ?? true
         quietMarkers = defaults.object(forKey: "quiet_markers") as? Bool ?? true
         paceWait = defaults.bool(forKey: "pace_wait")
         prayerVibration = defaults.object(forKey: "prayer_vibration") as? Bool ?? true
         rosaryFatima = defaults.object(forKey: "rosary_fatima") as? Bool ?? true
+        // Earlier builds kept this one under another name.
+        ropeMarkers = (defaults.object(forKey: "rope_markers") ?? defaults.object(forKey: "rope.markers")) as? Int ?? 10
         ropeCounterOnly = defaults.bool(forKey: "rope_counter_only")
+        hideShortPrayerNotice = defaults.bool(forKey: "hide_short_prayer_notice")
         sunTimes = defaults.bool(forKey: "sun_times")
         place = Place.decode(defaults.string(forKey: "place"))
         prayerNotifications = defaults.bool(forKey: "prayer_notifications")
         inactivityReminders = defaults.bool(forKey: "inactivity_reminders")
-        journeyReminders = defaults.bool(forKey: "journey_reminders")
         dailyVerse = defaults.bool(forKey: "daily_verse")
         verseMinutes = defaults.object(forKey: "verse_minutes") as? Int ?? 8 * 60
         streakReminder = defaults.bool(forKey: "streak_reminder")
@@ -110,11 +122,10 @@ final class SettingsStore {
         tourSeen = Set(defaults.stringArray(forKey: "tour_seen") ?? [])
         recentSearches = defaults.stringArray(forKey: "recent_searches") ?? []
         let scale = defaults.double(forKey: "font_scale")
-        fontScale = scale == 0 ? 1 : min(max(scale, 0.85), 1.6)
+        fontScale = scale == 0 ? 1 : min(max(scale, Self.fontScales.lowerBound), Self.fontScales.upperBound)
         lastPosition = defaults.data(forKey: "last_position").flatMap { try? JSONDecoder().decode(ReadingPosition.self, from: $0) }
     }
 
-    /** Onboarding is complete up to (but not including) sign-in. */
     /** The time of an hour today (or on `date`) in minutes after midnight, following the sun when that is chosen. */
     func hourTime(_ hourId: String, fixed: Int, on date: CivilDate = CivilDate()) -> Int {
         SunSchedule.timeOn(hourId, fixed: fixed, place: place, sunTimes: sunTimes, tradition: currentTradition, date: date)
@@ -126,7 +137,19 @@ final class SettingsStore {
     /** Whether to play the opening animation: for someone who has never opened the app before, or on request. */
     var showsOpening: Bool { openingReplay || (!openingSeen && !welcomeSeen) }
 
+    /** Onboarding is complete up to (but not including) the account step. */
     var readyForSignIn: Bool { welcomeSeen && termsAccepted && tradition != nil && style != nil }
+
+    /** Whether the app itself opens. An account is optional: it only keeps progress in sync between devices. */
+    func opensApp(signedIn: Bool) -> Bool { readyForSignIn && (signedIn || accountStepDone) }
+
+    /** Clears everything tied to the signed-in person, keeping the device's choices (style, language, Church). */
+    func clearPersonal() {
+        lastPosition = nil
+        tourSeen = []
+        prayerIntroSeen = false
+        prayerIntentions = []
+    }
 
     /** Screens after onboarding can rely on these being set. */
     var currentTradition: Tradition { tradition ?? .easternOrthodox }

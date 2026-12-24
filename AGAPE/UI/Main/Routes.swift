@@ -1,10 +1,15 @@
 import Foundation
 import Observation
 
-/** The pages that open on top of a tab, like the Android routes. */
-enum Route: Hashable {
-    /** A chapter, optionally scrolled to a verse (0 = the top). Deep link: agape://bible/JHN/3?verse=16 */
-    case reader(book: String, chapter: Int, verse: Int = 0)
+/** The pages that open on top of a tab, like the Android routes. They are kept between launches (Places.swift). */
+enum Route: Hashable, Codable {
+    /**
+     * A chapter, optionally brought to a verse that lights up (0 = the top). `at` is the verse that stood at the top of the
+     * page when the app closed: the chapter opens there again, and nothing lights up. Deep link: agape://bible/JHN/3?verse=16
+     */
+    case reader(book: String, chapter: Int, verse: Int = 0, at: Int = 0)
+    /** "Meaning & Church Fathers" of a chapter, opened at one of its three parts. */
+    case meaning(book: String, chapter: Int, part: MeaningPart = .short)
     /** An hour or service of the prayer book. Deep link: agape://prayer/vespers */
     case hour(String)
     /** One prayer from prayers_extra.json. */
@@ -27,20 +32,21 @@ enum Route: Hashable {
     case prayerDay
     /** Remembered in prayer: the names read at the end of every hour (IntentionsScreen.kt). */
     case intentions
+    /** "What are you struggling with?": the seven capital sins and other struggles, and the page of one of them. */
+    case struggles
+    case struggle(String)
     case plans
     case plan(String)
     case planDay(plan: String, day: Int)
     /** A quiz by key (`chapter:MAT.1`, `book:MRK`, `plan:<id>:<day>`, `council:<id>`); from a plan day it completes that day. */
     case quiz(key: String, title: String, plan: String = "", day: Int = 0)
-    /** The Bible Journey's play page: the scene where the reader stands, the next stop and the stop of the day. Deep link: agape://journey */
-    case journey
-    /** The Bible Journey's map: the path through the eight worlds. */
-    case journeyMap
-    /** A Journey level ("GEN.1", "MS.0.1"), or the review of earlier mistakes when `review` is set. */
-    case journeyLevel(id: String, review: Bool = false)
+    /** The verse of one day as a picture ("2026-12-21"); `pick` opens the photo picker at once (VerseDayScreen.kt). */
+    case verseDay(date: String, pick: Bool)
+    /** The verse of every day of the past year (VerseArchiveScreen.kt). */
+    case verseArchive
 }
 
-enum AppTab: Hashable {
+enum AppTab: String, Codable {
     case home, bible, calendar, prayer, search
 }
 
@@ -54,50 +60,62 @@ final class Navigation {
     var prayer: [Route] = []
     var search: [Route] = []
 
-    /** Opens a chapter on the stack of the current tab. */
-    func open(_ route: Route) {
-        switch tab {
-        case .home: home.append(route)
-        case .bible: bible.append(route)
-        case .calendar: calendar.append(route)
-        case .prayer: prayer.append(route)
-        case .search: search.append(route)
+    /** Starts on Home, or at the place where the app was closed. */
+    init(_ place: LastPlace? = nil) {
+        guard let place else { return }
+        tab = place.tab
+        self[place.tab] = place.pages
+    }
+
+    /** The pages open on a tab. */
+    private subscript(_ tab: AppTab) -> [Route] {
+        get {
+            switch tab {
+            case .home: home
+            case .bible: bible
+            case .calendar: calendar
+            case .prayer: prayer
+            case .search: search
+            }
+        }
+        set {
+            switch tab {
+            case .home: home = newValue
+            case .bible: bible = newValue
+            case .calendar: calendar = newValue
+            case .prayer: prayer = newValue
+            case .search: search = newValue
+            }
         }
     }
 
-    /**
-     * Puts `route` in place of the page on top of the current tab, so Back still goes to the page before it: the
-     * Journey's "Next level" and "Go to my stop" do not pile up levels.
-     */
-    func replaceTop(with route: Route) {
-        func swap(_ stack: inout [Route]) {
-            if stack.isEmpty { stack.append(route) } else { stack[stack.count - 1] = route }
-        }
-        switch tab {
-        case .home: swap(&home)
-        case .bible: swap(&bible)
-        case .calendar: swap(&calendar)
-        case .prayer: swap(&prayer)
-        case .search: swap(&search)
-        }
-    }
+    /** What is on screen, to open again on the next launch. */
+    var place: LastPlace { LastPlace(tab: tab, pages: self[tab]) }
 
-    /** agape://bible/JHN/3?verse=16, agape://home, agape://journey, agape://prayer/vespers, agape://plan/bible-1y */
+    /** Opens a page on the stack of the current tab. */
+    func open(_ route: Route) { self[tab].append(route) }
+
+    /** Back to the current tab's own page. */
+    func popToRoot() { self[tab] = [] }
+
+    /** agape://bible/JHN/3?verse=16, agape://home, agape://prayer, agape://prayer/vespers, agape://rope, agape://plan/bible-1y */
     func handle(_ url: URL) {
         guard url.scheme == "agape" else { return }
         let parts = url.pathComponents.filter { $0 != "/" }
         switch url.host {
-        case "home": tab = .home
-        case "journey":
-            // agape://journey, from the Journey's invitation: its play page on Home.
+        case "home", "journey":
+            // agape://journey comes from an old Journey invitation: the game now lives in its own app, so Home opens.
             tab = .home
-            home = [.journey]
+            home = []
         case "fasting":
             tab = .prayer
             prayer = [.fasting]
         case "prayer":
             tab = .prayer
-            if let id = parts.first { prayer = [.hour(id)] }
+            prayer = parts.first.map { [.hour($0)] } ?? []
+        case "rope":
+            tab = .prayer
+            prayer = [.chotki]
         case "plan":
             // agape://plan/<id>, from the daily reading-plan reminder.
             tab = .home
@@ -106,7 +124,9 @@ final class Navigation {
             tab = .bible
             if parts.count >= 2, let chapter = Int(parts[1]) {
                 let verse = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "verse" }?.value.flatMap(Int.init) ?? 0
-                bible = [.reader(book: parts[0].uppercased(), chapter: chapter, verse: verse)]
+                // A link may still name the old book Psalm 151.
+                let book = parts[0].uppercased()
+                bible = [.reader(book: Psalm151.book(book), chapter: Psalm151.chapter(book, chapter), verse: verse)]
             }
         default: break
         }

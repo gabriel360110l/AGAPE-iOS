@@ -7,6 +7,8 @@ struct AgapeApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var model = AppModel()
     @Environment(\.scenePhase) private var phase
+    /** The app has been out of sight since it was last in use. */
+    @State private var wasAway = false
 
     init() {
         // Fonts are registered per family when a text first needs one; the rest follow in the background.
@@ -19,7 +21,7 @@ struct AgapeApp: App {
                 .environment(model)
                 .onAppear {
                     delegate.model = model
-                    Reminders.attach(bible: model.bible, progress: model.progress, game: model.game)
+                    Reminders.attach(bible: model.bible, progress: model.progress)
                     // A notification tapped while the app was closed arrives before the model is handed over.
                     if let link = delegate.launchLink { model.pendingLink = link; delegate.launchLink = nil }
                 }
@@ -29,8 +31,11 @@ struct AgapeApp: App {
             // "a few days away" invitation moves three days ahead.
             if new == .active {
                 Reminders.reschedule(settings: model.settings, content: model.content)
-                Task { await model.sync.pull() }
+                // What another phone added to the account in the meantime; at the start RootView asks for it.
+                if wasAway { Task { await model.sync.pull() } }
+                wasAway = false
             } else if new == .background {
+                wasAway = true
                 // A day with reading or prayer loses its evening streak nudge.
                 Reminders.refreshStreak(settings: model.settings)
                 Task { await model.sync.push() }

@@ -12,13 +12,18 @@ struct StyleGrid: View {
     var showDescriptions = false
     let onSelect: (VisualStyle) -> Void
 
-    private let columns = [GridItem(.flexible(), spacing: 8, alignment: .top), GridItem(.flexible(), spacing: 8, alignment: .top)]
-
     var body: some View {
-        LazyVGrid(columns: columns, spacing: 8) {
-            ForEach(VisualStyle.allCases) { style in
-                StyleTile(style: style, dark: theme.colors.isDark, selected: selected == style,
-                          showDescription: showDescriptions) { onSelect(style) }
+        let styles = VisualStyle.allCases
+        VStack(spacing: 8) {
+            ForEach(Array(stride(from: 0, to: styles.count, by: 2)), id: \.self) { i in
+                HStack(alignment: .top, spacing: 8) {
+                    ForEach(styles[i..<min(i + 2, styles.count)]) { style in
+                        StyleTile(style: style, dark: theme.colors.isDark, selected: selected == style,
+                                  showDescription: showDescriptions) { onSelect(style) }
+                    }
+                }
+                // Both of a row as high as the taller one.
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -34,13 +39,13 @@ private struct StyleTile: View {
 
     var body: some View {
         let p = Palettes.of(style, dark: dark)
-        let type = AgapeType(style: style, scale: 1)
+        let size = 16.5 * theme.phoneScale
+        let name = TextRole(family: AgapeType(style: style, scale: 1).display, size: size, weight: 600, lineHeight: size * 1.2)
         let shape = RoundedRectangle(cornerRadius: Self.radius(style), style: .continuous)
         Button(action: onTap) {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .center, spacing: 4) {
-                    Text(theme.t(style.nameKey))
-                        .font(type.display.font(size: 16.5, weight: 600))
+                    TitleText(theme.t(style.nameKey), name, column: 80)
                         .foregroundStyle(p.ink)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
@@ -56,14 +61,14 @@ private struct StyleTile: View {
                 }
                 if showDescription {
                     Text(theme.t(style.descriptionKey))
-                        .font(AgapeFont.sourceSans.font(size: 13, weight: 400))
+                        .font(AgapeFont.sourceSans.font(size: 13 * theme.phoneScale, weight: 400))
                         .foregroundStyle(p.inkMuted)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .padding(12)
-            .frame(maxWidth: .infinity, minHeight: 56, alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: 56, maxHeight: .infinity, alignment: .topLeading)
             .background(selected ? p.surfaceRaised : p.background, in: shape)
             .overlay(shape.strokeBorder(selected ? p.primary : p.line, lineWidth: selected ? 2 : 1))
             .contentShape(shape)

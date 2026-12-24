@@ -2,25 +2,11 @@ import XCTest
 @testable import AGAPE
 
 /**
- * The texts AGAPE Critic corrected on Android (TourAndDutchTest, VerseSheetStringsTest), checked on iOS: a Journey
- * stop is a "halte" / "stop", not a level; the prayer-done label; the verse sheet points to the chapter's meaning
+ * The texts AGAPE Critic corrected on Android (TourAndDutchTest, VerseSheetStringsTest), checked on iOS: the
+ * prayer-done label; the verse sheet points to the chapter's meaning
  * only when there is one; the quizzes write "de Vaders" with a capital; the tour never counts past its stops.
  */
 final class TourAndDutchTests: XCTestCase {
-    private let stopKeys = ["journey_bible_hint", "journey_goal", "journey_goal_todo", "journey_next", "journey_quit", "journey_level_done"]
-
-    func testAJourneyStopIsAHalteNotALevel() {
-        for key in stopKeys {
-            XCTAssertFalse(L(key, .dutch).localizedCaseInsensitiveContains("level"), "nl \(key)")
-            XCTAssertFalse(L(key, .english).localizedCaseInsensitiveContains("level"), "en \(key)")
-        }
-        XCTAssertEqual(L("journey_bible_hint", .dutch), "Korte haltes door de heilsgeschiedenis, met Tobias")
-        XCTAssertEqual(L("journey_next", .dutch), "Volgende halte")
-        XCTAssertEqual(L("journey_quit", .dutch), "Halte stoppen")
-        XCTAssertEqual(L("journey_level_done", .dutch), "Halte voltooid")
-        XCTAssertEqual(L("journey_next", .english), "Next stop")
-    }
-
     func testTheCriticsDutchFixesAreIn() {
         let expected = [
             "prayer_prayed": "Ere zij God ✓",
@@ -31,7 +17,6 @@ final class TourAndDutchTests: XCTestCase {
             "plan_read_more": "Lees meer",
             "me_stat_hours": "Getijden gebeden",
             "ach_forty_hours": "Veertig getijden gebeden",
-            "journey_start": "Begin met de vragen",
         ]
         for (key, text) in expected { XCTAssertEqual(L(key, .dutch), text, key) }
         XCTAssertTrue(L("day_quiet_markers_hint", .dutch).contains("voel je"))

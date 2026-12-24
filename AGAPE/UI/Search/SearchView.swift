@@ -9,9 +9,11 @@ struct SearchView: View {
     @Environment(Navigation.self) private var nav
     @Environment(\.agape) private var theme
 
-    @State private var query = ""
+    @State private var query = LaunchArguments.search
     @State private var kind: SearchKind = .all
     @State private var hits: [SearchHit] = []
+    /** The words `hits` were found for; while a new search runs they are still those of the last one. */
+    @State private var found = ""
     @State private var searching = false
     @State private var scope: BibleScope = .whole
     @State private var wholeWord = false
@@ -37,20 +39,23 @@ struct SearchView: View {
         }
         .scrollDismissesKeyboard(.immediately)
         .navigationTitle(theme.t("tab_search"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { TabHeading(title: theme.t("tab_search")) }
         // Always shown, not only after pulling the list down.
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: theme.t("search_hint"))
         .autocorrectionDisabled()
         .task(id: "\(trimmed)|\(theme.language.rawValue)|\(model.tradition.rawValue)|\(scope)|\(wholeWord)") {
             let q = trimmed
-            guard q.count >= 2 else { hits = []; searching = false; return }
+            guard q.count >= 2 else { hits = []; found = ""; searching = false; return }
             searching = true
             // Let the user finish typing; a newer query cancels this one and takes over the progress bar.
             try? await Task.sleep(for: .milliseconds(250))
             guard !Task.isCancelled else { return }
-            let found = await SearchEngine.run(model, query: q, language: theme.language, tradition: model.tradition,
-                                               scope: scope, wholeWord: wholeWord)
+            let result = await SearchEngine.run(model.content, model.bible, query: q, language: theme.language,
+                                                tradition: model.tradition, scope: scope, wholeWord: wholeWord)
             guard !Task.isCancelled else { return }
-            hits = found
+            hits = result
+            found = q
             searching = false
         }
     }
@@ -58,27 +63,28 @@ struct SearchView: View {
     private var filters: some View {
         let c = theme.colors
         return VStack(alignment: .leading, spacing: 0) {
-        ScrollView(.horizontal, showsIndicators: false) {
-            GlassGroup(spacing: 8) {
-                HStack(spacing: 8) {
-                    ForEach(SearchKind.allCases.filter { k in
-                        k == .all || hits.isEmpty || kind == k || hits.contains { $0.kind == k }
-                    }, id: \.self) { k in
-                        let selected = kind == k
-                        let n = k == .all ? hits.count : hits.filter { $0.kind == k }.count
-                        Button { withAnimation(.snappy) { kind = k } } label: {
-                            Text(theme.t(k.labelKey) + (hits.isEmpty ? "" : " · \(n)")).textRole(theme.type.labelMedium)
-                                .foregroundStyle(selected ? c.onPrimary : c.ink)
-                                .padding(.horizontal, 14).padding(.vertical, 8)
-                                .agapeGlass(selected ? .prominent : .surface, in: Capsule(), interactive: true)
+            ScrollView(.horizontal, showsIndicators: false) {
+                GlassGroup(spacing: 8) {
+                    HStack(spacing: 8) {
+                        ForEach(SearchKind.allCases.filter { k in
+                            k == .all || hits.isEmpty || kind == k || hits.contains { $0.kind == k }
+                        }, id: \.self) { k in
+                            let selected = kind == k
+                            let n = k == .all ? hits.count : hits.filter { $0.kind == k }.count
+                            Button { withAnimation(.snappy) { kind = k } } label: {
+                                Text(theme.t(k.labelKey) + (hits.isEmpty ? "" : " · \(n)")).textRole(theme.type.labelMedium)
+                                    .foregroundStyle(selected ? c.onPrimary : c.ink)
+                                    .padding(.horizontal, 14).padding(.vertical, 8)
+                                    .agapeGlass(selected ? .prominent : .surface, in: Capsule(), interactive: true)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(selected ? .isSelected : [])
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                 }
+                .padding(.horizontal, 16).padding(.vertical, 12)
             }
-            .padding(.horizontal, 16).padding(.vertical, 12)
-        }
+            .scrollClipDisabled()
             // Where in the Bible to look, and whether to match whole words only.
             if kind == .all || kind == .bible {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -90,6 +96,7 @@ struct SearchView: View {
                     }
                     .padding(.horizontal, 16).padding(.bottom, 10)
                 }
+                .scrollClipDisabled()
             }
         }
     }
@@ -112,7 +119,7 @@ struct SearchView: View {
     private var results: some View {
         let c = theme.colors
         let shown = hits.filter { kind == .all || $0.kind == kind }
-        if shown.isEmpty && !searching {
+        if shown.isEmpty && !searching && found == trimmed {
             Text(theme.t("search_none", trimmed)).textRole(theme.type.bodyMedium).foregroundStyle(c.inkMuted).padding(24)
         }
         ForEach(SearchKind.allCases.filter { k in k != .all && shown.contains { $0.kind == k } }, id: \.self) { k in
@@ -120,12 +127,11 @@ struct SearchView: View {
             let limit = kind != .all ? list.count : k == .bible ? 12 : 6
             Kicker(theme.t(k.labelKey) + " · \(list.count)").padding(.leading, 20).padding(.top, 16).padding(.bottom, 2)
             ForEach(list.prefix(limit)) { hit in
-                SearchRow(title: hit.title, subtitle: hit.subtitle, query: trimmed, leading: nil) { go(hit.target) }
+                SearchRow(title: hit.title, subtitle: hit.subtitle, query: found, leading: nil) { go(hit.target) }
             }
             if list.count > limit {
                 Button(theme.t("search_show_all", list.count)) { withAnimation(.snappy) { kind = k } }
-                    .buttonStyle(.borderless).tint(c.primary)
-                    .textRole(theme.type.labelLarge)
+                    .quietButton()
                     .padding(.horizontal, 20).padding(.vertical, 8)
             }
         }
@@ -142,6 +148,7 @@ struct SearchView: View {
         case let .council(id): nav.open(.council(id))
         case let .father(id): nav.open(.father(id))
         case let .article(id): nav.open(.article(id))
+        case let .struggle(id): nav.open(.struggle(id))
         }
     }
 }
@@ -166,7 +173,7 @@ private struct ScopeChip: View {
     }
 }
 
-/** A result: its title, and a line of context with the words searched for picked out in the accent colour. */
+/** A result: its title and a few lines of context, with the words searched for picked out in the app's own colour. */
 private struct SearchRow: View {
     @Environment(\.agape) private var theme
     let title: String
@@ -183,11 +190,12 @@ private struct SearchRow: View {
                     Image(systemName: leading).foregroundStyle(c.inkFaint)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).textRole(theme.type.titleSmall).foregroundStyle(c.ink)
+                    Text(marked(title, theme.type.titleSmall)).textRole(theme.type.titleSmall).foregroundStyle(c.ink)
                     if !subtitle.isEmpty {
-                        Text(marked(subtitle)).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted).lineLimit(2)
+                        Text(marked(subtitle, theme.type.bodySmall)).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted).lineLimit(3)
                     }
                 }
+                .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.footnote).foregroundStyle(c.inkFaint)
             }
@@ -197,12 +205,15 @@ private struct SearchRow: View {
         .buttonStyle(PressableStyle())
     }
 
-    private func marked(_ text: String) -> AttributedString {
+    private func marked(_ text: String, _ role: TextRole) -> AttributedString {
         var out = AttributedString(text)
         guard !query.isEmpty else { return out }
         var from = text.startIndex
         while let r = text.range(of: query, options: [.caseInsensitive, .diacriticInsensitive], range: from..<text.endIndex) {
-            if let a = Range(r, in: out) { out[a].foregroundColor = theme.colors.primary }
+            if let a = Range(r, in: out) {
+                out[a].foregroundColor = theme.colors.primary
+                out[a].font = role.weight(600).font
+            }
             from = r.upperBound
         }
         return out

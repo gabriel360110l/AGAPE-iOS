@@ -102,7 +102,7 @@ struct DayEntry: TimelineEntry {
         let ref = WidgetData.content.verseOfDay(tradition, day.date).flatMap(Passage.parse)
         var text = ""
         if let ref { text = await WidgetData.bible.passageText(ref, language) }
-        let url = ref.flatMap { URL(string: "agape://bible/\($0.book)/\($0.chapter)?verse=\($0.startVerse ?? 1)") }
+        let url = ref.flatMap { URL(string: "agape://bible/\($0.book)/\($0.chapter)?verse=\($0.startVerse ?? 0)") }
         return DayEntry(
             date: date, day: day, tradition: tradition, language: language,
             verseLabel: ref.map { WidgetData.content.passageLabel($0, language) } ?? "",

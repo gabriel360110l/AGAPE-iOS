@@ -74,7 +74,7 @@
      "note": {"en": "From the earthly kingdom of David to the Kingdom of God: the angel promises Jesus “the throne of his father David”, and “there will be no end to his Kingdom” (Luke 1:32–33).", "nl": "Van het aardse koninkrijk van David naar het Koninkrijk van God: de engel belooft Jezus “den troon van Zijn vader David”, en “Zijns Koninkrijks zal geen einde zijn” (Lucas 1:32–33)."}},
     {"first": ["1ES", "EZR", "NEH", "TOB", "JDT", "EST", "ESG", "1MA", "2MA", "3MA", "4MA"], "second": ["1PE", "2PE"],
      "note": {"en": "Exile, return and life among the nations; Peter writes to Christians as strangers “in the Dispersion” (1 Peter 1:1).", "nl": "Ballingschap, terugkeer en leven tussen de volken; Petrus schrijft aan christenen als “vreemdelingen, verstrooid” (1 Petrus 1:1)."}},
-    {"first": ["PSA", "PS2", "MAN"], "second": ["ROM", "GAL", "EPH", "PHP", "COL", "1TH", "2TH"],
+    {"first": ["PSA", "MAN"], "second": ["ROM", "GAL", "EPH", "PHP", "COL", "1TH", "2TH"],
      "note": {"en": "Paul prays and argues from the Psalms: Romans 3 strings several of them together, and Ephesians 5:19 and Colossians 3:16 ask the Church to sing them.", "nl": "Paulus bidt en betoogt vanuit de Psalmen: Romeinen 3 rijgt er meerdere aaneen, en Efeziërs 5:19 en Kolossenzen 3:16 vragen de gemeente ze te zingen."}},
     {"first": ["JOB", "PRO", "ECC", "SNG", "WIS", "SIR"], "second": ["JAS", "1TI", "2TI", "TIT", "PHM"],
      "note": {"en": "Wisdom for everyday life: James speaks of “the perseverance of Job” (James 5:11) and quotes Proverbs 3:34, “God gives grace to the humble” (James 4:6).", "nl": "Wijsheid voor het dagelijks leven: Jakobus spreekt van “de verdraagzaamheid van Job” (Jakobus 5:11) en haalt Spreuken 3:34 aan: “den nederigen geeft Hij genade” (Jakobus 4:6)."}},
@@ -98,7 +98,7 @@
      "note": {"en": "From the earthly kingdom of David to the Kingdom of God: the angel promises Jesus “the throne of his father David”, and “there will be no end to his Kingdom” (Luke 1:32–33).", "nl": "Van het aardse koninkrijk van David naar het Koninkrijk van God: de engel belooft Jezus “den troon van Zijn vader David”, en “Zijns Koninkrijks zal geen einde zijn” (Lucas 1:32–33)."}},
     {"first": ["1ES", "EZR", "NEH", "TOB", "JDT", "EST", "ESG", "1MA", "2MA", "3MA", "4MA"], "second": ["1PE", "2PE"],
      "note": {"en": "Exile, return and life among the nations; Peter writes to Christians as strangers “in the Dispersion” (1 Peter 1:1).", "nl": "Ballingschap, terugkeer en leven tussen de volken; Petrus schrijft aan christenen als “vreemdelingen, verstrooid” (1 Petrus 1:1)."}},
-    {"first": ["PSA", "PS2", "MAN"], "second": ["ROM", "GAL", "EPH", "PHP", "COL", "1TH", "2TH"],
+    {"first": ["PSA", "MAN"], "second": ["ROM", "GAL", "EPH", "PHP", "COL", "1TH", "2TH"],
      "note": {"en": "Paul prays and argues from the Psalms: Romans 3 strings several of them together, and Ephesians 5:19 and Colossians 3:16 ask the Church to sing them.", "nl": "Paulus bidt en betoogt vanuit de Psalmen: Romeinen 3 rijgt er meerdere aaneen, en Efeziërs 5:19 en Kolossenzen 3:16 vragen de gemeente ze te zingen."}},
     {"first": ["JOB", "PRO", "ECC", "SNG", "WIS", "SIR"], "second": ["JAS", "1TI", "2TI", "TIT", "PHM"],
      "note": {"en": "Wisdom for everyday life: James speaks of “the perseverance of Job” (James 5:11) and quotes Proverbs 3:34, “God gives grace to the humble” (James 4:6).", "nl": "Wijsheid voor het dagelijks leven: Jakobus spreekt van “de verdraagzaamheid van Job” (Jakobus 5:11) en haalt Spreuken 3:34 aan: “den nederigen geeft Hij genade” (Jakobus 4:6)."}},
@@ -113,7 +113,7 @@
   "dailyPace": {"en": "About 3 to 4 chapters a day", "nl": "Ongeveer 3 à 4 hoofdstukken per dag"},
   "generator": {"type": "SEQUENCE", "days": 365, "sequence": [
     "GEN 1-11", "JOB", "GEN 12-50", "EXO", "LEV", "NUM", "DEU", "PSA 90", "JOS", "JDG", "RUT", "1SA 1-17",
-    "PS2", "1SA 18-19", "PSA 59", "1SA 20-21", "PSA 56", "PSA 34", "1SA 22", "PSA 52", "PSA 57", "PSA 142",
+    "PSA 151", "1SA 18-19", "PSA 59", "1SA 20-21", "PSA 56", "PSA 34", "1SA 22", "PSA 52", "PSA 57", "PSA 142",
     "1SA 23", "PSA 54", "PSA 63", "1SA 24-31", "1CH 1-10", "2SA 1-4", "1CH 11-12", "2SA 5", "PSA 1-2", "1CH 13-14",
     "2SA 6", "1CH 15-16", "PSA 96", "PSA 105-106", "PSA 24", "PSA 68", "PSA 4-6", "PSA 8-9", "2SA 7", "1CH 17",
     "PSA 89", "PSA 10-17", "2SA 8", "PSA 60", "1CH 18-19", "2SA 9-11", "1CH 20", "2SA 12", "PSA 51", "PSA 32",
@@ -178,7 +178,7 @@
    {"title": {"en": "Psalms 131–135", "nl": "Psalmen 131–135"}, "readings": ["PSA 131-135"]},
    {"title": {"en": "Psalms 136–140", "nl": "Psalmen 136–140"}, "readings": ["PSA 136-140"]},
    {"title": {"en": "Psalms 141–145", "nl": "Psalmen 141–145"}, "readings": ["PSA 141-145"]},
-   {"title": {"en": "The last psalms", "nl": "De laatste psalmen"}, "readings": ["PSA 146-150", "PS2 1"]}
+   {"title": {"en": "The last psalms", "nl": "De laatste psalmen"}, "readings": ["PSA 146-150", "PSA 151"]}
   ]}
  },
  {

@@ -1,6 +1,6 @@
 # Terms of Use
 
-Draft, last updated 23 October 2026. These terms have not yet been reviewed by a lawyer. Parts in [square brackets] still have to be filled in before publication.
+Draft, last updated 23 December 2026. These terms have not yet been reviewed by a lawyer. Parts in [square brackets] still have to be filled in before publication.
 
 ## 1. About AGAPE
 
@@ -8,11 +8,11 @@ AGAPE is a Bible and prayer app for Eastern Orthodox, Oriental Orthodox and Cath
 
 ## 2. Your account
 
-An account is optional: the app works without one, and you only need an account to keep your streaks, reading plans, quizzes and saved items in sync between your devices. If you create one, give a correct e-mail address, keep your password private, and do not share your account. You are responsible for what happens in your account. You can delete it at any time in Me → Settings → Delete account; your synced progress is then deleted as well.
+An account is optional: the app works without one, and you only need an account to keep your streaks, reading plans, quizzes and saved items in sync between your devices. If you create one, give a correct e-mail address, keep your password private, and do not share your account. You are responsible for what happens in your account. You can delete it at any time via the gear icon on Home → Settings → Delete account; your synced progress is then deleted as well.
 
 ## 3. Content
 
-The Scripture texts are in the public domain: the World English Bible and the Statenvertaling (1637), each with the deuterocanonical books. Cross-references come from OpenBible.info (CC BY). Council texts and Church Father quotations come from public-domain translations. Icons come from Wikimedia Commons and are used only when they are in the public domain or released under CC0; each is listed with its source. Commentary, quizzes, prayers, translations and articles written for AGAPE are our own work. Some of them are still marked in the app as provisional.
+The Scripture texts are in the public domain: the World English Bible and the Statenvertaling (1637), each with the deuterocanonical books. Cross-references come from OpenBible.info (CC BY). Council texts and Church Father quotations come from public-domain translations. Icons come from Wikimedia Commons and are used only when they are in the public domain or released under CC0; each is listed with its source. Commentary, quizzes, prayers, translations and articles written for AGAPE are our own work. Some of them are still provisional; Settings → About AGAPE says which.
 
 ## 4. Not a replacement for your Church
 
@@ -22,9 +22,9 @@ The content is meant for personal prayer and study. We take care to present the 
 
 Use the app for personal, non-commercial purposes. Do not misuse the app or our servers, do not try to access other people's accounts or data, and do not copy our own content for commercial purposes without our permission. You may share Bible verses and short passages with others; please mention AGAPE as the source of our own texts.
 
-## 6. Donations
+## 6. Voluntary support
 
-AGAPE is free and has no advertising or paid features. A donation is voluntary, does not give access to extra functions, and is handled by the payment service you choose, under its own terms.
+AGAPE is free and has no advertising or paid features. Any support is completely voluntary, does not unlock extra features or content, and is handled by the payment service you choose, under its own terms.
 
 ## 7. Availability and liability
 

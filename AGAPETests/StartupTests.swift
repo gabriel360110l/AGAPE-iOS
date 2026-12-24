@@ -1,8 +1,73 @@
 import XCTest
 @testable import AGAPE
 
-/** A quick start: one prayer book per Church, progress read off the main thread, the greeting of the moment. */
+/** A quick start: Home prepared behind the logo, one prayer book per Church, progress read off the main thread. */
 final class StartupTests: XCTestCase {
+    func testHomeIsWholeForEveryChurchBeforeItShows() async {
+        let content = ContentRepository()
+        let saints = SaintsRepository(content: content), bible = BibleRepository()
+        for tradition in Tradition.allCases {
+            let day = await HomeDay.prepare(tradition, .dutch, CivilDate(2026, 12, 25), content: content, saints: saints, bible: bible)
+            XCTAssertFalse(day.hours.isEmpty, "\(tradition)")
+            XCTAssertNotNil(day.verse, "\(tradition)")
+            XCTAssertFalse(day.verseText.isEmpty, "\(tradition)")
+            XCTAssertNotNil(day.saint, "\(tradition)")
+            // The pictures are in memory, so nothing fades in after the page itself.
+            let background = content.background(for: CivilDate(2026, 12, 25).date, tradition: tradition)
+            for file in [background?.file, day.saint?.icon?.file].compactMap({ $0 }) {
+                let picture = await BundledImages.shared.cached(file)
+                XCTAssertNotNil(picture, file)
+            }
+        }
+    }
+
+    func testAnythingIsMadeOnlyOnceAlsoWhenManyAskAtTheSameMoment() async {
+        let counter = NSCountedSet()
+        let lock = NSLock()
+        let once = Once { () -> Int in
+            lock.lock(); defer { lock.unlock() }
+            counter.add("made")
+            return 7
+        }
+        let answers = await withTaskGroup(of: Int.self, returning: Int.self) { group in
+            for _ in 0..<20 { group.addTask { once.value } }
+            return await group.reduce(0, +)
+        }
+        XCTAssertEqual(answers, 140)
+        XCTAssertEqual(counter.count(for: "made"), 1)
+    }
+
+    func testAPlanKeepsItsDaysPerChurchAndLanguage() throws {
+        let content = ContentRepository()
+        let plan = try XCTUnwrap(content.plan("bible-1y"))
+        let orthodox = content.planDays(plan, .easternOrthodox, .dutch)
+        XCTAssertEqual(content.planDays(plan, .easternOrthodox, .dutch), orthodox)
+        XCTAssertNotEqual(content.planDays(plan, .catholic, .dutch), orthodox)
+    }
+
+    /** An account only keeps progress in sync between devices: the app opens without one. */
+    func testTheAppOpensWithoutAnAccountOnceThatStepIsBehindUs() throws {
+        let name = "account-test-\(UUID().uuidString)"
+        let d = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { d.removePersistentDomain(forName: name) }
+        let s = SettingsStore(defaults: d)
+        XCTAssertFalse(s.opensApp(signedIn: true))
+        s.welcomeSeen = true; s.termsAccepted = true; s.tradition = .catholic; s.style = .navyCream
+        XCTAssertTrue(s.opensApp(signedIn: true))
+        XCTAssertFalse(s.opensApp(signedIn: false))
+        s.accountStepDone = true
+        XCTAssertTrue(SettingsStore(defaults: d).opensApp(signedIn: false))
+        // Signing out forgets the person, not the choices made for this phone.
+        s.prayerIntentions = ["1|LIVING|Maria"]
+        s.lastPosition = ReadingPosition(book: "JHN", chapter: 3, verse: 16)
+        s.clearPersonal()
+        let after = SettingsStore(defaults: d)
+        XCTAssertTrue(after.prayerIntentions.isEmpty)
+        XCTAssertNil(after.lastPosition)
+        XCTAssertEqual(after.tradition, .catholic)
+        XCTAssertTrue(after.opensApp(signedIn: false))
+    }
+
     func testOnlyTheChosenChurchsPrayerBookIsRead() async {
         let content = ContentRepository()
         XCTAssertTrue(content.loadedPrayerBookTraditions.isEmpty)
@@ -61,35 +126,5 @@ final class StartupTests: XCTestCase {
         await early.load()
         XCTAssertTrue(early.isRead("JHN", 3))
         XCTAssertTrue(early.isRead("GEN", 1))
-    }
-
-    func testTheGreetingFollowsTheMomentOfTheDay() {
-        XCTAssertEqual(DayMoment.of(hour: 4), .evening)
-        XCTAssertEqual(DayMoment.of(hour: 5), .morning)
-        XCTAssertEqual(DayMoment.of(hour: 11), .morning)
-        XCTAssertEqual(DayMoment.of(hour: 12), .afternoon)
-        XCTAssertEqual(DayMoment.of(hour: 17), .afternoon)
-        XCTAssertEqual(DayMoment.of(hour: 18), .evening)
-        XCTAssertEqual(DayMoment.of(hour: 23), .evening)
-    }
-
-    func testTheGreetingIsInBothLanguages() {
-        let expected: [(DayMoment, String, String)] = [
-            (.morning, "Good morning · Peace be with you", "Goedemorgen · Vrede zij met u"),
-            (.afternoon, "Peace be with you", "Vrede zij met u"),
-            (.evening, "Good evening · Light in the darkness", "Goedenavond · Licht in de duisternis"),
-        ]
-        for (moment, en, nl) in expected {
-            XCTAssertEqual(L(moment.greetingKey, .english), en)
-            XCTAssertEqual(L(moment.greetingKey, .dutch), nl)
-        }
-        XCTAssertEqual(L("opening_tap_skip", .english), "Tap to skip")
-        XCTAssertEqual(L("opening_tap_skip", .dutch), "Tik om over te slaan")
-    }
-
-    func testTheFirstOpeningLastsAboutSixSeconds() {
-        let seconds = OpeningTimeline.totalMs / AgapeOpening.speed / 1000
-        XCTAssertGreaterThanOrEqual(seconds, 5)
-        XCTAssertLessThanOrEqual(seconds, 6)
     }
 }

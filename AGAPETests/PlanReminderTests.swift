@@ -2,7 +2,6 @@ import XCTest
 @testable import AGAPE
 
 /** The daily reading-plan reminder: only while its plan is followed, opening that plan, at 08:00 until changed. */
-@MainActor
 final class PlanReminderTests: XCTestCase {
     private func progress(_ id: String, active: Bool, days: Set<Int> = []) -> ProgressStore.PlanProgress {
         ProgressStore.PlanProgress(planId: id, startedAt: Date(), completedDays: days, active: active)
@@ -17,6 +16,36 @@ final class PlanReminderTests: XCTestCase {
         // Stopped: no progress at all.
         XCTAssertFalse(PlanReminder.isDue("bible-1y", []))
         XCTAssertFalse(PlanReminder.isDue(nil, [progress("bible-1y", active: true)]))
+    }
+
+    func testQuietOnADayThatWasAlreadyRead() {
+        func done(_ type: ProgressStore.ActivityType, _ ref: String) -> [ProgressStore.Activity] {
+            [ProgressStore.Activity(type: type, ref: ref, day: 20_000, title: "", at: Date())]
+        }
+        XCTAssertTrue(PlanReminder.readOn("bible-1y", done(.planDay, "plan:bible-1y:12"), day: 20_000))
+        XCTAssertFalse(PlanReminder.readOn("bible-1y", done(.planDay, "plan:bible-1y:12"), day: 20_001))
+        // A day of another plan, or something else done today.
+        XCTAssertFalse(PlanReminder.readOn("bible", done(.planDay, "plan:bible-1y:12"), day: 20_000))
+        XCTAssertFalse(PlanReminder.readOn("bible-1y", done(.readChapter, "JHN.3"), day: 20_000))
+    }
+
+    func testRingsEveryDayAndAfterReadingFromTomorrowOn() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Amsterdam")!
+        let today = calendar.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 7))!
+        /** The next day of the month on which each of them rings. */
+        func next(_ rings: [PlanReminder.Ring]) -> [Int] {
+            rings.compactMap { calendar.nextDate(after: today, matching: $0.at, matchingPolicy: .nextTime) }
+                .map { calendar.component(.day, from: $0) }.sorted()
+        }
+        let daily = PlanReminder.rings(minutes: 8 * 60 + 5, readToday: false, today: today, calendar: calendar)
+        XCTAssertEqual(daily, [PlanReminder.Ring(at: DateComponents(hour: 8, minute: 5), repeats: true)])
+        XCTAssertEqual(next(daily), [23])
+
+        let after = PlanReminder.rings(minutes: 8 * 60 + 5, readToday: true, today: today, calendar: calendar)
+        XCTAssertEqual(next(after), [24, 25, 26, 27, 28, 29, 30])
+        XCTAssertEqual(after.count, PlanReminder.identifiers.count)
+        XCTAssertEqual(Set(PlanReminder.identifiers).count, PlanReminder.identifiers.count)
     }
 
     func testOpensThePlanAndRingsAtEightByDefault() {

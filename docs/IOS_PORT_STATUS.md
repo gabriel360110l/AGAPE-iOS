@@ -21,17 +21,17 @@ Legend: ✅ done · 🟡 partly · ❌ not yet · ➖ different on iOS on purpos
 | Item | Status |
 |---|---|
 | Xcode project with app, widget and tests | ✅ |
-| Content shared with Android | ✅ via sync (synced 27-11-2026 from `main` after PR #238) |
+| Content shared with Android | ✅ via sync (last on 23-12-2026, from PR #303, 465e3c5) |
 | Supabase keys out of git, example file committed | ✅ `Supabase.example.plist` |
 | All JSON decodes in a Swift test | ✅ `AGAPETests/ContentDecodeTests.swift` (+ `tools/check_content_schema.py` without Xcode) |
-| Build and tests in the cloud on a Mac | ✅ `.github/workflows/ios.yml` (GitHub Actions, `macos-26`) |
-| Info.plist: 120 Hz, ATS exception for calapi, export compliance, en/nl | ✅ |
+| Build and tests in the cloud on a Mac | ✅ `.github/workflows/ios.yml` (GitHub Actions, on iOS 26 with `macos-26` and on iOS 27 with `xcode-27`, both with screenshots of the main pages; `macos-26-intel` runs the tests that need no screens) |
+| Info.plist: 120 Hz, export compliance, en/nl | ✅ no ATS exception: every address the app calls is https |
 | Privacy manifest | ✅ `AGAPE/PrivacyInfo.xcprivacy` (to re-check once location and more SDKs come in) |
 | Location text in Info.plist | ✅ NSLocationWhenInUseUsageDescription, for the sun times |
 | Logic tests taken over (calendar, fasting, rosary, sun, timelines) | ✅ calendar, fasting, Coptic readings, sun times, reminder budget, prayer count, rope and Rosary, palette contrast and all four animation timelines |
 | Snapshot JSON identical to Android (shared test) | ❌ |
-| Sign in with Apple, Google (iOS client), e-mail, delete account | 🟡 code present; Apple capability and Google iOS client must be set up by Gabriel |
-| Notifications within 64, bell as `.caf`, sun times planned ahead | ✅ the 64 budget (ReminderBudgetTests), hours by the sun planned three days ahead; the bell stays a .wav, which iOS accepts |
+| Sign in with Apple, Google (iOS client), e-mail, delete account | 🟡 code present; Gabriel sets up the Apple capability, the Google iOS client and, for the codes by e-mail, an own mail service and the two templates from `supabase/templates` in the Android repo |
+| Notifications within 64, bell as `.caf`, sun times planned ahead | ✅ the 64 budget (ReminderBudgetTests), hours by the sun planned three days ahead; every call goes to the system from a background queue, so the first screen never waits for its notification service; the bell stays a .wav, which iOS accepts |
 | Widget via App Group | 🟡 widget exists; App Group optional, added in Xcode by Gabriel |
 | Quiet mode rewritten (no Do Not Disturb) | ✅ QuietCounter: dimmed full screen, no status bar, screen on, haptics only (iOS lets no app turn on Focus) |
 | `build_sacred_art.py` writes Swift | ✅ tools/sync_sacred_art.py copies the generated art mark for mark into Swift |
@@ -48,11 +48,17 @@ Legend: ✅ done · 🟡 partly · ❌ not yet · ➖ different on iOS on purpos
 | Local councils and 12 new Father bios, council→Father links (fa370f4) | ✅ local councils below the ecumenical ones |
 | Prayer phases 1–3: Creed per tradition, shared prayer counter, quiet mode, compact Rosary with meditations, configurable prayer rope per tradition (f950d05 … 2a0a774) | ✅ Rosary with meditations, PrayerCount everywhere (rope, Rosary, the counters of the hours, kept for the day), quiet mode for rope and Rosary; Creed per tradition comes with the content |
 | Design phase 4: tokens, WCAG AA contrast, real black for prayer, Home day header with three actions (2f5894c) | ✅ contrast (accentInk, PaletteContrastTests), real black, Home day header and three actions; spacing tokens kept as plain values |
-| New AGAPE logo and single black opening screen (6d8c557) | ✅ black launch screen, AgapeIntro, app icon from the new logo |
+| New AGAPE logo and single black opening screen (6d8c557) | ✅ app icon from the new logo; the black opening has since made way for the parchment one below |
 | OO: the day's Coptic readings on Home and in the calendar (f00293b) | ✅ with CopticReadingsTests |
 | Fade between traditions and languages, text-size slider (353a885) | ✅ text-size slider in Settings; a language change fades the app in, a church change plays its transition |
 | Church transitions: Holy Door (CA), double-headed eagle (EO), Staff of Moses (OO) (round 13) | ✅ the shared engraving, light and clock, the art of all three (tools/sync_sacred_art.py), the Holy Door, the eagle and the Staff of Moses, each with its timeline tests |
-| Opening with the dove (round 14, not merged on Android yet) | ✅ AgapeOpening (sky, A G A P E, mountains with crosses, rivers, the stone, the 3D feather dove), OpeningTimeline and DoveModel with OpeningTimelineTests; once, on the very first launch, in place of the intro; still with Reduce Motion |
+| Medallion opening per Church, calmer Church transitions, one fold for the reader's bars, a quiz under every chapter (Android a6a99a3) | ✅ EmblemTimeline + AgapeOpening (replaces the dove and the greeting intro), Holy Door keys by the collar, BarGeometry + ReaderBottomBar with the tabs, OpeningTests and BarsTests; screenshots in CI (tools/ci_screenshots.sh) |
+| Painted cards of the hours, short Agpeya, 3D rope and Rosary, parchment opening (Android d905dc4) | ✅ HourPager + PrayerArtScene (Content/prayer_art), HourBanner and a reading line that follows the page, ShortHourRule with its notice (`hide_short_prayer_notice`), RopeRing and the wooden Rosary beads, ParchmentArt with a parchment launch screen (replaces the medallion), PrayerHoursTests |
+| Starts at once from the logo and where the app was closed, an account only if you want one, painted Church buttons and councils, the Fathers with a gold ring and "In short", "What are you struggling with?" (Android 703005f, PR #301) | ✅ SplashView over a parchment LaunchScreen.storyboard with the same mark, one AgapeOpening on the first launch only, HomeDay (Home whole before the logo goes), Places (open pages and the verse at the top of the chapter), AccountForm `onWithoutAccount` + "Sign in" in Settings, Content/church_art, GoldGlow, LessonText, StrugglesView (struggles.json), the search index built once (SearchIndex); OpeningTests, PlacesTests, LessonPagesTests, StrugglesTests, StartupTests |
+| "About AGAPE" in Settings with a page per subject, credits off the pages, the day card with the large icon, "Meaning & Church Fathers" as a page of three parts, ropes and services as cards to swipe, Dutch verse numbers for cross-references and Fathers (Android 0a3ccb7, PR #302) | ✅ AboutViews (Content/about), DayStatusViews, ChapterMeaningView (a route: a reference opens on top of it), PrayerPagers, VerseMap; AboutTests, VerseMapTests, PagesTests (every page opened in a window for each Church, and a chapter at its verse) |
+| Accounts ready for the store: a code from the e-mail to confirm an account or choose a new password, consent before one is made, signing out and deleting that never lose progress unasked, prayer texts in the public domain, "no medical advice" with the struggles (Android 1847d34, PR #303) | ✅ AccountForm (AccountStep: create, sign in, confirm, reset), AuthProblem, AccountExit, SyncService (reads and merges the account's copy before it writes), content synced; AuthStoreTests, AccountFormTests, AccountExitTests, SyncServiceTests. On the first launch the hint under "Continue without an account" scrolls with the page: at the foot, as on Android, it would hide Apple's button |
+| Both apps laid side by side once more, screen by screen (Android 465e3c5) | ✅ TextSizeControl and `theme.room` (letters follow the app's and the phone's size), `ProgressStore` counts from the log as Activity does on Android, BookMatch (books and passages without accents, other spellings), BookChapterPicker as BookPickerSheet, plan texts and locks, the running plan's cover on Home, `PlanReminder.rings` (quiet on a day already read), links to the Prayer tab; TextSizeTests, ProgressStoreTests, BookMatchTests, SearchTests, BookGridTests, PlanReminderTests |
+| "Software" under About AGAPE: the libraries in the Android app with their licences (Android 72d6d2b, PR #303) | ➖ left out: the iPhone app is built on Apple's frameworks alone. The day a package comes in, its licence needs a row and a text here too (the sync skips Android's `legal/software_*.md`) |
 | Sun times for the hours (`SunTimes`, `SunSchedule`, location) | ✅ with SunTimesTests; city list or rough location; reminders set three days ahead when they follow the sun |
 | Keep the screen on while praying, Core Haptics patterns, Reduce Motion | ✅ screen on and haptics on the rope, Rosary and quiet mode; Reduce Motion in the intro, the dove and the church switch |
 | Reading plans: active plan on top, daily pace, quiz badge, Up next with progress ring and pace, weeks with book headings, canon/council line per Church, All plans on Home (round 18, 5a24e9e, 6059659) | ✅ plans.json and strings synced from `v3/round18`; PlanEngine (pace, weeks, bookStarts, bookCount, plan covers) with PlanEngineTests; paused plans shown and can be picked up again |
@@ -66,4 +72,5 @@ Legend: ✅ done · 🟡 partly · ❌ not yet · ➖ different on iOS on purpos
 2. Screens and design phase 4, new logo and opening screen.
 3. System: quiet mode without Do Not Disturb, haptics, location (the 64-notification budget is in; the bell stays a WAV, which iOS plays as a notification sound).
 4. Animations: the three Church transitions and the dove, generated from the same HTML prototypes.
-5. App Store: icon, screenshots, privacy and support pages, TestFlight.
+5. App Store: icon, screenshots, privacy and support pages, TestFlight. `Content/legal/privacy_*.md` is Android's text: before the
+   App Store it needs the iPhone's own lines (Sign in with Apple, iCloud backup instead of Google's, App Store instead of Google Play).

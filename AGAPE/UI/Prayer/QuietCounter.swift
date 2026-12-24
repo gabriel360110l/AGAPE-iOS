@@ -29,21 +29,20 @@ enum CounterHaptics {
 }
 
 /**
- * Quiet mode for the prayer rope: a near-black screen with dimmed text, the whole screen one tap target, the screen
- * kept on and the status bar hidden while it is shown, and a small control to leave it (QuietCounter.kt). The pulse
- * on markers can be switched off here. iOS gives apps no way to turn on Do Not Disturb, so this mode is the app's
- * own quiet: Focus stays with the person (IOS_PORT.md 5.12).
+ * Quiet mode for the prayer rope and the Rosary: a near-black screen with dimmed text, the whole screen one tap target,
+ * the screen kept on and the status bar hidden while it is shown, and a small control to leave it (QuietCounter.kt).
+ * The pulse on markers can be switched off here. iOS gives apps no way to turn on Do Not Disturb, so this mode is the
+ * app's own quiet: Focus stays with the person (IOS_PORT.md 5.12).
  */
 struct QuietCounter: View {
     @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let counter: CounterState
     let headline: String
     let detail: String
     let text: String?
     let description: String
-    let onTap: () -> Void
-    let onBack: () -> Void
     let onExit: () -> Void
     @State private var shown = false
 
@@ -65,16 +64,12 @@ struct QuietCounter: View {
             }
             .multilineTextAlignment(.center)
             .padding(.horizontal, 32)
+            .animation(reduceMotion ? nil : .snappy, value: counter.count)
             .opacity(shown ? 1 : 0)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(description)
-            .accessibilityAddTraits([.isButton, .updatesFrequently])
-            .accessibilityAction(named: theme.t("counter_tap"), onTap)
-            .accessibilityAction(named: theme.t("counter_back"), onBack)
-            .accessibilityAction(.default, onTap)
+            .countsPrayers(counter, description)
         }
         .contentShape(Rectangle())
-        .onTapGesture(perform: onTap)
+        .onTapGesture { counter.tap() }
         .overlay(alignment: .topTrailing) {
             Button(action: onExit) {
                 Text("✕").textRole(theme.type.titleMedium).foregroundStyle(colors.faint)
@@ -87,21 +82,25 @@ struct QuietCounter: View {
         .overlay(alignment: .bottom) {
             VStack(spacing: 0) {
                 Text(theme.t("quiet_hint")).textRole(theme.type.bodySmall).foregroundStyle(colors.faint)
-                Button { settings.quietMarkers.toggle() } label: {
-                    Text(theme.t(settings.quietMarkers ? "quiet_markers_on" : "quiet_markers_off"))
-                        .textRole(theme.type.labelMedium).foregroundStyle(colors.accent)
-                        .padding(.horizontal, 24).frame(minHeight: 48).contentShape(Rectangle())
+                if settings.prayerVibration {
+                    Button { settings.quietMarkers.toggle() } label: {
+                        Text(theme.t(settings.quietMarkers ? "quiet_markers_on" : "quiet_markers_off"))
+                            .textRole(theme.type.labelMedium).foregroundStyle(colors.accent)
+                            .padding(.horizontal, 24).frame(minHeight: 48).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(.isToggle)
                 }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(.isToggle)
             }
             .padding(.bottom, 16)
         }
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
+        .keepsScreenOn()
         .onAppear {
-            UIApplication.shared.isIdleTimerDisabled = true
+            counter.quiet = true
             if reduceMotion { shown = true } else { withAnimation(.easeOut(duration: 0.45)) { shown = true } }
         }
+        .onDisappear { counter.quiet = false }
     }
 }

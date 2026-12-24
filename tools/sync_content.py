@@ -3,7 +3,7 @@
 
     python3 tools/sync_content.py ../AGAPE-Android3
 
-- app/src/main/assets/*            -> Content/  (bible.db, JSON content, icons, backgrounds, legal texts)
+- app/src/main/assets/*            -> Content/  (bible.db, JSON content, the paintings of the Bible, the hours and the Church, icons, backgrounds, legal texts, About AGAPE)
 - app/src/main/res/font/*.ttf      -> AGAPE/Fonts/
 - res/values{,-nl}/strings*.xml    -> Content/strings/{en,nl}.json  (Android format specifiers become iOS ones)
 
@@ -17,6 +17,9 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+# legal/software_*.md names the libraries inside the Android app and their licences. This app has no outside packages.
+ANDROID_ONLY = ["software_*.md"]
 
 
 def convert(text: str) -> str:
@@ -53,13 +56,13 @@ def main():
         sys.exit(f"Not an AGAPE Android checkout: {android}")
 
     content = ROOT / "Content"
-    for sub in ["bible", "content", "icons", "backgrounds", "legal"]:
+    for sub in ["bible", "bible_art", "prayer_art", "church_art", "content", "icons", "backgrounds", "legal", "about"]:
         if not (assets / sub).is_dir():
             # google-studio-bijbel2.0 builds bible.db at Gradle time; keep the copy already here.
             print(f"{sub}/: not in this checkout, kept as it is")
             continue
         shutil.rmtree(content / sub, ignore_errors=True)
-        shutil.copytree(assets / sub, content / sub)
+        shutil.copytree(assets / sub, content / sub, ignore=shutil.ignore_patterns(*ANDROID_ONLY))
 
     # Notification sounds (the church bell) go in the bundle root, where UNNotificationSound looks for them.
     sounds = ROOT / "AGAPE/Sounds"

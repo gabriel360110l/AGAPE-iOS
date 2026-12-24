@@ -5394,42 +5394,6 @@
    "nl": "\"Wie zal een deugdelijke vrouw vinden? Want haar waarde gaat de robijnen ver te boven.\" Het boek sluit af met een alfabetisch gedicht ter ere van de bekwame vrouw."
   }
  },
- "PS2.1.1": {
-  "all": {
-   "en": "\"I was small among my brothers.\" Psalm 151 is counted \"outside the number\" of the 150 Psalms. It is part of the Psalter in the Greek tradition.",
-   "nl": "\"Ik was klein onder mijn broeders.\" Psalm 151 staat \"buiten het getal\" van de 150 psalmen. In de Griekse traditie hoort hij bij het psalter."
-  }
- },
- "PS2.1.2": {
-  "all": {
-   "en": "",
-   "nl": "\"Ik was klein onder mijn broeders.\" Psalm 151 staat \"buiten het getal\" van de 150 psalmen. In de Griekse traditie hoort hij bij het psalter."
-  }
- },
- "PS2.1.4": {
-  "all": {
-   "en": "God sends his messenger, takes David from the sheep and anoints him. The youngest, whom no one counted, is chosen (1 Samuel 16:11-13).",
-   "nl": "God zendt Zijn gezant, neemt David weg van de schapen en zalft hem. De jongste, op wie niemand rekende, wordt verkozen (1 Samuël 16:11-13)."
-  }
- },
- "PS2.1.5": {
-  "all": {
-   "en": "",
-   "nl": "God zendt Zijn gezant, neemt David weg van de schapen en zalft hem. De jongste, op wie niemand rekende, wordt verkozen (1 Samuël 16:11-13)."
-  }
- },
- "PS2.1.7": {
-  "all": {
-   "en": "David defeats Goliath with the giant's own sword. Christian readers have seen here an image of Christ, who overcomes death by death.",
-   "nl": "David verslaat Goliath met het zwaard van de reus zelf. Christelijke lezers zagen hierin een beeld van Christus, die de dood door de dood overwint."
-  }
- },
- "PS2.1.8": {
-  "all": {
-   "en": "",
-   "nl": "David verslaat Goliath met het zwaard van de reus zelf. Christelijke lezers zagen hierin een beeld van Christus, die de dood door de dood overwint."
-  }
- },
  "PSA.1.1": {
   "all": {
    "en": "The Psalter opens with a blessing on the one who does not walk, stand or sit with the wicked. Orthodox and Catholic liturgical books often use the Greek numbering, in which most psalms from 10 to 147 are one number lower (Psalm 51 is Psalm 50).",
@@ -6258,6 +6222,42 @@
   "all": {
    "en": "\"Let everything that has breath praise the LORD!\" The Psalter ends not with a request but with pure praise.",
    "nl": "\"Alles wat adem heeft, love de HEER!\" Het psalmboek eindigt niet met een verzoek, maar met zuivere lof."
+  }
+ },
+ "PSA.151.1": {
+  "all": {
+   "en": "\"I was small among my brothers.\" Psalm 151 is counted \"outside the number\" of the 150 Psalms. It is part of the Psalter in the Greek tradition.",
+   "nl": "\"Ik was klein onder mijn broeders.\" Psalm 151 staat \"buiten het getal\" van de 150 psalmen. In de Griekse traditie hoort hij bij het psalter."
+  }
+ },
+ "PSA.151.2": {
+  "all": {
+   "en": "",
+   "nl": "\"Ik was klein onder mijn broeders.\" Psalm 151 staat \"buiten het getal\" van de 150 psalmen. In de Griekse traditie hoort hij bij het psalter."
+  }
+ },
+ "PSA.151.4": {
+  "all": {
+   "en": "God sends his messenger, takes David from the sheep and anoints him. The youngest, whom no one counted, is chosen (1 Samuel 16:11-13).",
+   "nl": "God zendt Zijn gezant, neemt David weg van de schapen en zalft hem. De jongste, op wie niemand rekende, wordt verkozen (1 Samuël 16:11-13)."
+  }
+ },
+ "PSA.151.5": {
+  "all": {
+   "en": "",
+   "nl": "God zendt Zijn gezant, neemt David weg van de schapen en zalft hem. De jongste, op wie niemand rekende, wordt verkozen (1 Samuël 16:11-13)."
+  }
+ },
+ "PSA.151.7": {
+  "all": {
+   "en": "David defeats Goliath with the giant's own sword. Christian readers have seen here an image of Christ, who overcomes death by death.",
+   "nl": "David verslaat Goliath met het zwaard van de reus zelf. Christelijke lezers zagen hierin een beeld van Christus, die de dood door de dood overwint."
+  }
+ },
+ "PSA.151.8": {
+  "all": {
+   "en": "",
+   "nl": "David verslaat Goliath met het zwaard van de reus zelf. Christelijke lezers zagen hierin een beeld van Christus, die de dood door de dood overwint."
   }
  },
  "REV.1.1": {

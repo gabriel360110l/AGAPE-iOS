@@ -17,14 +17,6 @@ struct CrossRef: Hashable {
     let verseEnd: Int
 }
 
-struct ChapterGuide: Hashable {
-    let title: String
-    let summary: String
-    let context: String
-    let themes: [String]
-    let related: [Passage]
-}
-
 struct FatherQuote: Hashable {
     let book: String
     let chapter: Int
@@ -140,34 +132,18 @@ actor BibleRepository {
         self.passage(passage, language).map(\.text).joined(separator: " ")
     }
 
-    func crossRefs(_ ref: VerseRef, limit: Int = 12) -> [CrossRef] {
-        query("SELECT to_book, to_chapter, to_verse, to_verse_end FROM cross_refs WHERE book = ? AND chapter = ? AND verse = ? ORDER BY votes DESC LIMIT ?",
-              [ref.book, ref.chapter, ref.verse, limit]) { s in
-            CrossRef(book: Self.text(s, 0), chapter: Self.int(s, 1), verse: Self.int(s, 2), verseEnd: Self.int(s, 3))
+    /**
+     * The passages linked from `ref`, a verse as the Bible of `language` numbers it; the targets come back in that
+     * numbering too (the table itself uses WEB numbering, see VerseMap).
+     */
+    func crossRefs(_ ref: VerseRef, _ language: AppLanguage, limit: Int = 12) -> [CrossRef] {
+        let web = VerseMap.toWeb(ref, language)
+        return query("SELECT to_book, to_chapter, to_verse, to_verse_end FROM cross_refs WHERE book = ? AND chapter = ? AND verse = ? ORDER BY votes DESC LIMIT ?",
+                     [web.book, web.chapter, web.verse, limit]) { s in
+            VerseMap.toLanguage(CrossRef(book: Self.text(s, 0), chapter: Self.int(s, 1), verse: Self.int(s, 2), verseEnd: Self.int(s, 3)), language)
         }
     }
 
-    private struct RelatedRow: Decodable {
-        let book: String
-        let chapter: Int?
-        let verse: Int?
-    }
-
-    /** The English chapter guide. The legacy Dutch guides are machine-made and are not shown until they are rewritten. */
-    func chapterGuide(_ book: String, _ chapter: Int) -> ChapterGuide? {
-        query("SELECT title, summary, context, themes, related FROM chapter_guides WHERE book = ? AND chapter = ? AND lang = 'en' LIMIT 1",
-              [book, chapter]) { s -> ChapterGuide? in
-            let themes = (try? JSONDecoder().decode([String].self, from: Data(Self.text(s, 3).utf8))) ?? []
-            let related = ((try? JSONDecoder().decode([RelatedRow].self, from: Data(Self.text(s, 4).utf8))) ?? [])
-                .compactMap { r in r.chapter.map { Passage(r.book, $0, r.verse) } }
-            return ChapterGuide(title: Self.text(s, 0), summary: Self.text(s, 1), context: Self.text(s, 2), themes: themes, related: related)
-        }.first
-    }
-
-    /**
-     * The legacy Father notes that are real summaries of a Father's reading. Generated filler notes are left out, and
-     * the English note is shown in both languages (as on Android).
-     */
     /** The Fathers' notes on a chapter, in Dutch where the note has a Dutch text (BibleRepository.fatherNotes on Android). */
     func fatherNotes(_ book: String, _ chapter: Int, _ language: AppLanguage) -> [FatherNote] {
         let note = language == .dutch ? "CASE WHEN note_nl <> '' THEN note_nl ELSE note_en END" : "note_en"
@@ -180,16 +156,26 @@ actor BibleRepository {
         }
     }
 
-    /** The passages most often linked from anywhere in a chapter, outside the chapter itself. */
-    func chapterCrossRefs(_ book: String, _ chapter: Int, limit: Int = 10) -> [CrossRef] {
-        query(
+    /**
+     * The passages most often linked from anywhere in a chapter, outside the chapter itself. The chapter and the targets
+     * are in the numbering of the language's Bible; the table uses WEB numbering, so for Dutch the rows of the
+     * neighbouring chapters are read too and moved with VerseMap (a Dutch chapter can start a verse earlier or later).
+     */
+    func chapterCrossRefs(_ book: String, _ chapter: Int, _ language: AppLanguage, limit: Int = 10) -> [CrossRef] {
+        let web = VerseMap.toWeb(VerseRef(book: book, chapter: chapter, verse: 1), language)
+        let reach = language == .dutch ? 1 : 0
+        let rows = query(
             """
-            SELECT to_book, to_chapter, to_verse, MAX(to_verse_end), SUM(votes) AS v FROM cross_refs
-            WHERE book = ? AND chapter = ? AND NOT (to_book = ? AND to_chapter = ?)
-            GROUP BY to_book, to_chapter, to_verse ORDER BY v DESC LIMIT ?
+            SELECT chapter, verse, to_book, to_chapter, to_verse, to_verse_end, votes FROM cross_refs
+            WHERE book = ? AND chapter BETWEEN ? AND ?
             """,
-            [book, chapter, book, chapter, limit]
-        ) { s in CrossRef(book: Self.text(s, 0), chapter: Self.int(s, 1), verse: Self.int(s, 2), verseEnd: Self.int(s, 3)) }
+            [web.book, web.chapter - reach, web.chapter + reach]
+        ) { s in
+            CrossRefRow(from: VerseRef(book: web.book, chapter: Self.int(s, 0), verse: Self.int(s, 1)),
+                        to: CrossRef(book: Self.text(s, 2), chapter: Self.int(s, 3), verse: Self.int(s, 4), verseEnd: Self.int(s, 5)),
+                        votes: Self.int(s, 6))
+        }
+        return VerseMap.chapterRefs(rows, book, chapter, language, limit: limit)
     }
 
     /** Father commentary anywhere in a chapter. */
@@ -198,10 +184,11 @@ actor BibleRepository {
                [book, chapter])
     }
 
-    /** Church Father commentary on a verse. */
-    func fatherQuotes(_ ref: VerseRef) -> [FatherQuote] {
-        quotes("SELECT book, chapter, verse, verse_end, father, year, source, text FROM father_quotes WHERE source != '' AND book = ? AND chapter = ? AND verse = ?",
-               [ref.book, ref.chapter, ref.verse])
+    /** Church Father commentary on a verse, given as the Bible of `language` numbers it; the quotes are keyed in WEB numbering. */
+    func fatherQuotes(_ ref: VerseRef, _ language: AppLanguage) -> [FatherQuote] {
+        let web = VerseMap.toWeb(ref, language)
+        return quotes("SELECT book, chapter, verse, verse_end, father, year, source, text FROM father_quotes WHERE source != '' AND book = ? AND chapter = ? AND verse = ?",
+                      [web.book, web.chapter, web.verse])
     }
 
     /** Everything one Father wrote on Scripture, in the order of the table. */

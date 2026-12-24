@@ -130,6 +130,7 @@ private struct PlanTile: View {
         let lang = theme.language
         let progress = model.progress.plan(plan.id)
         let length = model.content.planDays(plan, model.tradition, lang).count
+        let width = theme.room(232, 0.45)
         Button { nav.open(.plan(plan.id)) } label: {
             VStack(alignment: .leading, spacing: 0) {
                 PlanCover(planId: plan.id) {
@@ -145,7 +146,7 @@ private struct PlanTile: View {
                     }
                     .padding(12)
                 }
-                .frame(width: 232, height: 172)
+                .frame(width: width, height: theme.room(172, 0.5))
                 .clipShape(theme.cardShape)
                 if let pace = plan.dailyPace?[lang] {
                     Text(pace).textRole(theme.type.labelMedium).foregroundStyle(c.accentText).lineLimit(1)
@@ -155,7 +156,7 @@ private struct PlanTile: View {
                     .lineLimit(2).multilineTextAlignment(.leading)
                     .padding(.horizontal, 4).padding(.top, 2)
             }
-            .frame(width: 232, alignment: .leading)
+            .frame(width: width, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(PressableStyle())
@@ -203,7 +204,7 @@ private struct ActivePlanCard: View {
                     }
                     .padding(16)
                 }
-                .frame(height: 140)
+                .frame(height: theme.room(140, 0.9))
                 .frame(maxWidth: .infinity)
                 .contentShape(Rectangle())
             }
@@ -255,7 +256,7 @@ struct RecommendedPlanCard: View {
                     }
                     .padding(16)
                 }
-                .frame(height: 150)
+                .frame(height: theme.room(150, 0.7))
                 .frame(maxWidth: .infinity)
                 .contentShape(Rectangle())
             }
@@ -274,7 +275,7 @@ struct RecommendedPlanCard: View {
                 } else {
                     Button { nav.open(.plan(plan.id)) } label: {
                         Text(theme.t("plan_open")).textRole(theme.type.labelLarge)
-                            .frame(maxWidth: .infinity).padding(.vertical, 8)
+                            .frame(maxWidth: .infinity).padding(.vertical, 1)
                     }
                     .agapeGlassButton()
                     .controlSize(.large)
@@ -368,18 +369,12 @@ struct PlanView: View {
                     PlanWeeks(plan: plan, days: days, progress: progress, next: next, weeks: weeks, week: week) { pickedWeek = $0 }
                     if progress != nil {
                         Button(theme.t("plan_stop")) { confirmStop = true }
-                            .buttonStyle(.borderless).tint(theme.colors.inkMuted).frame(maxWidth: .infinity).padding(.top, 12)
-                    }
-                    if let cover = model.content.planCover(planId) {
-                        Text(theme.t("plan_cover_credit", cover.title, cover.licence))
-                            .textRole(theme.type.labelSmall).foregroundStyle(theme.colors.inkFaint).lineLimit(2)
-                            .padding(.horizontal, 20).padding(.top, 16)
+                            .quietButton(theme.colors.inkMuted).frame(maxWidth: .infinity).padding(.top, 12)
                     }
                 }
                 .padding(.bottom, 24)
             }
-            .navigationTitle(plan.title[lang])
-            .navigationBarTitleDisplayMode(.inline)
+            .titleInBar(plan.title[lang])
             .toolbar(.visible, for: .navigationBar)
             .alert(theme.t("plan_stop_title"), isPresented: $confirmStop) {
                 Button(theme.t("plan_stop"), role: .destructive) { model.progress.stopPlan(planId) }
@@ -404,16 +399,16 @@ private struct PlanHeader: View {
                 Spacer()
                 Kicker(theme.t(plan.category.nameKey), color: onCover.opacity(0.85))
                 Text(plan.title[lang]).textRole(theme.type.headlineLarge).foregroundStyle(onCover)
-                    .accessibilityAddTraits(.isHeader)
+                    .largeTitle()
                 HStack(spacing: 8) {
                     CoverBadge(text: theme.t("plan_length", length))
-                    if plan.locked { CoverBadge(text: theme.t("plans_badge_quiz"), systemImage: "lock.fill") }
+                    if plan.locked { CoverBadge(text: theme.t("plans_with_quizzes"), systemImage: "lock.fill") }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
         }
-        .frame(height: 240)
+        .frame(height: theme.room(240, 0.7))
         .clipShape(theme.cardShape)
     }
 }
@@ -432,7 +427,7 @@ private struct PlanDescription: View {
                 .lineLimit(long && !open ? 3 : nil)
             if long {
                 Button(theme.t(open ? "plan_read_less" : "plan_read_more")) { withAnimation(.easeOut(duration: 0.2)) { open.toggle() } }
-                    .buttonStyle(.borderless).tint(c.primary).textRole(theme.type.labelLarge)
+                    .quietButton()
             }
         }
     }
@@ -467,7 +462,7 @@ private struct PlanFacts: View {
             // Fixed days may name a book only some Churches count, such as Psalm 151: say what this tradition gets.
             let named = (plan.generator.fixedDays ?? []).reduce(0) { $0 + $1.readings.count }
             let kept = days.reduce(0) { $0 + $1.readings.count }
-            if days.contains(where: { d in d.readings.contains { $0.book == "PS2" } }) { return theme.t("plan_scope_ps151") }
+            if days.contains(where: { d in d.readings.contains { $0.book == "PSA" && $0.endChapter >= 151 } }) { return theme.t("plan_scope_ps151") }
             if kept < named { return theme.t("plan_scope_left_out") }
             return nil
         case .BOOKS, .TESTAMENT: return nil
@@ -543,7 +538,7 @@ private struct PausedNote: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Button(theme.t("plan_resume"), action: resume)
-                .buttonStyle(.borderless).tint(c.primary).textRole(theme.type.labelLarge).padding(.top, 8)
+                .quietButton().padding(.top, 8)
         }
     }
 }
@@ -577,6 +572,7 @@ private struct NextReadingCard: View {
                     Text(theme.t("plan_progress", count, total)).textRole(theme.type.titleMedium).foregroundStyle(c.ink)
                     PaceLine(progress: progress, total: total)
                     Text(theme.plural("plan_days_left", total - count)).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
+                    StartedLine(progress: progress)
                 }
             }
             Hairline().padding(.vertical, 14)
@@ -597,7 +593,7 @@ private struct NextReadingCard: View {
                 .padding(.top, 10)
             }
             if let note {
-                Text(note[lang]).textRole(theme.type.bodySmall).italic().foregroundStyle(c.inkMuted)
+                Text(note[lang]).textRole(theme.type.bodySmall.italic).foregroundStyle(c.inkMuted)
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 12)
@@ -627,6 +623,17 @@ private struct PaceLine: View {
     }
 }
 
+/** "Started 20 Dec 2026". */
+private struct StartedLine: View {
+    @Environment(\.agape) private var theme
+    let progress: ProgressStore.PlanProgress
+
+    var body: some View {
+        let day = progress.startedAt.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(theme.language.locale))
+        Text(theme.t("plan_started_on", day)).textRole(theme.type.bodySmall).foregroundStyle(theme.colors.inkFaint)
+    }
+}
+
 /** A finished plan: the full ring, and when it was started. */
 private struct PlanFinishedCard: View {
     @Environment(\.agape) private var theme
@@ -641,8 +648,7 @@ private struct PlanFinishedCard: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(theme.t("plan_finished")).textRole(theme.type.titleMedium).foregroundStyle(c.primary)
                     Text(theme.t("plan_progress", progress.completedDays.count, total)).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
-                    Text(theme.t("plan_started_on", progress.startedAt.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(theme.language.locale))))
-                        .textRole(theme.type.bodySmall).foregroundStyle(c.inkFaint)
+                    StartedLine(progress: progress)
                 }
             }
         }
@@ -663,6 +669,7 @@ private struct ProgressRing: View {
                 .stroke(c.accent, style: StrokeStyle(lineWidth: 7, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             Text(theme.t("plan_percent", Int((value * 100).rounded()))).textRole(theme.type.titleMedium).fontWeight(.semibold).foregroundStyle(c.ink)
+                .lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 5)
         }
         .padding(3.5)
         .animation(.easeOut(duration: 0.4), value: value)
@@ -759,7 +766,8 @@ private struct WeekStrip: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(spacing: 8) {
+                // Not lazy, so the strip can be brought to any week at once (see ReaderView).
+                HStack(spacing: 8) {
                     ForEach(Array(weeks.enumerated()), id: \.offset) { i, range in
                         WeekChip(number: i + 1, book: books[safe: i] ?? nil,
                                  count: range.filter { done.contains($0) }.count, size: range.count,
@@ -808,7 +816,7 @@ private struct WeekChip: View {
                 .frame(height: 3).padding(.top, 4)
             }
             .padding(.horizontal, 10).padding(.vertical, 8)
-            .frame(width: book == nil ? 84 : 104, alignment: .leading)
+            .frame(width: theme.room(book == nil ? 84 : 104), alignment: .leading)
             .background(selected ? c.primary : c.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .strokeBorder(selected ? c.primary : holdsNext ? c.accent : c.line, lineWidth: 1))
@@ -826,7 +834,6 @@ private struct WeekStepper: View {
     let pick: (Int) -> Void
 
     var body: some View {
-        let c = theme.colors
         HStack {
             if week > 0 {
                 Button { pick(week - 1) } label: { Label(theme.t("plan_week", week), systemImage: "chevron.left") }
@@ -838,7 +845,7 @@ private struct WeekStepper: View {
                 }
             }
         }
-        .buttonStyle(.borderless).tint(c.primary).textRole(theme.type.labelLarge)
+        .quietButton()
         .padding(.horizontal, 4)
     }
 }
@@ -884,18 +891,21 @@ private struct DayRow: View {
                     Circle().strokeBorder(done ? c.accent : isNext ? c.primary : c.line, lineWidth: isNext ? 2 : 1)
                     if done {
                         Image(systemName: "checkmark").font(.footnote.weight(.bold)).foregroundStyle(c.onAccent)
-                    } else if !unlocked && plan.locked {
-                        Image(systemName: "lock.fill").font(.caption2).foregroundStyle(c.inkFaint)
                     } else {
                         Text("\(day.number)").textRole(theme.type.labelMedium).foregroundStyle(isNext ? c.primary : c.inkMuted)
+                            .lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 4)
                     }
                 }
-                .frame(width: 34, height: 34)
+                .frame(width: theme.room(34, 0.5), height: theme.room(34, 0.5))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).textRole(theme.type.titleSmall).foregroundStyle(c.ink).lineLimit(2).multilineTextAlignment(.leading)
                     Text(subtitle).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted).lineLimit(2).multilineTextAlignment(.leading)
                     if let note, !note.isEmpty {
-                        Label(note, systemImage: "square.and.pencil").textRole(theme.type.bodySmall).foregroundStyle(c.accentText).lineLimit(1)
+                        HStack(spacing: 4) {
+                            Image(systemName: "square.and.pencil").font(.system(size: 12)).foregroundStyle(c.accent)
+                                .accessibilityLabel(theme.t("plan_note_has"))
+                            Text(note).textRole(theme.type.bodySmall.italic).foregroundStyle(c.inkMuted).lineLimit(1)
+                        }
                     }
                 }
                 Spacer(minLength: 8)
@@ -903,6 +913,9 @@ private struct DayRow: View {
                     Text(theme.t("plan_next_badge")).textRole(theme.type.labelSmall).foregroundStyle(c.onPrimary)
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .background(c.primary, in: Capsule())
+                } else if plan.locked && !unlocked && !done && day.number > 1 {
+                    Image(systemName: "lock").font(.footnote).foregroundStyle(c.inkFaint)
+                        .accessibilityLabel(theme.t("plans_with_quizzes"))
                 }
             }
             .padding(.horizontal, 18).padding(.vertical, 10)
@@ -992,7 +1005,8 @@ private struct PlanReminderCard: View {
             return
         }
         Task { @MainActor in
-            let granted = await Reminders.requestPermission()
+            // The words about a refusal stand under the switch itself.
+            let granted = await Reminders.requestPermission(s.language, leadsToSettings: false)
             denied = !granted
             guard granted else { return }
             s.planReminderPlan = planId
@@ -1026,36 +1040,17 @@ struct PlanDayView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(plan.title[lang]).textRole(theme.type.labelLarge).foregroundStyle(c.accentText)
-                        Text(title).textRole(theme.type.headlineMedium).foregroundStyle(c.ink)
-                        if let council {
-                            Text("\(council.year)").textRole(theme.type.labelMedium).foregroundStyle(c.inkMuted)
-                            Text(council.summary[lang]).textRole(theme.type.bodyLarge).foregroundStyle(c.ink)
-                        }
+                        if council == nil { Text(title).textRole(theme.type.headlineMedium).foregroundStyle(c.ink) }
                         // A parallel plan says, while a pairing runs, why its two parts are read together.
                         if let note = PlanEngine.pairingNote(days, day) {
                             PairingNote(text: note[lang])
                         }
-                        AgapeCard {
-                            Kicker(theme.t("plan_readings"))
-                            ForEach(planDay.readings, id: \.self) { p in
-                                Button {
-                                    nav.open(.reader(book: p.book, chapter: p.chapter, verse: p.startVerse ?? 0))
-                                } label: {
-                                    HStack {
-                                        Text(model.content.passageLabel(p, lang)).textRole(theme.type.titleMedium).foregroundStyle(c.ink)
-                                        if model.progress.isRead(p.book, p.chapter) {
-                                            Image(systemName: "checkmark").font(.footnote).foregroundStyle(c.accent)
-                                        }
-                                        Spacer()
-                                        Image(systemName: "chevron.right").foregroundStyle(c.inkFaint)
-                                    }
-                                    .padding(.vertical, 10)
-                                    .contentShape(Rectangle())
-                                }
-                                .buttonStyle(PressableStyle())
-                            }
+                        // A day of the councils plan tells the whole council, with its own card of Scripture.
+                        if let council {
+                            CouncilBody(council: council).padding(.top, 4)
+                        } else {
+                            readings(planDay).padding(.top, 4)
                         }
-                        .padding(.top, 4)
 
                         if progress != nil {
                             PlanNoteCard(planId: planId, day: day, label: "\(plan.title[lang]) · \(title)")
@@ -1078,7 +1073,7 @@ struct PlanDayView: View {
                                 }
                                 if let quizKey, !quizPassed {
                                     Button(theme.t("plan_optional_quiz")) { nav.open(.quiz(key: quizKey, title: title)) }
-                                        .buttonStyle(.borderless).tint(c.primary).frame(maxWidth: .infinity)
+                                        .quietButton().frame(maxWidth: .infinity)
                                 }
                             }
                         }
@@ -1089,6 +1084,31 @@ struct PlanDayView: View {
                 .navigationTitle(theme.t("plan_day_of", day, days.count))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar(.visible, for: .navigationBar)
+            }
+        }
+    }
+
+    /** The day's readings, each opening the reader; one that is read has a check. */
+    private func readings(_ planDay: PlanDay) -> some View {
+        let c = theme.colors
+        return AgapeCard {
+            Kicker(theme.t("plan_readings"))
+            ForEach(planDay.readings, id: \.self) { p in
+                Button {
+                    nav.open(.reader(book: p.book, chapter: p.chapter, verse: p.startVerse ?? 0))
+                } label: {
+                    HStack {
+                        Text(model.content.passageLabel(p, theme.language)).textRole(theme.type.titleMedium).foregroundStyle(c.ink)
+                        if model.progress.isRead(p.book, p.chapter) {
+                            Image(systemName: "checkmark").font(.footnote).foregroundStyle(c.accent)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right").foregroundStyle(c.inkFaint)
+                    }
+                    .padding(.vertical, 10)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PressableStyle())
             }
         }
     }
@@ -1128,7 +1148,7 @@ private struct PlanNoteCard: View {
             HStack {
                 Spacer()
                 if current != saved {
-                    Button(theme.t("save"), action: save).buttonStyle(.borderless).tint(c.primary)
+                    Button(theme.t("save"), action: save).quietButton()
                 } else if !saved.isEmpty {
                     Text("✓ " + theme.t("plan_note_saved")).textRole(theme.type.labelMedium).foregroundStyle(c.primary)
                 }

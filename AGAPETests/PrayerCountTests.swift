@@ -139,4 +139,111 @@ final class DailyCountsTests: XCTestCase {
         XCTAssertNil(DailyCounts.load("hour:none:3", today: today.plusDays(1), defaults: defaults))
         XCTAssertNil(DailyCounts.load("hour:none:4", today: today, defaults: defaults))
     }
+
+    func testTheMysteriesPrayedAreKeptForTheDayToo() {
+        let defaults = UserDefaults(suiteName: "DailyCountsTests")!
+        defaults.removePersistentDomain(forName: "DailyCountsTests")
+        let today = CivilDate(2026, 12, 23)
+        DailyCounts.saveText("rosary_set", "2", today: today, defaults: defaults)
+        XCTAssertEqual(DailyCounts.text("rosary_set", today: today, defaults: defaults), "2")
+        XCTAssertNil(DailyCounts.text("rosary_set", today: today.plusDays(1), defaults: defaults))
+        XCTAssertNil(DailyCounts.load("rosary_set", today: today, defaults: defaults), "that is no count")
+    }
+}
+
+/** The one counter behind the prayer rope, the Rosary and the counters of the hours (PrayerCounterTest.kt). */
+@MainActor
+final class CounterStateTests: XCTestCase {
+    /** What was kept and told while praying. */
+    private final class Heard {
+        var saved: [PrayerCount] = []
+        var completed = 0
+    }
+
+    private func make(_ total: Int, _ atEnd: AtEnd, kept: PrayerCount? = nil, wait seconds: TimeInterval = 0) -> (CounterState, Heard) {
+        let settings = SettingsStore(defaults: UserDefaults(suiteName: "counter-test-\(UUID().uuidString)")!)
+        settings.paceWait = seconds > 0
+        let heard = Heard()
+        let counter = CounterState(total, atEnd)
+        counter.open(settings, kept: kept, seconds: seconds, marker: { $0.complete }, save: { heard.saved.append($0) },
+                     onComplete: { heard.completed += 1 })
+        return (counter, heard)
+    }
+
+    func testATapSaysOnePrayerAndEveryStepIsKept() {
+        let (counter, heard) = make(3, .stop)
+        for _ in 0..<5 { counter.tap() }
+        XCTAssertEqual(counter.count, PrayerCount(3, 3, 1))
+        XCTAssertEqual(heard.saved.map(\.done), [1, 2, 3], "nothing is said after the end")
+        XCTAssertEqual(heard.completed, 1)
+        counter.back()
+        XCTAssertEqual(counter.count, PrayerCount(3, 2, 0))
+        XCTAssertEqual(heard.saved.last, counter.count)
+    }
+
+    func testItGoesOnWhereItWasLeft() {
+        let (counter, heard) = make(33, .wrap, kept: PrayerCount(33, 12, 2))
+        XCTAssertEqual(counter.count, PrayerCount(33, 12, 2))
+        XCTAssertTrue(heard.saved.isEmpty)
+        counter.tap()
+        XCTAssertEqual(counter.count.done, 13)
+    }
+
+    func testTheCounterOfAnHourBeginsAgainAfterItsLast() {
+        let (counter, _) = make(12, .restart, kept: PrayerCount(12, 12, 1))
+        counter.tap()
+        XCTAssertEqual(counter.count.done, 0)
+    }
+
+    func testATapDuringTheWaitOnABeadSaysNothing() {
+        let (counter, heard) = make(10, .stop, wait: 60)
+        counter.tap()
+        XCTAssertEqual(counter.count.done, 0)
+        XCTAssertTrue(heard.saved.isEmpty)
+        // A bead tapped by itself is gone to at once.
+        counter.jump(to: 4)
+        XCTAssertEqual(counter.count.done, 4)
+        counter.tap()
+        XCTAssertEqual(counter.count.done, 4)
+        counter.back()
+        XCTAssertEqual(counter.count.done, 3)
+    }
+
+    func testAnotherSizeOfRopeStartsFromNothing() {
+        let (counter, heard) = make(100, .wrap, kept: PrayerCount(100, 42, 3))
+        counter.restart(33)
+        XCTAssertEqual(counter.count, PrayerCount(33))
+        XCTAssertEqual(heard.saved, [PrayerCount(33)])
+    }
+}
+
+/** The ring of the Rosary on every size of screen. */
+final class RosaryLayoutTests: XCTestCase {
+    /** What the ring is given on the smallest iPhone, an ordinary one, the largest, and in a wide window. */
+    private let places = [CGSize(width: 296, height: 200), CGSize(width: 369, height: 341), CGSize(width: 416, height: 382),
+                          CGSize(width: 616, height: 400)]
+
+    func testItFitsWithEveryBeadClearOfTheOthers() {
+        for place in places {
+            let ring = RosaryLayout.fitting(width: place.width, height: place.height)
+            XCTAssertLessThanOrEqual(ring.height, place.height + 0.5, "\(place)")
+            let box = CGRect(x: 0, y: 0, width: place.width, height: ring.height)
+            for (b, p) in ring.beads.enumerated() {
+                let r = ring.radius(b)
+                XCTAssertTrue(box.contains(CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2)), "bead \(b) in \(place)")
+                for other in (b + 1)..<max(ring.beads.count, b + 1) {
+                    let q = ring.beads[other]
+                    XCTAssertGreaterThan(hypot(p.x - q.x, p.y - q.y), r + ring.radius(other) + 1, "beads \(b) and \(other) in \(place)")
+                }
+            }
+        }
+    }
+
+    func testATapFindsItsBeadAndTheWordsInsideAreNoBead() {
+        for place in places {
+            let ring = RosaryLayout.fitting(width: place.width, height: place.height)
+            for (b, p) in ring.beads.enumerated() { XCTAssertEqual(ring.bead(at: p, touch: 16), b, "\(place)") }
+            XCTAssertNil(ring.bead(at: ring.centre, touch: 16), "\(place)")
+        }
+    }
 }

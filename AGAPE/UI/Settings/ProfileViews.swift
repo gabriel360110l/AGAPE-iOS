@@ -82,7 +82,7 @@ struct AchievementsView: View {
             }
             .padding(16)
         }
-        .background(AmbientBackground())
+        .glowGround()
         .navigationTitle(theme.t("me_achievements"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -115,14 +115,15 @@ struct ActivityView: View {
                             Text(a.title).textRole(theme.type.bodyLarge).foregroundStyle(c.ink)
                             Text(theme.t(Self.labelKey(a.type))).textRole(theme.type.labelSmall).foregroundStyle(c.inkMuted)
                         }
+                        .listRowBackground(c.surface)
                     }
                 } header: {
-                    Text(dayTitle(group.id))
+                    Kicker(dayTitle(group.id))
                 }
             }
         }
         .scrollContentBackground(.hidden)
-        .background(AmbientBackground())
+        .glowGround()
         .navigationTitle(theme.t("me_activity"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -176,21 +177,20 @@ struct SavedView: View {
     var body: some View {
         List {
             Section {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(Tab.allCases, id: \.self) { t in
-                            ChoicePill(text: theme.t(t.key), selected: tab == t) { tab = t }
-                        }
+                // All in sight: a list cuts off a row that scrolls sideways at its own margin.
+                FlowLayout(spacing: 8) {
+                    ForEach(Tab.allCases, id: \.self) { t in
+                        ChoicePill(text: theme.t(t.key), selected: tab == t) { tab = t }
                     }
-                    .padding(.vertical, 4)
                 }
+                .padding(.vertical, 4)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
             }
             Section { rows }
         }
         .scrollContentBackground(.hidden)
-        .background(AmbientBackground())
+        .glowGround()
         .navigationTitle(theme.t("me_saved"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -294,14 +294,13 @@ struct SavedView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .listRowBackground(c.surface)
     }
 }
 
 /** Answers to the common questions. */
 struct HelpView: View {
     @Environment(\.agape) private var theme
-    @State private var openDoc: String?
-    private struct LegalDoc: Identifiable { let id: String }
 
     private static let faq = ["offline", "translation", "quiz", "notifications", "church"]
 
@@ -323,19 +322,18 @@ struct HelpView: View {
                             .padding(.vertical, 12)
                     }
                 }
-                HStack(spacing: 20) {
-                    Button(theme.t("legal_terms")) { openDoc = "terms" }
-                    Button(theme.t("legal_fonts")) { openDoc = "fonts" }
-                    Button(theme.t("legal_privacy")) { openDoc = "privacy" }
+                FlowLayout(spacing: 20) {
+                    NavigationLink(theme.t("legal_privacy")) { LegalView(doc: "privacy").glowGround() }
+                    NavigationLink(theme.t("legal_terms")) { LegalView(doc: "terms").glowGround() }
+                    NavigationLink(theme.t("about_title")) { AboutView() }
                 }
                 .textRole(theme.type.labelMedium).tint(c.inkMuted)
             }
             .padding(16)
         }
-        .background(AmbientBackground())
+        .glowGround()
         .navigationTitle(theme.t("me_help"))
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: Binding(get: { openDoc.map(LegalDoc.init) }, set: { openDoc = $0?.id })) { LegalSheet(doc: $0.id) }
     }
 }
 

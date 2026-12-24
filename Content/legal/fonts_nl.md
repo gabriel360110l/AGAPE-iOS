@@ -14,8 +14,6 @@ Lora: Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lor
 
 Source Sans 3: © 2023 Adobe (http://www.adobe.com/), with Reserved Font Name ‘Source’
 
-Lilita One: Copyright (c) 2011 Juan Montoreano (juan@remolacha.biz), with Reserved Font Names "Lilita One"
-
 ## SIL Open Font License, versie 1.1 (Engelse tekst)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL

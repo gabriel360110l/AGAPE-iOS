@@ -116,7 +116,10 @@ struct VerseSelectionBar: View {
 
 // MARK: Quick book and chapter picker
 
-/** Jump anywhere: search the books or pick a testament, open a book, tap a chapter. */
+/**
+ * Jump anywhere (BookPickerSheet on Android): find a book by name or pick a part of the Bible, open the book, tap a
+ * chapter. The field and the parts stay in place while the books scroll.
+ */
 struct BookChapterPicker: View {
     @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
@@ -126,55 +129,31 @@ struct BookChapterPicker: View {
     let onSelect: (String, Int) -> Void
 
     @State private var query = ""
-    @State private var testament: Testament?
+    /** The part of the Bible picked; until then the Testament of the book that is open. */
+    @State private var picked: BookSection?
     @State private var expanded: String?
 
     var body: some View {
-        let c = theme.colors
-        let lang = theme.language
-        let dutch = lang == .dutch
-        let books = model.content.canon(model.tradition, lang)
-        let current = books.first { $0.id == currentBook }
-        let shownTestament = testament ?? current?.testament ?? .OT
-        let trimmed = query.trimmingCharacters(in: .whitespaces)
-        let shown = trimmed.isEmpty
-            ? books.filter { $0.testament == shownTestament }
-            : books.filter { $0.name[lang].localizedCaseInsensitiveContains(trimmed) }
+        let books = model.content.canon(model.tradition, theme.language)
+        let section = picked ?? (books.first { $0.id == currentBook }?.testament == .NT ? .nt : .ot)
         NavigationStack {
-            ScrollViewReader { proxy in
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 8) {
-                        Kicker(dutch ? "SNEL NAVIGEREN" : "QUICK JUMP")
-                        Text(dutch ? "Kies boek en hoofdstuk" : "Select book & chapter")
-                            .textRole(theme.type.headlineSmall).foregroundStyle(c.ink)
-                        HStack(spacing: 8) {
-                            Image(systemName: "magnifyingglass").foregroundStyle(c.inkMuted)
-                            TextField(theme.t("bible_filter_books"), text: $query).textInputAutocapitalization(.never)
-                            if !query.isEmpty {
-                                Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(c.inkMuted) }
-                                    .buttonStyle(.plain)
+            VStack(spacing: 0) {
+                header(section)
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        // Not lazy, so the page can be brought to any book at once (see ReaderView).
+                        VStack(alignment: .leading, spacing: 8) {
+                            ForEach(BookSection.filter(books, query: query, section: section, lang: theme.language)) { book in
+                                row(book).id(book.id)
                             }
                         }
-                        .padding(.horizontal, 14).padding(.vertical, 10)
-                        .background(c.background, in: Capsule())
-                        .overlay(Capsule().strokeBorder(c.line, lineWidth: 1))
-                        .padding(.top, 6)
-                        if trimmed.isEmpty {
-                            HStack(spacing: 8) {
-                                ChoicePill(text: theme.t("bible_ot"), selected: shownTestament == .OT) { testament = .OT }
-                                ChoicePill(text: theme.t("bible_nt"), selected: shownTestament == .NT) { testament = .NT }
-                            }
-                            .padding(.vertical, 4)
-                        }
-                        ForEach(shown) { book in
-                            row(book).id(book.id)
-                        }
+                        .padding(.horizontal, 20).padding(.top, 4).padding(.bottom, 20)
                     }
-                    .padding(.horizontal, 20).padding(.vertical, 12)
-                }
-                .onAppear {
-                    if expanded == nil { expanded = currentBook }
-                    proxy.scrollTo(currentBook, anchor: .top)
+                    .scrollDismissesKeyboard(.immediately)
+                    .onAppear {
+                        if expanded == nil { expanded = currentBook }
+                        proxy.scrollTo(currentBook, anchor: .top)
+                    }
                 }
             }
             .toolbar {
@@ -185,6 +164,33 @@ struct BookChapterPicker: View {
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .agapeSheetBackground()
+    }
+
+    private func header(_ section: BookSection) -> some View {
+        let c = theme.colors
+        return VStack(alignment: .leading, spacing: 10) {
+            Kicker(theme.t("reader_jump"))
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass").foregroundStyle(c.inkMuted)
+                TextField(theme.t("bible_find_book"), text: $query)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    .foregroundStyle(c.ink)
+                if !query.isEmpty {
+                    Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(c.inkMuted) }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(theme.t("search_clear"))
+                }
+            }
+            .padding(.horizontal, 14).frame(minHeight: 44)
+            .background(c.background, in: Capsule())
+            .overlay(Capsule().strokeBorder(c.line, lineWidth: 1))
+            // A name is looked for in the whole Bible.
+            if query.trimmingCharacters(in: .whitespaces).isEmpty {
+                SectionPicker(titles: BookSection.allCases.map { theme.t($0.labelKey) },
+                              section: Binding(get: { section }, set: { picked = $0 }))
+            }
+        }
+        .padding(.horizontal, 20).padding(.bottom, 10)
     }
 
     private func row(_ book: Book) -> some View {
@@ -198,8 +204,14 @@ struct BookChapterPicker: View {
                 withAnimation(.snappy) { expanded = isOpen ? nil : book.id }
             } label: {
                 HStack {
-                    Text(book.name[lang]).textRole(theme.type.titleMedium).fontWeight(isCurrent ? .bold : .medium)
-                        .foregroundStyle(isCurrent ? c.primary : c.ink)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(book.name[lang]).textRole(theme.type.titleMedium).fontWeight(isCurrent ? .bold : .medium)
+                            .foregroundStyle(isCurrent ? c.primary : c.ink)
+                        if book.deuterocanonical {
+                            Text(theme.t("bible_deutero")).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted)
+                        }
+                    }
+                    .multilineTextAlignment(.leading)
                     Spacer()
                     Text("\(count)").textRole(theme.type.labelMedium).foregroundStyle(c.inkMuted)
                     Image(systemName: isOpen ? "chevron.up" : "chevron.down").font(.system(size: 12, weight: .semibold))
@@ -210,6 +222,10 @@ struct BookChapterPicker: View {
             }
             .buttonStyle(.plain)
             if isOpen {
+                if let intro = book.intro?[lang], !intro.isEmpty {
+                    Text(intro).textRole(theme.type.bodySmall).foregroundStyle(c.inkMuted).lineLimit(4)
+                        .padding(.horizontal, 16).padding(.bottom, 12)
+                }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 44, maximum: 52), spacing: 8)], spacing: 8) {
                     ForEach(1...max(count, 1), id: \.self) { ch in
                         let here = isCurrent && ch == currentChapter
@@ -297,7 +313,7 @@ private struct VerseCard: View {
         VStack(spacing: 14) {
             CrossMark(tradition: tradition, size: 30, color: style.accent)
             Text(text)
-                .font(scripture.family.font(size: long ? 17 : 20, weight: scripture.weight)).italic()
+                .font(scripture.family.font(size: long ? 17 : 20, weight: scripture.weight, slanted: true))
                 .lineSpacing(long ? 6 : 8)
                 .foregroundStyle(style.text)
                 .multilineTextAlignment(.center)
@@ -341,7 +357,7 @@ struct VerseCardSheet: View {
                     .padding(.top, 4)
                 VerseCard(style: style, text: cardText, reference: reference, tradition: model.tradition).padding(.top, 16)
                     .animation(.easeInOut(duration: 0.25), value: style)
-                HStack(spacing: 8) {
+                FlowLayout(spacing: 8, centred: true) {
                     ForEach(VerseCardStyle.allCases, id: \.self) { s in
                         ChoicePill(text: s.title[theme.language], selected: style == s) { style = s }
                     }
@@ -352,7 +368,7 @@ struct VerseCardSheet: View {
                         let picture = Image(uiImage: image)
                         ShareLink(item: picture, message: Text("\(cardText)\n— \(reference)"),
                                   preview: SharePreview(reference, image: picture)) {
-                            Text(theme.t("verse_image_share")).textRole(theme.type.labelLarge)
+                            Text(theme.t("verse_image_share")).textRole(theme.type.labelLarge).foregroundStyle(c.onPrimary)
                                 .frame(maxWidth: .infinity).padding(.vertical, 6)
                         }
                         .agapeGlassButton(prominent: true)

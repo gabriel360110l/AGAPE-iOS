@@ -3,7 +3,7 @@ import XCTest
 
 /**
  * The Bible tab's book grid and the calendar's week and month (BookGridTest.kt): columns, progress, the dashed path in
- * reading order, where Tobias stands, Monday-first weeks and months without an empty row.
+ * reading order, Monday-first weeks and months without an empty row.
  */
 final class BookGridTests: XCTestCase {
     func testTwoColumnsOnAPhoneThreeOnWideScreens() {
@@ -40,21 +40,6 @@ final class BookGridTests: XCTestCase {
             XCTAssertEqual(Array(nt.prefix(4)), ["MAT", "MRK", "LUK", "JHN"], "\(tradition)")
             XCTAssertEqual(nt.last, "REV", "\(tradition)")
         }
-    }
-
-    func testTobiasStandsOnTheStopOrTheMilestonesLastChapter() {
-        XCTAssertEqual(BookGrid.mark(Level(id: "EXO.3", book: "EXO", chapter: 3, world: 0, indexInWorld: 52)),
-                       BookGrid.Mark(book: "EXO", chapter: 3, milestone: false))
-        let milestone = Level(id: "MS.0.1", book: "", chapter: 0, world: 0, indexInWorld: 9, covers: (1...9).map { "GEN.\($0)" })
-        XCTAssertEqual(BookGrid.mark(milestone), BookGrid.Mark(book: "GEN", chapter: 9, milestone: true))
-        XCTAssertNil(BookGrid.mark(nil))
-    }
-
-    func testTobiasStartsOnGenesisOne() {
-        let content = ContentRepository()
-        let worlds = GameStore(file: nil).worlds(content, .catholic, .english)
-        XCTAssertEqual(BookGrid.mark(GamePath.currentStop(worlds, [:])), BookGrid.Mark(book: "GEN", chapter: 1, milestone: false))
-        XCTAssertEqual(BookGrid.mark(GamePath.currentStop(worlds, ["GEN.1": 3])), BookGrid.Mark(book: "GEN", chapter: 2, milestone: false))
     }
 
     // MARK: Calendar

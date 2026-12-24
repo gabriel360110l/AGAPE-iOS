@@ -286,11 +286,16 @@ enum PlanEngine {
 }
 
 extension ContentRepository {
-    /** The concrete days of `plan` for this tradition's canon, in the translation of `language`. */
+    /**
+     * The concrete days of `plan` for this tradition's canon, in the translation of `language`. Kept once worked out: a
+     * plan of a whole year takes a moment, and Home and the plan pages ask for it each time they are drawn.
+     */
     func planDays(_ plan: PlanDefinition, _ tradition: Tradition, _ language: AppLanguage) -> [PlanDay] {
-        PlanEngine.days(plan,
-                        canon: canon(tradition, language).map { CanonBook(id: $0.id, testament: $0.testament, chapters: $0.chapterCount(language)) },
-                        councils: councils(tradition))
+        keep("plan|\(plan.id)|\(tradition.rawValue)|\(language.tag)") {
+            PlanEngine.days(plan,
+                            canon: canon(tradition, language).map { CanonBook(id: $0.id, testament: $0.testament, chapters: $0.chapterCount(language)) },
+                            councils: councils(tradition))
+        }
     }
 
     /** The quiz guarding a day. Every chapter has one: written questions where they exist, otherwise generated. */
@@ -309,13 +314,13 @@ extension ContentRepository {
         "bible-1y": "backgrounds/photo_russian_orthodox_iconostasis_deventer.jpg",
         "bible-2y": "backgrounds/photo_st_marys_cathedral_nave_edinburgh.jpg",
         "chronological": "backgrounds/art_dome.jpg",
-        "councils": "backgrounds/photo_gaspare_fossati_louis_haghe_vue_g_n_rale.jpg",
+        "councils": "backgrounds/art_byzantine_cathedral_nave.jpg",
         "psalms-30": "backgrounds/art_sanctuary.jpg",
         "proverbs-31": "backgrounds/art_dome.jpg",
         "nativity-fast": "backgrounds/art_candles.jpg",
         "nativity-theophany": "backgrounds/photo_chora_church_constantinople_6.jpg",
         "great-lent": "backgrounds/photo_st_marys_cathedral_nave_edinburgh.jpg",
-        "holy-week": "backgrounds/photo_gaspare_fossati_louis_haghe_vue_g_n_rale.jpg",
+        "holy-week": "backgrounds/art_byzantine_cathedral_nave.jpg",
         "pascha-50": "backgrounds/photo_russian_orthodox_iconostasis_deventer.jpg",
         "apostles-pentecost": "backgrounds/photo_byzantine_mosaics_years_817_824_santa_pr.jpg",
         "dormition-14": "backgrounds/photo_chora_church_constantinople_6.jpg",

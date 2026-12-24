@@ -1,7 +1,7 @@
 import SwiftUI
 
 /**
- * First launch: Welcome → Terms → Church → Style → Sign in, as on Android. Each step saves as soon as it is confirmed,
+ * First launch: Welcome → Terms → Church → Style → Account, as on Android. Each step saves as soon as it is confirmed,
  * so the app reopens where the person left off.
  */
 struct OnboardingView: View {
@@ -11,6 +11,7 @@ struct OnboardingView: View {
     private enum Step: Int, CaseIterable { case welcome, terms, tradition, style, account }
 
     @State private var step: Step = .welcome
+    @State private var accountStep = AccountStep.create
 
     var body: some View {
         ZStack {
@@ -26,20 +27,21 @@ struct OnboardingView: View {
                         model.previewStyle = nil
                         go(.account)
                     }
-                case .account: AccountStep()
+                case .account: AccountForm(step: $accountStep) { model.settings.accountStepDone = true }
                 }
             }
             .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity), removal: .opacity))
         }
+        .overlay { TopVeil.clock }
         .overlay(alignment: .topLeading) {
             if step.rawValue > 0 {
-                Button { go(Step(rawValue: step.rawValue - 1) ?? .welcome) } label: {
+                Button(action: back) {
                     Image(systemName: "chevron.left").font(.system(size: 17, weight: .semibold)).frame(width: 44, height: 44)
                 }
                 .foregroundStyle(theme.colors.ink)
                 .agapeGlass(.clear, in: Circle(), interactive: true)
                 .padding(.leading, 16).padding(.top, 4)
-                .accessibilityLabel("Back")
+                .accessibilityLabel(theme.t("back"))
             }
         }
         .onAppear { step = firstOpen }
@@ -54,6 +56,15 @@ struct OnboardingView: View {
         return .account
     }
 
+    /** One step back; from the code of an e-mail that is to signing in. */
+    private func back() {
+        if step == .account, accountStep.asksCode {
+            withAnimation(.snappy) { accountStep = .signIn }
+        } else {
+            go(Step(rawValue: step.rawValue - 1) ?? .welcome)
+        }
+    }
+
     private func go(_ next: Step) {
         if next.rawValue < Step.style.rawValue { model.previewStyle = nil }
         withAnimation(.smooth(duration: 0.35)) { step = next }
@@ -62,7 +73,7 @@ struct OnboardingView: View {
 
 // MARK: - Shared layout
 
-/** A step: kicker, title, subtitle, content, and the main button fixed at the foot on glass. */
+/** A step: its heading, what it asks, and the main button fixed at the foot. */
 private struct StepScaffold<Content: View>: View {
     @Environment(\.agape) private var theme
     let stepNumber: Int?
@@ -74,26 +85,41 @@ private struct StepScaffold<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
-        let c = theme.colors
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                if let stepNumber { Kicker(theme.t("onboarding_step", stepNumber, 4)) }
-                Text(title).textRole(theme.type.headlineLarge).foregroundStyle(c.ink).padding(.top, 8)
-                if let subtitle {
-                    Text(subtitle).textRole(theme.type.bodyLarge).foregroundStyle(c.inkMuted).padding(.top, 8)
-                }
-                content.padding(.top, 24)
+            VStack(alignment: .leading, spacing: 24) {
+                StepHeading(step: stepNumber, title: title, subtitle: subtitle)
+                content
             }
-            .padding(.horizontal, 24).padding(.top, 60).padding(.bottom, 24)
+            .padding(.horizontal, 24).padding(.bottom, 24)
         }
-        .safeAreaInset(edge: .bottom) {
-            PrimaryButton(title: primary, enabled: primaryEnabled, action: onPrimary)
-                .padding(.horizontal, 24).padding(.vertical, 12)
-        }
+        .footBar(side: 24) { PrimaryButton(title: primary, enabled: primaryEnabled, action: onPrimary) }
     }
 }
 
-/** The main action of a screen: a wide prominent glass button. */
+/** The top of a step: which of the four it is, beside the arrow back, then its title and what it is about. */
+struct StepHeading: View {
+    @Environment(\.agape) private var theme
+    let step: Int?
+    let title: String
+    let subtitle: String?
+
+    var body: some View {
+        let c = theme.colors
+        VStack(alignment: .leading, spacing: 8) {
+            // As high as the arrow, which keeps its place at the top while the page scrolls.
+            ZStack { if let step { Kicker(theme.t("onboarding_step", step, 4)) } }
+                .frame(maxWidth: .infinity, minHeight: 44)
+            Text(title).textRole(theme.type.headlineLarge).foregroundStyle(c.ink).accessibilityAddTraits(.isHeader)
+            if let subtitle { Text(subtitle).textRole(theme.type.bodyLarge).foregroundStyle(c.inkMuted) }
+        }
+        .padding(.top, 4)
+    }
+}
+
+/**
+ * The main action of a screen: a wide prominent glass button. As long as it cannot be used it lies flat and pale in the
+ * page (glass that is switched off turns dark grey on iOS 27); while it is `busy` it keeps its look and takes no taps.
+ */
 struct PrimaryButton: View {
     @Environment(\.agape) private var theme
     let title: String
@@ -102,17 +128,30 @@ struct PrimaryButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            ZStack {
-                Text(title).textRole(theme.type.labelLarge).opacity(busy ? 0 : 1)
-                if busy { ProgressView().tint(theme.colors.onPrimary) }
+        let c = theme.colors
+        let words = Text(title).textRole(theme.type.labelLarge)
+        if enabled {
+            Button { if !busy { action() } } label: {
+                ZStack {
+                    // The style's own ink on its primary colour: white would be lost on the gold of the dark styles.
+                    words.foregroundStyle(c.onPrimary).opacity(busy ? 0 : 1)
+                    if busy { ProgressView().tint(c.onPrimary) }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 1)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
+            .agapeGlassButton(prominent: true)
+            .controlSize(.large)
+            .allowsHitTesting(!busy)
+        } else {
+            Button(action: action) {
+                words.foregroundStyle(c.ink.opacity(0.5))
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .background(c.ink.opacity(0.1), in: Capsule())
+            }
+            .buttonStyle(PressableStyle())
+            .disabled(true)
         }
-        .agapeGlassButton(prominent: true)
-        .controlSize(.large)
-        .disabled(!enabled || busy)
     }
 }
 
@@ -162,6 +201,8 @@ private struct WelcomeStep: View {
 
     var body: some View {
         let c = theme.colors
+        // The middle of the small letters, above the line they stand on.
+        let middle = theme.type.bodyMedium.size * 0.28
         VStack(spacing: 0) {
             HStack {
                 Spacer()
@@ -170,7 +211,7 @@ private struct WelcomeStep: View {
             .padding(16)
             ScrollView {
                 VStack(spacing: 0) {
-                    Ornament(width: 160).padding(.top, 40)
+                    LogoBadge(size: 84)
                     Text("AGAPE")
                         .font(theme.type.display.font(size: 44 * (theme.style == .navyCream ? 1.12 : 1), weight: 600))
                         .tracking(10)
@@ -182,8 +223,10 @@ private struct WelcomeStep: View {
                         .multilineTextAlignment(.center).padding(.top, 28)
                     VStack(alignment: .leading, spacing: 12) {
                         ForEach(["welcome_point_scripture", "welcome_point_prayer", "welcome_point_growth"], id: \.self) { key in
-                            HStack(spacing: 12) {
+                            // The dot beside the first line, whether or not there is a second.
+                            HStack(alignment: .firstTextBaseline, spacing: 12) {
                                 Circle().fill(c.accent).frame(width: 6, height: 6)
+                                    .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + middle }
                                 Text(theme.t(key)).textRole(theme.type.bodyMedium).foregroundStyle(c.ink)
                             }
                         }
@@ -191,12 +234,12 @@ private struct WelcomeStep: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 28)
                 }
-                .padding(.horizontal, 32)
+                .padding(.horizontal, 32).padding(.vertical, 16)
             }
+            // In the middle of the room there is, as on Android; it scrolls when the letters are too large for that.
+            .defaultScrollAnchor(.center, for: .alignment)
         }
-        .safeAreaInset(edge: .bottom) {
-            PrimaryButton(title: theme.t("welcome_begin"), action: onContinue).padding(.horizontal, 24).padding(.vertical, 12)
-        }
+        .footBar(side: 24) { PrimaryButton(title: theme.t("welcome_begin"), action: onContinue) }
     }
 }
 
@@ -226,7 +269,7 @@ private struct TermsStep: View {
         StepScaffold(stepNumber: nil, title: theme.t("terms_title"), subtitle: theme.t("terms_subtitle"),
                      primary: theme.t("terms_accept_continue"), primaryEnabled: checked, onPrimary: onAccept) {
             VStack(alignment: .leading, spacing: 12) {
-                AgapeCard {
+                AgapeCard(tonal: true) {
                     VStack(alignment: .leading, spacing: 10) {
                         ForEach(["terms_point_1", "terms_point_2", "terms_point_3", "terms_point_4"], id: \.self) { key in
                             HStack(alignment: .firstTextBaseline, spacing: 10) {
@@ -241,12 +284,11 @@ private struct TermsStep: View {
                     Button(theme.t("terms_read_terms")) { openDoc = "terms" }
                     Button(theme.t("terms_read_privacy")) { openDoc = "privacy" }
                 }
-                .buttonStyle(.borderless)
-                .tint(c.primary)
+                .quietButton()
                 Toggle(isOn: $checked) {
                     Text(theme.t("terms_checkbox")).textRole(theme.type.bodyMedium).foregroundStyle(c.ink)
                 }
-                .tint(c.primary)
+                .toggleStyle(TickBox())
             }
         }
         .onAppear { checked = accepted }

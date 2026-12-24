@@ -7,8 +7,7 @@ struct DaySky {
     let text: Color
     let muted: Color
 
-    static func at(_ date: Date = Date(), dark: Bool) -> DaySky {
-        let h = Calendar.current.component(.hour, from: date)
+    static func at(hour h: Int, dark: Bool) -> DaySky {
         let sky: DaySky = switch h {
         case 5...8: DaySky(top: Color(argb: 0xFFF4C9A8), bottom: Color(argb: 0xFFE8B8C0), text: Color(argb: 0xFF3B2430), muted: Color(argb: 0xFF6E4E58))
         case 9...15: DaySky(top: Color(argb: 0xFFF6E7C1), bottom: Color(argb: 0xFFE9D3A6), text: Color(argb: 0xFF3A2C14), muted: Color(argb: 0xFF6E5A36))
@@ -19,12 +18,6 @@ struct DaySky {
             return DaySky(top: sky.top.opacity(0.85), bottom: sky.bottom.opacity(0.85), text: sky.text, muted: sky.muted)
         }
         return sky
-    }
-
-    /** Whether the sky is dark, so glass on it should be dark too. */
-    static func isNight(_ date: Date = Date()) -> Bool {
-        let h = Calendar.current.component(.hour, from: date)
-        return !(5...19).contains(h) || (16...19).contains(h)
     }
 }
 

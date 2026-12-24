@@ -25,7 +25,7 @@ enum Fonts {
     /** Registers the family's file the first time it is asked for; cheap afterwards. Safe from any thread. */
     static func ensure(_ font: AgapeFont) { ensureFile(file(font)) }
 
-    /** Registers the font file `name`.ttf the first time it is asked for (also the card lettering, Lilita One). */
+    /** Registers the font file `name`.ttf the first time it is asked for. */
     static func ensureFile(_ name: String) {
         lock.lock(); defer { lock.unlock() }
         guard !registered.contains(name) else { return }
@@ -34,9 +34,9 @@ enum Fonts {
         CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
     }
 
-    /** Registers the families not asked for yet, off the main thread. */
+    /** Registers the families not asked for yet, off the main thread and off the few threads that all tasks share. */
     static func registerRestInBackground() {
-        Task.detached(priority: .utility) {
+        DispatchQueue.global(qos: .utility).async {
             for font in [AgapeFont.sourceSans, .literata, .cormorant, .ebGaramond, .cinzel, .lora] { Fonts.ensure(font) }
         }
     }
