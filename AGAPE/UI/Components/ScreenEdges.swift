@@ -54,10 +54,10 @@ extension View {
 
     /**
      * iOS 26 turns its glass bar dark as soon as something dark scrolls beneath it, and knows nothing of the veil that lies
-     * over that: a long verse of the day left a murky bar on a light page. Without the system's own edge at the foot the bar
-     * goes by what is really to be seen behind it. iOS 27 does so by itself.
+     * over that: a long verse of the day left a murky bar on a light page. Above a hard edge the bar stays as light or as
+     * dark as the page itself, and the veil hides that edge. iOS 27 goes by what is really to be seen behind the bar.
      */
-    func noFootEdge() -> some View { modifier(NoFootEdge()) }
+    func hardFootEdge() -> some View { modifier(HardFootEdge()) }
 
     /**
      * The page's main buttons, fixed at its foot. What scrolls down to them fades into the page just above them, so no text
@@ -103,12 +103,12 @@ private struct NoTopEdge: ViewModifier {
     }
 }
 
-private struct NoFootEdge: ViewModifier {
+private struct HardFootEdge: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 27.0, *) {
             content
         } else if #available(iOS 26.0, *) {
-            content.scrollEdgeEffectHidden(true, for: .bottom)
+            content.scrollEdgeEffectStyle(.hard, for: .bottom)
         } else {
             content
         }

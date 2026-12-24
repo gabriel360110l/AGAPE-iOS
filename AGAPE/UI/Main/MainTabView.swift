@@ -282,7 +282,7 @@ private struct TabBarVeil: View {
 extension View {
     /** Fades the page out under the tab bar, on every page that has one. */
     func tabBarVeil() -> some View {
-        noFootEdge().overlayPreferenceValue(NoTabBarKey.self) { hidden in if !hidden { TabBarVeil() } }
+        hardFootEdge().overlayPreferenceValue(NoTabBarKey.self) { hidden in if !hidden { TabBarVeil() } }
     }
 }
 

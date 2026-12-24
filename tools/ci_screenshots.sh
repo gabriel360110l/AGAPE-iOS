@@ -137,7 +137,7 @@ page article bible '[{"article":{"_0":"guide-how-to-pray-ca"}}]' "${CA[@]}"
 # Prayer, with "What are you struggling with?".
 shot prayer 5 "${EO[@]}" -agape_open_link agape://prayer
 page prayer-ropes prayer '[]' "${EO[@]}" -agape_page_at 0.12
-page prayer-services prayer '[]' "${OO[@]}" "${DARK[@]}" -agape_page_at 0.67
+page prayer-services prayer '[]' "${EO[@]}" "${DARK[@]}" -agape_page_at 0.73
 page struggles prayer '[{"struggles":{}}]' "${EO[@]}"
 page struggles-dark prayer '[{"struggles":{}}]' "${CA[@]}" "${DARK[@]}" -agape_page_at 1
 page struggle prayer '[{"struggles":{}},{"struggle":{"_0":"depression"}}]' "${EO[@]}"
