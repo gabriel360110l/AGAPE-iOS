@@ -39,13 +39,13 @@ private struct StyleTile: View {
 
     var body: some View {
         let p = Palettes.of(style, dark: dark)
-        let type = AgapeType(style: style, scale: 1)
+        let size = 16.5 * theme.phoneScale
+        let name = TextRole(family: AgapeType(style: style, scale: 1).display, size: size, weight: 600, lineHeight: size * 1.2)
         let shape = RoundedRectangle(cornerRadius: Self.radius(style), style: .continuous)
         Button(action: onTap) {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .center, spacing: 4) {
-                    Text(theme.t(style.nameKey))
-                        .font(type.display.font(size: 16.5 * theme.phoneScale, weight: 600))
+                    TitleText(theme.t(style.nameKey), name, column: 80)
                         .foregroundStyle(p.ink)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)

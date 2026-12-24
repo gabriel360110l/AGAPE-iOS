@@ -316,7 +316,7 @@ enum Reminders {
             guard let fire = calendar.date(bySettingHour: settings.streakMinutes / 60, minute: settings.streakMinutes % 60, second: 0, of: day.date),
                   fire > now else { continue }
             let note = UNMutableNotificationContent()
-            if offset == 0 && streak > 0 {
+            if offset == 0 && streak > 1 {
                 note.title = lang == .dutch ? "🔥 \(streak) dagen op rij" : "🔥 \(streak) days in a row"
                 note.body = lang == .dutch
                     ? "Lees vandaag nog een hoofdstuk of bid een getijde, dan blijft je reeks staan."

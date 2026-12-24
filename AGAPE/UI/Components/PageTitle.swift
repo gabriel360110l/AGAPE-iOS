@@ -32,15 +32,18 @@ extension View {
 struct TitleText: View {
     let text: String
     let role: TextRole
+    /** No column it stands in is narrower: a title whose words are shorter than this needs no fitting. */
+    let column: CGFloat
 
-    init(_ text: String, _ role: TextRole) {
+    init(_ text: String, _ role: TextRole, column: CGFloat = 150) {
         self.text = text
         self.role = role
+        self.column = column
     }
 
     var body: some View {
         let widest = Self.widestWord(of: text, in: role)
-        if widest < 150 {
+        if widest < column {
             Text(text).textRole(role)
         } else {
             ViewThatFits(in: .horizontal) {

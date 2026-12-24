@@ -158,6 +158,8 @@ final class Stage {
     /** The page below its bar and above the tabs, and in the bar the place of its title, as parts of the window. */
     nonisolated static let page = CGRect(x: 0, y: 0.16, width: 1, height: 0.70)
     nonisolated static let barTitle = CGRect(x: 0.25, y: 0.075, width: 0.5, height: 0.035)
+    /** The tab bar, and what is to be seen through its glass. */
+    nonisolated static let tabs = CGRect(x: 0.07, y: 0.905, width: 0.66, height: 0.07)
 
     /**
      * How much there is to see in that part of the window: the sharp edges of letters, lines and pictures. An empty page
@@ -175,6 +177,19 @@ final class Stage {
             }
         }
         return count
+    }
+
+    /** How light that part of the window is as a whole, 0 (black) to 1 (white). */
+    func light(in part: CGRect) -> CGFloat {
+        let gray = glance(), width = Self.glanceWidth, height = gray.count / width
+        var sum = 0, count = 0
+        for y in Int(part.minY * CGFloat(height))..<Int(part.maxY * CGFloat(height)) {
+            for x in Int(part.minX * CGFloat(width))..<Int(part.maxX * CGFloat(width)) {
+                sum += Int(gray[y * width + x])
+                count += 1
+            }
+        }
+        return CGFloat(sum) / CGFloat(max(count, 1)) / 255
     }
 
     /** How light the page is there, 0 (black) to 1 (white): beside its middle, that many points from its top or from its foot. */
@@ -226,5 +241,21 @@ private struct Dressed<Page: View>: View {
         let theme = AgapeTheme(style: .navyCream, dark: dark, fontScale: AgapeTheme.fontScale(chosen: s.fontScale, phone: phoneTextSize),
                                phoneScale: AgapeTheme.phoneScale(phoneTextSize), language: s.language, glass: glass)
         page.environment(\.agape, theme).tint(theme.colors.primary)
+    }
+}
+
+/** Any page as the first of five tabs, with the bar as the app has it. */
+struct FiveTabs<Page: View>: View {
+    @State private var tab = AppTab.home
+    @ViewBuilder let page: Page
+
+    var body: some View {
+        TabView(selection: $tab) {
+            Tab("Home", systemImage: "house", value: AppTab.home) { NavigationStack { page } }
+            Tab("Bijbel", systemImage: "book", value: AppTab.bible) { Color.clear }
+            Tab("Gebed", systemImage: "flame", value: AppTab.prayer) { Color.clear }
+            Tab("Kalender", systemImage: "calendar", value: AppTab.calendar) { Color.clear }
+            Tab(value: AppTab.search, role: .search) { Color.clear }
+        }
     }
 }

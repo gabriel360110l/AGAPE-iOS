@@ -22,7 +22,7 @@ struct PrayerView: View {
             let current = PrayerClock.current(book.hours, minutes: minutes)
             let prayers = model.content.listedPrayers(model.tradition)
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 4) {
                         Kicker(book.book[lang])
                         Text(theme.t("tab_prayer")).textRole(theme.type.displaySmall).foregroundStyle(c.ink)

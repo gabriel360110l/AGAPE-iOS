@@ -221,14 +221,13 @@ private struct PeriodCard: View {
         let lang = theme.language
         let dutch = lang == .dutch
         let running = period.contains(today)
-        let status = running
-            ? (dutch ? "Nu bezig · nog \(today.days(until: period.end) + 1) dagen" : "Now · \(today.days(until: period.end) + 1) days left")
-            : (dutch ? "Begint over \(today.days(until: period.start)) dagen" : "Begins in \(today.days(until: period.start)) days")
+        let days = theme.plural("days", running ? today.days(until: period.end) + 1 : today.days(until: period.start))
+        let status = running ? (dutch ? "Nu bezig · nog \(days)" : "Now · \(days) left") : (dutch ? "Begint over \(days)" : "Begins in \(days)")
         AgapeCard(tonal: !running) {
             HStack(alignment: .firstTextBaseline) {
                 Text(period.name[lang]).textRole(theme.type.titleLarge).foregroundStyle(c.ink)
                 Spacer(minLength: 8)
-                Text(dutch ? "\(period.length) dagen" : "\(period.length) days").textRole(theme.type.labelSmall).foregroundStyle(c.inkFaint)
+                Text(theme.plural("days", period.length)).textRole(theme.type.labelSmall).foregroundStyle(c.inkFaint)
             }
             Text("\(Self.short(period.start, lang)) – \(Self.short(period.end, lang))")
                 .textRole(theme.type.labelMedium).foregroundStyle(c.accentText).padding(.top, 2)

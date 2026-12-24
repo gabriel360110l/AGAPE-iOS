@@ -201,6 +201,8 @@ private struct WelcomeStep: View {
 
     var body: some View {
         let c = theme.colors
+        // The middle of the small letters, above the line they stand on.
+        let middle = theme.type.bodyMedium.size * 0.28
         VStack(spacing: 0) {
             HStack {
                 Spacer()
@@ -221,8 +223,10 @@ private struct WelcomeStep: View {
                         .multilineTextAlignment(.center).padding(.top, 28)
                     VStack(alignment: .leading, spacing: 12) {
                         ForEach(["welcome_point_scripture", "welcome_point_prayer", "welcome_point_growth"], id: \.self) { key in
-                            HStack(spacing: 12) {
+                            // The dot beside the first line, whether or not there is a second.
+                            HStack(alignment: .firstTextBaseline, spacing: 12) {
                                 Circle().fill(c.accent).frame(width: 6, height: 6)
+                                    .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + middle }
                                 Text(theme.t(key)).textRole(theme.type.bodyMedium).foregroundStyle(c.ink)
                             }
                         }

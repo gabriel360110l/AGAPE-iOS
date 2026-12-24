@@ -9,6 +9,7 @@ import SwiftUI
 struct MainTabView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.agape) private var theme
+    @State private var iconsSet = MainTabView.iconsAreRightAtOnce
 
     var body: some View {
         @Bindable var nav = model.nav
@@ -61,6 +62,11 @@ struct MainTabView: View {
                 open(link)
             }
         }
+        .task {
+            guard !iconsSet else { return }
+            try? await Task.sleep(for: .milliseconds(50))
+            iconsSet = true
+        }
         // A plan paused for another, finished or stopped takes its daily reminder with it.
         .onChange(of: model.progress.plans) { _, _ in
             Reminders.syncPlanReminder(settings: model.settings, content: model.content)
@@ -70,7 +76,12 @@ struct MainTabView: View {
     /** An outline, filled for the tab that is open; left to itself, the system fills the icon of every tab. */
     private func label(_ tab: AppTab, _ key: String, _ icon: String) -> some View {
         Label(theme.t(key), systemImage: icon)
-            .environment(\.symbolVariants, model.nav.tab == tab ? .fill : .none)
+            .environment(\.symbolVariants, model.nav.tab == tab || !iconsSet ? .fill : .none)
+    }
+
+    /** iOS 27 fills every icon of a new tab bar all the same, until something about them changes: so there they change once. */
+    private static var iconsAreRightAtOnce: Bool {
+        if #available(iOS 27.0, *) { false } else { true }
     }
 
     /** A link from a reminder, a widget or another app goes before the pages that were open last time. */
@@ -268,12 +279,14 @@ private struct TabBarVeil: View {
     }
 }
 
-private extension View {
+extension View {
     /** Fades the page out under the tab bar, on every page that has one. */
     func tabBarVeil() -> some View {
-        overlayPreferenceValue(NoTabBarKey.self) { hidden in if !hidden { TabBarVeil() } }
+        noFootEdge().overlayPreferenceValue(NoTabBarKey.self) { hidden in if !hidden { TabBarVeil() } }
     }
+}
 
+private extension View {
     /**
      * Before iOS 26: the tab bar is a thin frosted strip that stays see-through all the time, so the page keeps running
      * beneath it (as the see-through bar on Android). iOS 26 has its own Liquid Glass bar, which is left as it is.

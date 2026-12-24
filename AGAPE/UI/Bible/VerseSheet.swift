@@ -144,44 +144,62 @@ struct VerseSheet: View {
 
     private var savedNote: String { model.progress.note(verse.ref) }
 
-    /** One row: where it is wider than the screen it scrolls sideways, so no word is broken in two. */
+    /**
+     * One row: the two that keep the verse with their word, and the three that send it on as signs in one shape, closer
+     * together on a small phone. In larger letters the row is wider than the screen and scrolls sideways, so no word is
+     * broken in two.
+     */
     private var actions: some View {
+        ViewThatFits(in: .horizontal) {
+            actionRow(sign: 44)
+            actionRow(sign: 37)
+            actionRow(sign: 31)
+            ScrollView(.horizontal, showsIndicators: false) { actionRow(sign: 44) }
+                .scrollClipDisabled()
+        }
+    }
+
+    private func actionRow(sign width: CGFloat) -> some View {
         let bookmarked = model.progress.isBookmarked(verse.ref)
-        return ScrollView(.horizontal, showsIndicators: false) {
-            GlassGroup {
-                HStack(spacing: 10) {
-                    Button {
-                        withAnimation(.snappy) { model.progress.setBookmark(verse.ref, !bookmarked, title: label) }
-                    } label: {
-                        Label(theme.t(bookmarked ? "verse_bookmarked" : "verse_bookmark"), systemImage: bookmarked ? "bookmark.fill" : "bookmark")
-                            .textRole(theme.type.labelLarge)
-                            .foregroundStyle(bookmarked ? theme.colors.onPrimary : theme.colors.primary)
-                    }
-                    .agapeGlassButton(prominent: bookmarked)
-                    Button { withAnimation(.snappy) { editingNote.toggle() } } label: {
-                        Label(theme.t("verse_note"), systemImage: "square.and.pencil").textRole(theme.type.labelLarge)
-                    }
-                    .agapeGlassButton()
-                    ShareLink(item: "“\(verse.text)”\n— \(label)") {
-                        Image(systemName: "square.and.arrow.up").accessibilityLabel(theme.t("verse_share"))
-                    }
-                    .agapeGlassButton()
-                    Button { showImage = true } label: {
-                        Image(systemName: "photo").accessibilityLabel(theme.t("verse_image"))
-                    }
-                    .agapeGlassButton()
+        return GlassGroup(spacing: 4) {
+            HStack(spacing: 8) {
+                Button {
+                    withAnimation(.snappy) { model.progress.setBookmark(verse.ref, !bookmarked, title: label) }
+                } label: {
+                    Label(theme.t(bookmarked ? "verse_bookmarked" : "verse_bookmark"), systemImage: bookmarked ? "bookmark.fill" : "bookmark")
+                        .textRole(theme.type.labelLarge)
+                        .foregroundStyle(bookmarked ? theme.colors.onPrimary : theme.colors.primary)
+                }
+                .agapeGlassButton(prominent: bookmarked)
+                Button { withAnimation(.snappy) { editingNote.toggle() } } label: {
+                    Label(theme.t("verse_note"), systemImage: "square.and.pencil").textRole(theme.type.labelLarge)
+                }
+                .agapeGlassButton()
+                HStack(spacing: 0) {
+                    ShareLink(item: "“\(verse.text)”\n— \(label)") { sign("square.and.arrow.up", theme.t("verse_share"), width) }
+                    Button { showImage = true } label: { sign("photo", theme.t("verse_image"), width) }
                     Button {
                         UIPasteboard.general.string = "“\(verse.text)” — \(label)"
                     } label: {
-                        Image(systemName: "doc.on.doc").accessibilityLabel(lang == .dutch ? "Kopieer" : "Copy")
+                        sign("doc.on.doc", lang == .dutch ? "Kopieer" : "Copy", width)
                     }
-                    .agapeGlassButton()
                 }
-                .lineLimit(1)
+                .buttonStyle(PressableStyle())
+                .agapeGlass(.clear, in: Capsule(), interactive: true)
             }
+            .lineLimit(1)
+            .fixedSize()
         }
-        .scrollClipDisabled()
-        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+    }
+
+    /** One of the signs, as high as the buttons with a word beside it. */
+    private func sign(_ icon: String, _ name: String, _ width: CGFloat) -> some View {
+        Image(systemName: icon)
+            .font(.system(size: theme.type.labelLarge.size * 1.1, weight: .medium))
+            .foregroundStyle(theme.colors.primary)
+            .frame(minWidth: width * max(1, theme.fontScale), maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .accessibilityLabel(name)
     }
 
     private var highlightRow: some View {

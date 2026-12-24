@@ -136,6 +136,18 @@ final class PagesTests: XCTestCase {
         }
     }
 
+    /** iOS 26 turns its glass bar dark for what scrolls beneath it, also where the page's own light veil lies over that. */
+    func testTheTabBarStaysLightOverADarkPage() async throws {
+        let stage = try Stage { _ in FiveTabs { ScrollView { Color(white: 0.13).frame(height: 3000) }.tabBarVeil() } }
+        defer { stage.close() }
+        await stage.rest()
+        stage.picture("veil-tabs")
+        XCTAssertGreaterThan(stage.light(in: Stage.tabs), 0.8, "as the page comes in")
+        await stage.scroll(to: 0.1)
+        await stage.rest()
+        XCTAssertGreaterThan(stage.light(in: Stage.tabs), 0.8, "while it scrolls")
+    }
+
     // MARK: The clock
 
     func testTheClockIsOnlyLightOverThePhotographOnHome() async throws {
@@ -183,11 +195,13 @@ final class PagesTests: XCTestCase {
             XCTAssertGreaterThan(seen, Stage.something, "\(tradition): the \(tab) tab stays empty")
             await stage.rest()
             stage.picture("\(name)-0\(i + 1)-\(tab)")
+            if !dark { XCTAssertGreaterThan(stage.light(in: Stage.tabs), 0.8, "a murky tab bar on the \(tab) tab") }
             // Larger letters make longer pages.
             for (part, share) in [("b", 0.35), ("c", 0.7), ("d", 1)] where letters != nil {
                 await stage.scroll(to: share)
                 await stage.rest()
                 stage.picture("\(name)-0\(i + 1)-\(tab)-\(part)")
+                if !dark { XCTAssertGreaterThan(stage.light(in: Stage.tabs), 0.8, "a murky tab bar further down the \(tab) tab") }
             }
         }
         for (i, page) in try pages(tradition, stage.model.content).enumerated() {
