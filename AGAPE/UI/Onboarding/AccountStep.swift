@@ -157,12 +157,13 @@ struct AccountStep: View {
     }
 
     private func google() {
-        guard let url = model.auth.googleSignInURL else { return model.auth.signInLocallyWith("google") }
+        let verifier = Self.randomNonce(length: 64)
+        guard let url = model.auth.googleSignInURL(verifier: verifier) else { return model.auth.signInLocallyWith("google") }
         run {
             do {
                 let callback = try await webAuth.authenticate(using: url, callbackURLScheme: AuthStore.callbackScheme,
                                                               preferredBrowserSession: nil)
-                try await model.auth.completeGoogleSignIn(callback)
+                try await model.auth.completeGoogleSignIn(callback, verifier: verifier)
             } catch let error as ASWebAuthenticationSessionError where error.code == .canceledLogin {
                 // Closing the sign-in page is not an error.
             }
@@ -186,9 +187,9 @@ struct AccountStep: View {
         }
     }
 
-    private static func randomNonce() -> String {
+    private static func randomNonce(length: Int = 32) -> String {
         let chars = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._")
-        return String((0..<32).map { _ in chars[Int.random(in: 0..<chars.count)] })
+        return String((0..<length).map { _ in chars[Int.random(in: 0..<chars.count)] })
     }
 
     private static func sha256(_ text: String) -> String {

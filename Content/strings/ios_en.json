@@ -9,6 +9,7 @@
  "intro_greeting_afternoon": "Peace be with you",
  "intro_greeting_evening": "Good evening · Light in the darkness",
  "intro_greeting_morning": "Good morning · Peace be with you",
+ "me_sign_out_intentions": "Names you remember in prayer are kept only on this device and are removed too.",
  "opening_tap_skip": "Tap to skip",
  "plan_next_reading": "Next reading",
  "plan_paused_hint": "Paused while you read another plan. Your days are kept.",
@@ -19,6 +20,7 @@
  "prayer_now": "Now",
  "rosary_beads_description": "Rosary beads. Tap the glowing bead for the next prayer, or any bead to go there.",
  "rosary_card_body": "Pray along bead by bead, with the mysteries of the day.",
+ "settings_delete_failed": "Your account has not been deleted. Check your connection and try again.",
  "settings_replay_opening": "Play the opening again",
  "tour_me_body": "Your streak, medals, activity and saved verses, plus settings for language, style, Church and notifications.",
  "tour_me_title": "Me: your journey"

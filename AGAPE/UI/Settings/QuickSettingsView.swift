@@ -13,6 +13,7 @@ struct QuickSettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var confirmDelete = false
     @State private var confirmSignOut = false
+    @State private var deleteFailed = false
     @State private var openDoc: String?
     /** The Church picked in the list, waiting for the reader to confirm the change (as on Android). */
     @State private var pendingChurch: Tradition?
@@ -145,22 +146,27 @@ struct QuickSettingsView: View {
                     await model.sync.signOut()
                     await model.auth.signOut()
                     model.progress.clear()
+                    model.settings.clearPersonal()
                 }
             }
             Button(theme.t("cancel"), role: .cancel) {}
         } message: {
-            Text(theme.t("me_sign_out_text"))
+            Text(theme.t("me_sign_out_text") + (model.settings.prayerIntentions.isEmpty ? "" : " " + theme.t("me_sign_out_intentions")))
         }
         .alert(theme.t("settings_delete_account"), isPresented: $confirmDelete) {
             Button(theme.t("settings_delete_confirm"), role: .destructive) {
                 Task {
-                    try? await model.auth.deleteAccount()
-                    if !model.auth.state.isSignedIn { model.progress.clear() }
+                    do { try await model.auth.deleteAccount() } catch { deleteFailed = true; return }
+                    model.progress.clear()
+                    model.settings.clearPersonal()
                 }
             }
             Button(theme.t("cancel"), role: .cancel) {}
         } message: {
             Text(theme.t("settings_delete_text"))
+        }
+        .alert(theme.t("settings_delete_failed"), isPresented: $deleteFailed) {
+            Button("OK", role: .cancel) {}
         }
         .sheet(item: Binding(get: { openDoc.map(LegalDoc.init) }, set: { openDoc = $0?.id })) { LegalSheet(doc: $0.id) }
     }

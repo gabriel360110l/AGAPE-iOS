@@ -25,7 +25,7 @@ Legend: ✅ done · 🟡 partly · ❌ not yet · ➖ different on iOS on purpos
 | Supabase keys out of git, example file committed | ✅ `Supabase.example.plist` |
 | All JSON decodes in a Swift test | ✅ `AGAPETests/ContentDecodeTests.swift` (+ `tools/check_content_schema.py` without Xcode) |
 | Build and tests in the cloud on a Mac | ✅ `.github/workflows/ios.yml` (GitHub Actions, `macos-26`) |
-| Info.plist: 120 Hz, ATS exception for calapi, export compliance, en/nl | ✅ |
+| Info.plist: 120 Hz, export compliance, en/nl | ✅ |
 | Privacy manifest | ✅ `AGAPE/PrivacyInfo.xcprivacy` (to re-check once location and more SDKs come in) |
 | Location text in Info.plist | ✅ NSLocationWhenInUseUsageDescription, for the sun times |
 | Logic tests taken over (calendar, fasting, rosary, sun, timelines) | ✅ calendar, fasting, Coptic readings, sun times, reminder budget, prayer count, rope and Rosary, palette contrast and all four animation timelines |
