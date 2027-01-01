@@ -38,6 +38,8 @@ final class SyncService {
         guard let id = userId, config != nil else { pulledFor = nil; return }
         do {
             let rows = try await request("rest/v1/\(Self.table)?user_id=eq.\(id)&select=data", method: "GET", body: nil)
+            // Signed out while the copy was on its way: it no longer belongs on this device.
+            guard userId == id else { return }
             if let list = try JSONSerialization.jsonObject(with: rows) as? [[String: Any]],
                let data = list.first?["data"], JSONSerialization.isValidJSONObject(data) {
                 let json = try JSONSerialization.data(withJSONObject: data)

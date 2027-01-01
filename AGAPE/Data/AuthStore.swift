@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Observation
 import Security
@@ -110,19 +111,31 @@ final class AuthStore {
     static let callbackScheme = "agape"
     static let callbackURL = "agape://auth-callback"
 
-    /** The page that signs in with Google, for a web authentication session; nil without Supabase keys. */
-    var googleSignInURL: URL? {
+    /**
+     * The page that signs in with Google, for a web authentication session; nil without Supabase keys. PKCE: the callback
+     * carries only a one-time code, useless without `verifier` (43 to 128 letters and digits), which never leaves the app.
+     */
+    func googleSignInURL(verifier: String) -> URL? {
         guard let config else { return nil }
         var parts = URLComponents(url: config.url.appendingPathComponent("auth/v1/authorize"), resolvingAgainstBaseURL: false)
-        parts?.queryItems = [URLQueryItem(name: "provider", value: "google"), URLQueryItem(name: "redirect_to", value: Self.callbackURL)]
+        parts?.queryItems = [
+            URLQueryItem(name: "provider", value: "google"), URLQueryItem(name: "redirect_to", value: Self.callbackURL),
+            URLQueryItem(name: "code_challenge", value: Self.pkceChallenge(verifier)), URLQueryItem(name: "code_challenge_method", value: "s256"),
+        ]
         return parts?.url
+    }
+
+    /** SHA-256 in base64url without padding (RFC 7636). */
+    nonisolated static func pkceChallenge(_ verifier: String) -> String {
+        Data(SHA256.hash(data: Data(verifier.utf8))).base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
     }
 
     /** Without Supabase keys, Google and Apple sign in to a local test account, as on Android. */
     func signInLocallyWith(_ provider: String) { signInLocally("\(provider)-dev@agape.local") }
 
-    /** The URL Supabase returned to: `agape://auth-callback#access_token=…&refresh_token=…&expires_in=…`. */
-    func completeGoogleSignIn(_ callback: URL) async throws {
+    /** The URL Supabase returned to: `agape://auth-callback?code=…`, or with an `error_description`. */
+    func completeGoogleSignIn(_ callback: URL, verifier: String) async throws {
         var fields: [String: String] = [:]
         for part in [callback.fragment, URLComponents(url: callback, resolvingAgainstBaseURL: false)?.query].compactMap({ $0 }) {
             for pair in part.split(separator: "&") {
@@ -133,10 +146,8 @@ final class AuthStore {
         if let message = fields["error_description"] ?? fields["error"] {
             throw AuthError.server(message.replacingOccurrences(of: "+", with: " "))
         }
-        guard let access = fields["access_token"], let refresh = fields["refresh_token"] else { throw AuthError.generic }
-        let user = try await get("auth/v1/user", bearer: access)
-        try adopt(["access_token": access, "refresh_token": refresh, "user": user,
-                   "expires_in": Double(fields["expires_in"] ?? "") ?? 3600])
+        guard let code = fields["code"] else { throw AuthError.generic }
+        try adopt(try await post("auth/v1/token?grant_type=pkce", ["auth_code": code, "code_verifier": verifier]))
     }
 
     /** Apple's identity token and the raw nonce whose SHA-256 went into the Apple request. */
@@ -214,23 +225,15 @@ final class AuthStore {
     }
 
     private func post(_ path: String, _ body: [String: String], bearer: String? = nil) async throws -> [String: Any] {
-        try await send(path, method: "POST", body: body, bearer: bearer)
-    }
-
-    private func get(_ path: String, bearer: String) async throws -> [String: Any] {
-        try await send(path, method: "GET", body: nil, bearer: bearer)
-    }
-
-    private func send(_ path: String, method: String, body: [String: String]?, bearer: String?) async throws -> [String: Any] {
         guard let config else { throw AuthError.generic }
         let base = config.url.absoluteString.hasSuffix("/") ? String(config.url.absoluteString.dropLast()) : config.url.absoluteString
         guard let url = URL(string: base + "/" + path) else { throw AuthError.generic }
         var request = URLRequest(url: url, timeoutInterval: 15)
-        request.httpMethod = method
+        request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue(config.anonKey, forHTTPHeaderField: "apikey")
         request.setValue("Bearer \(bearer ?? config.anonKey)", forHTTPHeaderField: "Authorization")
-        if let body { request.httpBody = try JSONSerialization.data(withJSONObject: body) }
+        request.httpBody = try JSONSerialization.data(withJSONObject: body)
         let (data, response) = try await URLSession.shared.data(for: request)
         let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {

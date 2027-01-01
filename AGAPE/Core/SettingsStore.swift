@@ -132,6 +132,13 @@ final class SettingsStore {
     var currentTradition: Tradition { tradition ?? .easternOrthodox }
     var currentStyle: VisualStyle { style ?? .navyCream }
 
+    /** What is personal here goes with the account on signing out or deleting it, so the next person on this device does not see it. */
+    func clearPersonal() {
+        prayerIntentions = []
+        recentSearches = []
+        lastPosition = nil
+    }
+
     func addRecentSearch(_ query: String) {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty else { return }
